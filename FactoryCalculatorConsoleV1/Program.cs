@@ -19,7 +19,9 @@ Console.WriteLine($"{Constructor} constructors will need {IronIngots} iron ingot
 Console.WriteLine($"{Smelter} smelters will produce {IronIngots} iron ingots per minute");
 Console.WriteLine($"{Smelter} smelters will need {IronOre} iron ore per minute");
 Console.WriteLine($"{Miner} miners will produce {IronOre} iron ore per minute");
+Console.WriteLine($"Machines Needed:");
 Console.WriteLine($"Constructors: {Constructor}");
 Console.WriteLine($"Smelters: {Smelter}");
 Console.WriteLine($"Miners: {Miner}");
+Console.WriteLine($"Raw Resources Needed:");
 Console.WriteLine($"Iron Ore: {IronOre}");
