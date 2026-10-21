@@ -15,7 +15,7 @@ var ironOre = ironIngots * (30.0/30.0);
 var miner = (int)Math.Ceiling(ironOre / 30.0);
 Console.WriteLine($"for: {itemsPerMinute} iron plates per minute you will need:");
 Console.WriteLine($"{constructor} constructors will produce {itemsPerMinute} iron plates per minute");
-Console.WriteLine($"{ironIngots:0.##} constructors will need {ironIngots:0.##} iron ingots per minute");
+Console.WriteLine($"{constructor} constructors will need {ironIngots:0.##} iron ingots per minute");
 Console.WriteLine($"{smelter} smelters will produce {ironIngots:0.##} iron ingots per minute");
 Console.WriteLine($"{smelter} smelters will need {ironOre:0.##} iron ore per minute");
 Console.WriteLine($"{miner} miners will produce {ironOre:0.##} iron ore per minute");
