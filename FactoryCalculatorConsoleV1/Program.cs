@@ -4,8 +4,6 @@ int itemsPerMinute = int.TryParse(itemsPerMinuteInput, out int result) ? result 
 while (itemsPerMinute < 1)
 {
     Console.WriteLine("Please enter a number greater than 0");
-    itemsPerMinuteInput = Console.ReadLine();
-    itemsPerMinute = int.TryParse(itemsPerMinuteInput, out result) ? result : 0;
 }
 Console.WriteLine($"iron plates: {itemsPerMinute}");
 var constructor = (int)Math.Ceiling(itemsPerMinute / 20.0);
