@@ -17,9 +17,9 @@ Console.WriteLine($"for: {itemsPerMinute} iron plates per minute you will need:"
 Console.WriteLine($"{Constructor} constructors will produce {itemsPerMinute} iron plates per minute");
 Console.WriteLine($"{Constructor} constructors will need {IronIngots} iron ingots per minute");
 Console.WriteLine($"{Smelter} smelters will produce {IronIngots} iron ingots per minute");
-Console.WriteLine($"{Smelter} smelters will need {IronOre} iron ingots per minute");
+Console.WriteLine($"{Smelter} smelters will need {IronOre} iron ore per minute");
 Console.WriteLine($"{Miner} miners will produce {IronOre} iron ore per minute");
 Console.WriteLine($"Constructors: {Constructor}");
 Console.WriteLine($"Smelters: {Smelter}");
-Console.WriteLine($"Iron Ore: {IronOre}");
 Console.WriteLine($"Miners: {Miner}");
+Console.WriteLine($"Iron Ore: {IronOre}");
