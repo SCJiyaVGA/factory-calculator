@@ -8,11 +8,11 @@ while (itemsPerMinute < 1)
     itemsPerMinute = int.TryParse(itemsPerMinuteInput, out result) ? result : 0;
 }
 Console.WriteLine($"iron plates: {itemsPerMinute}");
-double constructor = Math.Ceiling(itemsPerMinute / 20.0);
-double ironIngots = itemsPerMinute * (30.0/20.0);
-double smelter = Math.Ceiling(ironIngots / 30.0);
-double ironOre = ironIngots * (30.0/30.0);
-double miner = Math.Ceiling(ironOre / 30.0);
+var constructor = (int)Math.Ceiling(itemsPerMinute / 20.0);
+var ironIngots = itemsPerMinute * (30.0/20.0);
+var smelter = (int)Math.Ceiling(ironIngots / 30.0);
+var ironOre = ironIngots * (30.0/30.0);
+var miner = (int)Math.Ceiling(ironOre / 30.0);
 Console.WriteLine($"for: {itemsPerMinute} iron plates per minute you will need:");
 Console.WriteLine($"{constructor} constructors will produce {itemsPerMinute} iron plates per minute");
 Console.WriteLine($"{ironIngots:0.##} constructors will need {ironIngots:0.##} iron ingots per minute");
