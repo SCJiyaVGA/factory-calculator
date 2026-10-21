@@ -1,9 +1,15 @@
-﻿Console.WriteLine("How many iron plates you want to create per minute");
-string? itemsPerMinuteInput = Console.ReadLine();
-int itemsPerMinute = int.TryParse(itemsPerMinuteInput, out int result) ? result : 0;
-while (itemsPerMinute < 1)
+﻿ var itemsPerMinute = 0;
+while (true)
 {
+    Console.WriteLine("How many iron plates you want to create per minute");
+    string? itemsPerMinuteInput = Console.ReadLine();
+    itemsPerMinute = int.TryParse(itemsPerMinuteInput, out int result) ? result : 0;
+    if (itemsPerMinute >= 1)
+    {
+        break;
+    }
     Console.WriteLine("Please enter a number greater than 0");
+    
 }
 Console.WriteLine($"iron plates: {itemsPerMinute}");
 var constructor = (int)Math.Ceiling(itemsPerMinute / 20.0);
