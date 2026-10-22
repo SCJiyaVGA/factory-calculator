@@ -28,7 +28,7 @@ Console.WriteLine("Machines Needed:");
 Console.WriteLine($"Constructors: {constructor}");
 Console.WriteLine($"Smelters: {smelter}");
 Console.WriteLine($"Miners: {miner}");
-Console.WriteLine($"Raw Resources Needed:");
+Console.WriteLine("Raw Resources Needed:");
 Console.WriteLine($"Iron Ore: {FormatAmount(ironOre)}");
 
 static string FormatAmount(double input)
