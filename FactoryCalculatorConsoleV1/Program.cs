@@ -27,20 +27,18 @@ WriteNeeded(miner, "Miner", "produce", ironOre, "iron ore");
 Console.WriteLine($"Total machine needed: {constructor} {Pluralize(constructor, "Constructor")}, {smelter} {Pluralize(smelter, "Smelter")}, {miner} {Pluralize(miner, "Miner")}");
 Console.WriteLine($"Raw ore needed: {ironOre} iron ores");
 
-static void WriteNeeded(int count, string machine, string action, double amount, string item)
+void WriteNeeded(int count, string machine, string action, double amount, string item)
 {
     machine = count == 1 ? machine : machine + "s";
     Console.WriteLine($"{count} {machine} will {action} {FormatAmount(amount)} {item} per minute");
 }
 
-static string Pluralize(int count, string machine)
+string Pluralize(int count, string machine)
 {
-    return machine = count == 1 ? machine : machine + "s";
+    return count == 1 ? machine : machine + "s";
 }
 
 static string FormatAmount(double input)
 {
     return $"{input:0.##}";
 }
-
-
