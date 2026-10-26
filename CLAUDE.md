@@ -19,7 +19,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 
 ## Project:
 - The FactoryCalculatorConsoleV2 has the Solution, Core, Tests, and Client in it.
-- The app takes the user input of what item they want and how many of that item they want per minute, then it will output, the steps to make that input, how many machines needed, how many items needed, and how many ores it needs. 
+- The app takes the user input of what item they want and how many of that item they want per minute, then it will output the steps to make that input, how many machines needed, how many items needed, and how many ores it needs. 
 
 ## Commands:
 - `dotnet build` in the V2 folder.
