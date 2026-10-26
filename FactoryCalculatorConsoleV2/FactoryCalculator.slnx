@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FactoryCalculator.Client/FactoryCalculator.Client.csproj" />
+  <Project Path="FactoryCalculator.Core/FactoryCalculator.Core.csproj" />
+  <Project Path="FactoryCalculator.Tests/FactoryCalculator.Tests.csproj" />
+</Solution>
