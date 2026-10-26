@@ -38,3 +38,4 @@ public class CalculatorTests
         Assert.Equal(expectedRawMaterials, result.RawMaterials);
     }
 
+}
