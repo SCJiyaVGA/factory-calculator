@@ -1,0 +1,12 @@
+namespace FactoryCalculator.Core;
+
+public enum Item
+{
+    IronOre,
+    IronIngot,
+    IronPlate,
+    CopperOre,
+    CopperIngot,
+    Wire,
+    Cable
+}
