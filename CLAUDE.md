@@ -15,7 +15,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - Do not commit or push
 - Do not do my hand calculations.
 - V1 is done so never touch it unless I specifically ask for it.
-- Spec is not in the repo yet, ask me
+- Spec stay in V2 for now, may change in the future so remind me to update this.
 
 ## Project:
 - The FactoryCalculatorConsoleV2 has the Solution, Core, Tests, and Client in it.
