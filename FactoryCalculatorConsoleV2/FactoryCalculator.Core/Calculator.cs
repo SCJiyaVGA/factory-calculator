@@ -22,8 +22,36 @@ public static class Calculator
         return (machineCount, inputNeeded);
     }
 
-    public static CalculationResult Calculate(Item item, int perMinute, List<Recipe> recipes) =>
+    public static CalculationResult Calculate(Item item, int perMinute, List<Recipe> recipes)
+    {
+        // Find the last recipe i need and calculate the machines needed for that recipe
+        // Now add result to the list of steps and raw materials
+        // Then find the recipe for the input and calculate the machines needed for that recipe
+        Item? currentItem = item;
+        var currentPerMinute = perMinute;
+         var resultSteps = new List<Step>();
+        var resultRawMaterials = new List<RawMaterial>();
+        while (currentItem != null)
+        {
+            var recipe = FindRecipe(recipes, currentItem!.Value);
+            var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
+            resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount));
+            if (recipe.Input != null)
+            {
+                if (FindRecipe(recipes, recipe.Input.Value).Input == null)
+                {
+                    resultRawMaterials.Add(new RawMaterial(recipe.Input.Value, inputNeeded));
+                }
+                currentItem = recipe.Input.Value;
+                currentPerMinute = (int)Math.Ceiling(inputNeeded);
+            }
+            else
+            {
+                currentItem = null; // No more inputs to process
+            }
+        }
+        return new CalculationResult(resultSteps, resultRawMaterials);
+    }
 
-    throw new NotImplementedException();
 }
     
