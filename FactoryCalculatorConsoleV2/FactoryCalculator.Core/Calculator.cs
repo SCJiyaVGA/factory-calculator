@@ -22,7 +22,7 @@ public static class Calculator
         return (machineCount, inputNeeded);
     }
 
-    public static CalculationResult Calculate(Item item, int perMinute, List<Recipe> recipes)
+    public static CalculationResult Calculate(Item item, double perMinute, List<Recipe> recipes)
     {
         // Find the last recipe i need and calculate the machines needed for that recipe
         // Now add result to the list of steps and raw materials
@@ -43,7 +43,7 @@ public static class Calculator
                     resultRawMaterials.Add(new RawMaterial(recipe.Input.Value, inputNeeded));
                 }
                 currentItem = recipe.Input.Value;
-                currentPerMinute = (int)Math.Ceiling(inputNeeded);
+                currentPerMinute = inputNeeded;
             }
             else
             {
