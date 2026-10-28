@@ -38,15 +38,12 @@ public static class Calculator
             resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount));
             if (recipe.Input != null)
             {
-                if (FindRecipe(recipes, recipe.Input.Value).Input == null)
-                {
-                    resultRawMaterials.Add(new RawMaterial(recipe.Input.Value, inputNeeded));
-                }
                 currentItem = recipe.Input.Value;
                 currentPerMinute = inputNeeded;
             }
             else
             {
+                resultRawMaterials.Add(new RawMaterial(recipe.Output, currentPerMinute));
                 currentItem = null; // No more inputs to process
             }
         }
