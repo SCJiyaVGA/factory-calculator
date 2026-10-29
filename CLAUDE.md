@@ -11,7 +11,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 ## Rule:
 - Never work on main
 - Ask me if you ever need to add a package.
-- In FactoryCalculator.Core I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
+- In FactoryCalculator.Core and FactoryCalculator.Client I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
 - Do not commit or push
 - Do not do my hand calculations.
 - V1 is done so never touch it unless I specifically ask for it.
