@@ -96,4 +96,129 @@ public class CalculatorTests
         Assert.Equal(expectedRawMaterials, result.RawMaterials);
     }
 //End of Iron Plate Test
+
+//This test is used to test what happens when there is no recipe for the item the user is requesting.
+    // The expected result is that Calculate throws an ArgumentException.
+    [Fact]
+    public void IronPlateWithEmptyRecipeList_ThrowsArgumentException()
+    {
+        // Arrange: what goes in
+        var item = Item.IronPlate;
+        var perMinute = 30;
+        // No recipes at all
+        var recipes = new List<Recipe>();
+
+        // Act and Assert: the calculation must throw an ArgumentException
+        Assert.Throws<ArgumentException>(() => Calculator.Calculate(item, perMinute, recipes));
+    }
+//End of Empty Recipe List Test
+
+//This test is used to test what happens when the user is requesting a raw ore directly, 50 Iron Ore per minute.
+    // 50 is not a multiple of 30, so the machines are rounded up. The expected result is 2 Miners and 50 Iron Ore per minute.
+    [Fact]
+    public void IronOre50PerMinute_Needs2MinersAnd50IronOre()
+    {
+        // Arrange: what goes in
+        var item = Item.IronOre;
+        var perMinute = 50;
+        // Recipes from my spec
+        var recipes = Recipes.All;
+
+        // Act: run the calculation
+        var result = Calculator.Calculate(item, perMinute, recipes);
+
+        // Assert: what must come out
+        List<Step> expectedSteps =
+        [
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2)
+        ];
+        List<RawMaterial> expectedRawMaterials =
+        [
+            new RawMaterial(Item: Item.IronOre, PerMinute: 50)
+        ];
+
+        Assert.Equal(expectedSteps, result.Steps);
+        Assert.Equal(expectedRawMaterials, result.RawMaterials);
+    }
+//End of Iron Ore Test
+
+//This test is used to test that the amounts are not rounded when the user is requesting 25 Iron Plates per minute (from my hand calculation).
+    // The expected result is that the user will need 2 Constructors, 2 Smelters, 2 Miners and 37.5 Iron Ore per minute.
+    [Fact]
+    public void IronPlate25PerMinute_Needs2Constructors2Smelters2MinersAnd37_5IronOre()
+    {
+        // Arrange: what goes in
+        var item = Item.IronPlate;
+        var perMinute = 25;
+        // Recipes from my spec
+        var recipes = Recipes.All;
+
+        // Act: run the calculation
+        var result = Calculator.Calculate(item, perMinute, recipes);
+
+        // Assert: what must come out
+        List<Step> expectedSteps =
+        [
+            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2),
+            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2),
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2)
+        ];
+        List<RawMaterial> expectedRawMaterials =
+        [
+            new RawMaterial(Item: Item.IronOre, PerMinute: 37.5)
+        ];
+
+        Assert.Equal(expectedSteps, result.Steps);
+        Assert.Equal(expectedRawMaterials, result.RawMaterials);
+    }
+//End of Iron Plate 25 Test
+
+//This test is used to test a very small rate, when the user is requesting 1 Cable per minute (from my hand calculation).
+    // Every step still needs at least 1 machine. The expected result is 2 Constructors, 1 Smelter, 1 Miner and 1 Copper Ore per minute.
+    [Fact]
+    public void Cable1PerMinute_Needs2Constructors1Smelter1MinerAnd1CopperOre()
+    {
+        // Arrange: what goes in
+        var item = Item.Cable;
+        var perMinute = 1;
+        // Recipes from my spec
+        var recipes = Recipes.All;
+
+        // Act: run the calculation
+        var result = Calculator.Calculate(item, perMinute, recipes);
+
+        // Assert: what must come out
+        List<Step> expectedSteps =
+        [
+            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 1),
+            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 1),
+            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 1),
+            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 1)
+        ];
+        List<RawMaterial> expectedRawMaterials =
+        [
+            new RawMaterial(Item: Item.CopperOre, PerMinute: 1)
+        ];
+
+        Assert.Equal(expectedSteps, result.Steps);
+        Assert.Equal(expectedRawMaterials, result.RawMaterials);
+    }
+//End of Cable 1 Test
+
+//This test is used to test what happens when the user is requesting 0 or a negative amount of Iron Plates per minute.
+    // My choice: Core refuses 0 or negative amounts. The expected result is that Calculate throws an ArgumentOutOfRangeException.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void IronPlateWithZeroOrNegativePerMinute_ThrowsArgumentOutOfRangeException(double perMinute)
+    {
+        // Arrange: what goes in (perMinute comes from InlineData)
+        var item = Item.IronPlate;
+        // Recipes from my spec
+        var recipes = Recipes.All;
+
+        // Act and Assert: the calculation must throw an ArgumentOutOfRangeException
+        Assert.Throws<ArgumentOutOfRangeException>(() => Calculator.Calculate(item, perMinute, recipes));
+    }
+//End of Zero Or Negative Test
 }

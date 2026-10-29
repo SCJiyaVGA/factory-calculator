@@ -27,6 +27,10 @@ public static class Calculator
         // Find the last recipe i need and calculate the machines needed for that recipe
         // Now add result to the list of steps and raw materials
         // Then find the recipe for the input and calculate the machines needed for that recipe
+        if (perMinute <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(perMinute), "Per minute value must be greater than zero.");
+        }
         Item? currentItem = item;
         var currentPerMinute = perMinute;
          var resultSteps = new List<Step>();
