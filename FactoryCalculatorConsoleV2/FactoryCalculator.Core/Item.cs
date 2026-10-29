@@ -8,5 +8,10 @@ public enum Item
     CopperOre,
     CopperIngot,
     Wire,
-    Cable
+    Cable,
+    CateriumOre,
+    CateriumIngot,
+    Quickwire,
+    Limestone,
+    Concrete
 }
