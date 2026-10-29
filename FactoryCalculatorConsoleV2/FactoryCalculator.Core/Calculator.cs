@@ -39,7 +39,7 @@ public static class Calculator
         {
             var recipe = FindRecipe(recipes, currentItem!.Value);
             var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
-            resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount));
+            resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount, recipe.Input, inputNeeded, currentPerMinute));
             if (recipe.Input != null)
             {
                 currentItem = recipe.Input.Value;

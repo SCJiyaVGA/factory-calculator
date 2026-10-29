@@ -4,6 +4,7 @@ namespace FactoryCalculator.Tests;
 
 public class CalculatorTests
 {
+    // Step also has Input, InputPerMinute (what this step needs) and OutputPerMinute (what it makes), Jiya's hand numbers.
 //This test is used to test the IronIngot when the user is requesting 120 Iron Ingots per minute. 
     // The expected result is that the user will need 4 Smelters, 4 Miners and 120 Iron Ore per minute.
     [Fact]
@@ -21,8 +22,8 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4)
+            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Input: Item.IronOre, InputPerMinute: 120, OutputPerMinute: 120),
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4, Input: null, InputPerMinute: 0, OutputPerMinute: 120)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
@@ -51,10 +52,10 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5),
-            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 5),
-            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 5),
-            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 5)
+            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5, Input: Item.Wire, InputPerMinute: 260, OutputPerMinute: 130),
+            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 5, Input: Item.CopperIngot, InputPerMinute: 130, OutputPerMinute: 260),
+            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 5, Input: Item.CopperOre, InputPerMinute: 130, OutputPerMinute: 130),
+            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 5, Input: null, InputPerMinute: 0, OutputPerMinute: 130)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
@@ -83,9 +84,9 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2),
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2)
+            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Input: Item.IronIngot, InputPerMinute: 45, OutputPerMinute: 30),
+            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Input: Item.IronOre, InputPerMinute: 45, OutputPerMinute: 45),
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Input: null, InputPerMinute: 0, OutputPerMinute: 45)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
@@ -130,7 +131,7 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2)
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Input: null, InputPerMinute: 0, OutputPerMinute: 50)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
@@ -159,9 +160,9 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2),
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2)
+            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Input: Item.IronIngot, InputPerMinute: 37.5, OutputPerMinute: 25),
+            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Input: Item.IronOre, InputPerMinute: 37.5, OutputPerMinute: 37.5),
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Input: null, InputPerMinute: 0, OutputPerMinute: 37.5)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
@@ -190,10 +191,10 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 1),
-            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 1),
-            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 1),
-            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 1)
+            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 1, Input: Item.Wire, InputPerMinute: 2, OutputPerMinute: 1),
+            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 1, Input: Item.CopperIngot, InputPerMinute: 1, OutputPerMinute: 2),
+            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 1, Input: Item.CopperOre, InputPerMinute: 1, OutputPerMinute: 1),
+            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 1, Input: null, InputPerMinute: 0, OutputPerMinute: 1)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
