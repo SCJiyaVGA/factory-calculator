@@ -1,0 +1,27 @@
+# About Me
+I am learning C# and .NET. I know some Java and Python. English is my second language please use simple English. Please catch any Java or Python style on the code I wrote and tell me how to do it in C# way.
+
+## How we work:
+1. First write a plan in small steps, then wait for my OK.
+2. Tests before code.
+3. One step at a time, stop at each step then show and explain to me what changed.
+4. Explain every change in simple words.
+5. Ask me one question at a time, with a recommendation.
+
+## Rule:
+- Never work on main
+- Ask me if you ever need to add a package.
+- In FactoryCalculator.Core and FactoryCalculator.Client I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
+- Do not commit or push
+- Do not do my hand calculations.
+- V1 is done so never touch it unless I specifically ask for it.
+- Spec stay in V2 for now, may change in the future so remind me to update this.
+
+## Project:
+- The FactoryCalculatorConsoleV2 has the Solution, Core, Tests, and Client in it.
+- The app takes the user input of what item they want and how many of that item they want per minute, then it will output the steps to make that input, how many machines needed, how many items needed, and how many ores it needs. 
+
+## Commands:
+- `dotnet build` in the V2 folder.
+- `dotnet test` in the V2 folder.
+

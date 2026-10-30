@@ -15,11 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FactoryCalculatorConsoleV1.csproj" />
+    <Using Include="Xunit" />
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
+    <ProjectReference Include="..\FactoryCalculator.Core\FactoryCalculator.Core.csproj" />
+    <ProjectReference Include="..\FactoryCalculator.Client\FactoryCalculator.Client.csproj" />
   </ItemGroup>
 
 </Project>
