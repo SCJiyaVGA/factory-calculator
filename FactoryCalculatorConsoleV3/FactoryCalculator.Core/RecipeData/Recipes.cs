@@ -1,4 +1,6 @@
 namespace FactoryCalculator.Core.RecipeData;
+using FactoryCalculator.Core.Models;
+using FactoryCalculator.Core.Enums;
 
 public class Recipes{
     public static List<Recipe> All =

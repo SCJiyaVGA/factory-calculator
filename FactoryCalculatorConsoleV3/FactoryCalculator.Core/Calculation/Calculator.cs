@@ -1,4 +1,6 @@
 namespace FactoryCalculator.Core.Calculation;
+using FactoryCalculator.Core.Models;
+using FactoryCalculator.Core.Enums;
 
 public static class Calculator
 {

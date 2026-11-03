@@ -1,5 +1,5 @@
 namespace FactoryCalculator.Client;
-using FactoryCalculator.Core;
+using FactoryCalculator.Core.Enums;  
 
 public static class InputValidator
 {

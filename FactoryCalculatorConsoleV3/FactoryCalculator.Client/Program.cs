@@ -1,5 +1,7 @@
-﻿using FactoryCalculator.Core;
+﻿using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Client;
+using FactoryCalculator.Core.RecipeData;
+using FactoryCalculator.Core.Calculation;
 
 Item? itemSelection = null;
 int? amount = null;

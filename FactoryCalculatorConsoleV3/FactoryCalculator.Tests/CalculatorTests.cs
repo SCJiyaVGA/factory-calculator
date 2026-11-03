@@ -1,5 +1,7 @@
-using FactoryCalculator.Core;
-
+using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
+using FactoryCalculator.Core.RecipeData;
+using FactoryCalculator.Core.Calculation;
 namespace FactoryCalculator.Tests;
 
 public class CalculatorTests

@@ -5,7 +5,7 @@
 //   Item? ParseItemChoice(string? input, List<Item> items)
 // The numbers in the item list start at 1.
 using FactoryCalculator.Client;
-using FactoryCalculator.Core;
+using FactoryCalculator.Core.Enums;
 
 namespace FactoryCalculator.Tests;
 
