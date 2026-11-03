@@ -1,4 +1,4 @@
-namespace FactoryCalculator.Core;
+namespace FactoryCalculator.Core.RecipeData;
 
 public class Recipes{
     public static List<Recipe> All =

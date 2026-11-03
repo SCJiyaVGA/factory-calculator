@@ -1,4 +1,4 @@
-namespace FactoryCalculator.Core;
+namespace FactoryCalculator.Core.Enums;
 
 public enum Item
 {
