@@ -1,5 +1,5 @@
 ﻿using FactoryCalculator.Core.Enums;
-using FactoryCalculator.Client;
+using FactoryCalculator.Core.Validation;
 using FactoryCalculator.Core.RecipeData;
 using FactoryCalculator.Core.Calculation;
 

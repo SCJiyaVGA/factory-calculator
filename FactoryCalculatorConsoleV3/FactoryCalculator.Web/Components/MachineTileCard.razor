@@ -1,0 +1,17 @@
+@* STUB: written by Claude so the tests compile. Jiya: add the markup. Tests: MachineTileCardTests *@
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+@code {
+    // One machine: Number, Use, InputPerMinute, OutputPerMinute.
+    [Parameter] public MachineTile Tile { get; set; } = default!;
+
+    // Which machine, for the name and the icon.
+    [Parameter] public Machine Machine { get; set; }
+
+    // What goes in. null for a Miner (then there is no IN part).
+    [Parameter] public Item? Input { get; set; }
+
+    // What comes out.
+    [Parameter] public Item Output { get; set; }
+}

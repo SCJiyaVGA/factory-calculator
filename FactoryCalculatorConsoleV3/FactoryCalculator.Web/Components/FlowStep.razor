@@ -1,0 +1,16 @@
+@* STUB: written by Claude so the tests compile. Jiya: add the markup. Tests: FlowStepTests *@
+@using FactoryCalculator.Core.Models
+
+@code {
+    // The step to draw (from Calculator.Calculate).
+    [Parameter] public Step Step { get; set; } = default!;
+
+    // The recipe that makes Step.Item (MachineBreakdown needs it).
+    [Parameter] public Recipe Recipe { get; set; } = default!;
+
+    // The top step: no splitter belt above it.
+    [Parameter] public bool IsFirst { get; set; }
+
+    // The final item: no merger belt below it, and the header is highlighted.
+    [Parameter] public bool IsLast { get; set; }
+}

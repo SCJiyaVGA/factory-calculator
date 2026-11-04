@@ -1,11 +1,12 @@
 // These tests were written by Claude as the "teammate", before the code exists.
 // Jiya writes InputValidator to make them pass:
-// a public static class in Client (namespace FactoryCalculator.Client) with
+// a public static class in Core (namespace FactoryCalculator.Core.Validation) with
 //   int? ParseAmount(string? input)
 //   Item? ParseItemChoice(string? input, List<Item> items)
 // The numbers in the item list start at 1.
-using FactoryCalculator.Client;
+// Moved from Client to Core so the Web page can use the same rules (week 3 UI).
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Validation;
 
 namespace FactoryCalculator.Tests;
 
