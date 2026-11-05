@@ -1,13 +1,15 @@
 ﻿@page "/"
 @using FactoryCalculator.Core.RecipeData
 @using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Validation
 
 <PageTitle>Factory Calculator</PageTitle>
 
 <h1>Factory Calculator</h1>
-<ln></ln>
 
-<select id="item">
+<br />
+<select id="item" @bind="_selectedItem">
   @foreach (var group in ItemGroups.All)
   {
     <optgroup label="@group.Key">
@@ -18,5 +20,17 @@
     </optgroup>
   }
 </select>
+<br />
 
-Welcome to your new app.
+<input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
+
+
+@code {
+ private Item _selectedItem = Item.IronOre;
+ private string? _selectedAmount = null;
+}
+
+@if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
+{
+  <p class="rate-error">Please type a whole number above 0.</p>
+}
