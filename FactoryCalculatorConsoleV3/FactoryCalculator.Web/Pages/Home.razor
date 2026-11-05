@@ -1,7 +1,22 @@
 ﻿@page "/"
+@using FactoryCalculator.Core.RecipeData
+@using FactoryCalculator.Core.Display
 
 <PageTitle>Factory Calculator</PageTitle>
 
 <h1>Factory Calculator</h1>
+<ln></ln>
+
+<select id="item">
+  @foreach (var group in ItemGroups.All)
+  {
+    <optgroup label="@group.Key">
+      @foreach (var item in group.Value)
+      {
+        <option value="@item">@DisplayName.For(item)</option>
+      }
+    </optgroup>
+  }
+</select>
 
 Welcome to your new app.
