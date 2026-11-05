@@ -1,19 +1,36 @@
 namespace FactoryCalculator.Core.Display;
+
+using System.Text;
+
 using FactoryCalculator.Core.Enums;
 
 // STUB: written by Claude so the tests compile. Jiya: replace the throws with your code.
 // Tests: DisplayNameTests
 public static class DisplayName
-{
-    // Gives the item name with a space before each new word, like "Copper Ingot".
+{// Gives the item name with a space before each new word, like "Copper Ingot".
     public static string For(Item item)
     {
-        throw new NotImplementedException();
+        return SplitCamelCase(item.ToString());
     }
 
     // Gives the machine name, like "Constructor".
     public static string For(Machine machine)
     {
-        throw new NotImplementedException();
+        return SplitCamelCase(machine.ToString());
+    }
+
+    //Method to split camel case strings into separate words with spaces
+    private static string SplitCamelCase(string input)
+    {
+        var builder = new StringBuilder();
+        foreach (var c in input)
+        {
+            if (char.IsUpper(c) && builder.Length > 0)
+            {
+                builder.Append(' ');
+            }
+            builder.Append(c);
+        }
+        return builder.ToString();
     }
 }
