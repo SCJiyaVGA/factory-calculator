@@ -6,5 +6,11 @@ using FactoryCalculator.Core.Enums;
 public static class ItemGroups
 {
     // The dropdown groups: Iron, Copper, Caterium, Limestone, each with its items from ore to last product.
-    public static Dictionary<string, List<Item>> All => throw new NotImplementedException();
+    public static Dictionary<string, List<Item>> All => new( )
+    {
+        ["Iron"] = [Item.IronOre, Item.IronIngot, Item.IronPlate],
+        ["Copper"] = [Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable],
+        ["Caterium"] = [Item.CateriumOre, Item.CateriumIngot, Item.Quickwire],
+        ["Limestone"] = [Item.Limestone, Item.Concrete]
+    };
 }
