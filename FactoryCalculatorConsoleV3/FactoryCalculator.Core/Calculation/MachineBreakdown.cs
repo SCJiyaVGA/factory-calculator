@@ -8,7 +8,8 @@ public static class MachineBreakdown
     // The machine count before rounding up, like 1.5.
     public static double ExactMachineCount(Step step, Recipe recipe)
     {
-        throw new NotImplementedException();
+        var exactCount = step.OutputPerMinute / recipe.OutputPerMinute;
+        return exactCount;
     }
 
     // One tile per machine: full ones first, then one partial tile if the count is not whole.

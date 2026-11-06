@@ -1,6 +1,36 @@
-@* STUB: written by Claude so the tests compile. Jiya: add the markup. Tests: MachineTileCardTests *@
+@* Class parts written by Claude (on Jiya's request): the structure, the conditional classes and the icon.
+   Jiya: fill in the TODO parts (text and numbers). Tests: MachineTileCardTests *@
 @using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
+
+<div class="machine-tile @(Tile.Use < 1 ? "machine-tile--partial" : "")">
+    @if (Input != null)
+    {
+        <div class="tile-in">
+            @* 
+            TODO Jiya: the input item name, then its rate, like: Iron Ingot <span class="tile-rate">15/min</span> *@
+        </div>
+    }
+
+    <span class="machine-icon machine-icon--@(Machine.ToString().ToLowerInvariant())"></span>
+
+    <span class="tile-name">
+        @* TODO Jiya: the machine name and number, like "Smelter 2" *@
+    </span>
+
+    <div class="tile-bar">
+        @* TODO Jiya: put the use % into the width, like style="width: 50%" *@
+        <div class="tile-bar-fill"></div>
+    </div>
+
+    <span class="tile-use">
+        @* TODO Jiya: the use %, like "50%" *@
+    </span>
+
+    <div class="tile-out">
+        @* TODO Jiya: the output item name, then its rate, like: Iron Plate <span class="tile-rate">10/min</span> *@
+    </div>
+</div>
 
 @code {
     // One machine: Number, Use, InputPerMinute, OutputPerMinute.

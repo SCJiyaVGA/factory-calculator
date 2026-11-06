@@ -54,7 +54,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
-        Assert.Equal(["Iron", "Copper", "Caterium", "Limestone"], labels);
+        Assert.Equal(["","Iron", "Copper", "Caterium", "Limestone"], labels);
     }
 //End of Dropdown Groups Test
 

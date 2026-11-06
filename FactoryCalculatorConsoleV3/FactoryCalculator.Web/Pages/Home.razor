@@ -6,31 +6,59 @@
 
 <PageTitle>Factory Calculator</PageTitle>
 
-<h1>Factory Calculator</h1>
+@* Layout wrappers and labels added by Claude for the styling (no logic).
+   "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
+<div class="app theme-dark">
+  <header class="app-header">
+    <h1>Factory Calculator</h1>
+    <p class="app-subtitle">Pick an item and a rate. See every steps, machine and ore you need.</p>
+  </header>
 
-<br />
-<select id="item" @bind="_selectedItem">
-  @foreach (var group in ItemGroups.All)
-  {
-    <optgroup label="@group.Key">
-      @foreach (var item in group.Value)
+  <main class="app-main">
+    <section class="panel">
+      <h2 class="panel-title">What do you want to make?</h2>
+
+      <label class="field-label" for="item">Item</label>
+      <select id="item" @bind="_selectedItem">
+        @foreach (var group in ItemGroups.All)
+        {
+          <optgroup label="@group.Key">
+            @foreach (var item in group.Value)
+            {
+              <option value="@item">@DisplayName.For(item)</option>
+            }
+          </optgroup>
+        }
+      </select>
+
+      <label class="field-label" for="rate">How much (items per minute)</label>
+      <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
+
+      @if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
       {
-        <option value="@item">@DisplayName.For(item)</option>
+        <p class="rate-error">Please type a whole number above 0.</p>
       }
-    </optgroup>
-  }
-</select>
-<br />
 
-<input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
+      <p class="panel-hint">The result updates when you change the item or the amount.</p>
+    </section>
 
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Production flow</h2>
+      </div>
+
+      @if(InputValidator.ParseAmount(_selectedAmount) != null)
+      {
+        <div class="output">
+          <h2>Output</h2>
+          <p>@_selectedAmount @DisplayName.For(_selectedItem) per minute</p>
+        </div>
+      }
+    </section>
+  </main>
+</div>
 
 @code {
- private Item _selectedItem = Item.IronOre;
+ private Item _selectedItem = Item.None;
  private string? _selectedAmount = null;
-}
-
-@if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
-{
-  <p class="rate-error">Please type a whole number above 0.</p>
 }

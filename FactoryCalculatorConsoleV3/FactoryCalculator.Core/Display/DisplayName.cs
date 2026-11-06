@@ -1,7 +1,5 @@
 namespace FactoryCalculator.Core.Display;
-
 using System.Text;
-
 using FactoryCalculator.Core.Enums;
 
 // STUB: written by Claude so the tests compile. Jiya: replace the throws with your code.
@@ -22,6 +20,10 @@ public static class DisplayName
     //Method to split camel case strings into separate words with spaces
     private static string SplitCamelCase(string input)
     {
+        if (string.IsNullOrEmpty(input) || input == Item.None.ToString())
+        {
+            return "Please select an item";
+        }
         var builder = new StringBuilder();
         foreach (var c in input)
         {

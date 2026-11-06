@@ -2,6 +2,7 @@ namespace FactoryCalculator.Core.Enums;
 
 public enum Item
 {
+    None = 0,
     IronOre,
     IronIngot,
     IronPlate,

@@ -16,7 +16,7 @@ public class ItemGroupsTests
     public void All_HasFourGroupsInDesignOrder()
     {
         // Arrange: the order from the design
-        List<string> expected = ["Iron", "Copper", "Caterium", "Limestone"];
+        List<string> expected = ["","Iron", "Copper", "Caterium", "Limestone"];
 
         // Act: read the group names
         var result = ItemGroups.All.Keys.ToList();
