@@ -2,20 +2,20 @@
    Jiya: fill in the TODO parts (text and numbers). Tests: MachineTileCardTests *@
 @using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.Display
 
 <div class="machine-tile @(Tile.Use < 1 ? "machine-tile--partial" : "")">
     @if (Input != null)
     {
         <div class="tile-in">
-            @* 
-            TODO Jiya: the input item name, then its rate, like: Iron Ingot <span class="tile-rate">15/min</span> *@
+            @* TODO Jiya: the input item name, then its rate, like: Iron Ingot <span class="tile-rate">15/min</span> *@
         </div>
     }
 
     <span class="machine-icon machine-icon--@(Machine.ToString().ToLowerInvariant())"></span>
 
     <span class="tile-name">
-        @* TODO Jiya: the machine name and number, like "Smelter 2" *@
+        @DisplayName.For(Machine) @Tile.Number
     </span>
 
     <div class="tile-bar">
@@ -24,7 +24,7 @@
     </div>
 
     <span class="tile-use">
-        @* TODO Jiya: the use %, like "50%" *@
+        @(Tile.Use*100)%
     </span>
 
     <div class="tile-out">
