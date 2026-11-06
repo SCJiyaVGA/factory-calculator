@@ -15,6 +15,24 @@ public static class MachineBreakdown
     // One tile per machine: full ones first, then one partial tile if the count is not whole.
     public static List<MachineTile> ForStep(Step step, Recipe recipe)
     {
-        throw new NotImplementedException();
+       var machineCards = new List<MachineTile>();
+       var exactCount = ExactMachineCount(step, recipe);
+       double use;
+       for (int i = 1; i <= step.MachineCount; i++)
+        {
+          if (i == step.MachineCount)
+          {
+            use = exactCount - (step.MachineCount - 1);
+          }
+          else
+          {
+            use = 1.0;
+          }
+        double inputPerMinute = recipe.InputPerMinute * use;
+        double outputPerMinute = recipe.OutputPerMinute * use;
+        machineCards.Add(new MachineTile(i, use, inputPerMinute, outputPerMinute));
+        }
+        
+       return machineCards;
     }
 }
