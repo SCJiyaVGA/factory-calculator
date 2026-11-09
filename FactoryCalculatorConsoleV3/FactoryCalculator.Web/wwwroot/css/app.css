@@ -645,7 +645,20 @@ body {
 }
 
 .raw-ore {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
     font-size: 1.05rem;
+}
+
+.raw-ore + .raw-ore {
+    margin-top: 6px;
+}
+
+.raw-ore-rate {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 700;
 }
 
 /* ---------- Small screens: stack the panels ---------- */

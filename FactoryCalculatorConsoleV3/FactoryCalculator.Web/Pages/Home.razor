@@ -65,15 +65,24 @@
           }
 
             @{var result = GetResult();}
-            @foreach(var total in MachineTotals.ByType(result))
-            {
-              <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
-            }
+            @* Summary boxes and labels added by Claude for the styling (no logic). *@
+            <div class="output-summary">
+              <div class="summary-card">
+                <span class="summary-label">Total machines</span>
+                @foreach(var total in MachineTotals.ByType(result))
+                {
+                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                }
+              </div>
 
-            @foreach(var totalOre in result.RawMaterials)
-            {
-              <div class="raw-ore">@DisplayName.For(totalOre.Item) @Format(totalOre.PerMinute)/min</div>
-            }
+              <div class="summary-card">
+                <span class="summary-label">Raw ores needed</span>
+                @foreach(var totalOre in result.RawMaterials)
+                {
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
+                }
+              </div>
+            </div>
             </div>
       }
     </section>
