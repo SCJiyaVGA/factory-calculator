@@ -3,11 +3,13 @@
 @using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
 @using FactoryCalculator.Core.Display
+@using System.Globalization
 
 <div class="machine-tile @(Tile.Use < 1 ? "machine-tile--partial" : "")">
     @if (Input != null)
     {
         <div class="tile-in">
+            @DisplayName.For(Input.Value) <span class="tile-rate"> @Format(Tile.InputPerMinute)/min</span>
             @* TODO Jiya: the input item name, then its rate, like: Iron Ingot <span class="tile-rate">15/min</span> *@
         </div>
     }
@@ -20,7 +22,7 @@
 
     <div class="tile-bar">
         @* TODO Jiya: put the use % into the width, like style="width: 50%" *@
-        <div class="tile-bar-fill" style="width: @(Tile.Use*100)%"></div>
+        <div class="tile-bar-fill" style="width: @Format(Tile.Use*100)%"></div>
     </div>
 
     <span class="tile-use">
@@ -29,7 +31,7 @@
 
     <div class="tile-out">
         @* TODO Jiya: the output item name, then its rate, like: Iron Plate <span class="tile-rate">10/min</span> *@
-        @DisplayName.For(Output) <span class="tile-rate"> @Tile.OutputPerMinute/min</span>
+        @DisplayName.For(Output)<span class="tile-rate">@Format(Tile.OutputPerMinute)/min</span>
     </div>
 </div>
 
@@ -45,4 +47,6 @@
 
     // What comes out.
     [Parameter] public Item Output { get; set; }
+
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }
