@@ -3,6 +3,9 @@
 @using FactoryCalculator.Core.Display
 @using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Validation
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Web.Components
 
 <PageTitle>Factory Calculator</PageTitle>
 
@@ -52,6 +55,12 @@
         <div class="output">
           <h2>Output</h2>
           <p>@_selectedAmount @DisplayName.For(_selectedItem) per minute</p>
+
+          @{var steps = GetSteps();}
+          @for (int i = 0; i <steps.Count; i++)
+          {
+            <FlowStep Step="steps[i]" Recipe="Recipes.All.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
+          }
         </div>
       }
     </section>
@@ -59,7 +68,14 @@
 </div>
 
 @code {
- private Item _selectedItem = Item.None;
- private string? _selectedAmount = null;
+    private Item _selectedItem = Item.None;
+    private string? _selectedAmount = null;
 
+    private List<Step> GetSteps()
+    {
+        var result = Calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value, Recipes.All);
+        var steps = result.Steps;
+        steps.Reverse();
+        return steps; 
+  }
 }
