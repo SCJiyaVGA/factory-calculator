@@ -9,6 +9,14 @@
         await JS.InvokeVoidAsync("localStorage.setItem", "theme", newIsDark ? "dark" : "light");
         await IsDarkChanged.InvokeAsync(newIsDark);
     }
+    protected override async Task OnInitializedAsync()
+    {
+        var theme = await JS.InvokeAsync<string?>("localStorage.getItem", "theme");
+        if (theme == "light")
+        {
+            await IsDarkChanged.InvokeAsync(false);
+        }
+    }
     // true = dark page, false = light page.
     [Parameter] public bool IsDark { get; set; }
 
