@@ -68,14 +68,18 @@
 </div>
 
 @code {
-    private Item _selectedItem = Item.None;
-    private string? _selectedAmount = null;
+  private Item _selectedItem = Item.None;
+  private string? _selectedAmount = null;
 
-    private List<Step> GetSteps()
-    {
-        var result = Calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value, Recipes.All);
-        var steps = result.Steps;
-        steps.Reverse();
-        return steps; 
+  private List<Step> GetSteps()
+  {
+    var result = Calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value, Recipes.All);
+    var steps = result.Steps;
+    steps.Reverse();
+    return steps; 
+  }
+  private CalculationResult GetResult()
+  {
+    return Calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value, Recipes.All);
   }
 }
