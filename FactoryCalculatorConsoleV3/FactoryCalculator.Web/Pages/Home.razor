@@ -50,7 +50,7 @@
         <h2 class="panel-title">Production flow</h2>
       </div>
 
-      @if(InputValidator.ParseAmount(_selectedAmount) != null)
+      @if(InputValidator.ParseAmount(_selectedAmount) != null && _selectedItem != Item.None)
       {
         <div class="output">
           <h2>Output</h2>
