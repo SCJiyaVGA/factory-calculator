@@ -28,8 +28,9 @@ public class ThemeToggleTests : BunitContext
     private IRenderedComponent<ThemeToggle> RenderToggle(bool isDark, string? savedTheme)
     {
         JSInterop.Setup<string?>("localStorage.getItem", "theme").SetResult(savedTheme);
-        JSInterop.SetupVoid("localStorage.setItem", "theme", "light");
-        JSInterop.SetupVoid("localStorage.setItem", "theme", "dark");
+        // SetVoidResult: the fake save finishes right away (without it, the await would wait forever).
+        JSInterop.SetupVoid("localStorage.setItem", "theme", "light").SetVoidResult();
+        JSInterop.SetupVoid("localStorage.setItem", "theme", "dark").SetVoidResult();
 
         return Render<ThemeToggle>(parameters => parameters
             .Add(p => p.IsDark, isDark)
