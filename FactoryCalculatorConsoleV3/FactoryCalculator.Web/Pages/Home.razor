@@ -1,11 +1,13 @@
 ﻿@page "/"
-@using FactoryCalculator.Core.RecipeData
+@using System.Text.RegularExpressions
+@using FactoryCalculator.Core.Calculation
 @using FactoryCalculator.Core.Display
 @using FactoryCalculator.Core.Enums
-@using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Core.Models
-@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.RecipeData
+@using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
+@using System.Globalization
 
 <PageTitle>Factory Calculator</PageTitle>
 
@@ -61,7 +63,18 @@
           {
             <FlowStep Step="steps[i]" Recipe="Recipes.All.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
           }
-        </div>
+
+            @{var result = GetResult();}
+            @foreach(var total in MachineTotals.ByType(result))
+            {
+              <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+            }
+
+            @foreach(var totalOre in result.RawMaterials)
+            {
+              <div class="raw-ore">@DisplayName.For(totalOre.Item) @Format(totalOre.PerMinute)/min</div>
+            }
+            </div>
       }
     </section>
   </main>
@@ -82,4 +95,6 @@
   {
     return Calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value, Recipes.All);
   }
+
+   private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }
