@@ -19,7 +19,8 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act: run the calculation
-        var result = Calculator.Calculate(item, perMinute, recipes);
+        var calculator = new Calculator(recipes);
+        var result = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
         List<Step> expectedSteps =
@@ -49,7 +50,8 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act: run the calculation
-        var result = Calculator.Calculate(item, perMinute, recipes);
+        var calculator = new Calculator(recipes);
+        var result = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
         List<Step> expectedSteps =
@@ -81,7 +83,8 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act: run the calculation
-        var result = Calculator.Calculate(item, perMinute, recipes);
+        var calculator = new Calculator(recipes);
+        var result = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
         List<Step> expectedSteps =
@@ -112,7 +115,7 @@ public class CalculatorTests
         var recipes = new List<Recipe>();
 
         // Act and Assert: the calculation must throw an ArgumentException
-        Assert.Throws<ArgumentException>(() => Calculator.Calculate(item, perMinute, recipes));
+        Assert.Throws<ArgumentException>(() => new Calculator(recipes).Calculate(item, perMinute));
     }
 //End of Empty Recipe List Test
 
@@ -128,7 +131,8 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act: run the calculation
-        var result = Calculator.Calculate(item, perMinute, recipes);
+        var calculator = new Calculator(recipes);
+        var result = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
         List<Step> expectedSteps =
@@ -157,7 +161,8 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act: run the calculation
-        var result = Calculator.Calculate(item, perMinute, recipes);
+        var calculator = new Calculator(recipes);
+        var result = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
         List<Step> expectedSteps =
@@ -188,7 +193,8 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act: run the calculation
-        var result = Calculator.Calculate(item, perMinute, recipes);
+        var calculator = new Calculator(recipes);
+        var result = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
         List<Step> expectedSteps =
@@ -221,7 +227,7 @@ public class CalculatorTests
         var recipes = Recipes.All;
 
         // Act and Assert: the calculation must throw an ArgumentOutOfRangeException
-        Assert.Throws<ArgumentOutOfRangeException>(() => Calculator.Calculate(item, perMinute, recipes));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Calculator(recipes).Calculate(item, perMinute));
     }
 //End of Zero Or Negative Test
 }
