@@ -1,0 +1,55 @@
+@* Class parts written by Claude (on Jiya's request): the structure, the belts and the final highlight.
+   Jiya: fill in the TODO parts (header text and the cards). Tests: FlowStepTests *@
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Models
+@using System.Globalization
+
+
+<div class="flow-step">
+    <div class="step-header @(IsLast ? "step-header--final" : "")">
+        <span class="step-item">@DisplayName.For(Step.Item)</span>
+        <span class="step-rate">@Format(Step.OutputPerMinute)/min</span>
+        <span class="step-count">@Step.MachineCount</span>
+        <span class="step-machine">@DisplayName.For(Step.Machine)</span>
+        <span class="step-exact">(@Format(MachineBreakdown.ExactMachineCount(Step, Recipe)))</span>
+        @* TODO Jiya: the header text. Suggested spans (only for the style):
+           <span class="step-item">Iron Plate</span> <span class="step-rate">30/min</span>
+           <span class="step-count">2</span> <span class="step-machine">Constructor</span>
+           <span class="step-exact">(1.5)</span> *@
+    </div>
+
+    @if (!IsFirst)
+    {
+        <div class="belt-split"></div>
+    }
+
+    <div class="step-tiles">
+        @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
+        {
+        <MachineTileCard Tile="tile" Machine="Step.Machine" Input="Step.Input" Output="Step.Item" />
+        }
+        @* TODO Jiya: one MachineTileCard per tile from MachineBreakdown.ForStep(Step, Recipe) *@
+    </div>
+
+    @if (!IsLast)
+    {
+        <div class="belt-merge"></div>
+    }
+</div>
+
+@code {
+    // The step to draw (from Calculator.Calculate).
+    [Parameter] public Step Step { get; set; } = default!;
+
+    // The recipe that makes Step.Item (MachineBreakdown needs it).
+    [Parameter] public Recipe Recipe { get; set; } = default!;
+
+    // The top step: no splitter belt above it.
+    [Parameter] public bool IsFirst { get; set; }
+
+    // The final item: no merger belt below it, and the header is highlighted.
+    [Parameter] public bool IsLast { get; set; }
+
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
