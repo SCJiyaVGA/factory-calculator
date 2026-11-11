@@ -1,0 +1,14 @@
+[
+  { "output": "IronOre", "machine": "Miner", "outputPerMinute": 30, "input": null, "inputPerMinute": 0 },
+  { "output": "IronIngot", "machine": "Smelter", "outputPerMinute": 30, "input": "IronOre", "inputPerMinute": 30 },
+  { "output": "IronPlate", "machine": "Constructor", "outputPerMinute": 20, "input": "IronIngot", "inputPerMinute": 30 },
+  { "output": "CopperOre", "machine": "Miner", "outputPerMinute": 30, "input": null, "inputPerMinute": 0 },
+  { "output": "CopperIngot", "machine": "Smelter", "outputPerMinute": 30, "input": "CopperOre", "inputPerMinute": 30 },
+  { "output": "Wire", "machine": "Constructor", "outputPerMinute": 60, "input": "CopperIngot", "inputPerMinute": 30 },
+  { "output": "Cable", "machine": "Constructor", "outputPerMinute": 30, "input": "Wire", "inputPerMinute": 60 },
+  { "output": "CateriumOre", "machine": "Miner", "outputPerMinute": 30, "input": null, "inputPerMinute": 0 },
+  { "output": "CateriumIngot", "machine": "Smelter", "outputPerMinute": 30, "input": "CateriumOre", "inputPerMinute": 30 },
+  { "output": "Quickwire", "machine": "Constructor", "outputPerMinute": 150, "input": "CateriumIngot", "inputPerMinute": 30 },
+  { "output": "Limestone", "machine": "Miner", "outputPerMinute": 30, "input": null, "inputPerMinute": 0 },
+  { "output": "Concrete", "machine": "Constructor", "outputPerMinute": 15, "input": "Limestone", "inputPerMinute": 30 }
+]

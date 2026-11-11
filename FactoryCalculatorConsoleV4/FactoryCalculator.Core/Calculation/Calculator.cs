@@ -2,8 +2,13 @@ namespace FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Enums;
 
-public static class Calculator
+public class Calculator
 {
+    private readonly List<Recipe> _recipes;
+    public Calculator(List<Recipe> recipes)
+    {
+        _recipes = recipes;
+    }
     private static Recipe FindRecipe(List<Recipe> recipes, Item item)
     {
         foreach (var recipe in recipes)
@@ -16,7 +21,7 @@ public static class Calculator
         throw new ArgumentException($"No recipe found for {item}");
     }
 
-    private static (int MachineCount, double InputNeeded) CalculateStep(Recipe recipe, double needed)
+    private (int MachineCount, double InputNeeded) CalculateStep(Recipe recipe, double needed)
     {
         // Implementation for calculating machines and input needed for a single step
         int machineCount = (int)Math.Ceiling(needed / recipe.OutputPerMinute);
@@ -24,7 +29,7 @@ public static class Calculator
         return (machineCount, inputNeeded);
     }
 
-    public static CalculationResult Calculate(Item item, double perMinute, List<Recipe> recipes)
+    public CalculationResult Calculate(Item item, double perMinute)
     {
         // Find the last recipe i need and calculate the machines needed for that recipe
         // Now add result to the list of steps and raw materials
@@ -39,7 +44,7 @@ public static class Calculator
         var resultRawMaterials = new List<RawMaterial>();
         while (currentItem != null)
         {
-            var recipe = FindRecipe(recipes, currentItem!.Value);
+            var recipe = FindRecipe(_recipes, currentItem!.Value);
             var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
             resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount, recipe.Input, inputNeeded, currentPerMinute));
             if (recipe.Input != null)

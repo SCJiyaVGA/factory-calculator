@@ -5,6 +5,7 @@ using FactoryCalculator.Core.Calculation;
 
 Item? itemSelection = null;
 int? amount = null;
+var calculator = new Calculator(Recipes.All);
 
     List<Item> allItems = Enum.GetValues(typeof(Item)).Cast<Item>().ToList();
     foreach (var item in allItems)
@@ -36,7 +37,7 @@ while (true)
     Console.WriteLine("Invalid amount. Please enter a whole number greater than 0");
 }
 
-var result = Calculator.Calculate(itemSelection.Value, amount.Value, Recipes.All);
+var result = calculator.Calculate(itemSelection.Value, amount.Value);
  Console.WriteLine($"To make {amount} {itemSelection} you will need: ");
 
 foreach (var step in result.Steps)
