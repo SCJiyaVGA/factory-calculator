@@ -13,10 +13,6 @@
         <span class="step-count">@Step.MachineCount</span>
         <span class="step-machine">@DisplayName.For(Step.Machine)</span>
         <span class="step-exact">(@Format(MachineBreakdown.ExactMachineCount(Step, Recipe)))</span>
-        @* TODO Jiya: the header text. Suggested spans (only for the style):
-           <span class="step-item">Iron Plate</span> <span class="step-rate">30/min</span>
-           <span class="step-count">2</span> <span class="step-machine">Constructor</span>
-           <span class="step-exact">(1.5)</span> *@
     </div>
 
     @if (!IsFirst)
@@ -29,7 +25,6 @@
         {
         <MachineTileCard Tile="tile" Machine="Step.Machine" Input="Step.Input" Output="Step.Item" />
         }
-        @* TODO Jiya: one MachineTileCard per tile from MachineBreakdown.ForStep(Step, Recipe) *@
     </div>
 
     @if (!IsLast)
