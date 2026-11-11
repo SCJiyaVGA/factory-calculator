@@ -94,18 +94,18 @@
 @code {
   private readonly Calculator _calculator = new(Recipes.All);
   private Item _selectedItem = Item.None;
-  private string? _selectedAmount = null;
+  private string? _selectedAmount = null!;
 
   private List<Step> GetSteps()
   {
-    var result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value);
+    var result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
     var steps = result.Steps;
     steps.Reverse();
     return steps; 
   }
   private CalculationResult GetResult()
   {
-    return _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount).Value);
+    return _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
   }
 
    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
