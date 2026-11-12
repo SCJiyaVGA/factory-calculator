@@ -5,7 +5,8 @@ using FactoryCalculator.Core.Calculation;
 
 Item? itemSelection = null;
 int? amount = null;
-var calculator = new Calculator(Recipes.All);
+var recipes = new Recipes().LoadDefault();
+var calculator = new Calculator(recipes);
 
     List<Item> allItems = Enum.GetValues(typeof(Item)).Cast<Item>().ToList();
     foreach (var item in allItems)

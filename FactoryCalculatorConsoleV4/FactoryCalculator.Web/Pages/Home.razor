@@ -62,7 +62,7 @@
           @{var steps = GetSteps();}
           @for (int i = 0; i <steps.Count; i++)
           {
-            <FlowStep Step="steps[i]" Recipe="Recipes.All.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
+            <FlowStep Step="steps[i]" Recipe="_recipes.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
           }
 
             @{var result = GetResult();}
@@ -92,7 +92,8 @@
 
 
 @code {
-  private readonly Calculator _calculator = new(Recipes.All);
+  private static readonly List<Recipe> _recipes = new Recipes().LoadDefault();  
+  private readonly Calculator _calculator = new(_recipes);
   private Item _selectedItem = Item.None;
   private string? _selectedAmount = null!;
 
