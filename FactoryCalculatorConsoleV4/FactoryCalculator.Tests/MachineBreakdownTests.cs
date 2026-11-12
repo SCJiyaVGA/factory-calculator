@@ -22,7 +22,7 @@ namespace FactoryCalculator.Tests;
 public class MachineBreakdownTests
 {
     // Finds the recipe that makes this item, from the recipes in the Spec.
-    private static Recipe RecipeFor(Item item) => Recipes.All.Single(recipe => recipe.Output == item);
+    private static Recipe RecipeFor(Item item) => new Recipes().LoadDefault().Single(recipe => recipe.Output == item);
 
 //This test is used to test the exact machine count when the machines are a whole number, 120 Iron Ingots per minute.
     // From Spec example 1: RoundUP(120 / 30), the number inside is 4. The expected result is 4.

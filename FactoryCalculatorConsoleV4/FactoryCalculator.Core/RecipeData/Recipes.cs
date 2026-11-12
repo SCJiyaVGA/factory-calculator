@@ -21,4 +21,14 @@ public class Recipes{
         new Recipe(Item.Limestone, Machine.Miner, 30, null, 0),
         new Recipe(Item.Concrete, Machine.Constructor, 15, Item.Limestone, 30),
     ];
+
+    public List<Recipe> Parse(string json)
+    {
+        throw new NotImplementedException();
+    }
+
+    public List<Recipe> LoadDefault()
+    {
+        throw new NotImplementedException();
+    }
 }
