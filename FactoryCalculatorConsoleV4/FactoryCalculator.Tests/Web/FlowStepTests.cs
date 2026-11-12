@@ -8,10 +8,12 @@
 // It uses MachineBreakdown.ForStep and draws one MachineTileCard per tile.
 // CSS classes the tests look for:
 //   .flow-step             the outside of one step
-//   .step-header           like "Iron Plate 30/min 2 Constructor (1.5)"
-//   .step-header--final    also on .step-header, only when IsLast
 //   .belt-split            the splitter lines above the tiles (not when IsFirst)
 //   .belt-merge            the merger lines below the tiles (not when IsLast)
+//   .step-output           the item it makes, at the bottom, like "Iron Plate 30/min" (issue #19)
+//   .step-output--final    also on .step-output, only when IsLast
+// Order inside .flow-step: belt-split, step-tiles, belt-merge, step-output.
+// There is no .step-header any more (issue #19): the machine cards show the machines.
 //
 // Numbers: the Steps are Jiya's hand numbers from CalculatorTests, the exact counts are from the Spec.
 using Bunit;
@@ -40,40 +42,62 @@ public class FlowStepTests : BunitContext
             .Add(p => p.IsLast, isLast));
     }
 
-//This test is used to test the step header for 30 Iron Plates per minute.
-    // From Spec example 4: 2 Constructors, the number inside RoundUP is 1.5.
-    // The expected result is "Iron Plate", "30/min", "2", "Constructor" and "(1.5)".
+//This test is used to test that a step has no header card on top any more (issue #19).
+    // The expected result is no .step-header.
     [Fact]
-    public void Header_ShowsItemRateMachineCountAndExactCount()
+    public void Step_HasNoHeader()
     {
         // Arrange and Act: draw the step in the middle of the flow
         var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
 
         // Assert: what must come out
-        var header = component.Find(".step-header").TextContent;
-        Assert.Contains("Iron Plate", header);
-        Assert.Contains("30/min", header);
-        Assert.Contains("2", header);
-        Assert.Contains("Constructor", header);
-        Assert.Contains("(1.5)", header);
+        Assert.Empty(component.FindAll(".step-header"));
     }
-//End of Header Test
+//End of No Header Test
 
-//This test is used to test that a whole number exact count has no decimals, 120 Iron Ingots per minute.
-    // From Spec example 1: 4 Smelters, the number inside RoundUP is 4. The expected result is "(4)".
+//This test is used to test the step output (bottom part) for 30 Iron Plates per minute.
+    // The expected result is "Iron Plate" and "30/min", but NOT the machine.
     [Fact]
-    public void Header_WholeExactCount_HasNoDecimals()
+    public void Output_ShowsItemAndRateOnly()
     {
-        // Arrange and Act: draw the Smelter step
-        var step = new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Input: Item.IronOre, InputPerMinute: 120, OutputPerMinute: 120);
-        var component = RenderStep(step, isFirst: false, isLast: true);
+        // Arrange and Act: draw the step in the middle of the flow
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
 
         // Assert: what must come out
-        var header = component.Find(".step-header").TextContent;
-        Assert.Contains("(4)", header);
-        Assert.DoesNotContain("(4.0", header);
+        var output = component.Find(".step-output").TextContent;
+        Assert.Contains("Iron Plate", output);
+        Assert.Contains("30/min", output);
+        Assert.DoesNotContain("Constructor", output);
     }
-//End of Whole Exact Count Test
+//End of Output Test
+
+//This test is used to test the order inside a middle step: machine cards first, item at the bottom.
+    // The expected result is splitter, tiles, merger, output.
+    [Fact]
+    public void MiddleStep_OutputIsAtTheBottom()
+    {
+        // Arrange and Act: draw the step in the middle of the flow
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["belt-split", "step-tiles", "belt-merge", "step-output"], parts);
+    }
+//End of Middle Step Order Test
+
+//This test is used to test the order inside the last step (no merger belt).
+    // The expected result is splitter, tiles, output.
+    [Fact]
+    public void LastStep_OutputIsAtTheBottom()
+    {
+        // Arrange and Act: draw the step as the last step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["belt-split", "step-tiles", "step-output"], parts);
+    }
+//End of Last Step Order Test
 
 //This test is used to test that the step draws one tile per machine.
     // The expected result is 2 MachineTileCards for 2 Constructors, numbered 1 and 2.
@@ -139,7 +163,7 @@ public class FlowStepTests : BunitContext
 //End of First Step Belts Test
 
 //This test is used to test the last step (the item the user asked for).
-    // The expected result is a splitter above, no merger below, and the header is highlighted.
+    // The expected result is a splitter above, no merger below, and the output (bottom part) is highlighted.
     [Fact]
     public void LastStep_HasNoMergerAndIsHighlighted()
     {
@@ -149,12 +173,12 @@ public class FlowStepTests : BunitContext
         // Assert: what must come out
         Assert.NotEmpty(component.FindAll(".belt-split"));
         Assert.Empty(component.FindAll(".belt-merge"));
-        Assert.True(component.Find(".step-header").ClassList.Contains("step-header--final"));
+        Assert.True(component.Find(".step-output").ClassList.Contains("step-output--final"));
     }
 //End of Last Step Test
 
 //This test is used to test that a step that is not last is not highlighted.
-    // The expected result is no .step-header--final class.
+    // The expected result is no .step-output--final class.
     [Fact]
     public void MiddleStep_IsNotHighlighted()
     {
@@ -162,7 +186,7 @@ public class FlowStepTests : BunitContext
         var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
 
         // Assert: what must come out
-        Assert.False(component.Find(".step-header").ClassList.Contains("step-header--final"));
+        Assert.False(component.Find(".step-output").ClassList.Contains("step-output--final"));
     }
 //End of Not Highlighted Test
 }

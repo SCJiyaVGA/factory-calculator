@@ -260,22 +260,19 @@ body {
 }
 
 /* ---------- One step in the flow (FlowStepTests) ----------
-   Suggested markup for FlowStep.razor:
+   Suggested markup for FlowStep.razor (no header card, issue #19):
 
    <div class="flow-step">
-     <div class="step-header step-header--final">        (--final only when IsLast)
-       <span class="step-item">Iron Plate</span>
-       <span class="step-rate">30/min</span>
-       <span class="step-count">2</span>
-       <span class="step-machine">Constructor</span>
-       <span class="step-exact">(1.5)</span>
-     </div>
      <div class="belt-split"></div>                      (not when IsFirst)
      <div class="step-tiles"> ...MachineTileCards... </div>
      <div class="belt-merge"></div>                      (not when IsLast)
+     <div class="step-output step-output--final">        (--final only when IsLast)
+       <span class="step-item">Iron Plate</span>
+       <span class="step-rate">30/min</span>
+     </div>
    </div>
 
-   The span classes inside the header are helpers: the test only reads the text.
+   The span classes inside the output are helpers: the test only reads the text.
    ------------------------------------------------------------------------- */
 
 /* the step is as wide as its row of cards, so the belts line up with the cards */
@@ -288,27 +285,43 @@ body {
     margin: 0 auto;
 }
 
-.step-header {
+/* the item a step makes, at the bottom of the step (issue #19).
+   The next step's splitter belt starts right under it. */
+.step-output {
     position: relative;
     align-self: center;
     display: inline-flex;
     align-items: baseline;
-    flex-wrap: wrap;
-    justify-content: center;
     gap: 6px 10px;
     padding: 10px 22px;
-    background: var(--card);
+    background: var(--card-raised);
     border: 1px solid var(--border-strong);
     border-radius: 999px;
     font-size: 0.95rem;
 }
 
-.step-header--final {
+/* the final item the user asked for */
+.step-output--final {
     border: 2px solid var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
-/* helpers inside the header */
+/* the last step has no merger belt: draw a short belt from the cards to the item */
+.step-tiles + .step-output {
+    margin-top: 32px;
+}
+
+.step-tiles + .step-output::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    height: 32px;
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
+/* helpers inside the output */
 .step-item {
     font-weight: 700;
     font-size: 1.05rem;
@@ -317,21 +330,6 @@ body {
 .step-rate {
     font-family: var(--font-mono);
     color: var(--accent);
-}
-
-.step-count {
-    font-family: var(--font-mono);
-    font-weight: 700;
-}
-
-.step-machine {
-    color: var(--text);
-}
-
-.step-exact {
-    font-family: var(--font-mono);
-    color: var(--muted);
-    font-size: 0.9rem;
 }
 
 /* helper: the row of machine cards */
@@ -421,8 +419,8 @@ body {
     height: 100%;
 }
 
-/* a small arrow head on top of every header that has a step above it */
-.flow-step + .flow-step > .step-header::before {
+/* a small arrow head on top of every item line (the belt from the cards ends there) */
+.step-output::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -684,7 +682,7 @@ body {
         padding: 18px;
     }
 
-    .step-header {
+    .step-output {
         padding: 8px 16px;
         border-radius: 18px;
         font-size: 0.9rem;

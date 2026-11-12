@@ -11,6 +11,7 @@
 //                            text: "Please type a whole number above 0."
 //   .output                  only when the amount is good
 //     FlowStep               one per step, ORE FIRST (the Calculator gives final item first, so reverse it)
+//                            each step: machine cards, then the item at the bottom (.step-output), no .step-header
 //     .machine-total         one per machine type from MachineTotals.ByType, like "10 Constructor"
 //     .raw-ore               one per raw material, like "Copper Ore 130/min"
 // Numbers use "0.##" with CultureInfo.InvariantCulture.
@@ -144,6 +145,28 @@ public class HomeTests : BunitContext
         Assert.True(steps[3].Instance.IsLast);
     }
 //End of Flow Order Test
+
+//This test is used to test the item lines under the machines for 130 Cables per minute (issue #19).
+    // From Spec example 2: Copper Ore, Copper Ingot, Wire, Cable. There is no header card on top.
+    // The expected result is the .step-output lines in that order, top to bottom, and no .step-header.
+    [Fact]
+    public void GoodAmount_FlowShowsItemUnderMachines()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".step-header"));
+        var lines = page.FindAll(".step-output").Select(line => line.TextContent).ToList();
+        string[] expected = ["Copper Ore", "Copper Ingot", "Wire", "Cable"];
+        Assert.Equal(expected.Length, lines.Count);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            Assert.Contains(expected[i], lines[i]);
+        }
+        Assert.Contains("130/min", lines[^1]);
+    }
+//End of Item Under Machines Test
 
 //This test is used to test the machine totals for 130 Cables per minute.
     // From Spec example 2: "10 Constructor, 5 Smelters, 5 Miners".

@@ -7,14 +7,7 @@
 
 
 <div class="flow-step">
-    <div class="step-header @(IsLast ? "step-header--final" : "")">
-        <span class="step-item">@DisplayName.For(Step.Item)</span>
-        <span class="step-rate">@Format(Step.OutputPerMinute)/min</span>
-        <span class="step-count">@Step.MachineCount</span>
-        <span class="step-machine">@DisplayName.For(Step.Machine)</span>
-        <span class="step-exact">(@Format(MachineBreakdown.ExactMachineCount(Step, Recipe)))</span>
-    </div>
-
+    @* Issue #19 (layout changed by Claude): no header card, the machine cards first, the item it makes at the bottom. *@
     @if (!IsFirst)
     {
         <div class="belt-split"></div>
@@ -31,6 +24,11 @@
     {
         <div class="belt-merge"></div>
     }
+
+    <div class="step-output @(IsLast ? "step-output--final" : "")">
+        <span class="step-item">@DisplayName.For(Step.Item)</span>
+        <span class="step-rate">@Format(Step.OutputPerMinute)/min</span>
+    </div>
 </div>
 
 @code {
