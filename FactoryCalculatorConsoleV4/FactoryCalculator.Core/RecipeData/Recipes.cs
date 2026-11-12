@@ -21,7 +21,11 @@ public class Recipes{
 
     public List<Recipe> LoadDefault()
     {
-        // Return a default list of recipes or load from a default JSON file
-       throw new NotImplementedException("LoadDefault method is not implemented yet.");
+        var assembly = typeof(Recipes).Assembly;
+        using var stream = assembly.GetManifestResourceStream("FactoryCalculator.Core.RecipeData.recipes.json") ?? throw new InvalidOperationException("Item name not found");
+        using var reader = new StreamReader(stream);
+        var text = reader.ReadToEnd();
+        return Parse(text);
     }
+
 }
