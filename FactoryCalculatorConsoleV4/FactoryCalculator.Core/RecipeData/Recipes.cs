@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 public class Recipes{
+    private const string ResourceName = "FactoryCalculator.Core.RecipeData.recipes.json";
 
     public List<Recipe> Parse(string json)
     {
@@ -22,10 +23,10 @@ public class Recipes{
     public List<Recipe> LoadDefault()
     {
         var assembly = typeof(Recipes).Assembly;
-        using var stream = assembly.GetManifestResourceStream("FactoryCalculator.Core.RecipeData.recipes.json") ?? throw new InvalidOperationException("Item name not found");
+        using var stream = assembly.GetManifestResourceStream("FactoryCalculator.Core.RecipeData.recipes.json") ?? throw new InvalidOperationException($"'{ResourceName}' not found");
         using var reader = new StreamReader(stream);
         var text = reader.ReadToEnd();
         return Parse(text);
     }
-
+    
 }
