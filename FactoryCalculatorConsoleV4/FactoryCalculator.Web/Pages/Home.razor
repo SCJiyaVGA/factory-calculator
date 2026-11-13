@@ -1,0 +1,115 @@
+﻿@page "/"
+@using System.Text.RegularExpressions
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.RecipeData
+@using FactoryCalculator.Core.Validation
+@using FactoryCalculator.Web.Components
+@using System.Globalization
+
+<PageTitle>Factory Calculator</PageTitle>
+
+@* Layout wrappers and labels added by Claude for the styling (no logic).
+   "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
+<div class="app @(_isDark ? "theme-dark" : "theme-light")">
+  <header class="app-header">
+    <ThemeToggle @bind-IsDark="_isDark"></ThemeToggle>
+    <h1>Factory Calculator</h1>
+    <p class="app-subtitle">Pick an item and a rate. See every steps, machine and ore you need.</p>
+  </header>
+
+  <main class="app-main">
+    <section class="panel">
+      <h2 class="panel-title">What do you want to make?</h2>
+
+      <label class="field-label" for="item">Item</label>
+      <select id="item" @bind="_selectedItem">
+        @foreach (var group in ItemGroups.All)
+        {
+          <optgroup label="@group.Key">
+            @foreach (var item in group.Value)
+            {
+              <option value="@item">@DisplayName.For(item)</option>
+            }
+          </optgroup>
+        }
+      </select>
+
+      <label class="field-label" for="rate">How much (items per minute)</label>
+      <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
+
+      @if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
+      {
+        <p class="rate-error">Please type a whole number above 0.</p>
+      }
+
+      <p class="panel-hint">The result updates when you change the item or the amount.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Production flow</h2>
+      </div>
+
+      @if(InputValidator.ParseAmount(_selectedAmount) != null && _selectedItem != Item.None)
+      {
+        <div class="output">
+          <h2>Output</h2>
+          <p>@_selectedAmount @DisplayName.For(_selectedItem) per minute</p>
+
+          @{var steps = GetSteps();}
+          @for (int i = 0; i <steps.Count; i++)
+          {
+            <FlowStep Step="steps[i]" Recipe="_recipes.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
+          }
+
+            @{var result = GetResult();}
+            @* Summary boxes and labels added by Claude for the styling (no logic). *@
+            <div class="output-summary">
+              <div class="summary-card">
+                <span class="summary-label">Total machines</span>
+                @foreach(var total in MachineTotals.ByType(result))
+                {
+                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                }
+              </div>
+
+              <div class="summary-card">
+                <span class="summary-label">Raw ores needed</span>
+                @foreach(var totalOre in result.RawMaterials)
+                {
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
+                }
+              </div>
+            </div>
+            </div>
+      }
+    </section>
+  </main>
+</div>
+
+
+@code {
+  private static readonly List<Recipe> _recipes = new Recipes().LoadDefault();  
+  private readonly Calculator _calculator = new(_recipes);
+  private Item _selectedItem = Item.None;
+  private string? _selectedAmount = null!;
+
+  private List<Step> GetSteps()
+  {
+    var result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
+    var steps = result.Steps;
+    steps.Reverse();
+    return steps; 
+  }
+  private CalculationResult GetResult()
+  {
+    return _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
+  }
+
+   private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+   private bool _isDark = true;
+}

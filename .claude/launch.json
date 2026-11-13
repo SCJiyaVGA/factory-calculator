@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "FactoryCalculatorConsoleV4/FactoryCalculator.Web", "--no-launch-profile", "--urls", "http://localhost:5092"],
+      "port": 5092,
+      "autoPort": false
+    }
+  ]
+}

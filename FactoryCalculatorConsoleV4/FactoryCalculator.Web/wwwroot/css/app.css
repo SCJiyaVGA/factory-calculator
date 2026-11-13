@@ -1,0 +1,765 @@
+/* ==========================================================================
+   Factory Calculator - styles
+   Written by Claude (styling is not part of the lesson).
+   The class names come from the tests (HomeTests, FlowStepTests,
+   MachineTileCardTests, ThemeToggleTests). Helper classes that no test
+   needs are marked "helper".
+   ========================================================================== */
+
+/* ---------- Colours: dark is the default, light is a second set ---------- */
+
+:root,
+.theme-dark {
+    --bg: #141414;
+    --panel: #1b1b1b;
+    --card: #222222;
+    --card-raised: #2a2a2a;
+    --border: #333333;
+    --border-strong: #4a4a4a;
+    --text: #ececec;
+    --muted: #9b9b9b;
+    --accent: #f39c33;
+    --accent-soft: rgba(243, 156, 51, 0.14);
+    --bar-track: #3a3a3a;
+    --line: #6a6a6a;
+    --error: #ff7a6b;
+    --error-soft: rgba(255, 122, 107, 0.12);
+    color-scheme: dark;
+}
+
+.theme-light {
+    --bg: #f5f2ec;
+    --panel: #ffffff;
+    --card: #faf8f4;
+    --card-raised: #ffffff;
+    --border: #e3ddd2;
+    --border-strong: #cbc3b5;
+    --text: #1e1e1e;
+    --muted: #6b665d;
+    --accent: #d9790c;
+    --accent-soft: rgba(217, 121, 12, 0.12);
+    --bar-track: #e6e0d6;
+    --line: #a39d92;
+    --error: #c2382a;
+    --error-soft: rgba(194, 56, 42, 0.08);
+    color-scheme: light;
+}
+
+:root {
+    --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "Courier New", monospace;
+    --radius: 12px;
+    --radius-small: 8px;
+}
+
+/* ---------- Page ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    background: #141414;
+    font-family: var(--font-ui);
+}
+
+/* .app is the outside div of the page (HomeTests). It also has theme-dark or theme-light. */
+.app {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 32px 16px 48px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+/* helper: the title area */
+.app-header {
+    position: relative;
+    max-width: 1240px;
+    margin: 0 auto 32px;
+    text-align: center;
+}
+
+.app-header h1 {
+    margin: 0 0 6px;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* helper */
+.app-subtitle {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* helper: the two panels side by side */
+.app-main {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* helper: one rounded box */
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+}
+
+/* helper */
+.panel-title {
+    margin: 0 0 18px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* helper */
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.panel-head .panel-title {
+    margin: 0;
+}
+
+/* helper */
+.panel-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* helper: the text under the form */
+.panel-hint {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* helper: shown in the flow panel before there is a result */
+.flow-empty {
+    margin: 40px 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ---------- Form: dropdown and amount box ---------- */
+
+/* helper */
+.field-label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.field-label + select,
+.field-label + input {
+    margin-bottom: 18px;
+}
+
+#item,
+#rate {
+    display: block;
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#item:focus,
+#rate:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#item optgroup {
+    color: var(--muted);
+    font-style: normal;
+}
+
+#item option {
+    color: var(--text);
+    background: var(--card);
+}
+
+/* the error under the amount box (HomeTests) */
+.rate-error {
+    margin: -8px 0 0;
+    padding: 8px 12px;
+    color: var(--error);
+    background: var(--error-soft);
+    border-radius: var(--radius-small);
+    font-size: 0.9rem;
+}
+
+/* ---------- Theme button (ThemeToggleTests: .theme-toggle) ---------- */
+
+.theme-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: border-color 0.15s;
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent);
+}
+
+.theme-toggle::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: var(--icon-sun) center / contain no-repeat;
+    mask: var(--icon-sun) center / contain no-repeat;
+}
+
+.theme-light .theme-toggle::before {
+    -webkit-mask-image: var(--icon-moon);
+    mask-image: var(--icon-moon);
+}
+
+/* ---------- Output area (HomeTests: .output) ---------- */
+
+.output {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ---------- One step in the flow (FlowStepTests) ----------
+   Suggested markup for FlowStep.razor (no header card, issue #19):
+
+   <div class="flow-step">
+     <div class="belt-split"></div>                      (not when IsFirst)
+     <div class="step-tiles"> ...MachineTileCards... </div>
+     <div class="belt-merge"></div>                      (not when IsLast)
+     <div class="step-output step-output--final">        (--final only when IsLast)
+       <span class="step-item">Iron Plate</span>
+       <span class="step-rate">30/min</span>
+     </div>
+   </div>
+
+   The span classes inside the output are helpers: the test only reads the text.
+   ------------------------------------------------------------------------- */
+
+/* the step is as wide as its row of cards, so the belts line up with the cards */
+.flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* the item a step makes, at the bottom of the step (issue #19).
+   The next step's splitter belt starts right under it. */
+.step-output {
+    position: relative;
+    align-self: center;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px 10px;
+    padding: 10px 22px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 0.95rem;
+}
+
+/* the final item the user asked for */
+.step-output--final {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* the last step has no merger belt: draw a short belt from the cards to the item */
+.step-tiles + .step-output {
+    margin-top: 32px;
+}
+
+.step-tiles + .step-output::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    height: 32px;
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
+/* helpers inside the output */
+.step-item {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.step-rate {
+    font-family: var(--font-mono);
+    color: var(--accent);
+}
+
+/* helper: the row of machine cards */
+.step-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    max-width: 100%;
+}
+
+/* The belts: a line that splits from the header down to the cards,
+   and a line that merges from the cards down to the next header. */
+.belt-split,
+.belt-merge {
+    position: relative;
+    height: 28px;
+}
+
+/* split: stem down from the header, a cross line, and an arrow */
+.belt-split {
+    margin-bottom: 4px;
+    border-bottom: 0;
+}
+
+.belt-split::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 50%;
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
+.belt-split::after {
+    content: "";
+    position: absolute;
+    left: 84px;
+    right: 84px;
+    top: 50%;
+    height: 50%;
+    border: 2px solid var(--line);
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+}
+
+/* merge: lines up from the cards, a cross line, and a stem down with an arrow */
+.belt-merge {
+    margin-top: 4px;
+    height: 40px;
+}
+
+.belt-merge::before {
+    content: "";
+    position: absolute;
+    left: 84px;
+    right: 84px;
+    top: 0;
+    height: 45%;
+    border: 2px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 2px 2px;
+}
+
+.belt-merge::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    bottom: 0;
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
+/* with only one card there is nothing to split or merge: keep only the straight stem */
+.flow-step:has(.step-tiles > :only-child) .belt-split::after,
+.flow-step:has(.step-tiles > :only-child) .belt-merge::before {
+    display: none;
+}
+
+.flow-step:has(.step-tiles > :only-child) .belt-merge::after {
+    top: 0;
+}
+
+.flow-step:has(.step-tiles > :only-child) .belt-split::before {
+    height: 100%;
+}
+
+/* a small arrow head on top of every item line (the belt from the cards ends there) */
+.step-output::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--line);
+}
+
+/* ---------- One machine card (MachineTileCardTests) ----------
+   Suggested markup for MachineTileCard.razor (all children directly inside):
+
+   <div class="machine-tile machine-tile--partial">      (--partial only when Use < 1)
+     <div class="tile-in">Iron Ingot <span class="tile-rate">15/min</span></div>   (not for a Miner)
+     <span class="machine-icon machine-icon--smelter"></span>
+     <span class="tile-name">Smelter 2</span>
+     <div class="tile-bar"><div class="tile-bar-fill" style="width: 50%"></div></div>
+     <span class="tile-use">50%</span>
+     <div class="tile-out">Iron Plate <span class="tile-rate">10/min</span></div>
+   </div>
+
+   The "IN" and "OUT" words come from the CSS, so the text stays clean for the tests.
+   "machine-icon", "tile-bar" and "tile-rate" are helpers.
+   ---------------------------------------------------------------------- */
+
+.machine-tile {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    grid-template-areas:
+        "in   in   in"
+        "icon name name"
+        "icon bar  use"
+        "out  out  out";
+    column-gap: 10px;
+    row-gap: 4px;
+    width: 168px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    font-size: 0.85rem;
+}
+
+.machine-tile--partial {
+    border-style: dashed;
+    border-color: var(--border-strong);
+}
+
+.tile-in,
+.tile-out {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+}
+
+.tile-in {
+    grid-area: in;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.tile-out {
+    grid-area: out;
+    padding-top: 10px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+.tile-in::before,
+.tile-out::before {
+    flex-basis: 100%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.tile-in::before {
+    content: "IN";
+}
+
+.tile-out::before {
+    content: "OUT";
+}
+
+/* helper: the "15/min" part */
+.tile-rate {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.tile-name {
+    grid-area: name;
+    align-self: end;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* helper: the grey track behind the bar */
+.tile-bar {
+    grid-area: bar;
+    align-self: center;
+    height: 4px;
+    background: var(--bar-track);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+/* the orange part; its width comes from the style="width: ..%" in the markup */
+.tile-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+.tile-use {
+    grid-area: use;
+    align-self: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+/* ---------- Machine icons (pickaxe, flame, gear) ---------- */
+
+:root {
+    --icon-pickaxe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9c4.5-4.5 11.5-4.5 16 0'/%3E%3Cpath d='M12 6.5V21'/%3E%3C/svg%3E");
+    --icon-flame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c.5 3.5 5.5 6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.5 1.5-3.8 2-6 1.5 1 2.5 2.5 2.5 4.5 1.2-2 1.5-5 1-9.5z'/%3E%3C/svg%3E");
+    --icon-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
+    --icon-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+    --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/%3E%3C/svg%3E");
+}
+
+/* the box around the icon; works with or without the helper class "machine-icon" */
+[class*="machine-icon--"] {
+    grid-area: icon;
+    align-self: center;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: var(--card-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+[class*="machine-icon--"]::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background-color: var(--accent);
+    -webkit-mask: var(--icon-gear) center / contain no-repeat;
+    mask: var(--icon-gear) center / contain no-repeat;
+}
+
+.machine-icon--miner::before {
+    -webkit-mask-image: var(--icon-pickaxe);
+    mask-image: var(--icon-pickaxe);
+    transform: rotate(-35deg);
+}
+
+.machine-icon--smelter::before {
+    -webkit-mask-image: var(--icon-flame);
+    mask-image: var(--icon-flame);
+}
+
+.machine-icon--constructor::before {
+    -webkit-mask-image: var(--icon-gear);
+    mask-image: var(--icon-gear);
+}
+
+/* ---------- Totals at the bottom (HomeTests: .machine-total, .raw-ore) ----------
+   Suggested markup, inside .output after the flow steps:
+
+   <div class="output-summary">
+     <div class="summary-card">
+       <span class="summary-label">Total machines</span>
+       <div class="machine-total">10 Constructor</div> ...
+     </div>
+     <div class="summary-card">
+       <span class="summary-label">Raw ores needed</span>
+       <div class="raw-ore">Copper Ore 130/min</div> ...
+     </div>
+   </div>
+   "output-summary", "summary-card" and "summary-label" are helpers.
+   ---------------------------------------------------------------------------- */
+
+.output-summary {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 16px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.summary-card {
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+.summary-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.machine-total {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.raw-ore {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 1.05rem;
+}
+
+.raw-ore + .raw-ore {
+    margin-top: 6px;
+}
+
+.raw-ore-rate {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+/* ---------- Small screens: stack the panels ---------- */
+
+@media (max-width: 800px) {
+    .app {
+        padding-top: 24px;
+    }
+
+    .app-header {
+        padding: 0 52px;
+    }
+
+    .app-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .app-main {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .step-output {
+        padding: 8px 16px;
+        border-radius: 18px;
+        font-size: 0.9rem;
+    }
+
+    .output-summary {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* ==========================================================================
+   Blazor template parts (keep: loading circle and error bar)
+   ========================================================================== */
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background: #b32121;
+    padding: 1rem 1rem 1rem 1.5rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.loading-progress {
+    position: absolute;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    inset: 20vh 0 auto 0;
+    margin: 0 auto 0 auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #3a3a3a;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: #f39c33;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+    color: #ececec;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
