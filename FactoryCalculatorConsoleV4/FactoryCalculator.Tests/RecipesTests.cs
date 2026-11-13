@@ -11,7 +11,11 @@ namespace FactoryCalculator.Tests;
 
 public class RecipesTests
 {
-//This test is used to test that one recipe in the JSON text becomes one    {
+//This test is used to test that one recipe in the JSON text becomes one Recipe.
+    // The expected result is Iron Plate, made by a Constructor, 20 per minute, from 30 Iron Ingot.
+    [Fact]
+    public void Parse_OneRecipe_GivesThatRecipe()
+    {
         // Arrange: what goes in
         var json = """
             [
