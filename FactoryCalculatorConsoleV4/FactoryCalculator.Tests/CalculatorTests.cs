@@ -39,9 +39,10 @@ public class CalculatorTests
 //End of Iron Ingot Test
 
 //This test is used to test the Cable Calculation when the user is requesting 130 Cables per minute. 
-    // The expected result is that the user will need 10 Constructors, 5 Smelters, 5 Miners and 130 Copper Ore per minute.
+    // The expected result is that the user will need 14 Constructors (5 for Cable, 9 for Wire), 5 Smelters, 5 Miners and 130 Copper Ore per minute.
+    // Wire uses the wiki recipe: 15 Copper Ingot in, 30 Wire out per minute, so 260 Wire needs RoundUP(8.7) = 9 Constructors.
     [Fact]
-    public void Cable130PerMinute_Needs10Constructors5Smelters5MinersAnd130CopperOre()
+    public void Cable130PerMinute_Needs14Constructors5Smelters5MinersAnd130CopperOre()
     {
         // Arrange: what goes in
         var item = Item.Cable;
@@ -57,7 +58,7 @@ public class CalculatorTests
         List<Step> expectedSteps =
         [
             new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5, Input: Item.Wire, InputPerMinute: 260, OutputPerMinute: 130),
-            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 5, Input: Item.CopperIngot, InputPerMinute: 130, OutputPerMinute: 260),
+            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 9, Input: Item.CopperIngot, InputPerMinute: 130, OutputPerMinute: 260),
             new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 5, Input: Item.CopperOre, InputPerMinute: 130, OutputPerMinute: 130),
             new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 5, Input: null, InputPerMinute: 0, OutputPerMinute: 130)
         ];

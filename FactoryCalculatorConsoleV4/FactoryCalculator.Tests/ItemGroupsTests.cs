@@ -10,13 +10,13 @@ namespace FactoryCalculator.Tests;
 
 public class ItemGroupsTests
 {
-//This test is used to test that there are 4 groups with the right names, in the order of the design.
-    // The expected result is Iron, Copper, Caterium, Limestone.
+//This test is used to test that there are 7 groups with the right names, in the order of the design.
+    // The expected result is the empty group first, then Iron, Copper, Caterium, Limestone, Quartz, Coal, SAM.
     [Fact]
-    public void All_HasFourGroupsInDesignOrder()
+    public void All_HasSevenGroupsInDesignOrder()
     {
         // Arrange: the order from the design
-        List<string> expected = ["","Iron", "Copper", "Caterium", "Limestone"];
+        List<string> expected = ["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "SAM"];
 
         // Act: read the group names
         var result = ItemGroups.All.Keys.ToList();
@@ -56,6 +56,20 @@ public class ItemGroupsTests
     [InlineData(Item.Cable, "Copper")]
     [InlineData(Item.Quickwire, "Caterium")]
     [InlineData(Item.Concrete, "Limestone")]
+    [InlineData(Item.IronRod, "Iron")]
+    [InlineData(Item.Screw, "Iron")]
+    [InlineData(Item.IronRebar, "Iron")]
+    [InlineData(Item.CopperSheet, "Copper")]
+    [InlineData(Item.CopperPowder, "Copper")]
+    [InlineData(Item.RawQuartz, "Quartz")]
+    [InlineData(Item.QuartzCrystal, "Quartz")]
+    [InlineData(Item.Silica, "Quartz")]
+    [InlineData(Item.Coal, "Coal")]
+    [InlineData(Item.Diamonds, "Coal")]
+    [InlineData(Item.TimeCrystal, "Coal")]
+    [InlineData(Item.Sam, "SAM")]
+    [InlineData(Item.ReanimatedSam, "SAM")]
+    [InlineData(Item.DarkMatterResidue, "SAM")]
     public void All_ItemIsInRightGroup(Item item, string expectedGroup)
     {
         // Arrange: what goes in (item and expectedGroup come from InlineData)
@@ -69,12 +83,12 @@ public class ItemGroupsTests
 //End of Right Group Test
 
 //This test is used to test the order inside one group, from ore to the last product.
-    // The expected result is Copper Ore, Copper Ingot, Wire, Cable.
+    // The expected result is Copper Ore, Copper Ingot, Wire, Cable, Copper Sheet, Copper Powder.
     [Fact]
     public void All_CopperGroupIsInChainOrder()
     {
         // Arrange: the order from the design
-        List<Item> expected = [Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable];
+        List<Item> expected = [Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable, Item.CopperSheet, Item.CopperPowder];
 
         // Act: get the Copper group
         var result = ItemGroups.All["Copper"];

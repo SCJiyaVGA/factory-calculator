@@ -16,10 +16,10 @@ namespace FactoryCalculator.Tests;
 public class MachineTotalsTests
 {
 //This test is used to test the totals when the same machine type is used in two steps, 130 Cables per minute.
-    // From Spec example 2: "10 Constructor, 5 Smelters, 5 Miners".
-    // The expected result is Constructor 10, Smelter 5, Miner 5.
+    // From Spec example 2, with the wiki Wire recipe: 5 Constructors for Cable + 9 for Wire.
+    // The expected result is Constructor 14, Smelter 5, Miner 5.
     [Fact]
-    public void ByType_Cable130PerMinute_Gives10Constructors5Smelters5Miners()
+    public void ByType_Cable130PerMinute_Gives14Constructors5Smelters5Miners()
     {
         // Arrange: the result from the Calculator (already tested in CalculatorTests)
         var calculator = new Calculator(new Recipes().LoadDefault());
@@ -31,7 +31,7 @@ public class MachineTotalsTests
         // Assert: what must come out
         var expected = new Dictionary<Machine, int>
         {
-            [Machine.Constructor] = 10,
+            [Machine.Constructor] = 14,
             [Machine.Smelter] = 5,
             [Machine.Miner] = 5
         };

@@ -9,9 +9,9 @@ public class Calculator
     {
         _recipes = recipes;
     }
-    private static Recipe FindRecipe(List<Recipe> recipes, Item item)
+    private Recipe FindRecipe(Item item)
     {
-        foreach (var recipe in recipes)
+        foreach (var recipe in _recipes)
         {
             if (recipe.Output == item)
             {
@@ -44,7 +44,7 @@ public class Calculator
         var resultRawMaterials = new List<RawMaterial>();
         while (currentItem != null)
         {
-            var recipe = FindRecipe(_recipes, currentItem!.Value);
+            var recipe = FindRecipe(currentItem!.Value);
             var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
             resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount, recipe.Input, inputNeeded, currentPerMinute));
             if (recipe.Input != null)

@@ -11,11 +11,7 @@ namespace FactoryCalculator.Tests;
 
 public class RecipesTests
 {
-//This test is used to test that one recipe in the JSON text becomes one Recipe.
-    // The expected result is Iron Plate, made by a Constructor, 20 per minute, from 30 Iron Ingot.
-    [Fact]
-    public void Parse_OneRecipe_GivesThatRecipe()
-    {
+//This test is used to test that one recipe in the JSON text becomes one    {
         // Arrange: what goes in
         var json = """
             [
@@ -202,29 +198,47 @@ public class RecipesTests
     }
 //End of Number As Text Test
 
-//This test is used to test that the real built-in recipes.json has the right 12 recipes.
-    // The expected result is the same recipes and numbers as Recipes.All had before, in the same order.
+//This test is used to test that the real built-in recipes.json has the right 26 recipes.
+    // The expected result is the recipes from satisfactory.wiki.gg, in the same order as the file.
+    // Ores use the Miner rate 30 from the spec (not from the wiki).
     [Fact]
-    public void LoadDefault_GivesThe12RecipesFromTheSpec()
+    public void LoadDefault_GivesThe26RecipesFromTheWiki()
     {
-        // Arrange: the 12 recipes from the spec
+        // Arrange: the 26 recipes from the wiki
         List<Recipe> expected =
         [
             new Recipe(Item.IronOre, Machine.Miner, 30, null, 0),
             new Recipe(Item.IronIngot, Machine.Smelter, 30, Item.IronOre, 30),
             new Recipe(Item.IronPlate, Machine.Constructor, 20, Item.IronIngot, 30),
+            new Recipe(Item.IronRod, Machine.Constructor, 15, Item.IronIngot, 15),
+            new Recipe(Item.Screw, Machine.Constructor, 40, Item.IronRod, 10),
+            new Recipe(Item.IronRebar, Machine.Constructor, 15, Item.IronRod, 15),
 
             new Recipe(Item.CopperOre, Machine.Miner, 30, null, 0),
             new Recipe(Item.CopperIngot, Machine.Smelter, 30, Item.CopperOre, 30),
-            new Recipe(Item.Wire, Machine.Constructor, 60, Item.CopperIngot, 30),
+            new Recipe(Item.Wire, Machine.Constructor, 30, Item.CopperIngot, 15),
             new Recipe(Item.Cable, Machine.Constructor, 30, Item.Wire, 60),
+            new Recipe(Item.CopperSheet, Machine.Constructor, 10, Item.CopperIngot, 20),
+            new Recipe(Item.CopperPowder, Machine.Constructor, 50, Item.CopperIngot, 300),
 
             new Recipe(Item.CateriumOre, Machine.Miner, 30, null, 0),
-            new Recipe(Item.CateriumIngot, Machine.Smelter, 30, Item.CateriumOre, 30),
-            new Recipe(Item.Quickwire, Machine.Constructor, 150, Item.CateriumIngot, 30),
+            new Recipe(Item.CateriumIngot, Machine.Smelter, 15, Item.CateriumOre, 45),
+            new Recipe(Item.Quickwire, Machine.Constructor, 60, Item.CateriumIngot, 12),
 
             new Recipe(Item.Limestone, Machine.Miner, 30, null, 0),
-            new Recipe(Item.Concrete, Machine.Constructor, 15, Item.Limestone, 30),
+            new Recipe(Item.Concrete, Machine.Constructor, 15, Item.Limestone, 45),
+
+            new Recipe(Item.RawQuartz, Machine.Miner, 30, null, 0),
+            new Recipe(Item.QuartzCrystal, Machine.Constructor, 22.5, Item.RawQuartz, 37.5),
+            new Recipe(Item.Silica, Machine.Constructor, 37.5, Item.RawQuartz, 22.5),
+
+            new Recipe(Item.Coal, Machine.Miner, 30, null, 0),
+            new Recipe(Item.Diamonds, Machine.ParticleAccelerator, 30, Item.Coal, 600),
+            new Recipe(Item.TimeCrystal, Machine.Converter, 6, Item.Diamonds, 12),
+
+            new Recipe(Item.Sam, Machine.Miner, 30, null, 0),
+            new Recipe(Item.ReanimatedSam, Machine.Constructor, 30, Item.Sam, 120),
+            new Recipe(Item.DarkMatterResidue, Machine.Converter, 100, Item.ReanimatedSam, 50),
         ];
 
         // Act: read the built-in file
@@ -234,6 +248,44 @@ public class RecipesTests
         Assert.Equal(expected, result);
     }
 //End of Real File Test
+
+//This test is used to test each new or changed recipe one by one, so a failing row shows which recipe is wrong.
+    // The expected result is the numbers from the wiki page of the machine (Constructor, Smelter, Converter, Particle Accelerator).
+    // Ores use the Miner rate 30 from the spec.
+    [Theory]
+    // Changed to the wiki numbers
+    [InlineData(Item.CateriumIngot, Machine.Smelter, 15, Item.CateriumOre, 45)]
+    [InlineData(Item.Wire, Machine.Constructor, 30, Item.CopperIngot, 15)]
+    [InlineData(Item.Quickwire, Machine.Constructor, 60, Item.CateriumIngot, 12)]
+    [InlineData(Item.Concrete, Machine.Constructor, 15, Item.Limestone, 45)]
+    // New ores
+    [InlineData(Item.RawQuartz, Machine.Miner, 30, null, 0)]
+    [InlineData(Item.Coal, Machine.Miner, 30, null, 0)]
+    [InlineData(Item.Sam, Machine.Miner, 30, null, 0)]
+    // New recipes
+    [InlineData(Item.IronRod, Machine.Constructor, 15, Item.IronIngot, 15)]
+    [InlineData(Item.Screw, Machine.Constructor, 40, Item.IronRod, 10)]
+    [InlineData(Item.IronRebar, Machine.Constructor, 15, Item.IronRod, 15)]
+    [InlineData(Item.CopperSheet, Machine.Constructor, 10, Item.CopperIngot, 20)]
+    [InlineData(Item.CopperPowder, Machine.Constructor, 50, Item.CopperIngot, 300)]
+    [InlineData(Item.QuartzCrystal, Machine.Constructor, 22.5, Item.RawQuartz, 37.5)]
+    [InlineData(Item.Silica, Machine.Constructor, 37.5, Item.RawQuartz, 22.5)]
+    [InlineData(Item.Diamonds, Machine.ParticleAccelerator, 30, Item.Coal, 600)]
+    [InlineData(Item.TimeCrystal, Machine.Converter, 6, Item.Diamonds, 12)]
+    [InlineData(Item.ReanimatedSam, Machine.Constructor, 30, Item.Sam, 120)]
+    [InlineData(Item.DarkMatterResidue, Machine.Converter, 100, Item.ReanimatedSam, 50)]
+    public void LoadDefault_RecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item? input, double inputPerMinute)
+    {
+        // Arrange: the recipe from the wiki (the values come from InlineData)
+        var expected = new Recipe(output, machine, outputPerMinute, input, inputPerMinute);
+
+        // Act: read the built-in file and find the recipe for this item
+        var result = new Recipes().LoadDefault().Single(recipe => recipe.Output == output);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of Wiki Recipe Test
 
 //This test is used to test that every item (except None) has a recipe in the real file.
     // The expected result is that the dropdown never shows an item the calculator cannot make.

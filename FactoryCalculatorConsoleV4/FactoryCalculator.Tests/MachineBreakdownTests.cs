@@ -82,15 +82,13 @@ public class MachineBreakdownTests
 //End of Exact Count 25 Iron Plate Test
 
 //This test is used to test the exact machine count when it has many decimals, 130 Cables per minute.
-    // From Spec example 2: RoundUP(4.3) on the Cable and Wire steps. The expected result is 4.3 (checked to 1 decimal).
-    [Theory]
-    [InlineData(Item.Cable, Machine.Constructor, Item.Wire, 260, 130)]
-    [InlineData(Item.Wire, Machine.Constructor, Item.CopperIngot, 130, 260)]
-    public void ExactMachineCount_Cable130PerMinute_Is4_3(Item item, Machine machine, Item? input, double inputPerMinute, double outputPerMinute)
+    // From Spec example 2: RoundUP(4.3) on the Cable step. The expected result is 4.3 (checked to 1 decimal).
+    [Fact]
+    public void ExactMachineCount_Cable130PerMinute_Is4_3()
     {
-        // Arrange: one step from CalculatorTests (MachineCount 5)
-        var step = new Step(item, machine, 5, input, inputPerMinute, outputPerMinute);
-        var recipe = RecipeFor(item);
+        // Arrange: the Cable step from CalculatorTests (MachineCount 5)
+        var step = new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5, Input: Item.Wire, InputPerMinute: 260, OutputPerMinute: 130);
+        var recipe = RecipeFor(Item.Cable);
 
         // Act: get the exact count
         var result = MachineBreakdown.ExactMachineCount(step, recipe);
@@ -99,6 +97,23 @@ public class MachineBreakdownTests
         Assert.Equal(4.3, result, 1);
     }
 //End of Exact Count 130 Cable Test
+
+//This test is used to test the exact machine count of the Wire step for 130 Cables per minute.
+    // Wire uses the wiki recipe (30 Wire out per minute): 260 / 30, the number inside RoundUP is 8.7. The expected result is 8.7 (checked to 1 decimal).
+    [Fact]
+    public void ExactMachineCount_Wire260PerMinute_Is8_7()
+    {
+        // Arrange: the Wire step from CalculatorTests (MachineCount 9)
+        var step = new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 9, Input: Item.CopperIngot, InputPerMinute: 130, OutputPerMinute: 260);
+        var recipe = RecipeFor(Item.Wire);
+
+        // Act: get the exact count
+        var result = MachineBreakdown.ExactMachineCount(step, recipe);
+
+        // Assert: what must come out (the 1 means: compare to 1 decimal)
+        Assert.Equal(8.7, result, 1);
+    }
+//End of Exact Count 260 Wire Test
 
 //This test is used to test the tiles when every machine is full, 120 Iron Ingots per minute.
     // From Spec example 1 and the recipe table: 4 Smelters, each takes 30 Iron Ore and makes 30 Iron Ingot.
@@ -199,7 +214,7 @@ public class MachineBreakdownTests
     // and all tile rates added up must be the step's rates.
     [Theory]
     [InlineData(Item.Cable, Machine.Constructor, 5, Item.Wire, 260, 130)]
-    [InlineData(Item.Wire, Machine.Constructor, 5, Item.CopperIngot, 130, 260)]
+    [InlineData(Item.Wire, Machine.Constructor, 9, Item.CopperIngot, 130, 260)]
     [InlineData(Item.CopperIngot, Machine.Smelter, 5, Item.CopperOre, 130, 130)]
     [InlineData(Item.CopperOre, Machine.Miner, 5, null, 0, 130)]
     public void ForStep_Cable130PerMinute_TilesAddUpToStep(Item item, Machine machine, int machineCount, Item? input, double inputPerMinute, double outputPerMinute)

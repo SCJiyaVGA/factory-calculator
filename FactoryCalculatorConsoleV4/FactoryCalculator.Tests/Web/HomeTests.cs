@@ -46,21 +46,21 @@ public class HomeTests : BunitContext
     }
 
 //This test is used to test the dropdown groups.
-    // The expected result is 4 optgroups: Iron, Copper, Caterium, Limestone.
+    // The expected result is the empty group first, then 7 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, SAM.
     [Fact]
-    public void Dropdown_HasFourGroupsInOrder()
+    public void Dropdown_HasSevenGroupsInOrder()
     {
         // Arrange and Act: draw the page
         var page = Render<Home>();
 
         // Assert: what must come out
         var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
-        Assert.Equal(["","Iron", "Copper", "Caterium", "Limestone"], labels);
+        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "SAM"], labels);
     }
 //End of Dropdown Groups Test
 
 //This test is used to test that every item is in the dropdown with a nice name.
-    // The expected result is 12 options, and Copper Ingot has value "CopperIngot" and text "Copper Ingot".
+    // The expected result is one option per Item value, and Copper Ingot has value "CopperIngot" and text "Copper Ingot".
     [Fact]
     public void Dropdown_HasEveryItemWithNiceName()
     {
@@ -169,7 +169,7 @@ public class HomeTests : BunitContext
 //End of Item Under Machines Test
 
 //This test is used to test the machine totals for 130 Cables per minute.
-    // From Spec example 2: "10 Constructor, 5 Smelters, 5 Miners".
+    // From Spec example 2, with the wiki Wire recipe: "14 Constructor, 5 Smelters, 5 Miners".
     // The expected result is 3 totals with those numbers.
     [Fact]
     public void GoodAmount_ShowsMachineTotalsPerType()
@@ -180,7 +180,7 @@ public class HomeTests : BunitContext
         // Assert: what must come out
         var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
         Assert.Equal(3, totals.Count);
-        Assert.Contains(totals, total => total.Contains("10") && total.Contains("Constructor"));
+        Assert.Contains(totals, total => total.Contains("14") && total.Contains("Constructor"));
         Assert.Contains(totals, total => total.Contains("5") && total.Contains("Smelter"));
         Assert.Contains(totals, total => total.Contains("5") && total.Contains("Miner"));
     }

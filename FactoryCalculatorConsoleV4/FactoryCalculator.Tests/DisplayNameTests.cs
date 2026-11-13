@@ -26,6 +26,20 @@ public class DisplayNameTests
     [InlineData(Item.Quickwire, "Quickwire")]
     [InlineData(Item.Limestone, "Limestone")]
     [InlineData(Item.Concrete, "Concrete")]
+    [InlineData(Item.IronRod, "Iron Rod")]
+    [InlineData(Item.Screw, "Screw")]
+    [InlineData(Item.IronRebar, "Iron Rebar")]
+    [InlineData(Item.CopperSheet, "Copper Sheet")]
+    [InlineData(Item.CopperPowder, "Copper Powder")]
+    [InlineData(Item.RawQuartz, "Raw Quartz")]
+    [InlineData(Item.QuartzCrystal, "Quartz Crystal")]
+    [InlineData(Item.Silica, "Silica")]
+    [InlineData(Item.Coal, "Coal")]
+    [InlineData(Item.Diamonds, "Diamonds")]
+    [InlineData(Item.TimeCrystal, "Time Crystal")]
+    [InlineData(Item.Sam, "Sam")]
+    [InlineData(Item.ReanimatedSam, "Reanimated Sam")]
+    [InlineData(Item.DarkMatterResidue, "Dark Matter Residue")]
     public void For_Item_ReturnsNameWithSpaces(Item item, string expected)
     {
         // Arrange: what goes in (item and expected come from InlineData)
@@ -39,11 +53,13 @@ public class DisplayNameTests
 //End of Item Name Test
 
 //This test is used to test that every machine gets a nice name for the page.
-    // The expected result is the machine name as it is (they are all one word now).
+    // The expected result is the machine name with a space before each new word, like "Particle Accelerator".
     [Theory]
     [InlineData(Machine.Miner, "Miner")]
     [InlineData(Machine.Smelter, "Smelter")]
     [InlineData(Machine.Constructor, "Constructor")]
+    [InlineData(Machine.Converter, "Converter")]
+    [InlineData(Machine.ParticleAccelerator, "Particle Accelerator")]
     public void For_Machine_ReturnsName(Machine machine, string expected)
     {
         // Arrange: what goes in (machine and expected come from InlineData)

@@ -14,5 +14,19 @@ public enum Item
     CateriumIngot,
     Quickwire,
     Limestone,
-    Concrete
+    Concrete,
+    IronRod,
+    Screw,
+    IronRebar,
+    CopperSheet,
+    CopperPowder,
+    RawQuartz,
+    QuartzCrystal,
+    Silica,
+    Coal,
+    Diamonds,
+    TimeCrystal,
+    Sam,
+    ReanimatedSam,
+    DarkMatterResidue
 }

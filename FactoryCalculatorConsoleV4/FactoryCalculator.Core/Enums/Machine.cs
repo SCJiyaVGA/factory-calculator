@@ -4,5 +4,7 @@ public enum Machine
 {
     Miner,
     Smelter,
-    Constructor
+    Constructor,
+    Converter,
+    ParticleAccelerator
 }
