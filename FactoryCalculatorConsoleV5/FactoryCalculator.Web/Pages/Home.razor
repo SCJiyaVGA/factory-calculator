@@ -65,12 +65,11 @@
             <FlowStep Step="steps[i]" Recipe="_recipes.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
           }
 
-            @{var result = GetResult();}
-            @* Summary boxes and labels added by Claude for the styling (no logic). *@
+            
             <div class="output-summary">
               <div class="summary-card">
                 <span class="summary-label">Total machines</span>
-                @foreach(var total in MachineTotals.ByType(result))
+                @foreach(var total in MachineTotals.ByType(_result!))
                 {
                   <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
                 }
@@ -78,7 +77,7 @@
 
               <div class="summary-card">
                 <span class="summary-label">Raw ores needed</span>
-                @foreach(var totalOre in result.RawMaterials)
+                @foreach(var totalOre in _result!.RawMaterials)
                 {
                   <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
                 }
@@ -96,19 +95,14 @@
   private readonly Calculator _calculator = new(_recipes);
   private Item _selectedItem = Item.None;
   private string? _selectedAmount = null!;
-
+  private CalculationResult? _result;
   private List<Step> GetSteps()
   {
-    var result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
-    var steps = result.Steps;
+    _result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
+    var steps = _result.Steps;
     steps.Reverse();
     return steps; 
   }
-  private CalculationResult GetResult()
-  {
-    return _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
-  }
-
    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
    private bool _isDark = true;
