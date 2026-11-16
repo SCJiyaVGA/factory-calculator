@@ -21,6 +21,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - The FactoryCalculatorConsoleV5 has the Solution, Core, Tests, Client, and Web (Blazor WebAssembly) in it.
 - The app takes the user input of what item they want and how many of that item they want per minute, then it will output the steps to make that input, how many machines needed, how many items needed, and how many ores it needs. 
 - Recipe came from JSON File
+- V5 uses .NET11.
 
 ## Commands:
 - `dotnet build` in the V5 folder.
