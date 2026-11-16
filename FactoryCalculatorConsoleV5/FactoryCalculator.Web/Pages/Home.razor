@@ -99,7 +99,7 @@
   private List<Step> GetSteps()
   {
     _result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
-    var steps = _result.Steps;
+    var steps = new List<Step>(_result.Steps);
     steps.Reverse();
     return steps; 
   }
