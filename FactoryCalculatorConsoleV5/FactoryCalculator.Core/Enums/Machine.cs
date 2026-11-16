@@ -6,5 +6,6 @@ public enum Machine
     Smelter,
     Constructor,
     Converter,
-    ParticleAccelerator
+    ParticleAccelerator,
+    Assembler
 }

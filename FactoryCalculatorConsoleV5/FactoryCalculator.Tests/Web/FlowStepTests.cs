@@ -27,7 +27,7 @@ namespace FactoryCalculator.Tests.Web;
 public class FlowStepTests : BunitContext
 {
     // The Constructor step of 30 Iron Plates per minute, from CalculatorTests.
-    private static readonly Step IronPlateStep = new(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Input: Item.IronIngot, InputPerMinute: 45, OutputPerMinute: 30);
+    private static readonly Step IronPlateStep = new(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30);
 
     // Finds the recipe that makes this item, from the recipes in the Spec.
     private static Recipe RecipeFor(Item item) => new Recipes().LoadDefault().Single(recipe => recipe.Output == item);
@@ -153,7 +153,7 @@ public class FlowStepTests : BunitContext
     public void FirstStep_HasNoSplitter()
     {
         // Arrange and Act: draw the Miner step as the first step
-        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Input: null, InputPerMinute: 0, OutputPerMinute: 45);
+        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45);
         var component = RenderStep(step, isFirst: true, isLast: false);
 
         // Assert: what must come out

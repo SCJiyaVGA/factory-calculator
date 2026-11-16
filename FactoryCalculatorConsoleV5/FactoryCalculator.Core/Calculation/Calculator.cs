@@ -23,10 +23,13 @@ public class Calculator
 
     private (int MachineCount, double InputNeeded) CalculateStep(Recipe recipe, double needed)
     {
-        // Implementation for calculating machines and input needed for a single step
-        int machineCount = (int)Math.Ceiling(needed / recipe.OutputPerMinute);
-        double inputNeeded = needed * (recipe.InputPerMinute / recipe.OutputPerMinute);
-        return (machineCount, inputNeeded);
+        // STUB (week 5, Claude): recipe.InputPerMinute does not exist any more (Recipe has a list of Inputs now).
+        // Jiya: your old code is below as a comment. Replace the throw with your new code.
+        // // Implementation for calculating machines and input needed for a single step
+        // int machineCount = (int)Math.Ceiling(needed / recipe.OutputPerMinute);
+        // double inputNeeded = needed * (recipe.InputPerMinute / recipe.OutputPerMinute);
+        // return (machineCount, inputNeeded);
+        throw new NotImplementedException("Week 5: Recipe has a list of Inputs now");
     }
 
     public CalculationResult Calculate(Item item, double perMinute)
@@ -38,27 +41,30 @@ public class Calculator
         {
             throw new ArgumentOutOfRangeException(nameof(perMinute), "Per minute value must be greater than zero.");
         }
-        Item? currentItem = item;
-        var currentPerMinute = perMinute;
-         var resultSteps = new List<Step>();
-        var resultRawMaterials = new List<RawMaterial>();
-        while (currentItem != null)
-        {
-            var recipe = FindRecipe(currentItem!.Value);
-            var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
-            resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount, recipe.Input, inputNeeded, currentPerMinute));
-            if (recipe.Input != null)
-            {
-                currentItem = recipe.Input.Value;
-                currentPerMinute = inputNeeded;
-            }
-            else
-            {
-                resultRawMaterials.Add(new RawMaterial(recipe.Output, currentPerMinute));
-                currentItem = null; // No more inputs to process
-            }
-        }
-        return new CalculationResult(resultSteps, resultRawMaterials);
+        // STUB (week 5, Claude): the code below used recipe.Input, which does not exist any more (Recipe has a list of Inputs now).
+        // Your check above still works, so it stays. Jiya: your old code is below as a comment. Replace the throw with your new code.
+        // Item? currentItem = item;
+        // var currentPerMinute = perMinute;
+        //  var resultSteps = new List<Step>();
+        // var resultRawMaterials = new List<RawMaterial>();
+        // while (currentItem != null)
+        // {
+        //     var recipe = FindRecipe(currentItem!.Value);
+        //     var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
+        //     resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount, recipe.Input, inputNeeded, currentPerMinute));
+        //     if (recipe.Input != null)
+        //     {
+        //         currentItem = recipe.Input.Value;
+        //         currentPerMinute = inputNeeded;
+        //     }
+        //     else
+        //     {
+        //         resultRawMaterials.Add(new RawMaterial(recipe.Output, currentPerMinute));
+        //         currentItem = null; // No more inputs to process
+        //     }
+        // }
+        // return new CalculationResult(resultSteps, resultRawMaterials);
+        throw new NotImplementedException("Week 5: walk every input of every recipe (a tree, not a line)");
     }
 
 }

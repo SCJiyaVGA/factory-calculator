@@ -59,6 +59,7 @@ public class ItemGroupsTests
     [InlineData(Item.IronRod, "Iron")]
     [InlineData(Item.Screw, "Iron")]
     [InlineData(Item.IronRebar, "Iron")]
+    [InlineData(Item.Rotor, "Iron")]
     [InlineData(Item.CopperSheet, "Copper")]
     [InlineData(Item.CopperPowder, "Copper")]
     [InlineData(Item.RawQuartz, "Quartz")]

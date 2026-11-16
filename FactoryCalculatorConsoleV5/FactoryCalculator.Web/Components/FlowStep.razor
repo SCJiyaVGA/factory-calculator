@@ -16,7 +16,8 @@
     <div class="step-tiles">
         @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
         {
-        <MachineTileCard Tile="tile" Machine="Step.Machine" Input="Step.Input" Output="Step.Item" />
+        @* STUB (week 5, Claude): Step.Input does not exist any more. Old: Input="Step.Input". Fixed in the page step. *@
+        <MachineTileCard Tile="tile" Machine="Step.Machine" Input="null" Output="Step.Item" />
         }
     </div>
 

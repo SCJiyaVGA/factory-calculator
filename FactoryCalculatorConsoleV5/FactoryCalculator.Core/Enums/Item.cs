@@ -28,5 +28,6 @@ public enum Item
     TimeCrystal,
     Sam,
     ReanimatedSam,
-    DarkMatterResidue
+    DarkMatterResidue,
+    Rotor
 }

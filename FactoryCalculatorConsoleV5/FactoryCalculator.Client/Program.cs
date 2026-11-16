@@ -43,8 +43,11 @@ var result = calculator.Calculate(itemSelection.Value, amount.Value);
 
 foreach (var step in result.Steps)
 {
-    string needsText = step.Input == null ? "nothing": $"{step.InputPerMinute:##} {step.Input}";
-    Console.WriteLine($"{step.Machine} x {step.MachineCount} makes {step.OutputPerMinute:##} {step.Item} needs {needsText}");
+    // STUB (week 5, Claude): step.Input does not exist any more (Step has a list of Inputs now).
+    // Jiya: your old two lines are below as a comment. Replace the throw with your new code.
+    // string needsText = step.Input == null ? "nothing": $"{step.InputPerMinute:##} {step.Input}";
+    // Console.WriteLine($"{step.Machine} x {step.MachineCount} makes {step.OutputPerMinute:##} {step.Item} needs {needsText}");
+    throw new NotImplementedException("Week 5: show every input of the step");
 }
 
 foreach (var rawMaterial in result.RawMaterials)

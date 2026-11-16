@@ -40,6 +40,7 @@ public class DisplayNameTests
     [InlineData(Item.Sam, "Sam")]
     [InlineData(Item.ReanimatedSam, "Reanimated Sam")]
     [InlineData(Item.DarkMatterResidue, "Dark Matter Residue")]
+    [InlineData(Item.Rotor, "Rotor")]
     public void For_Item_ReturnsNameWithSpaces(Item item, string expected)
     {
         // Arrange: what goes in (item and expected come from InlineData)
@@ -60,6 +61,7 @@ public class DisplayNameTests
     [InlineData(Machine.Constructor, "Constructor")]
     [InlineData(Machine.Converter, "Converter")]
     [InlineData(Machine.ParticleAccelerator, "Particle Accelerator")]
+    [InlineData(Machine.Assembler, "Assembler")]
     public void For_Machine_ReturnsName(Machine machine, string expected)
     {
         // Arrange: what goes in (machine and expected come from InlineData)
