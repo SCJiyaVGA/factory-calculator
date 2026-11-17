@@ -21,51 +21,68 @@ public class Calculator
         throw new ArgumentException($"No recipe found for {item}");
     }
 
-    private (int MachineCount, double InputNeeded) CalculateStep(Recipe recipe, double needed)
+    private (int MachineCount, List<RecipeInput> Inputs) CalculateStep(Recipe recipe, double wanted)
     {
-        // STUB (week 5, Claude): recipe.InputPerMinute does not exist any more (Recipe has a list of Inputs now).
-        // Jiya: your old code is below as a comment. Replace the throw with your new code.
-        // // Implementation for calculating machines and input needed for a single step
-        // int machineCount = (int)Math.Ceiling(needed / recipe.OutputPerMinute);
-        // double inputNeeded = needed * (recipe.InputPerMinute / recipe.OutputPerMinute);
-        // return (machineCount, inputNeeded);
-        throw new NotImplementedException("Week 5: Recipe has a list of Inputs now");
+        var neededInputs = new List<RecipeInput>();
+        int machineCount = (int)Math.Ceiling(wanted / recipe.OutputPerMinute);
+        foreach (var input in recipe.Inputs)
+        {
+            double inputNeeded = wanted * (input.PerMinute / recipe.OutputPerMinute);
+            neededInputs.Add(new RecipeInput(input.Item, inputNeeded));
+        }
+        return (machineCount, neededInputs);
     }
+
+    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials)
+    {
+        var recipe = FindRecipe(item);
+        var (machineCount, neededInputs) = CalculateStep(recipe, perMinute);
+        steps.Add(new Step(recipe.Output, recipe.Machine, machineCount, neededInputs, perMinute));
+        if (neededInputs.Count == 0)
+        {
+            rawMaterials.Add(new RawMaterial(recipe.Output, perMinute));
+        }
+        foreach (var input in neededInputs)
+        {
+            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials);
+        }
+    }
+
 
     public CalculationResult Calculate(Item item, double perMinute)
     {
-        // Find the last recipe i need and calculate the machines needed for that recipe
-        // Now add result to the list of steps and raw materials
-        // Then find the recipe for the input and calculate the machines needed for that recipe
         if (perMinute <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(perMinute), "Per minute value must be greater than zero.");
         }
-        // STUB (week 5, Claude): the code below used recipe.Input, which does not exist any more (Recipe has a list of Inputs now).
-        // Your check above still works, so it stays. Jiya: your old code is below as a comment. Replace the throw with your new code.
-        // Item? currentItem = item;
-        // var currentPerMinute = perMinute;
-        //  var resultSteps = new List<Step>();
-        // var resultRawMaterials = new List<RawMaterial>();
-        // while (currentItem != null)
-        // {
-        //     var recipe = FindRecipe(currentItem!.Value);
-        //     var (machineCount, inputNeeded) = CalculateStep(recipe, currentPerMinute);
-        //     resultSteps.Add(new Step(recipe.Output, recipe.Machine, machineCount, recipe.Input, inputNeeded, currentPerMinute));
-        //     if (recipe.Input != null)
-        //     {
-        //         currentItem = recipe.Input.Value;
-        //         currentPerMinute = inputNeeded;
-        //     }
-        //     else
-        //     {
-        //         resultRawMaterials.Add(new RawMaterial(recipe.Output, currentPerMinute));
-        //         currentItem = null; // No more inputs to process
-        //     }
-        // }
-        // return new CalculationResult(resultSteps, resultRawMaterials);
-        throw new NotImplementedException("Week 5: walk every input of every recipe (a tree, not a line)");
+        var resultSteps = new List<Step>();
+        var resultRawMaterials = new List<RawMaterial>();
+        CalculateBox(item, perMinute, resultSteps, resultRawMaterials);
+        return new CalculationResult(resultSteps, TotalRawMaterials(resultRawMaterials));
     }
 
-}
+
+    private List<RawMaterial> TotalRawMaterials(List<RawMaterial> rawMaterials)
+    {
+        var totalPerOre = new Dictionary<Item, double>(); 
+        foreach (var rawMaterial in rawMaterials)
+        {
+            if (totalPerOre.ContainsKey(rawMaterial.Item))
+            {
+                totalPerOre[rawMaterial.Item] += rawMaterial.PerMinute;
+            }
+            else
+            {
+                totalPerOre[rawMaterial.Item] = rawMaterial.PerMinute;
+            }
+        }
+        var totalOre = new List<RawMaterial>();
+        foreach (var pair in totalPerOre)
+        {
+        totalOre.Add(new RawMaterial(pair.Key, pair.Value));
+        }
+        return totalOre;
+        }  
+    } 
+
     
