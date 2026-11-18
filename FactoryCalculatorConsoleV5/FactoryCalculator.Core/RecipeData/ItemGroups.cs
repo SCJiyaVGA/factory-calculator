@@ -9,7 +9,7 @@ public static class ItemGroups
     public static Dictionary<string, List<Item>> All => new( )
     {
         [""] = [Item.None],
-        ["Iron"] = [Item.IronOre, Item.IronIngot, Item.IronPlate, Item.IronRod, Item.Screw, Item.IronRebar],
+        ["Iron"] = [Item.IronOre, Item.IronIngot, Item.IronPlate, Item.IronRod, Item.Screw, Item.IronRebar, Item.Rotor],
         ["Copper"] = [Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable, Item.CopperSheet, Item.CopperPowder],
         ["Caterium"] = [Item.CateriumOre, Item.CateriumIngot, Item.Quickwire],
         ["Limestone"] = [Item.Limestone, Item.Concrete],
