@@ -43,14 +43,21 @@ var result = calculator.Calculate(itemSelection.Value, amount.Value);
 
 foreach (var step in result.Steps)
 {
-    // STUB (week 5, Claude): step.Input does not exist any more (Step has a list of Inputs now).
-    // Jiya: your old two lines are below as a comment. Replace the throw with your new code.
-    // string needsText = step.Input == null ? "nothing": $"{step.InputPerMinute:##} {step.Input}";
-    // Console.WriteLine($"{step.Machine} x {step.MachineCount} makes {step.OutputPerMinute:##} {step.Item} needs {needsText}");
-    throw new NotImplementedException("Week 5: show every input of the step");
+    string needsText = "nothing";
+    if (step.Inputs.Count != 0)
+    {
+        var inputTexts = new List<string>();
+        foreach (var input in step.Inputs)
+        {
+            inputTexts.Add($"{input.PerMinute:0.##} {input.Item}");
+        }
+        needsText = string.Join(" + ", inputTexts);
+    }
+    Console.WriteLine($"{step.Machine} x {step.MachineCount} makes {step.OutputPerMinute:0.##} {step.Item} needs {needsText}");
+   
 }
 
 foreach (var rawMaterial in result.RawMaterials)
 {
-    Console.WriteLine($"You will need: {rawMaterial.PerMinute:##} {rawMaterial.Item}");
+    Console.WriteLine($"You will need: {rawMaterial.PerMinute:0.##} {rawMaterial.Item}");
 }
