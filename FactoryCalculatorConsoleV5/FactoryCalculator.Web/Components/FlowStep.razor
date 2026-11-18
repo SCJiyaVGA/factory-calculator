@@ -1,13 +1,13 @@
 @* Class parts written by Claude (on Jiya's request): the structure, the belts and the final highlight.
    Jiya: fill in the TODO parts (header text and the cards). Tests: FlowStepTests *@
+@using System.Globalization
 @using FactoryCalculator.Core.Calculation
 @using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
-@using System.Globalization
 
 
 <div class="flow-step">
-    @* Issue #19 (layout changed by Claude): no header card, the machine cards first, the item it makes at the bottom. *@
     @if (!IsFirst)
     {
         <div class="belt-split"></div>
@@ -17,7 +17,7 @@
         @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
         {
         @* STUB (week 5, Claude): Step.Input does not exist any more. Old: Input="Step.Input". Fixed in the page step. *@
-        <MachineTileCard Tile="tile" Machine="Step.Machine" Input="null" Output="Step.Item" />
+        <MachineTileCard Tile="tile" Machine="Step.Machine" Input="@InputForTile()" Output="Step.Item" />
         }
     </div>
 
@@ -46,4 +46,14 @@
     [Parameter] public bool IsLast { get; set; }
 
     private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private Item? InputForTile()
+    {
+        Item? tileInput = null;
+        if (Step.Inputs.Count != 0)
+        {
+            tileInput = Step.Inputs[0].Item;
+        }
+        return tileInput;
+    }
 }
