@@ -17,25 +17,29 @@ public static class MachineBreakdown
     {
        // STUB (week 5, Claude): recipe.InputPerMinute does not exist any more (Recipe has a list of Inputs now).
        // How a tile shows several inputs is decided in the page step. Jiya: your old code is below as a comment.
-       // var machineCards = new List<MachineTile>();
-       // var exactCount = ExactMachineCount(step, recipe);
-       // double use;
-       // for (int i = 1; i <= step.MachineCount; i++)
-       //  {
-       //    if (i == step.MachineCount)
-       //    {
-       //      use = exactCount - (step.MachineCount - 1);
-       //    }
-       //    else
-       //    {
-       //      use = 1.0;
-       //    }
-       //  double inputPerMinute = recipe.InputPerMinute * use;
-       //  double outputPerMinute = recipe.OutputPerMinute * use;
-       //  machineCards.Add(new MachineTile(i, use, inputPerMinute, outputPerMinute));
-       //  }
-       //
-       // return machineCards;
-       throw new NotImplementedException("Week 5: a tile can have several inputs now");
+       var machineCards = new List<MachineTile>();
+       var exactCount = ExactMachineCount(step, recipe);
+       double use;
+       double inputPerMachine = 0;
+       if (recipe.Inputs.Count != 0)
+        {
+            inputPerMachine = recipe.Inputs[0].PerMinute;
+        }
+       for (int i = 1; i <= step.MachineCount; i++)
+        {
+          if (i == step.MachineCount)
+          {
+            use = exactCount - (step.MachineCount - 1);
+          }
+          else
+          {
+            use = 1.0;
+          }
+        double inputPerMinute = inputPerMachine * use;
+        double outputPerMinute = recipe.OutputPerMinute * use;
+        machineCards.Add(new MachineTile(i, use, inputPerMinute, outputPerMinute));
+        }
+       
+       return machineCards;
     }
 }
