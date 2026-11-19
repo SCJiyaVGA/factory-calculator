@@ -7,5 +7,6 @@ public enum Machine
     Constructor,
     Converter,
     ParticleAccelerator,
-    Assembler
+    Assembler,
+    Foundry
 }

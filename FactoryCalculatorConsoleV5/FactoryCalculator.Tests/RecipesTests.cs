@@ -245,14 +245,15 @@ public class RecipesTests
     }
 //End of Number As Text Test
 
-//This test is used to test that the real built-in recipes.json has the right 27 recipes.
+//This test is used to test that the real built-in recipes.json has the right 43 recipes.
     // The expected result is the recipes from satisfactory.wiki.gg, in the same order as the file.
     // Ores use the Miner rate 30 from the spec (not from the wiki).
     // Week 5: Rotor is new (20 Iron Rod + 100 Screw -> 4 Rotor in an Assembler).
+    // Week 5 (wiki recipes): 16 more at the end of the file: Sulfur, the Steel family and the Assembler recipes without liquids.
     [Fact]
-    public void LoadDefault_GivesThe27RecipesFromTheWiki()
+    public void LoadDefault_GivesThe43RecipesFromTheWiki()
     {
-        // Arrange: the 27 recipes from the wiki
+        // Arrange: the 43 recipes from the wiki
         List<Recipe> expected =
         [
             new Recipe(Item.IronOre, Machine.Miner, 30, []),
@@ -288,6 +289,23 @@ public class RecipesTests
             new Recipe(Item.Sam, Machine.Miner, 30, []),
             new Recipe(Item.ReanimatedSam, Machine.Constructor, 30, [new RecipeInput(Item.Sam, 120)]),
             new Recipe(Item.DarkMatterResidue, Machine.Converter, 100, [new RecipeInput(Item.ReanimatedSam, 50)]),
+
+            new Recipe(Item.Sulfur, Machine.Miner, 30, []),
+            new Recipe(Item.SteelIngot, Machine.Foundry, 45, [new RecipeInput(Item.IronOre, 45), new RecipeInput(Item.Coal, 45)]),
+            new Recipe(Item.SteelBeam, Machine.Constructor, 15, [new RecipeInput(Item.SteelIngot, 60)]),
+            new Recipe(Item.SteelPipe, Machine.Constructor, 20, [new RecipeInput(Item.SteelIngot, 30)]),
+            new Recipe(Item.ReinforcedIronPlate, Machine.Assembler, 5, [new RecipeInput(Item.IronPlate, 30), new RecipeInput(Item.Screw, 60)]),
+            new Recipe(Item.ModularFrame, Machine.Assembler, 2, [new RecipeInput(Item.ReinforcedIronPlate, 3), new RecipeInput(Item.IronRod, 12)]),
+            new Recipe(Item.SmartPlating, Machine.Assembler, 2, [new RecipeInput(Item.ReinforcedIronPlate, 2), new RecipeInput(Item.Rotor, 2)]),
+            new Recipe(Item.AILimiter, Machine.Assembler, 5, [new RecipeInput(Item.CopperSheet, 25), new RecipeInput(Item.Quickwire, 100)]),
+            new Recipe(Item.BlackPowder, Machine.Assembler, 30, [new RecipeInput(Item.Coal, 15), new RecipeInput(Item.Sulfur, 15)]),
+            new Recipe(Item.EncasedIndustrialBeam, Machine.Assembler, 6, [new RecipeInput(Item.SteelBeam, 18), new RecipeInput(Item.Concrete, 36)]),
+            new Recipe(Item.Stator, Machine.Assembler, 5, [new RecipeInput(Item.SteelPipe, 15), new RecipeInput(Item.Wire, 40)]),
+            new Recipe(Item.Motor, Machine.Assembler, 5, [new RecipeInput(Item.Rotor, 10), new RecipeInput(Item.Stator, 10)]),
+            new Recipe(Item.AutomatedWiring, Machine.Assembler, 2.5, [new RecipeInput(Item.Stator, 2.5), new RecipeInput(Item.Cable, 50)]),
+            new Recipe(Item.VersatileFramework, Machine.Assembler, 5, [new RecipeInput(Item.ModularFrame, 2.5), new RecipeInput(Item.SteelBeam, 30)]),
+            new Recipe(Item.ElectromagneticControlRod, Machine.Assembler, 4, [new RecipeInput(Item.Stator, 6), new RecipeInput(Item.AILimiter, 4)]),
+            new Recipe(Item.MagneticFieldGenerator, Machine.Assembler, 1, [new RecipeInput(Item.VersatileFramework, 2.5), new RecipeInput(Item.ElectromagneticControlRod, 1)]),
         ];
 
         // Act: read the built-in file
@@ -297,6 +315,51 @@ public class RecipesTests
         AssertSame.Recipes(expected, result);
     }
 //End of Real File Test
+
+//This test is used to test each two-input recipe from the wiki one by one, so a failing row shows which recipe is wrong.
+    // The expected result is the numbers from the wiki page of each item (standard recipe, not the alternates).
+    [Theory]
+    [InlineData(Item.SteelIngot, Machine.Foundry, 45, Item.IronOre, 45, Item.Coal, 45)]
+    [InlineData(Item.ReinforcedIronPlate, Machine.Assembler, 5, Item.IronPlate, 30, Item.Screw, 60)]
+    [InlineData(Item.ModularFrame, Machine.Assembler, 2, Item.ReinforcedIronPlate, 3, Item.IronRod, 12)]
+    [InlineData(Item.SmartPlating, Machine.Assembler, 2, Item.ReinforcedIronPlate, 2, Item.Rotor, 2)]
+    [InlineData(Item.AILimiter, Machine.Assembler, 5, Item.CopperSheet, 25, Item.Quickwire, 100)]
+    [InlineData(Item.BlackPowder, Machine.Assembler, 30, Item.Coal, 15, Item.Sulfur, 15)]
+    [InlineData(Item.EncasedIndustrialBeam, Machine.Assembler, 6, Item.SteelBeam, 18, Item.Concrete, 36)]
+    [InlineData(Item.Stator, Machine.Assembler, 5, Item.SteelPipe, 15, Item.Wire, 40)]
+    [InlineData(Item.Motor, Machine.Assembler, 5, Item.Rotor, 10, Item.Stator, 10)]
+    [InlineData(Item.AutomatedWiring, Machine.Assembler, 2.5, Item.Stator, 2.5, Item.Cable, 50)]
+    [InlineData(Item.VersatileFramework, Machine.Assembler, 5, Item.ModularFrame, 2.5, Item.SteelBeam, 30)]
+    [InlineData(Item.ElectromagneticControlRod, Machine.Assembler, 4, Item.Stator, 6, Item.AILimiter, 4)]
+    [InlineData(Item.MagneticFieldGenerator, Machine.Assembler, 1, Item.VersatileFramework, 2.5, Item.ElectromagneticControlRod, 1)]
+    public void LoadDefault_TwoInputRecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item firstInput, double firstPerMinute, Item secondInput, double secondPerMinute)
+    {
+        // Arrange: the recipe from the wiki (the values come from InlineData)
+        var expected = new Recipe(output, machine, outputPerMinute, [new RecipeInput(firstInput, firstPerMinute), new RecipeInput(secondInput, secondPerMinute)]);
+
+        // Act: read the built-in file and find the recipe for this item
+        var result = new Recipes().LoadDefault().Single(recipe => recipe.Output == output);
+
+        // Assert: what must come out
+        AssertSame.Recipe(expected, result);
+    }
+//End of Two Input Wiki Recipe Test
+
+//This test is used to test that every input in the real file can be made, so the Calculator never stops in the middle of a tree.
+    // The expected result is that each input item has exactly one recipe.
+    [Fact]
+    public void LoadDefault_EveryInputHasARecipe()
+    {
+        // Arrange and Act: read the built-in file
+        var recipes = new Recipes().LoadDefault();
+
+        // Assert: what must come out
+        foreach (var input in recipes.SelectMany(recipe => recipe.Inputs))
+        {
+            Assert.Single(recipes, recipe => recipe.Output == input.Item);
+        }
+    }
+//End of Every Input Test
 
 //This test is used to test each one-input recipe one by one, so a failing row shows which recipe is wrong.
     // The expected result is the numbers from the wiki page of the machine (Constructor, Smelter, Converter, Particle Accelerator).
@@ -323,6 +386,10 @@ public class RecipesTests
     [InlineData(Item.TimeCrystal, Machine.Converter, 6, Item.Diamonds, 12)]
     [InlineData(Item.ReanimatedSam, Machine.Constructor, 30, Item.Sam, 120)]
     [InlineData(Item.DarkMatterResidue, Machine.Converter, 100, Item.ReanimatedSam, 50)]
+    // Week 5 (wiki recipes): the new ore and the one-input Steel recipes
+    [InlineData(Item.Sulfur, Machine.Miner, 30, null, 0)]
+    [InlineData(Item.SteelBeam, Machine.Constructor, 15, Item.SteelIngot, 60)]
+    [InlineData(Item.SteelPipe, Machine.Constructor, 20, Item.SteelIngot, 30)]
     public void LoadDefault_RecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item? input, double inputPerMinute)
     {
         // Arrange: the recipe from the wiki (the values come from InlineData)

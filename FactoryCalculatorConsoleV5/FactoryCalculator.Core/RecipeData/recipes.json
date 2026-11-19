@@ -25,5 +25,21 @@
   { "output": "TimeCrystal", "machine": "Converter", "outputPerMinute": 6, "inputs": [ { "item": "Diamonds", "perMinute": 12 } ] },
   { "output": "Sam", "machine": "Miner", "outputPerMinute": 30, "inputs": [] },
   { "output": "ReanimatedSam", "machine": "Constructor", "outputPerMinute": 30, "inputs": [ { "item": "Sam", "perMinute": 120 } ] },
-  { "output": "DarkMatterResidue", "machine": "Converter", "outputPerMinute": 100, "inputs": [ { "item": "ReanimatedSam", "perMinute": 50 } ] }
+  { "output": "DarkMatterResidue", "machine": "Converter", "outputPerMinute": 100, "inputs": [ { "item": "ReanimatedSam", "perMinute": 50 } ] },
+  { "output": "Sulfur", "machine": "Miner", "outputPerMinute": 30, "inputs": [] },
+  { "output": "SteelIngot", "machine": "Foundry", "outputPerMinute": 45, "inputs": [ { "item": "IronOre", "perMinute": 45 }, { "item": "Coal", "perMinute": 45 } ] },
+  { "output": "SteelBeam", "machine": "Constructor", "outputPerMinute": 15, "inputs": [ { "item": "SteelIngot", "perMinute": 60 } ] },
+  { "output": "SteelPipe", "machine": "Constructor", "outputPerMinute": 20, "inputs": [ { "item": "SteelIngot", "perMinute": 30 } ] },
+  { "output": "ReinforcedIronPlate", "machine": "Assembler", "outputPerMinute": 5, "inputs": [ { "item": "IronPlate", "perMinute": 30 }, { "item": "Screw", "perMinute": 60 } ] },
+  { "output": "ModularFrame", "machine": "Assembler", "outputPerMinute": 2, "inputs": [ { "item": "ReinforcedIronPlate", "perMinute": 3 }, { "item": "IronRod", "perMinute": 12 } ] },
+  { "output": "SmartPlating", "machine": "Assembler", "outputPerMinute": 2, "inputs": [ { "item": "ReinforcedIronPlate", "perMinute": 2 }, { "item": "Rotor", "perMinute": 2 } ] },
+  { "output": "AILimiter", "machine": "Assembler", "outputPerMinute": 5, "inputs": [ { "item": "CopperSheet", "perMinute": 25 }, { "item": "Quickwire", "perMinute": 100 } ] },
+  { "output": "BlackPowder", "machine": "Assembler", "outputPerMinute": 30, "inputs": [ { "item": "Coal", "perMinute": 15 }, { "item": "Sulfur", "perMinute": 15 } ] },
+  { "output": "EncasedIndustrialBeam", "machine": "Assembler", "outputPerMinute": 6, "inputs": [ { "item": "SteelBeam", "perMinute": 18 }, { "item": "Concrete", "perMinute": 36 } ] },
+  { "output": "Stator", "machine": "Assembler", "outputPerMinute": 5, "inputs": [ { "item": "SteelPipe", "perMinute": 15 }, { "item": "Wire", "perMinute": 40 } ] },
+  { "output": "Motor", "machine": "Assembler", "outputPerMinute": 5, "inputs": [ { "item": "Rotor", "perMinute": 10 }, { "item": "Stator", "perMinute": 10 } ] },
+  { "output": "AutomatedWiring", "machine": "Assembler", "outputPerMinute": 2.5, "inputs": [ { "item": "Stator", "perMinute": 2.5 }, { "item": "Cable", "perMinute": 50 } ] },
+  { "output": "VersatileFramework", "machine": "Assembler", "outputPerMinute": 5, "inputs": [ { "item": "ModularFrame", "perMinute": 2.5 }, { "item": "SteelBeam", "perMinute": 30 } ] },
+  { "output": "ElectromagneticControlRod", "machine": "Assembler", "outputPerMinute": 4, "inputs": [ { "item": "Stator", "perMinute": 6 }, { "item": "AILimiter", "perMinute": 4 } ] },
+  { "output": "MagneticFieldGenerator", "machine": "Assembler", "outputPerMinute": 1, "inputs": [ { "item": "VersatileFramework", "perMinute": 2.5 }, { "item": "ElectromagneticControlRod", "perMinute": 1 } ] }
 ]

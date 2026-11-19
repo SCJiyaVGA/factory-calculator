@@ -297,4 +297,52 @@ public class CalculatorTests
         Assert.Equal(expected, totals);
     }
 //End of Rotor Totals Test
+
+//This test is used to test a recipe where BOTH inputs are ores (new in week 5: Steel Ingot from the wiki).
+    // 45 Steel Ingot per minute is exactly what one Foundry makes, so the ores are the wiki numbers: 45 Iron Ore and 45 Coal.
+    // The expected result is the steps Steel Ingot, Iron Ore, Coal (recipe order) and two raw materials.
+    [Fact]
+    public void SteelIngot45PerMinute_NeedsIronOreAndCoal()
+    {
+        // Arrange: what goes in
+        var recipes = new Recipes().LoadDefault();
+
+        // Act: run the calculation
+        var result = new Calculator(recipes).Calculate(Item.SteelIngot, 45);
+
+        // Assert: what must come out
+        List<Item> expectedStepItems = [Item.SteelIngot, Item.IronOre, Item.Coal];
+        Assert.Equal(expectedStepItems, result.Steps.Select(step => step.Item).ToList());
+        Assert.Equal(Machine.Foundry, result.Steps[0].Machine);
+        Assert.Equal(1, result.Steps[0].MachineCount);
+        List<RawMaterial> expectedRawMaterials =
+        [
+            new RawMaterial(Item: Item.IronOre, PerMinute: 45),
+            new RawMaterial(Item: Item.Coal, PerMinute: 45)
+        ];
+        Assert.Equal(expectedRawMaterials, result.RawMaterials);
+    }
+//End of Steel Ingot Test
+
+//This test is used to test that every item in the real file can be calculated, even the deepest tree (Magnetic Field Generator).
+    // No new numbers here: it only checks that Calculate does not crash, makes at least one step and ends at raw materials.
+    [Fact]
+    public void EveryItem_CanBeCalculated()
+    {
+        // Arrange: the real recipes and every item except None
+        var recipes = new Recipes().LoadDefault();
+        var calculator = new Calculator(recipes);
+        var allItems = Enum.GetValues<Item>().Where(item => item != Item.None);
+
+        foreach (var item in allItems)
+        {
+            // Act: run the calculation
+            var result = calculator.Calculate(item, 10);
+
+            // Assert: what must come out
+            Assert.Equal(item, result.Steps[0].Item);
+            Assert.NotEmpty(result.RawMaterials);
+        }
+    }
+//End of Every Item Test
 }

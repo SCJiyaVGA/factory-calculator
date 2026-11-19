@@ -41,6 +41,24 @@ public class DisplayNameTests
     [InlineData(Item.ReanimatedSam, "Reanimated Sam")]
     [InlineData(Item.DarkMatterResidue, "Dark Matter Residue")]
     [InlineData(Item.Rotor, "Rotor")]
+    // Week 5 (wiki recipes)
+    [InlineData(Item.Sulfur, "Sulfur")]
+    [InlineData(Item.SteelIngot, "Steel Ingot")]
+    [InlineData(Item.SteelBeam, "Steel Beam")]
+    [InlineData(Item.SteelPipe, "Steel Pipe")]
+    [InlineData(Item.ReinforcedIronPlate, "Reinforced Iron Plate")]
+    [InlineData(Item.ModularFrame, "Modular Frame")]
+    [InlineData(Item.SmartPlating, "Smart Plating")]
+    [InlineData(Item.BlackPowder, "Black Powder")]
+    [InlineData(Item.EncasedIndustrialBeam, "Encased Industrial Beam")]
+    [InlineData(Item.Stator, "Stator")]
+    [InlineData(Item.Motor, "Motor")]
+    [InlineData(Item.AutomatedWiring, "Automated Wiring")]
+    [InlineData(Item.VersatileFramework, "Versatile Framework")]
+    [InlineData(Item.ElectromagneticControlRod, "Electromagnetic Control Rod")]
+    [InlineData(Item.MagneticFieldGenerator, "Magnetic Field Generator")]
+    // Two capitals in a row belong together (an abbreviation like "AI"), so no space between them.
+    [InlineData(Item.AILimiter, "AI Limiter")]
     public void For_Item_ReturnsNameWithSpaces(Item item, string expected)
     {
         // Arrange: what goes in (item and expected come from InlineData)
@@ -62,6 +80,7 @@ public class DisplayNameTests
     [InlineData(Machine.Converter, "Converter")]
     [InlineData(Machine.ParticleAccelerator, "Particle Accelerator")]
     [InlineData(Machine.Assembler, "Assembler")]
+    [InlineData(Machine.Foundry, "Foundry")]
     public void For_Machine_ReturnsName(Machine machine, string expected)
     {
         // Arrange: what goes in (machine and expected come from InlineData)

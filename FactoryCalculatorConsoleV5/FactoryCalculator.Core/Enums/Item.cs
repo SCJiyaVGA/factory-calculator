@@ -29,5 +29,22 @@ public enum Item
     Sam,
     ReanimatedSam,
     DarkMatterResidue,
-    Rotor
+    Rotor,
+    // Week 5 (added by Claude, data only): recipes from the wiki with two inputs, and what they need.
+    Sulfur,
+    SteelIngot,
+    SteelBeam,
+    SteelPipe,
+    ReinforcedIronPlate,
+    ModularFrame,
+    SmartPlating,
+    AILimiter,
+    BlackPowder,
+    EncasedIndustrialBeam,
+    Stator,
+    Motor,
+    AutomatedWiring,
+    VersatileFramework,
+    ElectromagneticControlRod,
+    MagneticFieldGenerator
 }
