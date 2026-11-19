@@ -1,10 +1,10 @@
 **Factory Calculator Spec**
 
 **1.What the app does:**  
-	This app will tell you how to setup your factory by showing User the list of item it can calculate then the user will need to specify what output they wanted then the app will show how many machines and ores you need to achieve that desired output.Every recipes per minute based on Satisfactory Wiki.  
+	This app will tell you how to setup your factory by showing User the list of item it can calculate then the user will need to specify what output they wanted then the app will show how many machines and ores you need to achieve that desired output. Every recipes per minute based on Satisfactory Wiki.  
 **2\. Input Rules**  
 	\-Item Number must be a whole number.  
-	\-If the input is raw ore or Limestone then show Miners.  
+	\-If the input is raw resources then show Miners.  
 	\-If the input isn’t a whole number OR a 0, negative, or letter show error message then ask the user again.  
 	\-Number must be in the list (Console).  
 	\-Recipe comes from a JSON file.  
@@ -14,13 +14,21 @@
 	\-Only the machines count are rounded.  
 	\-Items needed will be shown as is in 2 decimal.  
 	\-If the same items is needed in two places in the chain, each place get it’s own machine
+   \-Raw Materials that are the same are added into one total
+   \-Recipes can have two inputs and the calculator follows every input down to the ores on each branch
 	\-The formula used will be:  
 Machines 	\= roundUP(Wanted / Machine Output)   
 Needed 	\= wanted \* (Machine input /Machine Output)  
 **4\. Output**  
+   \-Console:
 	\-Total Machines needed  
-	\-Steps  
-	\-Total Item needed  
+	\-Steps list all inputs joined with +  
+	\-Total Item needed
+   \-Miner says "needs nothing"
+   \-Web Page:
+   \-Dropdown with item list based on which raw materials they are made of
+   \-Steel count as it's own base material
+   \-If the item is made by item from two different raw materials it goes in the MixedInput group  
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing   
