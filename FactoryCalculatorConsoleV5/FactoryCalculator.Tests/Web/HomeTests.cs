@@ -9,8 +9,15 @@
 //   <input id="rate">        @bind with @bind:event="oninput", starts empty
 //   .rate-error              only when the user typed a bad amount (InputValidator.ParseAmount is null)
 //                            text: "Please type a whole number above 0."
+// Week 5 (page layout, Claude writes the layout):
+//   .app-main                two parts, top to bottom:
+//     .form-bar              the form in one row at the top: #item, #rate and .rate-error are inside it
+//     .flow-panel            the production flow under the form bar
+//   FlowBranch               the tree from FlowTree.Build, drawn with IsLast = true
+//                            a machine with 2 inputs gets 2 .flow-box group boxes side by side
+//   .output-summary          the totals, the last part of .output (under the flow)
 //   .output                  only when the amount is good
-//     FlowStep               one per step, ORE FIRST (the Calculator gives final item first, so reverse it)
+//     FlowStep               one per step, ORE FIRST (FlowBranch draws the inputs on top)
 //                            each step: machine cards, then the item at the bottom (.step-output), no .step-header
 //     .machine-total         one per machine type from MachineTotals.ByType, like "10 Constructor"
 //     .raw-ore               one per raw material, like "Copper Ore 130/min"
@@ -276,4 +283,102 @@ public class HomeTests : BunitContext
         Assert.True(page.Find(".app").ClassList.Contains("theme-dark"));
     }
 //End of Toggle Theme Test
+
+//This test is used to test that the form is a bar at the top, above the flow (week 5 layout).
+    // The expected result is .app-main with 2 parts: first .form-bar, then .flow-panel.
+    [Fact]
+    public void FormBar_IsAboveTheFlow()
+    {
+        // Arrange and Act: draw the page
+        var page = Render<Home>();
+
+        // Assert: what must come out
+        var parts = page.Find(".app-main").Children;
+        Assert.Equal(2, parts.Length);
+        Assert.True(parts[0].ClassList.Contains("form-bar"));
+        Assert.True(parts[1].ClassList.Contains("flow-panel"));
+    }
+//End of Form Bar Position Test
+
+//This test is used to test that the dropdown, the amount box and the error are all inside the form bar.
+    // The expected result is #item, #rate and .rate-error found inside .form-bar.
+    [Fact]
+    public void FormBar_HoldsItemAmountAndError()
+    {
+        // Arrange and Act: pick Iron Ingot and type a bad amount
+        var page = RenderWith(Item.IronIngot, "0");
+
+        // Assert: what must come out
+        Assert.Single(page.FindAll(".form-bar #item"));
+        Assert.Single(page.FindAll(".form-bar #rate"));
+        Assert.Single(page.FindAll(".form-bar .rate-error"));
+    }
+//End of Form Bar Fields Test
+
+//This test is used to test that the totals are under the flow.
+    // The expected result is .output-summary is the last part of .output.
+    [Fact]
+    public void GoodAmount_TotalsAreUnderTheFlow()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var lastPart = page.Find(".output").LastElementChild!;
+        Assert.True(lastPart.ClassList.Contains("output-summary"));
+    }
+//End of Totals Under Flow Test
+
+//This test is used to test the two flows of 20 Rotors per minute (Spec example 3).
+    // The expected result is 2 group boxes, "Iron Rod · 100/min" on the left and "Screw · 500/min" on the right,
+    // and the Rotor as the last (highlighted) step under them.
+    [Fact]
+    public void Rotor20_ShowsTwoFlowsIntoTheAssembler()
+    {
+        // Arrange and Act: pick Rotor and type 20
+        var page = RenderWith(Item.Rotor, "20");
+
+        // Assert: what must come out
+        var labels = page.FindAll(".flow-box-label").Select(label => label.TextContent.Trim()).ToList();
+        Assert.Equal(["Iron Rod · 100/min", "Screw · 500/min"], labels);
+        var steps = page.FindComponents<FlowStep>();
+        Assert.Equal(8, steps.Count);
+        Assert.Equal(Item.Rotor, steps[^1].Instance.Step.Item);
+        Assert.True(steps[^1].Instance.IsLast);
+    }
+//End of Rotor Two Flows Test
+
+//This test is used to test the machine totals for 20 Rotors per minute.
+    // From Spec example 3: "5 Assemblers, 29 Constructors, 9 Smelters, 9 Miners".
+    // The expected result is 4 totals with those numbers.
+    [Fact]
+    public void Rotor20_ShowsMachineTotalsPerType()
+    {
+        // Arrange and Act: pick Rotor and type 20
+        var page = RenderWith(Item.Rotor, "20");
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
+        Assert.Equal(4, totals.Count);
+        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Assembler"));
+        Assert.Contains(totals, total => total.Contains("29") && total.Contains("Constructor"));
+        Assert.Contains(totals, total => total.Contains("9") && total.Contains("Smelter"));
+        Assert.Contains(totals, total => total.Contains("9") && total.Contains("Miner"));
+    }
+//End of Rotor Totals Test
+
+//This test is used to test the raw ore for 20 Rotors per minute: both flows add up into one line.
+    // From Spec example 3: 225 Iron Ore. The expected result is one .raw-ore with "Iron Ore" and "225/min".
+    [Fact]
+    public void Rotor20_ShowsOneRawOreLine()
+    {
+        // Arrange and Act: pick Rotor and type 20
+        var page = RenderWith(Item.Rotor, "20");
+
+        // Assert: what must come out
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Iron Ore", rawOre);
+        Assert.Contains("225/min", rawOre);
+    }
+//End of Rotor Raw Ore Test
 }

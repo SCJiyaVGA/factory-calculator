@@ -45,4 +45,23 @@ public static class AssertSame
         Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
         Assert.Equal(expected.Inputs, actual.Inputs);
     }
+
+    // Week 5 (layout work): MachineTile has a List of inputs too.
+    // Same tiles, same order, same inputs.
+    public static void Tiles(List<MachineTile> expected, List<MachineTile> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (int i = 0; i < expected.Count; i++)
+        {
+            Tile(expected[i], actual[i]);
+        }
+    }
+
+    public static void Tile(MachineTile expected, MachineTile actual)
+    {
+        Assert.Equal(expected.Number, actual.Number);
+        Assert.Equal(expected.Use, actual.Use);
+        Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
+        Assert.Equal(expected.Inputs, actual.Inputs);
+    }
 }

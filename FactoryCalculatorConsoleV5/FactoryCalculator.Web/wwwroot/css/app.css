@@ -2,8 +2,8 @@
    Factory Calculator - styles
    Written by Claude (styling is not part of the lesson).
    The class names come from the tests (HomeTests, FlowStepTests,
-   MachineTileCardTests, ThemeToggleTests). Helper classes that no test
-   needs are marked "helper".
+   MachineTileCardTests, ThemeToggleTests, and in week 5 FlowBranchTests).
+   Helper classes that no test needs are marked "helper".
    ========================================================================== */
 
 /* ---------- Colours: dark is the default, light is a second set ---------- */
@@ -100,12 +100,12 @@ body {
     color: var(--muted);
 }
 
-/* helper: the two panels side by side */
+/* helper: week 5 - the form bar on top, the flow panel under it (HomeTests: .form-bar, .flow-panel) */
 .app-main {
     max-width: 1240px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     align-items: start;
 }
@@ -204,9 +204,53 @@ body {
     background: var(--card);
 }
 
+/* ---------- Week 5: the form bar (one row at the top) ----------
+   <section class="panel form-bar">
+     <h2 class="panel-title">What do you want to make?</h2>
+     <div class="form-field"> label + #item </div>
+     <div class="form-field"> label + #rate + .rate-error </div>
+     <p class="panel-hint">...</p>
+   </section>
+   "form-field" is a helper.
+   ---------------------------------------------------------------- */
+
+.form-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+    padding: 20px 24px;
+}
+
+.form-bar .panel-title {
+    max-width: 9em;
+    margin: 0;
+    padding-top: 22px;
+    line-height: 1.25;
+}
+
+.form-field {
+    min-width: 0;
+}
+
+.form-bar .field-label + select,
+.form-bar .field-label + input {
+    margin-bottom: 0;
+}
+
+.form-bar .panel-hint {
+    grid-column: 1 / -1;
+    margin: 12px 0 0;
+}
+
+/* the flow can be wider than the screen (two flows side by side): scroll inside the panel */
+.flow-panel {
+    overflow-x: auto;
+}
+
 /* the error under the amount box (HomeTests) */
 .rate-error {
-    margin: -8px 0 0;
+    margin: 8px 0 0;
     padding: 8px 12px;
     color: var(--error);
     background: var(--error-soft);
@@ -431,11 +475,133 @@ body {
     border-top: 7px solid var(--line);
 }
 
+/* ---------- Week 5: the tree (FlowBranchTests) ----------
+   <div class="flow-branch">
+     <div class="flow-boxes">                         (only when 2 or more inputs)
+       <fieldset class="flow-box">
+         <legend class="flow-box-label">Iron Rod · 100/min</legend>
+         <div class="flow-branch"> ...the whole Iron Rod flow... </div>
+       </fieldset>
+       <fieldset class="flow-box"> ...Screw... </fieldset>
+     </div>
+     <div class="belt-join"></div>                    (the belts from the boxes into the machine)
+     <div class="flow-step"> ...the Assembler... </div>
+   </div>
+
+   The belts under the boxes (the join):
+     each box draws a short line down from its middle (::before)
+     and its half of the cross line, to the middle of the gap (::after);
+     .belt-join draws the stem from the cross line down into the machine.
+   Top line-up (your choice): the boxes are the same height, and the shorter
+   flow gets a long belt (.flow-box > .flow-branch::after) down to the box bottom.
+   ------------------------------------------------------------------------- */
+
+/* min-width: min-content = never narrower than the boxes inside, so on a phone the whole
+   branch gets wider (the panel scrolls) and the join belt stays in the middle */
+.flow-branch {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: min-content;
+}
+
+/* the row of group boxes; the boxes share the width, the cards wrap inside each box */
+.flow-boxes {
+    --box-gap: 24px;
+    --join-drop: 20px;
+    min-width: min-content;
+    display: flex;
+    gap: var(--box-gap);
+    align-items: stretch;
+}
+
+/* one group box: a fieldset, so the label sits on the border */
+.flow-box {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 10px 16px 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.flow-box-label {
+    padding: 0 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+/* the flow inside the box fills the box; the line under it is the long belt for the shorter flow */
+.flow-box > .flow-branch {
+    flex: 1 1 auto;
+}
+
+.flow-box > .flow-branch::after {
+    content: "";
+    flex: 1 1 auto;
+    min-height: 16px;
+    align-self: center;
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
+/* the short line down from the middle of each box */
+.flow-box::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 1px);
+    height: var(--join-drop);
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
+/* the cross line under the boxes: each box draws its part, they meet in the middle of the gap */
+.flow-box::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 1px + var(--join-drop) - 2px);
+    left: calc(var(--box-gap) / -2 - 1px);
+    right: calc(var(--box-gap) / -2 - 1px);
+    border-top: 2px solid var(--line);
+}
+
+.flow-box:first-child::after {
+    left: calc(50% - 1px);
+}
+
+.flow-box:last-child::after {
+    right: calc(50% - 1px);
+}
+
+/* the stem from the cross line down into the machine (the machine's splitter belt starts under it) */
+.belt-join {
+    position: relative;
+    height: 40px;
+}
+
+.belt-join::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 18px;
+    bottom: 0;
+    border-left: 2px solid var(--line);
+    transform: translateX(-1px);
+}
+
 /* ---------- One machine card (MachineTileCardTests) ----------
    Suggested markup for MachineTileCard.razor (all children directly inside):
 
    <div class="machine-tile machine-tile--partial">      (--partial only when Use < 1)
-     <div class="tile-in">Iron Ingot <span class="tile-rate">15/min</span></div>   (not for a Miner)
+     <div class="tile-in">                                (not for a Miner)
+       <div class="tile-in-line">Iron Ingot <span class="tile-rate">15/min</span></div>   (one per input)
+     </div>
      <span class="machine-icon machine-icon--smelter"></span>
      <span class="tile-name">Smelter 2</span>
      <div class="tile-bar"><div class="tile-bar-fill" style="width: 50%"></div></div>
@@ -510,6 +676,16 @@ body {
     content: "OUT";
 }
 
+/* week 5: one line per input (an Assembler has 2) */
+.tile-in-line {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+}
+
 /* helper: the "15/min" part */
 .tile-rate {
     font-family: var(--font-mono);
@@ -555,6 +731,7 @@ body {
     --icon-pickaxe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9c4.5-4.5 11.5-4.5 16 0'/%3E%3Cpath d='M12 6.5V21'/%3E%3C/svg%3E");
     --icon-flame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c.5 3.5 5.5 6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.5 1.5-3.8 2-6 1.5 1 2.5 2.5 2.5 4.5 1.2-2 1.5-5 1-9.5z'/%3E%3C/svg%3E");
     --icon-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
+    --icon-gears: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3Ccircle cx='8' cy='8' r='4.2'/%3E%3Cpath d='M8 1.5v2.3M8 12.2v2.3M1.5 8h2.3M12.2 8h2.3'/%3E%3Ccircle cx='16.5' cy='16.5' r='1.8'/%3E%3Ccircle cx='16.5' cy='16.5' r='4.2'/%3E%3Cpath d='M16.5 10v2.3M16.5 20.7V23M10 16.5h2.3M20.7 16.5H23'/%3E%3C/svg%3E");
     --icon-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
     --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/%3E%3C/svg%3E");
 }
@@ -595,6 +772,12 @@ body {
 .machine-icon--constructor::before {
     -webkit-mask-image: var(--icon-gear);
     mask-image: var(--icon-gear);
+}
+
+/* week 5: two gears, so an Assembler looks different from a Constructor */
+.machine-icon--assembler::before {
+    -webkit-mask-image: var(--icon-gears);
+    mask-image: var(--icon-gears);
 }
 
 /* ---------- Totals at the bottom (HomeTests: .machine-total, .raw-ore) ----------
@@ -674,12 +857,28 @@ body {
         font-size: 1.8rem;
     }
 
-    .app-main {
-        grid-template-columns: 1fr;
-    }
-
     .panel {
         padding: 18px;
+    }
+
+    .form-bar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .form-bar .panel-title {
+        grid-column: 1 / -1;
+        max-width: none;
+        padding-top: 0;
+    }
+
+    /* the flows stay side by side on a phone (your choice); the flow panel scrolls sideways if needed */
+    .flow-boxes {
+        --box-gap: 12px;
+    }
+
+    .flow-box {
+        padding: 8px 8px 0;
     }
 
     .step-output {

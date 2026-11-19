@@ -1,9 +1,10 @@
 // These tests were written by Claude as the "teammate", before the code exists.
 // Jiya writes MachineBreakdown and MachineTile to make them pass:
 //   a record in Core (namespace FactoryCalculator.Core.Models):
-//     MachineTile(int Number, double Use, double InputPerMinute, double OutputPerMinute)
+//     MachineTile(int Number, double Use, List<RecipeInput> Inputs, double OutputPerMinute)
 //     Number starts at 1. Use is 1.0 for a full machine, 0.5 for a half used machine.
-//     InputPerMinute and OutputPerMinute are for that ONE machine. A Miner has InputPerMinute 0.
+//     Inputs and OutputPerMinute are for that ONE machine. Inputs has one RecipeInput per recipe input,
+//     in recipe order (week 5: Rotor has Iron Rod and Screw). A Miner has an empty Inputs list.
 //   a public static class in Core (namespace FactoryCalculator.Core.Calculation) with
 //     double ExactMachineCount(Step step, Recipe recipe)
 //     List<MachineTile> ForStep(Step step, Recipe recipe)
@@ -134,12 +135,12 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, InputPerMinute: 30, OutputPerMinute: 30),
-            new MachineTile(Number: 2, Use: 1.0, InputPerMinute: 30, OutputPerMinute: 30),
-            new MachineTile(Number: 3, Use: 1.0, InputPerMinute: 30, OutputPerMinute: 30),
-            new MachineTile(Number: 4, Use: 1.0, InputPerMinute: 30, OutputPerMinute: 30)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30),
+            new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30),
+            new MachineTile(Number: 3, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30),
+            new MachineTile(Number: 4, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30)
         ];
-        Assert.Equal(expected, result);
+        AssertSame.Tiles(expected, result);
     }
 //End of Full Tiles Test
 
@@ -159,10 +160,10 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, InputPerMinute: 30, OutputPerMinute: 20),
-            new MachineTile(Number: 2, Use: 0.5, InputPerMinute: 15, OutputPerMinute: 10)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronIngot, 30)], OutputPerMinute: 20),
+            new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(Item.IronIngot, 15)], OutputPerMinute: 10)
         ];
-        Assert.Equal(expected, result);
+        AssertSame.Tiles(expected, result);
     }
 //End of Half Tile Test
 
@@ -182,16 +183,16 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, InputPerMinute: 30, OutputPerMinute: 20),
-            new MachineTile(Number: 2, Use: 0.25, InputPerMinute: 7.5, OutputPerMinute: 5)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronIngot, 30)], OutputPerMinute: 20),
+            new MachineTile(Number: 2, Use: 0.25, Inputs: [new RecipeInput(Item.IronIngot, 7.5)], OutputPerMinute: 5)
         ];
-        Assert.Equal(expected, result);
+        AssertSame.Tiles(expected, result);
     }
 //End of Quarter Tile Test
 
 //This test is used to test that a Miner tile has no input, the Miner step of 30 Iron Plates per minute.
     // From Spec example 4: 1.5 Miners for 45 Iron Ore. The recipe table says a Miner makes 30.
-    // The expected result is 1 full tile and 1 tile at 0.5, both with InputPerMinute 0.
+    // The expected result is 1 full tile and 1 tile at 0.5, both with an empty Inputs list.
     [Fact]
     public void ForStep_MinerStep_HasZeroInput()
     {
@@ -205,10 +206,10 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, InputPerMinute: 0, OutputPerMinute: 30),
-            new MachineTile(Number: 2, Use: 0.5, InputPerMinute: 0, OutputPerMinute: 15)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [], OutputPerMinute: 30),
+            new MachineTile(Number: 2, Use: 0.5, Inputs: [], OutputPerMinute: 15)
         ];
-        Assert.Equal(expected, result);
+        AssertSame.Tiles(expected, result);
     }
 //End of Miner Tile Test
 
@@ -232,7 +233,7 @@ public class MachineBreakdownTests
         // Assert: what must come out (the 6 means: compare to 6 decimals)
         Assert.Equal(machineCount, result.Count);
         Assert.Equal(outputPerMinute, result.Sum(tile => tile.OutputPerMinute), 6);
-        Assert.Equal(inputPerMinute, result.Sum(tile => tile.InputPerMinute), 6);
+        Assert.Equal(inputPerMinute, result.Sum(tile => tile.Inputs.Sum(tileInput => tileInput.PerMinute)), 6);
     }
 //End of Tiles Add Up Test
 
@@ -263,4 +264,49 @@ public class MachineBreakdownTests
         Assert.True(lastTile.Use < 1.0);
     }
 //End of Only Last Partial Test
+
+//This test is used to test a machine with two inputs, the Assembler step of 20 Rotors per minute (week 5 layout).
+    // From Spec example 3: 5 Assemblers (20 / 4 is exactly 5). One Assembler takes 20 Iron Rod and 100 Screw and makes 4 Rotor.
+    // The expected result is 5 full tiles, each with BOTH inputs in recipe order: Iron Rod first, then Screw.
+    [Fact]
+    public void ForStep_Rotor20PerMinute_EveryTileHasBothInputs()
+    {
+        // Arrange: the Assembler step from CalculatorTests
+        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
+        var recipe = RecipeFor(Item.Rotor);
+
+        // Act: split the step into tiles
+        var result = MachineBreakdown.ForStep(step, recipe);
+
+        // Assert: what must come out
+        List<MachineTile> expected =
+        [
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 3, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 4, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 5, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4)
+        ];
+        AssertSame.Tiles(expected, result);
+    }
+//End of Two Inputs Tile Test
+
+//This test is used to test that each input adds up to the step, for the Assembler step of 20 Rotors per minute.
+    // No new numbers here: all Iron Rod on the tiles must be the step's 100, all Screw must be the step's 500.
+    [Fact]
+    public void ForStep_Rotor20PerMinute_EachInputAddsUpToStep()
+    {
+        // Arrange: the Assembler step from CalculatorTests
+        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
+        var recipe = RecipeFor(Item.Rotor);
+
+        // Act: split the step into tiles
+        var result = MachineBreakdown.ForStep(step, recipe);
+
+        // Assert: what must come out (the 6 means: compare to 6 decimals)
+        var allInputs = result.SelectMany(tile => tile.Inputs).ToList();
+        Assert.Equal(100, allInputs.Where(tileInput => tileInput.Item == Item.IronRod).Sum(tileInput => tileInput.PerMinute), 6);
+        Assert.Equal(500, allInputs.Where(tileInput => tileInput.Item == Item.Screw).Sum(tileInput => tileInput.PerMinute), 6);
+    }
+//End of Inputs Add Up Test
 }

@@ -15,8 +15,6 @@ public static class MachineBreakdown
     // One tile per machine: full ones first, then one partial tile if the count is not whole.
     public static List<MachineTile> ForStep(Step step, Recipe recipe)
     {
-       // STUB (week 5, Claude): recipe.InputPerMinute does not exist any more (Recipe has a list of Inputs now).
-       // How a tile shows several inputs is decided in the page step. Jiya: your old code is below as a comment.
        var machineCards = new List<MachineTile>();
        var exactCount = ExactMachineCount(step, recipe);
        double use;
@@ -37,7 +35,10 @@ public static class MachineBreakdown
           }
         double inputPerMinute = inputPerMachine * use;
         double outputPerMinute = recipe.OutputPerMinute * use;
-        machineCards.Add(new MachineTile(i, use, inputPerMinute, outputPerMinute));
+        // STUB (week 5, Claude): MachineTile has a list of inputs now, so an empty list goes in for the moment.
+        // Jiya: fill the list with one RecipeInput per recipe input. Your old line is below as a comment.
+        // machineCards.Add(new MachineTile(i, use, inputPerMinute, outputPerMinute));
+        machineCards.Add(new MachineTile(i, use, [], outputPerMinute));
         }
        
        return machineCards;

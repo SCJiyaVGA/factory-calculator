@@ -1,0 +1,47 @@
+@* Written by Claude (week 5, page layout, on Jiya's request). Tests: FlowBranchTests
+   One branch of the production tree: first the inputs on top, then this step under them.
+   It calls itself for every input, so a tree of any depth works.
+   - 2 or more inputs: one group box per input, side by side, then the join belt into this machine.
+   - 1 input: the input branch goes straight on top, no box (looks like the old page).
+   - 0 inputs: an ore, only the step (it is the first step: no splitter belt). *@
+@using System.Globalization
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Models
+
+<div class="flow-branch">
+    @if (Node.Inputs.Count > 1)
+    {
+        <div class="flow-boxes">
+            @foreach (var input in Node.Inputs)
+            {
+                <fieldset class="flow-box">
+                    <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @Format(input.Step.OutputPerMinute)/min</legend>
+                    <FlowBranch Node="input" Recipes="Recipes" IsLast="false" />
+                </fieldset>
+            }
+        </div>
+        <div class="belt-join"></div>
+    }
+    else if (Node.Inputs.Count == 1)
+    {
+        <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" />
+    }
+
+    <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" />
+</div>
+
+@code {
+    // One step + the steps that feed it (from FlowTree.Build).
+    [Parameter] public FlowNode Node { get; set; } = default!;
+
+    // All recipes, so each FlowStep gets the recipe of its item.
+    [Parameter] public List<Recipe> Recipes { get; set; } = default!;
+
+    // true only for the item the user asked for (the root of the tree).
+    [Parameter] public bool IsLast { get; set; }
+
+    // The recipe that makes this step's item (FlowStep needs it for the machine cards).
+    private Recipe RecipeForStep() => Recipes.Single(recipe => recipe.Output == Node.Step.Item);
+
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

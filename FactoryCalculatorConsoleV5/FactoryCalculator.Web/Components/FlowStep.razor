@@ -16,8 +16,8 @@
     <div class="step-tiles">
         @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
         {
-        @* STUB (week 5, Claude): Step.Input does not exist any more. Old: Input="Step.Input". Fixed in the page step. *@
-        <MachineTileCard Tile="tile" Machine="Step.Machine" Input="@InputForTile()" Output="Step.Item" />
+        @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
+        <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
         }
     </div>
 
@@ -46,14 +46,4 @@
     [Parameter] public bool IsLast { get; set; }
 
     private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-
-    private Item? InputForTile()
-    {
-        Item? tileInput = null;
-        if (Step.Inputs.Count != 0)
-        {
-            tileInput = Step.Inputs[0].Item;
-        }
-        return tileInput;
-    }
 }

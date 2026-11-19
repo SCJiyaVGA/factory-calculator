@@ -21,34 +21,39 @@
   </header>
 
   <main class="app-main">
-    <section class="panel">
+    @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
+    <section class="panel form-bar">
       <h2 class="panel-title">What do you want to make?</h2>
 
-      <label class="field-label" for="item">Item</label>
-      <select id="item" @bind="_selectedItem">
-        @foreach (var group in ItemGroups.All)
+      <div class="form-field">
+        <label class="field-label" for="item">Item</label>
+        <select id="item" @bind="_selectedItem">
+          @foreach (var group in ItemGroups.All)
+          {
+            <optgroup label="@group.Key">
+              @foreach (var item in group.Value)
+              {
+                <option value="@item">@DisplayName.For(item)</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label class="field-label" for="rate">How much (items per minute)</label>
+        <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
+
+        @if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
         {
-          <optgroup label="@group.Key">
-            @foreach (var item in group.Value)
-            {
-              <option value="@item">@DisplayName.For(item)</option>
-            }
-          </optgroup>
+          <p class="rate-error">Please type a whole number above 0.</p>
         }
-      </select>
-
-      <label class="field-label" for="rate">How much (items per minute)</label>
-      <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
-
-      @if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
-      {
-        <p class="rate-error">Please type a whole number above 0.</p>
-      }
+      </div>
 
       <p class="panel-hint">The result updates when you change the item or the amount.</p>
     </section>
 
-    <section class="panel">
+    <section class="panel flow-panel">
       <div class="panel-head">
         <h2 class="panel-title">Production flow</h2>
       </div>
@@ -59,11 +64,9 @@
           <h2>Output</h2>
           <p>@_selectedAmount @DisplayName.For(_selectedItem) per minute</p>
 
-          @{var steps = GetSteps();}
-          @for (int i = 0; i <steps.Count; i++)
-          {
-            <FlowStep Step="steps[i]" Recipe="_recipes.Single(recipe => recipe.Output == steps[i].Item)" IsFirst="@(i == 0)" IsLast="@(i == steps.Count - 1)" />
-          }
+          @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
+             (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
+          <FlowBranch Node="GetTree()" Recipes="_recipes" IsLast="true" />
 
             
             <div class="output-summary">
@@ -96,12 +99,11 @@
   private Item _selectedItem = Item.None;
   private string? _selectedAmount = null!;
   private CalculationResult? _result;
-  private List<Step> GetSteps()
+  // Week 5 (Claude): was GetSteps() (a flat list, reversed). Now FlowTree.Build makes the tree, and it is drawn top to bottom.
+  private FlowNode GetTree()
   {
     _result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
-    var steps = new List<Step>(_result.Steps);
-    steps.Reverse();
-    return steps; 
+    return FlowTree.Build(_result);
   }
    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 

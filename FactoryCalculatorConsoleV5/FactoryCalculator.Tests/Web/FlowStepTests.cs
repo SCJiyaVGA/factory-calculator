@@ -113,7 +113,9 @@ public class FlowStepTests : BunitContext
         Assert.Equal(1, tiles[0].Instance.Tile.Number);
         Assert.Equal(2, tiles[1].Instance.Tile.Number);
         Assert.Equal(Machine.Constructor, tiles[0].Instance.Machine);
-        Assert.Equal(Item.IronIngot, tiles[0].Instance.Input);
+        // Week 5: the card has no Input parameter any more, the inputs are inside the tile.
+        List<Item> expectedInputs = [Item.IronIngot];
+        Assert.Equal(expectedInputs, tiles[0].Instance.Tile.Inputs.Select(tileInput => tileInput.Item));
         Assert.Equal(Item.IronPlate, tiles[0].Instance.Output);
     }
 //End of One Tile Per Machine Test
@@ -189,4 +191,27 @@ public class FlowStepTests : BunitContext
         Assert.False(component.Find(".step-output").ClassList.Contains("step-output--final"));
     }
 //End of Not Highlighted Test
+
+//This test is used to test a step with two inputs, the Assembler step of 20 Rotors per minute (week 5 layout).
+    // From Spec example 3: 5 Assemblers, each takes Iron Rod and Screw.
+    // The expected result is 5 cards, and every card shows both inputs: Iron Rod first, then Screw.
+    [Fact]
+    public void TwoInputStep_EveryCardShowsBothInputs()
+    {
+        // Arrange and Act: draw the Assembler step from CalculatorTests as the last step
+        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
+        var component = RenderStep(step, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        var cards = component.FindAll(".machine-tile");
+        Assert.Equal(5, cards.Count);
+        foreach (var card in cards)
+        {
+            var lines = card.QuerySelectorAll(".tile-in-line").Select(line => line.TextContent).ToList();
+            Assert.Equal(2, lines.Count);
+            Assert.Contains("Iron Rod", lines[0]);
+            Assert.Contains("Screw", lines[1]);
+        }
+    }
+//End of Two Input Step Test
 }
