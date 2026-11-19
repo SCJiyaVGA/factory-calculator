@@ -25,9 +25,10 @@ public static class DisplayName
             return "Please select an item";
         }
         var builder = new StringBuilder();
-        foreach (var c in input)
+        for (int i = 0; i < input.Length; i++)
         {
-            if (char.IsUpper(c) && builder.Length > 0)
+            var c = input[i];
+            if (char.IsUpper(c) && builder.Length > 0 && i + 1 < input.Length && char.IsLower(input[i+1]))
             {
                 builder.Append(' ');
             }
