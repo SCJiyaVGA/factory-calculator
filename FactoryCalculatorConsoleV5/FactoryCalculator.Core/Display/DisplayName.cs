@@ -1,4 +1,5 @@
 namespace FactoryCalculator.Core.Display;
+
 using System.Text;
 using FactoryCalculator.Core.Enums;
 
@@ -28,7 +29,7 @@ public static class DisplayName
         for (int i = 0; i < input.Length; i++)
         {
             var c = input[i];
-            if (char.IsUpper(c) && builder.Length > 0 && i + 1 < input.Length && char.IsLower(input[i+1]))
+            if (char.IsUpper(c) && builder.Length > 0 && i + 1 < input.Length && char.IsLower(input[i + 1]))
             {
                 builder.Append(' ');
             }

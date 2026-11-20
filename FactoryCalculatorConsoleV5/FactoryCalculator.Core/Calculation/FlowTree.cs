@@ -1,4 +1,5 @@
 namespace FactoryCalculator.Core.Calculation;
+
 using FactoryCalculator.Core.Models;
 
 // STUB: written by Claude so the tests compile. Jiya: replace the throw with your code.
@@ -21,6 +22,6 @@ public static class FlowTree
         {
             inputs.Add(BuildNode(queue));
         }
-        return new FlowNode(step,inputs);
+        return new FlowNode(step, inputs);
     }
 }

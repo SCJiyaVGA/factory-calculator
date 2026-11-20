@@ -1,9 +1,10 @@
 namespace FactoryCalculator.Core.RecipeData;
+
 using FactoryCalculator.Core.Enums;
 
 public static class ItemGroups
 {
-    public static Dictionary<string, List<Item>> All => new( )
+    public static Dictionary<string, List<Item>> All => new()
     {
         [""] = [Item.None],
         ["Iron"] = [Item.IronOre, Item.IronIngot, Item.IronPlate, Item.IronRod, Item.Screw, Item.IronRebar, Item.Rotor, Item.ReinforcedIronPlate, Item.ModularFrame, Item.SmartPlating],

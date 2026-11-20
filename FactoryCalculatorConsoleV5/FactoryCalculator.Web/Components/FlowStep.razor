@@ -16,8 +16,8 @@
     <div class="step-tiles">
         @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
         {
-        @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
-        <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
+            @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
+            <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
         }
     </div>
 

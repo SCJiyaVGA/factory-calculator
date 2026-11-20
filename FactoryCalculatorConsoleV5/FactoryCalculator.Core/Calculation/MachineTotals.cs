@@ -1,4 +1,5 @@
 namespace FactoryCalculator.Core.Calculation;
+
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
@@ -12,7 +13,7 @@ public static class MachineTotals
         var totals = new Dictionary<Machine, int>();
         foreach (var step in result.Steps)
         {
-            if(totals.ContainsKey(step.Machine))
+            if (totals.ContainsKey(step.Machine))
             {
                 totals[step.Machine] += step.MachineCount;
             }
