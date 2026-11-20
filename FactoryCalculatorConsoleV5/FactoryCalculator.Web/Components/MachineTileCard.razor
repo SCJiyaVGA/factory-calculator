@@ -1,0 +1,53 @@
+@* Class parts written by Claude (on Jiya's request): the structure, the conditional classes and the icon.
+   Jiya: fill in the TODO parts (text and numbers). Tests: MachineTileCardTests
+   Week 5 (layout, Claude): the IN part shows one line per input from Tile.Inputs (an Assembler has 2). *@
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.Display
+@using System.Globalization
+
+<div class="machine-tile @(Tile.Use < 1 ? "machine-tile--partial" : "")">
+    @if (Tile.Inputs.Count > 0)
+    {
+        <div class="tile-in">
+            @foreach (var input in Tile.Inputs)
+            {
+                <div class="tile-in-line">
+                    @DisplayName.For(input.Item) <span class="tile-rate">@Format(input.PerMinute)/min</span>
+                </div>
+            }
+        </div>
+    }
+
+    <span class="machine-icon machine-icon--@(Machine.ToString().ToLowerInvariant())"></span>
+
+    <span class="tile-name">
+        @DisplayName.For(Machine) @Tile.Number
+    </span>
+
+    <div class="tile-bar">
+        <div class="tile-bar-fill" style="width: @Format(Tile.Use*100)%"></div>
+    </div>
+
+    <span class="tile-use">
+        @Format(Tile.Use*100)%
+    </span>
+
+    <div class="tile-out">
+        @DisplayName.For(Output)<span class="tile-rate">@Format(Tile.OutputPerMinute)/min</span>
+    </div>
+</div>
+
+@code {
+    // One machine: Number, Use, Inputs (item + rate for this one machine), OutputPerMinute.
+    // A Miner has an empty Inputs list, then there is no IN part.
+    [Parameter] public MachineTile Tile { get; set; } = default!;
+
+    // Which machine, for the name and the icon.
+    [Parameter] public Machine Machine { get; set; }
+
+    // What comes out.
+    [Parameter] public Item Output { get; set; }
+
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
