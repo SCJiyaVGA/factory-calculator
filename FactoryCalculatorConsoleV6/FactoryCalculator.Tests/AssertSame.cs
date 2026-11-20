@@ -1,0 +1,67 @@
+// Written by Claude for the tests (week 5, recipes with several inputs).
+// Why this file: Recipe and Step are records with a List inside (Inputs).
+// A record compares a List only by "is it the same list object?", not by what is inside.
+// So Assert.Equal on two Recipes (or two Steps) fails even when all values are the same.
+// These helpers compare field by field, and Assert.Equal on two lists DOES look inside.
+using FactoryCalculator.Core.Models;
+
+namespace FactoryCalculator.Tests;
+
+public static class AssertSame
+{
+    // Same recipes, same order, same inputs.
+    public static void Recipes(List<Recipe> expected, List<Recipe> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (int i = 0; i < expected.Count; i++)
+        {
+            Recipe(expected[i], actual[i]);
+        }
+    }
+
+    public static void Recipe(Recipe expected, Recipe actual)
+    {
+        Assert.Equal(expected.Output, actual.Output);
+        Assert.Equal(expected.Machine, actual.Machine);
+        Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
+        Assert.Equal(expected.Inputs, actual.Inputs);
+    }
+
+    // Same steps, same order, same inputs.
+    public static void Steps(List<Step> expected, List<Step> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (int i = 0; i < expected.Count; i++)
+        {
+            Step(expected[i], actual[i]);
+        }
+    }
+
+    public static void Step(Step expected, Step actual)
+    {
+        Assert.Equal(expected.Item, actual.Item);
+        Assert.Equal(expected.Machine, actual.Machine);
+        Assert.Equal(expected.MachineCount, actual.MachineCount);
+        Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
+        Assert.Equal(expected.Inputs, actual.Inputs);
+    }
+
+    // Week 5 (layout work): MachineTile has a List of inputs too.
+    // Same tiles, same order, same inputs.
+    public static void Tiles(List<MachineTile> expected, List<MachineTile> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (int i = 0; i < expected.Count; i++)
+        {
+            Tile(expected[i], actual[i]);
+        }
+    }
+
+    public static void Tile(MachineTile expected, MachineTile actual)
+    {
+        Assert.Equal(expected.Number, actual.Number);
+        Assert.Equal(expected.Use, actual.Use);
+        Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
+        Assert.Equal(expected.Inputs, actual.Inputs);
+    }
+}

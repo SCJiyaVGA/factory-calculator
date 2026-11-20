@@ -1,0 +1,49 @@
+@* Class parts written by Claude (on Jiya's request): the structure, the belts and the final highlight.
+   Jiya: fill in the TODO parts (header text and the cards). Tests: FlowStepTests *@
+@using System.Globalization
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+
+<div class="flow-step">
+    @if (!IsFirst)
+    {
+        <div class="belt-split"></div>
+    }
+
+    <div class="step-tiles">
+        @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
+        {
+            @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
+            <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
+        }
+    </div>
+
+    @if (!IsLast)
+    {
+        <div class="belt-merge"></div>
+    }
+
+    <div class="step-output @(IsLast ? "step-output--final" : "")">
+        <span class="step-item">@DisplayName.For(Step.Item)</span>
+        <span class="step-rate">@Format(Step.OutputPerMinute)/min</span>
+    </div>
+</div>
+
+@code {
+    // The step to draw (from Calculator.Calculate).
+    [Parameter] public Step Step { get; set; } = default!;
+
+    // The recipe that makes Step.Item (MachineBreakdown needs it).
+    [Parameter] public Recipe Recipe { get; set; } = default!;
+
+    // The top step: no splitter belt above it.
+    [Parameter] public bool IsFirst { get; set; }
+
+    // The final item: no merger belt below it, and the header is highlighted.
+    [Parameter] public bool IsLast { get; set; }
+
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
