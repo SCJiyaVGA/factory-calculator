@@ -2,7 +2,6 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Models;
 
-// STUB: written by Claude so the tests compile. Jiya: replace the throws with your code.
 // Tests: MachineBreakdownTests
 public static class MachineBreakdown
 {
@@ -17,7 +16,7 @@ public static class MachineBreakdown
   public static List<MachineTile> ForStep(Step step, Recipe recipe)
   {
     var machineCards = new List<MachineTile>();
-  
+
     var exactCount = ExactMachineCount(step, recipe);
     double use;
     for (int i = 1; i <= step.MachineCount; i++)
