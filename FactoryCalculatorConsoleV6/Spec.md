@@ -1,58 +1,63 @@
 **Factory Calculator Spec**
 
 **1.What the app does:**  
-	This app will tell you how to setup your factory by showing User the list of item it can calculate then the user will need to specify what output they wanted then the app will show how many machines and ores you need to achieve that desired output. Every recipes per minute based on Satisfactory Wiki.  
+ This app will tell you how to setup your factory by showing User the list of item it can calculate then the user will need to specify what output they wanted then the app will show how many machines and ores you need to achieve that desired output. Every recipes per minute based on Satisfactory Wiki.  
 **2\. Input Rules**  
-	\-Item Number must be a whole number.  
-	\-If the input is raw resources then show Miners.  
-	\-If the input isn’t a whole number OR a 0, negative, or letter show error message then ask the user again.  
-	\-Number must be in the list (Console).  
-	\-Recipe comes from a JSON file.  
+ \-Item Number must be a whole number.  
+ \-If the input is raw resources then show Miners.  
+ \-If the input isn’t a whole number OR a 0, negative, or letter show error message then ask the user again.  
+ \-Number must be in the list (Console).  
+ \-Recipe comes from a JSON file in the web that the page download for the page.
+\-Recipe comes from a JSON file that the console read in the program's own folder
+\-JSON file is the numbers from Satisfactory Wiki.  
+ \-The table number is deprecated from this point on.
 **3\. Calculation Rules**  
-	\-If the machines is going to be decimal round it up.  
-	\-If the machines needed two input then use the Needed formula for each input.  
-	\-Only the machines count are rounded.  
-	\-Items needed will be shown as is in 2 decimal.  
-	\-If the same items is needed in two places in the chain, each place get it’s own machine
-   \-Raw Materials that are the same are added into one total
-   \-Recipes can have two inputs and the calculator follows every input down to the ores on each branch
-	\-The formula used will be:  
-Machines 	\= roundUP(Wanted / Machine Output)   
-Needed 	\= wanted \* (Machine input /Machine Output)  
+ \-If the machines is going to be decimal round it up.  
+ \-If the machines needed two input then use the Needed formula for each input.  
+ \-Only the machines count are rounded.  
+ \-Items needed will be shown as is in 2 decimal.  
+ \-If the same items is needed in two places in the chain, each place get it’s own machine
+\-Raw Materials that are the same are added into one total
+\-Recipes can have two inputs and the calculator follows every input down to the ores on each branch
+\-If the recipe is null then throw an InvalidOperationException with a message "The JSON needs to contain recipes!"
+\-The formula used will be:  
+Machines \= roundUP(Wanted / Machine Output)  
+Needed \= wanted \* (Machine input /Machine Output)  
 **4\. Output**  
-   \-Console:
-	\-Total Machines needed  
-	\-Steps list all inputs joined with +  
-	\-Total Item needed
-   \-Miner says "needs nothing"
-   \-Web Page:
-   \-Dropdown with item list based on which raw materials they are made of
-   \-Steel count as it's own base material
-   \-If the item is made by item from two different raw materials it goes in the MixedInput group  
+ \-Console:
+\-Total Machines needed  
+ \-Steps list all inputs joined with +  
+ \-Total Item needed
+\-Console should print one line and stop when the file is missing or the recipe is empty.
+\-Miner says "needs nothing"
+\-Web Page:
+\-Dropdown with item list based on which raw materials they are made of
+\-Steel count as it's own base material
+\-If the item is made by item from two different raw materials it goes in the MixedInput group  
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
-Miner x 4 Makes Iron Ore needs Nothing   
+Miner x 4 Makes Iron Ore needs Nothing  
 Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
 
 **Recipes:**
 
-| Machines | Input/Min | Output/Min |
-| :---- | :---- | :---- |
-| Miner | N/A | 30 Of Any Ore Or 30 Limestone |
-| Smelter | 30 Iron Ore | 30 Iron Ingot |
-|  | 30 Copper Ore | 30 Copper Ingot |
-|  | 30 Caterium Ore | 30 Caterium Ingot |
-| Constructor | 30 Iron Ingot | 20 Iron Plate |
-|  | 30 Iron Ingot | 30 Iron Rod |
-|  | 30 Iron Rod | 120 Screw |
-|  | 30 Copper Ingot | 60 Wire |
-|  | 30 Copper Ingot | 15 Copper Sheet |
-|  | 60 Wire | 30 Cable |
-|  | 30 Caterium Ingot | 150 Quickwire |
-|  | 30 Limestone | 15 Concrete |
-| Assembler | 5 Iron Plate \+ 12 Screws | 1 Reinforced Iron Plate |
-|  | 3 Reinforced Iron Plate \+ 15 Iron Rod | 2 Modular Frame |
-|  | 5 Iron Rod \+ 25 Screw | 4 Rotor |
+| Machines    | Input/Min                              | Output/Min                    |
+| :---------- | :------------------------------------- | :---------------------------- |
+| Miner       | N/A                                    | 30 Of Any Ore Or 30 Limestone |
+| Smelter     | 30 Iron Ore                            | 30 Iron Ingot                 |
+|             | 30 Copper Ore                          | 30 Copper Ingot               |
+|             | 30 Caterium Ore                        | 30 Caterium Ingot             |
+| Constructor | 30 Iron Ingot                          | 20 Iron Plate                 |
+|             | 30 Iron Ingot                          | 30 Iron Rod                   |
+|             | 30 Iron Rod                            | 120 Screw                     |
+|             | 30 Copper Ingot                        | 60 Wire                       |
+|             | 30 Copper Ingot                        | 15 Copper Sheet               |
+|             | 60 Wire                                | 30 Cable                      |
+|             | 30 Caterium Ingot                      | 150 Quickwire                 |
+|             | 30 Limestone                           | 15 Concrete                   |
+| Assembler   | 5 Iron Plate \+ 12 Screws              | 1 Reinforced Iron Plate       |
+|             | 3 Reinforced Iron Plate \+ 15 Iron Rod | 2 Modular Frame               |
+|             | 5 Iron Rod \+ 25 Screw                 | 4 Rotor                       |
 
 **Manual Calculations**
 
@@ -62,36 +67,19 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    \-Miner
 
    **Smelter**  
-   Machines	\= roundUP (120 / 30\)  
-   Machines	\= 4
+   Machines \= roundUP (120 / 30\)  
+   Machines \= 4
 
    **Iron Ore**  
-   Needed	\= 120 \* (30/30)  
-   Needed	\= 120 \* 1  
-   Needed	\= 120
+   Needed \= 120 \* (30/30)  
+   Needed \= 120 \* 1  
+   Needed \= 120
 
    **Miner**  
-   Machines	\= roundUP (120 / 30\)  
-   Machines	\= 4
+   Machines \= roundUP (120 / 30\)  
+   Machines \= 4
 
    120 Iron Ingot will need a total of 4 Smelters, 4 Miners, and 120 Iron Ores
-
-   
-
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-     
-   
 
 2. 130 Cable Per Minute  
    Machines needed:  
@@ -100,37 +88,37 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    \-Miner
 
    **Constructor(Cable)**  
-   Machine	\= RoundUP (130/30)  
-   Machine	\= RoundUP (4.3)  
-   Machine	\= 5
+   Machine \= RoundUP (130/30)  
+   Machine \= RoundUP (4.3)  
+   Machine \= 5
 
    **Wire**  
-   Needed	\= 130 \* (60/30)  
-   Needed	\= 130 \* 2  
-   Needed	\= 260
+   Needed \= 130 \* (60/30)  
+   Needed \= 130 \* 2  
+   Needed \= 260
 
    **Constructor(Wire)**  
-   Machine	\= RoundUP (260/60)  
-   Machine	\= RoundUP (4.3)  
-   Machine	\= 5
+   Machine \= RoundUP (260/60)  
+   Machine \= RoundUP (4.3)  
+   Machine \= 5
 
    **Ingot**  
-   Needed	\= 260 \* (30/60)  
-   Needed	\= 130
+   Needed \= 260 \* (30/60)  
+   Needed \= 130
 
    **Smelter(Ingot)**  
-   Machine	\= RoundUP (130/30)  
-   Machine	\= RoundUP (4.3)  
-   Machine	\= 5
+   Machine \= RoundUP (130/30)  
+   Machine \= RoundUP (4.3)  
+   Machine \= 5
 
    **Copper Ore**  
-   Needed	\= 130 \* (30/30)  
-   Needed	\= 130
+   Needed \= 130 \* (30/30)  
+   Needed \= 130
 
    **Miner**  
-   Machine	\= RoundUP (130/30)  
-   Machine	\= RoundUP (4.3)  
-   Machine	\= 5
+   Machine \= RoundUP (130/30)  
+   Machine \= RoundUP (4.3)  
+   Machine \= 5
 
    130 Cable per Minute will need a total of 10 Constructor, 5 Smelters, 5 Miners, and 130 Copper Ore.
 
@@ -142,87 +130,87 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    \-Miner
 
    **Assembler(Rotor)**  
-   Machines	\= roundUP (Wanted / Machine Output)  
-   Machines	\= roundUP (20 / 4\)  
-   Machines	\= 5
+   Machines \= roundUP (Wanted / Machine Output)  
+   Machines \= roundUP (20 / 4\)  
+   Machines \= 5
 
-   **Needed(Iron Rod)** 
-   Needed 	\= wanted \* (Machine input /Machine Output) 
-   Needed	\= 20 \* (20/4)  
-   Needed	\= 20 \* 5  
-   Needed	\= 100
+   **Needed(Iron Rod)**
+   Needed \= wanted \* (Machine input /Machine Output)
+   Needed \= 20 \* (20/4)  
+   Needed \= 20 \* 5  
+   Needed \= 100
 
    **Needed(Screw)**  
-   Needed	\= 20 \* (100/4)  
-   Needed	\= 20 \* 25  
-   Needed	\= 500
+   Needed \= 20 \* (100/4)  
+   Needed \= 20 \* 25  
+   Needed \= 500
 
    **Iron Rod**  
    **Machines(Constructor)**  
-   Machines	\= RoundUP (100/15)  
-   Machines	\= RoundUP (6.7)  
-   Machines	\= 7
+   Machines \= RoundUP (100/15)  
+   Machines \= RoundUP (6.7)  
+   Machines \= 7
 
    **Needed(Iron Ingot)**  
-   Needed	\= 100 \* (15/15)  
-   Needed	\= 100 \* 1  
-   Needed	\= 100
+   Needed \= 100 \* (15/15)  
+   Needed \= 100 \* 1  
+   Needed \= 100
 
    **Machines(Smelter)**  
-   Machines	\= RoundUP (100/30)  
-   Machines	\= RoundUP (3.33)  
-   Machines	\= 4
+   Machines \= RoundUP (100/30)  
+   Machines \= RoundUP (3.33)  
+   Machines \= 4
 
    **Needed(Iron Ore)**  
-   Needed	\= 100 \* (30/30)  
-   Needed	\= 100 \* 1  
-   Needed	\= 100
+   Needed \= 100 \* (30/30)  
+   Needed \= 100 \* 1  
+   Needed \= 100
 
    **Machine(Miner)**  
-   Machines	\= RoundUP (100/30)  
-   Machines	\= RoundUP (3.33)  
-   Machines	\= 4  
-   ---
+   Machines \= RoundUP (100/30)  
+   Machines \= RoundUP (3.33)  
+   Machines \= 4
+
+   ***
 
    **Screw**  
    **Machines(Constructor)**  
-   Machines	\= RoundUP (500/40)  
-   Machines	\= RoundUP (12.5)  
-   Machines	\= 13
+   Machines \= RoundUP (500/40)  
+   Machines \= RoundUP (12.5)  
+   Machines \= 13
 
    **Needed (Iron Rod)**  
-   Needed	\= 500 \* (10/40)  
-   Needed	\= 500 \* 0.25  
-   Needed	\= 125
+   Needed \= 500 \* (10/40)  
+   Needed \= 500 \* 0.25  
+   Needed \= 125
 
    **Machines(Constructor)**  
-   Machines	\=RoundUP (125/15)  
-   Machines	\=RoundUP (8.3)  
-   Machines	\=9
+   Machines \=RoundUP (125/15)  
+   Machines \=RoundUP (8.3)  
+   Machines \=9
 
    **Needed(Iron Ingot)**  
-   Needed	\= 125 \* (15/15)  
-   Needed	\= 125 \* 1  
-   Needed	\= 125
+   Needed \= 125 \* (15/15)  
+   Needed \= 125 \* 1  
+   Needed \= 125
 
    **Machines(Smelter)**  
-   Machines	\=RoundUP (125/30)  
-   Machines	\=RoundUP (4.17)  
-   Machines	\=5
+   Machines \=RoundUP (125/30)  
+   Machines \=RoundUP (4.17)  
+   Machines \=5
 
    **Needed(Iron Ore)**  
-   Needed	\= 125 \* (30/30)  
-   Needed	\= 125 \* 1  
-   Needed	\= 125
+   Needed \= 125 \* (30/30)  
+   Needed \= 125 \* 1  
+   Needed \= 125
 
    **Machines(Miner)**  
-   Machines	\=RoundUP (125/30)  
-   Machines	\=RoundUP (4.17)  
-   Machines	\=5
+   Machines \=RoundUP (125/30)  
+   Machines \=RoundUP (4.17)  
+   Machines \=5
 
-   For 20 Rotor per Minute you will need 5 Assemblers, 29 Constructors, 9 Smelters, 9 Miners and 225 Iron Ore  
-     
-     
+   For 20 Rotor per Minute you will need 5 Assemblers, 29 Constructors, 9 Smelters, 9 Miners and 225 Iron Ore
+
 4. 30 Iron Plates Per Minute  
    Machine Needed:  
    \-Constructor  
@@ -256,7 +244,7 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    Machines \= RoundUP(Wanted/Machines Output)  
    Machines \= RoundUP(45/30)  
    Machines \= RoundUP(1.5)  
-   Machines \= 2 
+   Machines \= 2
 
    For 30 Iron Plates per Minute you will need 2 Constructor, 2 Smelter, 2 Miner, and 45 Iron Ore
 
@@ -293,7 +281,7 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    Machines \= RoundUP(Wanted/Machines Output)  
    Machines \= RoundUP(37.5/30)  
    Machines \= RoundUP(1.25)  
-   Machines \= 2 
+   Machines \= 2
 
    For 25 Iron Plates per Minute you will need 2 Constructor, 2 Smelter, 2 Miner, and 37.5 Iron Ore
 
@@ -304,39 +292,37 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    \-Miner
 
    **Constructor(Cable)**  
-   Machine	\= RoundUP (5/30)  
-   Machine	\= RoundUP (0.17)  
-   Machine	\= 1  
-     
+   Machine \= RoundUP (5/30)  
+   Machine \= RoundUP (0.17)  
+   Machine \= 1
+
    **Wire**  
-   Needed	\= 1 \* (60/30)  
-   Needed	\= 1 \* 2  
-   Needed	\= 2
+   Needed \= 1 \* (60/30)  
+   Needed \= 1 \* 2  
+   Needed \= 2
 
    **Constructor(Wire)**  
-   Machine	\= RoundUP (2/60)  
-   Machine	\= RoundUP (0.84)  
-   Machine	\= 1
+   Machine \= RoundUP (2/60)  
+   Machine \= RoundUP (0.84)  
+   Machine \= 1
 
    **Ingot**  
-   Needed	\= 2 \* (30/60)  
-   Needed	\= 2 \* 0.5  
-   Needed	\= 1
+   Needed \= 2 \* (30/60)  
+   Needed \= 2 \* 0.5  
+   Needed \= 1
 
    **Smelter(Ingot)**  
-   Machine	\= RoundUP (0.5/30)  
-   Machine	\= RoundUP (0)  
-   Machine	\= 1
+   Machine \= RoundUP (0.5/30)  
+   Machine \= RoundUP (0)  
+   Machine \= 1
 
    **Copper Ore**  
-   Needed	\= 0.5 \* (30/30)  
-   Needed	\= 0.5
+   Needed \= 0.5 \* (30/30)  
+   Needed \= 0.5
 
    **Miner**  
-   Machine	\= RoundUP (2.5/30)  
-   Machine	\= RoundUP (0.084)  
-   Machine	\= 1
+   Machine \= RoundUP (2.5/30)  
+   Machine \= RoundUP (0.084)  
+   Machine \= 1
 
    5 Cable per Minute will need a total of 2 Constructor, 1 Smelters, 1 Miners, and 0.5 Copper Ore.
-
-   

@@ -1,10 +1,12 @@
 namespace FactoryCalculator.Core.RecipeData;
+
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Enums;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-public class Recipes{
+public class Recipes
+{
     private const string ResourceName = "FactoryCalculator.Core.RecipeData.recipes.json";
 
     public List<Recipe> Parse(string json)
@@ -16,7 +18,7 @@ public class Recipes{
         options.Converters.Add(new JsonStringEnumConverter());
 
         var recipes = JsonSerializer.Deserialize<List<Recipe>>(json, options);
-        return recipes ?? throw new NullReferenceException("The JSON need to contain recipes!");
+        return recipes ?? throw new NullReferenceException("The JSON needs to contain recipes!");
 
     }
 
@@ -28,5 +30,5 @@ public class Recipes{
         var text = reader.ReadToEnd();
         return Parse(text);
     }
-    
+
 }
