@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="wwwroot\recipes.json" />
+    <Content Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="wwwroot\recipes.json" ContentRoot="$(MSBuildThisFileDirectory)..\FactoryCalculator.Core\RecipeData\" />
   </ItemGroup>
 
 </Project>
