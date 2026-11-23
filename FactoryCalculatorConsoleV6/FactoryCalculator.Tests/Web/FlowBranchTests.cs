@@ -24,7 +24,7 @@ namespace FactoryCalculator.Tests.Web;
 
 public class FlowBranchTests : BunitContext
 {
-    private static readonly List<Recipe> AllRecipes = new Recipes().LoadDefault();
+    private static readonly List<Recipe> AllRecipes = TestRecipes.Load();
 
     // Makes one tree node. "params" lets the test write the inputs one after the other, without [ ].
     private static FlowNode Node(Step step, params FlowNode[] inputs) => new(step, [.. inputs]);

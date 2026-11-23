@@ -16,4 +16,8 @@
     <ProjectReference Include="..\FactoryCalculator.Core\FactoryCalculator.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="wwwroot\recipes.json" />
+  </ItemGroup>
+
 </Project>

@@ -4,6 +4,10 @@
     <ProjectReference Include="..\FactoryCalculator.Core\FactoryCalculator.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="recipes.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>

@@ -30,7 +30,7 @@ public class FlowStepTests : BunitContext
     private static readonly Step IronPlateStep = new(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30);
 
     // Finds the recipe that makes this item, from the recipes in the Spec.
-    private static Recipe RecipeFor(Item item) => new Recipes().LoadDefault().Single(recipe => recipe.Output == item);
+    private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Output == item);
 
     // Draws one step with the given values.
     private IRenderedComponent<FlowStep> RenderStep(Step step, bool isFirst, bool isLast)

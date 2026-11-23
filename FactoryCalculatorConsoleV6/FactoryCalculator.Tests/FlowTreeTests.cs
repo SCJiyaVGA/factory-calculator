@@ -21,7 +21,7 @@ namespace FactoryCalculator.Tests;
 public class FlowTreeTests
 {
     // Runs the Calculator with the recipes from the Spec.
-    private static CalculationResult Calculate(Item item, double perMinute) => new Calculator(new Recipes().LoadDefault()).Calculate(item, perMinute);
+    private static CalculationResult Calculate(Item item, double perMinute) => new Calculator(TestRecipes.Load()).Calculate(item, perMinute);
 
 //This test is used to test that the root of the tree is the item the user asked for, 20 Rotors per minute.
     // From Spec example 3: 5 Assemblers make 20 Rotor.

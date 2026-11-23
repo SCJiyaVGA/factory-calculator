@@ -1,7 +1,9 @@
 // These tests were written by Claude as the "teammate", before the code exists.
-// Jiya writes the two methods in Recipes (Core, namespace FactoryCalculator.Core.RecipeData) to make them pass:
+// Jiya writes the method in Recipes (Core, namespace FactoryCalculator.Core.RecipeData) to make them pass:
 //   public List<Recipe> Parse(string json)   -> turns JSON text into recipes
-//   public List<Recipe> LoadDefault()        -> reads the built-in recipes.json and calls Parse
+// Week 6 (#26): LoadDefault (recipes.json inside the DLL) goes away. The build copies recipes.json
+// next to the program, and the RecipeFile_ tests read it from there with TestRecipes (see TestRecipes.cs).
+// Parse("null") throws Jiya's own InvalidOperationException with the message from Spec.md.
 // Week 5: a recipe has a LIST of inputs. Each input is a RecipeInput(Item, PerMinute). An ore has an empty list.
 // Recipes are compared with AssertSame.Recipes, because a List inside a record is not compared by its content.
 using System.Text.Json;
@@ -245,13 +247,43 @@ public class RecipesTests
     }
 //End of Number As Text Test
 
-//This test is used to test that the real built-in recipes.json has the right 43 recipes.
+//This test is used to test JSON text that holds no recipes, only null (new in week 6, #26).
+    // The expected result is Jiya's own InvalidOperationException with the message from Spec.md.
+    // Assert.Throws checks the exact type: a NullReferenceException is not good enough.
+    [Fact]
+    public void Parse_Null_ThrowsInvalidOperationExceptionWithMyMessage()
+    {
+        // Arrange: what goes in
+        var json = "null";
+
+        // Act: read the text, it must throw
+        var exception = Assert.Throws<InvalidOperationException>(() => new Recipes().Parse(json));
+
+        // Assert: the message from Spec.md
+        Assert.Equal("The JSON needs to contain recipes!", exception.Message);
+    }
+//End of Null Test
+
+//This test is used to test that the build puts recipes.json next to the program (new in week 6, #26).
+    // The expected result is that the file is in the program's own folder, like the console will read it.
+    [Fact]
+    public void RecipeFile_IsNextToTheProgram()
+    {
+        // Act: look in the folder of the program
+        var isThere = File.Exists(TestRecipes.FilePath);
+
+        // Assert: what must come out
+        Assert.True(isThere, $"recipes.json is missing in {AppContext.BaseDirectory}");
+    }
+//End of File Next To Program Test
+
+//This test is used to test that the real recipes.json next to the program has the right 43 recipes.
     // The expected result is the recipes from satisfactory.wiki.gg, in the same order as the file.
     // Ores use the Miner rate 30 from the spec (not from the wiki).
     // Week 5: Rotor is new (20 Iron Rod + 100 Screw -> 4 Rotor in an Assembler).
     // Week 5 (wiki recipes): 16 more at the end of the file: Sulfur, the Steel family and the Assembler recipes without liquids.
     [Fact]
-    public void LoadDefault_GivesThe43RecipesFromTheWiki()
+    public void RecipeFile_GivesThe43RecipesFromTheWiki()
     {
         // Arrange: the 43 recipes from the wiki
         List<Recipe> expected =
@@ -308,8 +340,8 @@ public class RecipesTests
             new Recipe(Item.MagneticFieldGenerator, Machine.Assembler, 1, [new RecipeInput(Item.VersatileFramework, 2.5), new RecipeInput(Item.ElectromagneticControlRod, 1)]),
         ];
 
-        // Act: read the built-in file
-        var result = new Recipes().LoadDefault();
+        // Act: read the file next to the program
+        var result = TestRecipes.Load();
 
         // Assert: what must come out
         AssertSame.Recipes(expected, result);
@@ -332,13 +364,13 @@ public class RecipesTests
     [InlineData(Item.VersatileFramework, Machine.Assembler, 5, Item.ModularFrame, 2.5, Item.SteelBeam, 30)]
     [InlineData(Item.ElectromagneticControlRod, Machine.Assembler, 4, Item.Stator, 6, Item.AILimiter, 4)]
     [InlineData(Item.MagneticFieldGenerator, Machine.Assembler, 1, Item.VersatileFramework, 2.5, Item.ElectromagneticControlRod, 1)]
-    public void LoadDefault_TwoInputRecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item firstInput, double firstPerMinute, Item secondInput, double secondPerMinute)
+    public void RecipeFile_TwoInputRecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item firstInput, double firstPerMinute, Item secondInput, double secondPerMinute)
     {
         // Arrange: the recipe from the wiki (the values come from InlineData)
         var expected = new Recipe(output, machine, outputPerMinute, [new RecipeInput(firstInput, firstPerMinute), new RecipeInput(secondInput, secondPerMinute)]);
 
-        // Act: read the built-in file and find the recipe for this item
-        var result = new Recipes().LoadDefault().Single(recipe => recipe.Output == output);
+        // Act: read the file next to the program and find the recipe for this item
+        var result = TestRecipes.Load().Single(recipe => recipe.Output == output);
 
         // Assert: what must come out
         AssertSame.Recipe(expected, result);
@@ -348,10 +380,10 @@ public class RecipesTests
 //This test is used to test that every input in the real file can be made, so the Calculator never stops in the middle of a tree.
     // The expected result is that each input item has exactly one recipe.
     [Fact]
-    public void LoadDefault_EveryInputHasARecipe()
+    public void RecipeFile_EveryInputHasARecipe()
     {
-        // Arrange and Act: read the built-in file
-        var recipes = new Recipes().LoadDefault();
+        // Arrange and Act: read the file next to the program
+        var recipes = TestRecipes.Load();
 
         // Assert: what must come out
         foreach (var input in recipes.SelectMany(recipe => recipe.Inputs))
@@ -390,14 +422,14 @@ public class RecipesTests
     [InlineData(Item.Sulfur, Machine.Miner, 30, null, 0)]
     [InlineData(Item.SteelBeam, Machine.Constructor, 15, Item.SteelIngot, 60)]
     [InlineData(Item.SteelPipe, Machine.Constructor, 20, Item.SteelIngot, 30)]
-    public void LoadDefault_RecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item? input, double inputPerMinute)
+    public void RecipeFile_RecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item? input, double inputPerMinute)
     {
         // Arrange: the recipe from the wiki (the values come from InlineData)
         List<RecipeInput> inputs = input == null ? [] : [new RecipeInput(input.Value, inputPerMinute)];
         var expected = new Recipe(output, machine, outputPerMinute, inputs);
 
-        // Act: read the built-in file and find the recipe for this item
-        var result = new Recipes().LoadDefault().Single(recipe => recipe.Output == output);
+        // Act: read the file next to the program and find the recipe for this item
+        var result = TestRecipes.Load().Single(recipe => recipe.Output == output);
 
         // Assert: what must come out
         AssertSame.Recipe(expected, result);
@@ -407,13 +439,13 @@ public class RecipesTests
 //This test is used to test the Rotor recipe from the wiki, the first recipe with two inputs.
     // The expected result is 4 Rotor per minute in an Assembler, from 20 Iron Rod and 100 Screw per minute.
     [Fact]
-    public void LoadDefault_RotorHasTwoInputsFromTheWiki()
+    public void RecipeFile_RotorHasTwoInputsFromTheWiki()
     {
         // Arrange: the Rotor recipe from the wiki
         var expected = new Recipe(Item.Rotor, Machine.Assembler, 4, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)]);
 
-        // Act: read the built-in file and find the Rotor recipe
-        var result = new Recipes().LoadDefault().Single(recipe => recipe.Output == Item.Rotor);
+        // Act: read the file next to the program and find the Rotor recipe
+        var result = TestRecipes.Load().Single(recipe => recipe.Output == Item.Rotor);
 
         // Assert: what must come out
         AssertSame.Recipe(expected, result);
@@ -423,13 +455,13 @@ public class RecipesTests
 //This test is used to test that every item (except None) has a recipe in the real file.
     // The expected result is that the dropdown never shows an item the calculator cannot make.
     [Fact]
-    public void LoadDefault_EveryItemHasARecipe()
+    public void RecipeFile_EveryItemHasARecipe()
     {
         // Arrange: every value of the Item enum, without None
         var allItems = Enum.GetValues<Item>().Where(item => item != Item.None);
 
-        // Act: read the built-in file
-        var result = new Recipes().LoadDefault();
+        // Act: read the file next to the program
+        var result = TestRecipes.Load();
 
         // Assert: what must come out
         foreach (var item in allItems)

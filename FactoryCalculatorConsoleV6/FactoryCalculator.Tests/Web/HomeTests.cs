@@ -22,10 +22,16 @@
 //     .machine-total         one per machine type from MachineTotals.ByType, like "10 Constructor"
 //     .raw-ore               one per raw material, like "Copper Ore 130/min"
 // Numbers use "0.##" with CultureInfo.InvariantCulture.
+// Week 6 (#26, Claude writes the "Loading" layout, Jiya writes the logic):
+//   @inject HttpClient       the page downloads "recipes.json" in OnInitializedAsync, then calls Parse
+//   .loading                 only while the recipes are not there yet, text: "Loading recipes..."
+//                            the form (#item, #rate) and the flow come only after the recipes are there
+//   The tests give the page a fake server (FakeRecipeServer) and wait for #item (RenderLoaded).
 //
 // Numbers: all from the Spec examples.
 using System.Globalization;
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Web.Components;
 using FactoryCalculator.Web.Pages;
@@ -43,10 +49,28 @@ public class HomeTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 
+    // Week 6 (#26): the page downloads recipes.json with its HttpClient.
+    // Gives the page a fake server with the real recipes.json (see FakeRecipeServer.cs).
+    private FakeRecipeServer UseFakeServer(bool doorOpen)
+    {
+        var server = new FakeRecipeServer(TestRecipes.Json(), doorOpen);
+        Services.AddSingleton(server.Client());
+        return server;
+    }
+
+    // Draws the page and waits until the recipes are loaded and the form is there.
+    private IRenderedComponent<Home> RenderLoaded()
+    {
+        UseFakeServer(doorOpen: true);
+        var page = Render<Home>();
+        page.WaitForElement("#item");
+        return page;
+    }
+
     // Draws the page, picks an item and types an amount, like a user would.
     private IRenderedComponent<Home> RenderWith(Item item, string amount)
     {
-        var page = Render<Home>();
+        var page = RenderLoaded();
         page.Find("#item").Change(item.ToString());
         page.Find("#rate").Input(amount);
         return page;
@@ -59,7 +83,7 @@ public class HomeTests : BunitContext
     public void Dropdown_HasTenGroupsInOrder()
     {
         // Arrange and Act: draw the page
-        var page = Render<Home>();
+        var page = RenderLoaded();
 
         // Assert: what must come out
         var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
@@ -73,7 +97,7 @@ public class HomeTests : BunitContext
     public void Dropdown_HasEveryItemWithNiceName()
     {
         // Arrange and Act: draw the page
-        var page = Render<Home>();
+        var page = RenderLoaded();
 
         // Assert: what must come out
         var options = page.FindAll("#item option");
@@ -89,7 +113,7 @@ public class HomeTests : BunitContext
     public void FirstOpen_EmptyAmountNoErrorNoOutput()
     {
         // Arrange and Act: draw the page
-        var page = Render<Home>();
+        var page = RenderLoaded();
 
         // Assert: what must come out
         Assert.Equal("", page.Find("#rate").GetAttribute("value") ?? "");
@@ -258,7 +282,7 @@ public class HomeTests : BunitContext
     public void FirstOpen_IsDark()
     {
         // Arrange and Act: draw the page
-        var page = Render<Home>();
+        var page = RenderLoaded();
 
         // Assert: what must come out
         var app = page.Find(".app");
@@ -273,7 +297,7 @@ public class HomeTests : BunitContext
     public void ToggleClick_SwitchesPageTheme()
     {
         // Arrange: draw the page
-        var page = Render<Home>();
+        var page = RenderLoaded();
 
         // Act and Assert: first click goes light
         page.Find(".theme-toggle").Click();
@@ -291,7 +315,7 @@ public class HomeTests : BunitContext
     public void FormBar_IsAboveTheFlow()
     {
         // Arrange and Act: draw the page
-        var page = Render<Home>();
+        var page = RenderLoaded();
 
         // Assert: what must come out
         var parts = page.Find(".app-main").Children;
@@ -382,4 +406,59 @@ public class HomeTests : BunitContext
         Assert.Contains("225/min", rawOre);
     }
 //End of Rotor Raw Ore Test
+
+//This test is used to test the page while recipes.json is still downloading (new in week 6, #26).
+    // The door of the fake server stays closed, so the download never finishes in this test.
+    // The expected result is "Loading recipes..." and no form yet.
+    [Fact]
+    public void Loading_ShowsLoadingTextFirst()
+    {
+        // Arrange: a fake server that waits
+        UseFakeServer(doorOpen: false);
+
+        // Act: draw the page
+        var page = Render<Home>();
+
+        // Assert: what must come out
+        Assert.Equal("Loading recipes...", page.Find(".loading").TextContent.Trim());
+        Assert.Empty(page.FindAll("#item"));
+        Assert.Empty(page.FindAll("#rate"));
+    }
+//End of Loading Text Test
+
+//This test is used to test the page when the download finishes (new in week 6, #26).
+    // The expected result is that "Loading recipes..." goes away and the form comes.
+    [Fact]
+    public void Loading_ShowsFormWhenRecipesAreThere()
+    {
+        // Arrange: a fake server that waits, and the page
+        var server = UseFakeServer(doorOpen: false);
+        var page = Render<Home>();
+
+        // Act: the download finishes
+        server.OpenDoor();
+
+        // Assert: what must come out (WaitForAssertion tries again until the page has drawn again)
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".loading")));
+        Assert.Single(page.FindAll("#item"));
+        Assert.Single(page.FindAll("#rate"));
+    }
+//End of Loading Done Test
+
+//This test is used to test that the page asks the server for the right file (new in week 6, #26).
+    // The expected result is one download of "/recipes.json".
+    [Fact]
+    public void Loading_DownloadsRecipesJsonOnce()
+    {
+        // Arrange: a fake server that answers at once
+        var server = UseFakeServer(doorOpen: true);
+
+        // Act: draw the page and wait for the form
+        var page = Render<Home>();
+        page.WaitForElement("#item");
+
+        // Assert: what must come out
+        Assert.Equal(["/recipes.json"], server.AskedPaths);
+    }
+//End of Loading File Test
 }

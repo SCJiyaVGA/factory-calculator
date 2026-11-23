@@ -17,7 +17,7 @@ public class CalculatorTests
         var item = Item.IronIngot;
         var perMinute = 120;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -49,7 +49,7 @@ public class CalculatorTests
         var item = Item.Cable;
         var perMinute = 130;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -82,7 +82,7 @@ public class CalculatorTests
         var item = Item.IronPlate;
         var perMinute = 30;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -130,7 +130,7 @@ public class CalculatorTests
         var item = Item.IronOre;
         var perMinute = 50;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -160,7 +160,7 @@ public class CalculatorTests
         var item = Item.IronPlate;
         var perMinute = 25;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -192,7 +192,7 @@ public class CalculatorTests
         var item = Item.Cable;
         var perMinute = 1;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -226,7 +226,7 @@ public class CalculatorTests
         // Arrange: what goes in (perMinute comes from InlineData)
         var item = Item.IronPlate;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act and Assert: the calculation must throw an ArgumentOutOfRangeException
         Assert.Throws<ArgumentOutOfRangeException>(() => new Calculator(recipes).Calculate(item, perMinute));
@@ -244,7 +244,7 @@ public class CalculatorTests
         var item = Item.Rotor;
         var perMinute = 20;
         // Recipes from my spec
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var calculator = new Calculator(recipes);
@@ -280,7 +280,7 @@ public class CalculatorTests
     public void Rotor20PerMinute_Totals5Assemblers29Constructors9Smelters9Miners()
     {
         // Arrange: what goes in
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
         var result = new Calculator(recipes).Calculate(Item.Rotor, 20);
 
         // Act: add up the machines per type
@@ -305,7 +305,7 @@ public class CalculatorTests
     public void SteelIngot45PerMinute_NeedsIronOreAndCoal()
     {
         // Arrange: what goes in
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
 
         // Act: run the calculation
         var result = new Calculator(recipes).Calculate(Item.SteelIngot, 45);
@@ -330,7 +330,7 @@ public class CalculatorTests
     public void EveryItem_CanBeCalculated()
     {
         // Arrange: the real recipes and every item except None
-        var recipes = new Recipes().LoadDefault();
+        var recipes = TestRecipes.Load();
         var calculator = new Calculator(recipes);
         var allItems = Enum.GetValues<Item>().Where(item => item != Item.None);
 

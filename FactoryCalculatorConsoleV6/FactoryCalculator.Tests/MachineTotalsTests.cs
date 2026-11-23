@@ -22,7 +22,7 @@ public class MachineTotalsTests
     public void ByType_Cable130PerMinute_Gives14Constructors5Smelters5Miners()
     {
         // Arrange: the result from the Calculator (already tested in CalculatorTests)
-        var calculator = new Calculator(new Recipes().LoadDefault());
+        var calculator = new Calculator(TestRecipes.Load());
         var result = calculator.Calculate(Item.Cable, 130);
 
         // Act: add up per machine type
@@ -46,7 +46,7 @@ public class MachineTotalsTests
     public void ByType_IronIngot120PerMinute_Gives4Smelters4MinersAndNoConstructor()
     {
         // Arrange: the result from the Calculator
-        var calculator = new Calculator(new Recipes().LoadDefault());
+        var calculator = new Calculator(TestRecipes.Load());
         var result = calculator.Calculate(Item.IronIngot, 120);
 
         // Act: add up per machine type
@@ -72,7 +72,7 @@ public class MachineTotalsTests
     public void ByType_IronPlate_Gives2OfEachMachine(double perMinute)
     {
         // Arrange: the result from the Calculator (perMinute comes from InlineData)
-        var calculator = new Calculator(new Recipes().LoadDefault());
+        var calculator = new Calculator(TestRecipes.Load());
         var result = calculator.Calculate(Item.IronPlate, perMinute);
 
         // Act: add up per machine type

@@ -151,6 +151,13 @@ body {
     font-size: 0.85rem;
 }
 
+/* helper: week 6 (#26) - shown while recipes.json is still downloading (HomeTests: .loading) */
+.loading {
+    margin: 40px 0;
+    text-align: center;
+    color: var(--muted);
+}
+
 /* helper: shown in the flow panel before there is a result */
 .flow-empty {
     margin: 40px 0;
