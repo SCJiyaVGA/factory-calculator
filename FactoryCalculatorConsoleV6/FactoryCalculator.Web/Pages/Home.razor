@@ -8,6 +8,7 @@
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
 @using System.Globalization
+@inject HttpClient Http
 
 <PageTitle>Factory Calculator</PageTitle>
 
@@ -52,9 +53,9 @@
 
         <div class="form-field">
           <label class="field-label" for="rate">How much (items per minute)</label>
-          <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput"/>
+          <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput" />
 
-          @if(_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
+          @if (_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
           {
             <p class="rate-error">Please type a whole number above 0.</p>
           }
@@ -68,7 +69,7 @@
           <h2 class="panel-title">Production flow</h2>
         </div>
 
-        @if(InputValidator.ParseAmount(_selectedAmount) != null && _selectedItem != Item.None)
+        @if (InputValidator.ParseAmount(_selectedAmount) != null && _selectedItem != Item.None)
         {
           <div class="output">
             <h2>Output</h2>
@@ -79,44 +80,53 @@
             <FlowBranch Node="GetTree()" Recipes="_recipes" IsLast="true" />
 
             
-              <div class="output-summary">
-                <div class="summary-card">
-                  <span class="summary-label">Total machines</span>
-                  @foreach(var total in MachineTotals.ByType(_result!))
-                  {
-                    <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
-                  }
-                </div>
+            <div class="output-summary">
+              <div class="summary-card">
+                <span class="summary-label">Total machines</span>
+                @foreach (var total in MachineTotals.ByType(_result!))
+                {
+                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                }
+              </div>
 
-                <div class="summary-card">
-                  <span class="summary-label">Raw ores needed</span>
-                  @foreach(var totalOre in _result!.RawMaterials)
-                  {
-                    <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
+              <div class="summary-card">
+                <span class="summary-label">Raw ores needed</span>
+                @foreach (var totalOre in _result!.RawMaterials)
+                {
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span
+                    class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
                   }
                 </div>
               </div>
-              </div>
-        }
-      </section>
-    }
-  </main>
-</div>
+            </div>
+          }
+        </section>
+      }
+    </main>
+  </div>
 
 
 @code {
-  private static readonly List<Recipe> _recipes = new Recipes().LoadDefault();  
-  private readonly Calculator _calculator = new(_recipes);
+  private List<Recipe>? _recipes;
+  private Calculator? _calculator;
+
+  protected override async Task OnInitializedAsync()
+  {
+    string text = await Http.GetStringAsync("recipes.json");
+    _recipes = new Recipes().Parse(text);
+    _calculator = new Calculator(_recipes);
+  }
   private Item _selectedItem = Item.None;
   private string? _selectedAmount = null!;
   private CalculationResult? _result;
-  // Week 5 (Claude): was GetSteps() (a flat list, reversed). Now FlowTree.Build makes the tree, and it is drawn top to bottom.
+  // Week 5 (Claude): was GetSteps() (a flat list, reversed). Now FlowTree.Build makes the tree, and it is drawn top to
+  //bottom.
   private FlowNode GetTree()
   {
-    _result = _calculator.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
+    _result = _calculator!.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
     return FlowTree.Build(_result);
   }
-   private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+  private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-   private bool _isDark = true;
+  private bool _isDark = true;
 }
