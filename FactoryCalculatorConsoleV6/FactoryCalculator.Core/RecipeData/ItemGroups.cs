@@ -15,6 +15,7 @@ public static class ItemGroups
         ["Coal"] = [Item.Coal, Item.Diamonds, Item.TimeCrystal],
         ["Sulfur"] = [Item.Sulfur],
         ["SAM"] = [Item.Sam, Item.ReanimatedSam, Item.DarkMatterResidue],
+        ["Oil"] = [Item.CrudeOil, Item.Plastic, Item.HeavyOilResidue],
         ["Steel"] = [Item.SteelIngot, Item.SteelBeam, Item.SteelPipe],
         ["MixedInput"] = [Item.AILimiter, Item.BlackPowder, Item.EncasedIndustrialBeam, Item.Stator, Item.Motor, Item.AutomatedWiring, Item.VersatileFramework, Item.ElectromagneticControlRod, Item.MagneticFieldGenerator]
     };
