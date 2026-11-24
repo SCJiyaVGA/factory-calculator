@@ -1,5 +1,6 @@
 namespace FactoryCalculator.Core.Calculation;
 
+using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
 // Tests: MachineBreakdownTests
@@ -8,7 +9,7 @@ public static class MachineBreakdown
   // The machine count before rounding up, like 1.5.
   public static double ExactMachineCount(Step step, Recipe recipe)
   {
-    var exactCount = step.OutputPerMinute / recipe.OutputPerMinute;
+    var exactCount = step.OutputPerMinute / recipe.PerMinuteOf(step.Item);
     return exactCount;
   }
 
@@ -34,7 +35,7 @@ public static class MachineBreakdown
       {
         tileInputs.Add(new RecipeInput(input.Item, input.PerMinute * use));
       }
-      double outputPerMinute = recipe.OutputPerMinute * use;
+      double outputPerMinute = recipe.PerMinuteOf(step.Item) * use;
       machineCards.Add(new MachineTile(i, use, tileInputs, outputPerMinute));
     }
 
