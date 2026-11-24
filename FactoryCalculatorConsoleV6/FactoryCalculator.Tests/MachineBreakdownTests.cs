@@ -23,7 +23,8 @@ namespace FactoryCalculator.Tests;
 public class MachineBreakdownTests
 {
     // Finds the recipe that makes this item, from the recipes in the Spec.
-    private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Output == item);
+    // Week 6 (#24): the recipe that has this item in its outputs (a recipe has no main output any more).
+    private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Outputs.Any(output => output.Item == item));
 
     // Week 5: a Step has a list of inputs. This makes the list for the one-input rows in InlineData (null = an ore = empty list).
     private static List<RecipeInput> InputsFor(Item? input, double inputPerMinute) => input == null ? [] : [new RecipeInput(input.Value, inputPerMinute)];

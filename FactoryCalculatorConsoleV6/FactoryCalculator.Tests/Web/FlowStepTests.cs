@@ -14,6 +14,11 @@
 //   .step-output--final    also on .step-output, only when IsLast
 // Order inside .flow-step: belt-split, step-tiles, belt-merge, step-output.
 // There is no .step-header any more (issue #19): the machine cards show the machines.
+// Week 6 (#24, Claude writes the Container layout, Jiya writes the text inside):
+//   .step-container        only when Step.ByProducts is not empty, the last part of .flow-step
+//     .container-label     the text "Container"
+//     .container-item      one per by-product: the name and the rate with RateText, like "Heavy Oil Residue 25 m³/min"
+//   .step-output           a fluid is shown with m³ (RateText), like "Crude Oil 75 m³/min"
 //
 // Numbers: the Steps are Jiya's hand numbers from CalculatorTests, the exact counts are from the Spec.
 using Bunit;
@@ -30,7 +35,8 @@ public class FlowStepTests : BunitContext
     private static readonly Step IronPlateStep = new(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30);
 
     // Finds the recipe that makes this item, from the recipes in the Spec.
-    private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Output == item);
+    // Week 6 (#24): the recipe that has this item in its outputs (a recipe has no main output any more).
+    private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Outputs.Any(output => output.Item == item));
 
     // Draws one step with the given values.
     private IRenderedComponent<FlowStep> RenderStep(Step step, bool isFirst, bool isLast)
@@ -214,4 +220,58 @@ public class FlowStepTests : BunitContext
         }
     }
 //End of Two Input Step Test
+
+//This test is used to test the Container for the Refinery step of 50 Plastic per minute (Spec example 7, new in week 6, #24).
+    // The expected result is a .step-container with the label "Container" and one line: Heavy Oil Residue 25 m³/min.
+    [Fact]
+    public void Container_PlasticStep_ShowsHeavyOilResidue()
+    {
+        // Arrange: the Refinery step from CalculatorTests (Jiya's hand numbers)
+        var plasticStep = new Step(Item: Item.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(Item.CrudeOil, 75)], OutputPerMinute: 50)
+        {
+            ByProducts = [new RecipeOutput(Item.HeavyOilResidue, 25)]
+        };
+
+        // Act: draw the step as the final item
+        var component = RenderStep(plasticStep, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        var container = component.Find(".step-container");
+        Assert.Equal("Container", container.QuerySelector(".container-label")!.TextContent.Trim());
+        var line = Assert.Single(component.FindAll(".container-item")).TextContent;
+        Assert.Contains("Heavy Oil Residue", line);
+        Assert.Contains("25 m³/min", line);
+    }
+//End of Container Test
+
+//This test is used to test a step without by-products, like all steps before week 6 (new in week 6, #24).
+    // The expected result is no .step-container, so the old steps look the same.
+    [Fact]
+    public void Container_StepWithoutByProducts_IsNotThere()
+    {
+        // Arrange and Act: draw the Iron Plate step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".step-container"));
+    }
+//End of No Container Test
+
+//This test is used to test the step output of a fluid: 75 m³ Crude Oil from the Oil Extractors (Spec example 7, new in week 6, #24).
+    // The expected result is "Crude Oil" and "75 m³/min" (RateText).
+    [Fact]
+    public void Output_Fluid_ShowsCubicMeters()
+    {
+        // Arrange: the Oil Extractor step from CalculatorTests (Jiya's hand numbers)
+        var crudeOilStep = new Step(Item: Item.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75);
+
+        // Act: draw the step at the top of the flow
+        var component = RenderStep(crudeOilStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        var output = component.Find(".step-output").TextContent;
+        Assert.Contains("Crude Oil", output);
+        Assert.Contains("75 m³/min", output);
+    }
+//End of Fluid Output Test
 }

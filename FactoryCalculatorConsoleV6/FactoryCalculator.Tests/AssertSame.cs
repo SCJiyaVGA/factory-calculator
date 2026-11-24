@@ -19,12 +19,13 @@ public static class AssertSame
         }
     }
 
+    // Week 6 (#24): a recipe has a list of outputs. Compared by the list, not by Output/OutputPerMinute,
+    // so reading the JSON is tested on its own (Output is Jiya's code, it has its own tests).
     public static void Recipe(Recipe expected, Recipe actual)
     {
-        Assert.Equal(expected.Output, actual.Output);
         Assert.Equal(expected.Machine, actual.Machine);
-        Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
         Assert.Equal(expected.Inputs, actual.Inputs);
+        Assert.Equal(expected.Outputs, actual.Outputs);
     }
 
     // Same steps, same order, same inputs.
@@ -44,6 +45,8 @@ public static class AssertSame
         Assert.Equal(expected.MachineCount, actual.MachineCount);
         Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
         Assert.Equal(expected.Inputs, actual.Inputs);
+        // Week 6 (#24): the by-products of this step, empty for most steps.
+        Assert.Equal(expected.ByProducts, actual.ByProducts);
     }
 
     // Week 5 (layout work): MachineTile has a List of inputs too.

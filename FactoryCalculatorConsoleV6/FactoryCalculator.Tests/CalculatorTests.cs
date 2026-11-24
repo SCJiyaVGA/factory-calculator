@@ -332,6 +332,7 @@ public class CalculatorTests
         // Arrange: the real recipes and every item except None
         var recipes = TestRecipes.Load();
         var calculator = new Calculator(recipes);
+        // Week 6 (#24): also Heavy Oil Residue, made by the Refinery (Plastic then goes into the Container)
         var allItems = Enum.GetValues<Item>().Where(item => item != Item.None);
 
         foreach (var item in allItems)
@@ -345,4 +346,89 @@ public class CalculatorTests
         }
     }
 //End of Every Item Test
+
+//This test is used to test Spec example 7: 50 Plastic per minute, a recipe with a by-product (new in week 6, #24).
+    // From Spec example 7: 3 Refinery, 2 Oil Extractor, 75 m³ Crude Oil, and 25 m³ Heavy Oil Residue as a by-product.
+    // The by-product follows the wanted amount (50), not the rounded machines (Spec.md). It is only shown, never used.
+    [Fact]
+    public void Plastic50PerMinute_Needs3Refineries2OilExtractorsAndMakes25HeavyOilResidue()
+    {
+        // Arrange: what goes in
+        var item = Item.Plastic;
+        var perMinute = 50;
+        var recipes = TestRecipes.Load();
+
+        // Act: run the calculation
+        var result = new Calculator(recipes).Calculate(item, perMinute);
+
+        // Assert: what must come out
+        List<Step> expectedSteps =
+        [
+            new Step(Item: Item.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(Item.CrudeOil, 75)], OutputPerMinute: 50)
+            {
+                ByProducts = [new RecipeOutput(Item.HeavyOilResidue, 25)]
+            },
+            new Step(Item: Item.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75)
+        ];
+        List<RawMaterial> expectedRawMaterials =
+        [
+            new RawMaterial(Item: Item.CrudeOil, PerMinute: 75)
+        ];
+        List<RecipeOutput> expectedByProducts =
+        [
+            new RecipeOutput(Item.HeavyOilResidue, 25)
+        ];
+        AssertSame.Steps(expectedSteps, result.Steps);
+        Assert.Equal(expectedRawMaterials, result.RawMaterials);
+        Assert.Equal(expectedByProducts, result.ByProducts);
+    }
+//End of Plastic Test
+
+//This test is used to test that recipes with one output make no by-products (new in week 6, #24).
+    // Spec example 3 (20 Rotor) has the longest tree. The expected result is an empty by-product list
+    // in the result and in every step, so the old examples do not change.
+    [Fact]
+    public void Rotor20PerMinute_HasNoByProducts()
+    {
+        // Arrange and Act: run the calculation
+        var result = new Calculator(TestRecipes.Load()).Calculate(Item.Rotor, 20);
+
+        // Assert: what must come out
+        Assert.Empty(result.ByProducts);
+        Assert.All(result.Steps, step => Assert.Empty(step.ByProducts));
+    }
+//End of No By-products Test
+
+//This test is used to test asking for the OTHER output of the Plastic recipe: Heavy Oil Residue (new in week 6, #24).
+    // Patrizio (#24 comment): the recipe does not mark a main output. The item the user asks for is the main one,
+    // so now Heavy Oil Residue is made by the Refinery and Plastic is the by-product that goes into the Container.
+    // Only the shape is checked here, no numbers (there is no hand example for this in Spec.md).
+    [Fact]
+    public void HeavyOilResidue_MadeByRefinery_PlasticIsTheByProduct()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: ask for Heavy Oil Residue
+        var result = calculator.Calculate(Item.HeavyOilResidue, 10);
+
+        // Assert: the Refinery makes it, from Crude Oil, and Plastic is its by-product
+        Assert.Equal(2, result.Steps.Count);
+        var refinery = result.Steps[0];
+        Assert.Equal(Item.HeavyOilResidue, refinery.Item);
+        Assert.Equal(Machine.Refinery, refinery.Machine);
+        Assert.Equal(Item.CrudeOil, Assert.Single(refinery.Inputs).Item);
+        Assert.Equal(Item.Plastic, Assert.Single(refinery.ByProducts).Item);
+
+        // the Oil Extractor makes the Crude Oil and has no by-products
+        var extractor = result.Steps[1];
+        Assert.Equal(Item.CrudeOil, extractor.Item);
+        Assert.Equal(Machine.OilExtractor, extractor.Machine);
+        Assert.Empty(extractor.ByProducts);
+
+        // in the totals: Crude Oil is the raw material, Plastic the by-product
+        Assert.Equal(Item.CrudeOil, Assert.Single(result.RawMaterials).Item);
+        Assert.Equal(Item.Plastic, Assert.Single(result.ByProducts).Item);
+    }
+//End of Other Output Test
 }

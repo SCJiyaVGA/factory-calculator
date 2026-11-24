@@ -17,6 +17,7 @@
 //   .tile-in-line            one per input inside .tile-in, like "Iron Ingot 15/min"
 //   .tile-out                like "Iron Plate 10/min"
 // Numbers use "0.##" with CultureInfo.InvariantCulture, so 7.5 is always "7.5", never "7,5".
+// Week 6 (#24): a fluid is shown with m³ (RateText), like "Crude Oil 30 m³/min".
 using System.Globalization;
 using Bunit;
 using FactoryCalculator.Core.Enums;
@@ -196,4 +197,44 @@ public class MachineTileCardTests : BunitContext
         Assert.Contains("Iron Ingot", line.TextContent);
     }
 //End of One Input Line Test
+
+//This test is used to test a card that makes a fluid: one full Oil Extractor (recipe from Spec example 7, new in week 6, #24).
+    // The expected result is "Crude Oil" and "60 m³/min" in the OUT part, and no IN part (it needs nothing).
+    [Fact]
+    public void FluidOutput_ShowsCubicMeters()
+    {
+        // Arrange: one full Oil Extractor
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [], OutputPerMinute: 60);
+
+        // Act: draw the card
+        var component = RenderTile(tile, Machine.OilExtractor, Item.CrudeOil);
+
+        // Assert: what must come out
+        var output = component.Find(".tile-out").TextContent;
+        Assert.Contains("Crude Oil", output);
+        Assert.Contains("60 m³/min", output);
+        Assert.Empty(component.FindAll(".tile-in"));
+    }
+//End of Fluid Output Card Test
+
+//This test is used to test a card that needs a fluid: one full Refinery (recipe from Spec example 7, new in week 6, #24).
+    // The expected result is "Crude Oil 30 m³/min" in the IN part, and "Plastic 20/min" (no m³) in the OUT part.
+    [Fact]
+    public void FluidInput_ShowsCubicMeters_ItemOutputDoesNot()
+    {
+        // Arrange: one full Refinery
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.CrudeOil, 30)], OutputPerMinute: 20);
+
+        // Act: draw the card
+        var component = RenderTile(tile, Machine.Refinery, Item.Plastic);
+
+        // Assert: what must come out
+        var input = Assert.Single(component.FindAll(".tile-in-line")).TextContent;
+        Assert.Contains("Crude Oil", input);
+        Assert.Contains("30 m³/min", input);
+        var output = component.Find(".tile-out").TextContent;
+        Assert.Contains("20/min", output);
+        Assert.DoesNotContain("m³", output);
+    }
+//End of Fluid Input Card Test
 }

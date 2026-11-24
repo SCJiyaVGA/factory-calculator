@@ -23,7 +23,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "IronPlate", "machine": "Constructor", "outputPerMinute": 20, "inputs": [ { "item": "IronIngot", "perMinute": 30 } ] }
+              { "machine": "Constructor", "inputs": [ { "item": "IronIngot", "perMinute": 30 } ], "outputs": [ { "item": "IronPlate", "perMinute": 20 } ] }
             ]
             """;
 
@@ -33,7 +33,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Item.IronPlate, Machine.Constructor, 20, [new RecipeInput(Item.IronIngot, 30)])
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.IronIngot, 30)], [new RecipeOutput(Item.IronPlate, 20)])
         ];
         AssertSame.Recipes(expected, result);
     }
@@ -47,7 +47,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "Rotor", "machine": "Assembler", "outputPerMinute": 4, "inputs": [ { "item": "IronRod", "perMinute": 20 }, { "item": "Screw", "perMinute": 100 } ] }
+              { "machine": "Assembler", "inputs": [ { "item": "IronRod", "perMinute": 20 }, { "item": "Screw", "perMinute": 100 } ], "outputs": [ { "item": "Rotor", "perMinute": 4 } ] }
             ]
             """;
 
@@ -57,7 +57,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Item.Rotor, Machine.Assembler, 4, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)])
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], [new RecipeOutput(Item.Rotor, 4)])
         ];
         AssertSame.Recipes(expected, result);
     }
@@ -71,7 +71,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "IronOre", "machine": "Miner", "outputPerMinute": 30, "inputs": [] }
+              { "machine": "Miner", "inputs": [], "outputs": [ { "item": "IronOre", "perMinute": 30 } ] }
             ]
             """;
 
@@ -81,7 +81,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Item.IronOre, Machine.Miner, 30, [])
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.IronOre, 30)])
         ];
         AssertSame.Recipes(expected, result);
     }
@@ -95,9 +95,9 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "CopperOre", "machine": "Miner", "outputPerMinute": 30, "inputs": [] },
-              { "output": "CopperIngot", "machine": "Smelter", "outputPerMinute": 30, "inputs": [ { "item": "CopperOre", "perMinute": 30 } ] },
-              { "output": "Wire", "machine": "Constructor", "outputPerMinute": 60, "inputs": [ { "item": "CopperIngot", "perMinute": 30 } ] }
+              { "machine": "Miner", "inputs": [], "outputs": [ { "item": "CopperOre", "perMinute": 30 } ] },
+              { "machine": "Smelter", "inputs": [ { "item": "CopperOre", "perMinute": 30 } ], "outputs": [ { "item": "CopperIngot", "perMinute": 30 } ] },
+              { "machine": "Constructor", "inputs": [ { "item": "CopperIngot", "perMinute": 30 } ], "outputs": [ { "item": "Wire", "perMinute": 60 } ] }
             ]
             """;
 
@@ -107,9 +107,9 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Item.CopperOre, Machine.Miner, 30, []),
-            new Recipe(Item.CopperIngot, Machine.Smelter, 30, [new RecipeInput(Item.CopperOre, 30)]),
-            new Recipe(Item.Wire, Machine.Constructor, 60, [new RecipeInput(Item.CopperIngot, 30)])
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.CopperOre, 30)]),
+            new Recipe(Machine.Smelter, [new RecipeInput(Item.CopperOre, 30)], [new RecipeOutput(Item.CopperIngot, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.CopperIngot, 30)], [new RecipeOutput(Item.Wire, 60)])
         ];
         AssertSame.Recipes(expected, result);
     }
@@ -123,7 +123,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "Concrete", "machine": "Constructor", "outputPerMinute": 7.5, "inputs": [ { "item": "Limestone", "perMinute": 22.5 } ] }
+              { "machine": "Constructor", "inputs": [ { "item": "Limestone", "perMinute": 22.5 } ], "outputs": [ { "item": "Concrete", "perMinute": 7.5 } ] }
             ]
             """;
 
@@ -133,7 +133,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Item.Concrete, Machine.Constructor, 7.5, [new RecipeInput(Item.Limestone, 22.5)])
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.Limestone, 22.5)], [new RecipeOutput(Item.Concrete, 7.5)])
         ];
         AssertSame.Recipes(expected, result);
     }
@@ -147,7 +147,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "Output": "Wire", "Machine": "Constructor", "OutputPerMinute": 60, "Inputs": [ { "Item": "CopperIngot", "PerMinute": 30 } ] }
+              { "Machine": "Constructor", "Inputs": [ { "Item": "CopperIngot", "PerMinute": 30 } ], "Outputs": [ { "Item": "Wire", "PerMinute": 60 } ] }
             ]
             """;
 
@@ -157,7 +157,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Item.Wire, Machine.Constructor, 60, [new RecipeInput(Item.CopperIngot, 30)])
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.CopperIngot, 30)], [new RecipeOutput(Item.Wire, 60)])
         ];
         AssertSame.Recipes(expected, result);
     }
@@ -171,7 +171,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "GoldOre", "machine": "Miner", "outputPerMinute": 30, "inputs": [] }
+              { "machine": "Miner", "inputs": [], "outputs": [ { "item": "GoldOre", "perMinute": 30 } ] }
             ]
             """;
 
@@ -188,7 +188,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "IronPlate", "machine": "Constructor", "outputPerMinute": 20, "inputs": [ { "item": "GoldIngot", "perMinute": 30 } ] }
+              { "machine": "Constructor", "inputs": [ { "item": "GoldIngot", "perMinute": 30 } ], "outputs": [ { "item": "IronPlate", "perMinute": 20 } ] }
             ]
             """;
 
@@ -205,7 +205,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "IronPlate", "machine": "Toaster", "outputPerMinute": 20, "inputs": [ { "item": "IronIngot", "perMinute": 30 } ] }
+              { "machine": "Toaster", "inputs": [ { "item": "IronIngot", "perMinute": 30 } ], "outputs": [ { "item": "IronPlate", "perMinute": 20 } ] }
             ]
             """;
 
@@ -222,7 +222,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "IronOre", "machine": "Miner", "outputPerMinute": 30, "inputs": [] }
+              { "machine": "Miner", "inputs": [], "outputs": [ { "item": "IronOre", "perMinute": 30 } ] }
             """;
 
         // Act and Assert: it must fail with a JSON error
@@ -238,7 +238,7 @@ public class RecipesTests
         // Arrange: what goes in
         var json = """
             [
-              { "output": "IronOre", "machine": "Miner", "outputPerMinute": "30", "inputs": [] }
+              { "machine": "Miner", "inputs": [], "outputs": [ { "item": "IronOre", "perMinute": "30" } ] }
             ]
             """;
 
@@ -277,67 +277,162 @@ public class RecipesTests
     }
 //End of File Next To Program Test
 
-//This test is used to test that the real recipes.json next to the program has the right 43 recipes.
+//This test is used to test a recipe with two outputs (new in week 6, #24).
+    // The expected result is Plastic first (the main output), then Heavy Oil Residue (the by-product), in this order.
+    [Fact]
+    public void Parse_TwoOutputs_GivesBothOutputsInOrder()
+    {
+        // Arrange: what goes in (Spec example 7)
+        var json = """
+            [
+              { "machine": "Refinery", "inputs": [ { "item": "CrudeOil", "perMinute": 30 } ], "outputs": [ { "item": "Plastic", "perMinute": 20 }, { "item": "HeavyOilResidue", "perMinute": 10 } ] }
+            ]
+            """;
+
+        // Act: read the text
+        var result = new Recipes().Parse(json);
+
+        // Assert: what must come out
+        List<Recipe> expected =
+        [
+            new Recipe(Machine.Refinery, [new RecipeInput(Item.CrudeOil, 30)], [new RecipeOutput(Item.Plastic, 20), new RecipeOutput(Item.HeavyOilResidue, 10)])
+        ];
+        AssertSame.Recipes(expected, result);
+    }
+//End of Two Outputs Test
+
+//This test is used to test Jiya's Recipe.PerMinuteOf for a recipe with two outputs (Spec example 7, new in week 6, #24).
+    // The recipe does not mark a main output: each output has its own rate.
+    // The expected result is 20 for Plastic and 10 for Heavy Oil Residue.
+    [Theory]
+    [InlineData(Item.Plastic, 20)]
+    [InlineData(Item.HeavyOilResidue, 10)]
+    public void PerMinuteOf_EachOutput_GivesItsOwnRate(Item item, double expected)
+    {
+        // Arrange: the Plastic recipe from Spec example 7
+        var recipe = new Recipe(Machine.Refinery, [new RecipeInput(Item.CrudeOil, 30)], [new RecipeOutput(Item.Plastic, 20), new RecipeOutput(Item.HeavyOilResidue, 10)]);
+
+        // Act: ask for the rate of this output
+        var result = recipe.PerMinuteOf(item);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of Rate Of Output Test
+
+//This test is used to test Jiya's Recipe.PerMinuteOf for a recipe with one output, like all recipes before week 6 (new in week 6, #24).
+    // The expected result is 20 for Iron Plate.
+    [Fact]
+    public void PerMinuteOf_OneOutput_GivesItsRate()
+    {
+        // Arrange: a recipe with one output
+        var recipe = new Recipe(Machine.Constructor, [new RecipeInput(Item.IronIngot, 30)], [new RecipeOutput(Item.IronPlate, 20)]);
+
+        // Act and Assert: what must come out
+        Assert.Equal(20, recipe.PerMinuteOf(Item.IronPlate));
+    }
+//End of Rate Of One Output Test
+
+//This test is used to test Jiya's Recipe.PerMinuteOf for an item that the recipe does not make (new in week 6, #24).
+    // Crude Oil is an INPUT of the Refinery, not an output. The expected result is an ArgumentException.
+    [Fact]
+    public void PerMinuteOf_NotAnOutput_ThrowsArgumentException()
+    {
+        // Arrange: the Plastic recipe from Spec example 7
+        var recipe = new Recipe(Machine.Refinery, [new RecipeInput(Item.CrudeOil, 30)], [new RecipeOutput(Item.Plastic, 20), new RecipeOutput(Item.HeavyOilResidue, 10)]);
+
+        // Act and Assert: it must throw
+        Assert.Throws<ArgumentException>(() => recipe.PerMinuteOf(Item.CrudeOil));
+    }
+//End of Not An Output Test
+
+//This test is used to test the two new recipes in the real file (new in week 6, #24, Spec example 7).
+    // The expected result is the Refinery making 20 Plastic + 10 m³ Heavy Oil Residue from 30 m³ Crude Oil,
+    // and the Oil Extractor making 60 m³ Crude Oil from nothing (impure node, like the Miner's 30).
+    [Fact]
+    public void RecipeFile_HasPlasticAndCrudeOil()
+    {
+        // Arrange: the two recipes from the spec
+        var expectedPlastic = new Recipe(Machine.Refinery, [new RecipeInput(Item.CrudeOil, 30)], [new RecipeOutput(Item.Plastic, 20), new RecipeOutput(Item.HeavyOilResidue, 10)]);
+        var expectedCrudeOil = new Recipe(Machine.OilExtractor, [], [new RecipeOutput(Item.CrudeOil, 60)]);
+
+        // Act: read the file next to the program and find the recipes that have the item in their outputs
+        var recipes = TestRecipes.Load();
+        var plastic = recipes.Single(recipe => recipe.Outputs.Any(output => output.Item == Item.Plastic));
+        var crudeOil = recipes.Single(recipe => recipe.Outputs.Any(output => output.Item == Item.CrudeOil));
+
+        // Assert: what must come out
+        AssertSame.Recipe(expectedPlastic, plastic);
+        AssertSame.Recipe(expectedCrudeOil, crudeOil);
+    }
+//End of Plastic Recipe Test
+
+
+//This test is used to test that the real recipes.json next to the program has the right 45 recipes.
     // The expected result is the recipes from satisfactory.wiki.gg, in the same order as the file.
     // Ores use the Miner rate 30 from the spec (not from the wiki).
     // Week 5: Rotor is new (20 Iron Rod + 100 Screw -> 4 Rotor in an Assembler).
     // Week 5 (wiki recipes): 16 more at the end of the file: Sulfur, the Steel family and the Assembler recipes without liquids.
     [Fact]
-    public void RecipeFile_GivesThe43RecipesFromTheWiki()
+    public void RecipeFile_GivesThe45RecipesFromTheWiki()
     {
-        // Arrange: the 43 recipes from the wiki
+        // Arrange: the 45 recipes from the wiki
+        // Week 6 (#24): the last two are new: the Oil Extractor (60 from the spec) and the Refinery with two outputs.
         List<Recipe> expected =
         [
-            new Recipe(Item.IronOre, Machine.Miner, 30, []),
-            new Recipe(Item.IronIngot, Machine.Smelter, 30, [new RecipeInput(Item.IronOre, 30)]),
-            new Recipe(Item.IronPlate, Machine.Constructor, 20, [new RecipeInput(Item.IronIngot, 30)]),
-            new Recipe(Item.IronRod, Machine.Constructor, 15, [new RecipeInput(Item.IronIngot, 15)]),
-            new Recipe(Item.Screw, Machine.Constructor, 40, [new RecipeInput(Item.IronRod, 10)]),
-            new Recipe(Item.IronRebar, Machine.Constructor, 15, [new RecipeInput(Item.IronRod, 15)]),
-            new Recipe(Item.Rotor, Machine.Assembler, 4, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.IronOre, 30)]),
+            new Recipe(Machine.Smelter, [new RecipeInput(Item.IronOre, 30)], [new RecipeOutput(Item.IronIngot, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.IronIngot, 30)], [new RecipeOutput(Item.IronPlate, 20)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.IronIngot, 15)], [new RecipeOutput(Item.IronRod, 15)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.IronRod, 10)], [new RecipeOutput(Item.Screw, 40)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.IronRod, 15)], [new RecipeOutput(Item.IronRebar, 15)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], [new RecipeOutput(Item.Rotor, 4)]),
 
-            new Recipe(Item.CopperOre, Machine.Miner, 30, []),
-            new Recipe(Item.CopperIngot, Machine.Smelter, 30, [new RecipeInput(Item.CopperOre, 30)]),
-            new Recipe(Item.Wire, Machine.Constructor, 30, [new RecipeInput(Item.CopperIngot, 15)]),
-            new Recipe(Item.Cable, Machine.Constructor, 30, [new RecipeInput(Item.Wire, 60)]),
-            new Recipe(Item.CopperSheet, Machine.Constructor, 10, [new RecipeInput(Item.CopperIngot, 20)]),
-            new Recipe(Item.CopperPowder, Machine.Constructor, 50, [new RecipeInput(Item.CopperIngot, 300)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.CopperOre, 30)]),
+            new Recipe(Machine.Smelter, [new RecipeInput(Item.CopperOre, 30)], [new RecipeOutput(Item.CopperIngot, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.CopperIngot, 15)], [new RecipeOutput(Item.Wire, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.Wire, 60)], [new RecipeOutput(Item.Cable, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.CopperIngot, 20)], [new RecipeOutput(Item.CopperSheet, 10)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.CopperIngot, 300)], [new RecipeOutput(Item.CopperPowder, 50)]),
 
-            new Recipe(Item.CateriumOre, Machine.Miner, 30, []),
-            new Recipe(Item.CateriumIngot, Machine.Smelter, 15, [new RecipeInput(Item.CateriumOre, 45)]),
-            new Recipe(Item.Quickwire, Machine.Constructor, 60, [new RecipeInput(Item.CateriumIngot, 12)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.CateriumOre, 30)]),
+            new Recipe(Machine.Smelter, [new RecipeInput(Item.CateriumOre, 45)], [new RecipeOutput(Item.CateriumIngot, 15)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.CateriumIngot, 12)], [new RecipeOutput(Item.Quickwire, 60)]),
 
-            new Recipe(Item.Limestone, Machine.Miner, 30, []),
-            new Recipe(Item.Concrete, Machine.Constructor, 15, [new RecipeInput(Item.Limestone, 45)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.Limestone, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.Limestone, 45)], [new RecipeOutput(Item.Concrete, 15)]),
 
-            new Recipe(Item.RawQuartz, Machine.Miner, 30, []),
-            new Recipe(Item.QuartzCrystal, Machine.Constructor, 22.5, [new RecipeInput(Item.RawQuartz, 37.5)]),
-            new Recipe(Item.Silica, Machine.Constructor, 37.5, [new RecipeInput(Item.RawQuartz, 22.5)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.RawQuartz, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.RawQuartz, 37.5)], [new RecipeOutput(Item.QuartzCrystal, 22.5)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.RawQuartz, 22.5)], [new RecipeOutput(Item.Silica, 37.5)]),
 
-            new Recipe(Item.Coal, Machine.Miner, 30, []),
-            new Recipe(Item.Diamonds, Machine.ParticleAccelerator, 30, [new RecipeInput(Item.Coal, 600)]),
-            new Recipe(Item.TimeCrystal, Machine.Converter, 6, [new RecipeInput(Item.Diamonds, 12)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.Coal, 30)]),
+            new Recipe(Machine.ParticleAccelerator, [new RecipeInput(Item.Coal, 600)], [new RecipeOutput(Item.Diamonds, 30)]),
+            new Recipe(Machine.Converter, [new RecipeInput(Item.Diamonds, 12)], [new RecipeOutput(Item.TimeCrystal, 6)]),
 
-            new Recipe(Item.Sam, Machine.Miner, 30, []),
-            new Recipe(Item.ReanimatedSam, Machine.Constructor, 30, [new RecipeInput(Item.Sam, 120)]),
-            new Recipe(Item.DarkMatterResidue, Machine.Converter, 100, [new RecipeInput(Item.ReanimatedSam, 50)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.Sam, 30)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.Sam, 120)], [new RecipeOutput(Item.ReanimatedSam, 30)]),
+            new Recipe(Machine.Converter, [new RecipeInput(Item.ReanimatedSam, 50)], [new RecipeOutput(Item.DarkMatterResidue, 100)]),
 
-            new Recipe(Item.Sulfur, Machine.Miner, 30, []),
-            new Recipe(Item.SteelIngot, Machine.Foundry, 45, [new RecipeInput(Item.IronOre, 45), new RecipeInput(Item.Coal, 45)]),
-            new Recipe(Item.SteelBeam, Machine.Constructor, 15, [new RecipeInput(Item.SteelIngot, 60)]),
-            new Recipe(Item.SteelPipe, Machine.Constructor, 20, [new RecipeInput(Item.SteelIngot, 30)]),
-            new Recipe(Item.ReinforcedIronPlate, Machine.Assembler, 5, [new RecipeInput(Item.IronPlate, 30), new RecipeInput(Item.Screw, 60)]),
-            new Recipe(Item.ModularFrame, Machine.Assembler, 2, [new RecipeInput(Item.ReinforcedIronPlate, 3), new RecipeInput(Item.IronRod, 12)]),
-            new Recipe(Item.SmartPlating, Machine.Assembler, 2, [new RecipeInput(Item.ReinforcedIronPlate, 2), new RecipeInput(Item.Rotor, 2)]),
-            new Recipe(Item.AILimiter, Machine.Assembler, 5, [new RecipeInput(Item.CopperSheet, 25), new RecipeInput(Item.Quickwire, 100)]),
-            new Recipe(Item.BlackPowder, Machine.Assembler, 30, [new RecipeInput(Item.Coal, 15), new RecipeInput(Item.Sulfur, 15)]),
-            new Recipe(Item.EncasedIndustrialBeam, Machine.Assembler, 6, [new RecipeInput(Item.SteelBeam, 18), new RecipeInput(Item.Concrete, 36)]),
-            new Recipe(Item.Stator, Machine.Assembler, 5, [new RecipeInput(Item.SteelPipe, 15), new RecipeInput(Item.Wire, 40)]),
-            new Recipe(Item.Motor, Machine.Assembler, 5, [new RecipeInput(Item.Rotor, 10), new RecipeInput(Item.Stator, 10)]),
-            new Recipe(Item.AutomatedWiring, Machine.Assembler, 2.5, [new RecipeInput(Item.Stator, 2.5), new RecipeInput(Item.Cable, 50)]),
-            new Recipe(Item.VersatileFramework, Machine.Assembler, 5, [new RecipeInput(Item.ModularFrame, 2.5), new RecipeInput(Item.SteelBeam, 30)]),
-            new Recipe(Item.ElectromagneticControlRod, Machine.Assembler, 4, [new RecipeInput(Item.Stator, 6), new RecipeInput(Item.AILimiter, 4)]),
-            new Recipe(Item.MagneticFieldGenerator, Machine.Assembler, 1, [new RecipeInput(Item.VersatileFramework, 2.5), new RecipeInput(Item.ElectromagneticControlRod, 1)]),
+            new Recipe(Machine.Miner, [], [new RecipeOutput(Item.Sulfur, 30)]),
+            new Recipe(Machine.Foundry, [new RecipeInput(Item.IronOre, 45), new RecipeInput(Item.Coal, 45)], [new RecipeOutput(Item.SteelIngot, 45)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.SteelIngot, 60)], [new RecipeOutput(Item.SteelBeam, 15)]),
+            new Recipe(Machine.Constructor, [new RecipeInput(Item.SteelIngot, 30)], [new RecipeOutput(Item.SteelPipe, 20)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.IronPlate, 30), new RecipeInput(Item.Screw, 60)], [new RecipeOutput(Item.ReinforcedIronPlate, 5)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.ReinforcedIronPlate, 3), new RecipeInput(Item.IronRod, 12)], [new RecipeOutput(Item.ModularFrame, 2)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.ReinforcedIronPlate, 2), new RecipeInput(Item.Rotor, 2)], [new RecipeOutput(Item.SmartPlating, 2)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.CopperSheet, 25), new RecipeInput(Item.Quickwire, 100)], [new RecipeOutput(Item.AILimiter, 5)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.Coal, 15), new RecipeInput(Item.Sulfur, 15)], [new RecipeOutput(Item.BlackPowder, 30)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.SteelBeam, 18), new RecipeInput(Item.Concrete, 36)], [new RecipeOutput(Item.EncasedIndustrialBeam, 6)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.SteelPipe, 15), new RecipeInput(Item.Wire, 40)], [new RecipeOutput(Item.Stator, 5)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.Rotor, 10), new RecipeInput(Item.Stator, 10)], [new RecipeOutput(Item.Motor, 5)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.Stator, 2.5), new RecipeInput(Item.Cable, 50)], [new RecipeOutput(Item.AutomatedWiring, 2.5)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.ModularFrame, 2.5), new RecipeInput(Item.SteelBeam, 30)], [new RecipeOutput(Item.VersatileFramework, 5)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.Stator, 6), new RecipeInput(Item.AILimiter, 4)], [new RecipeOutput(Item.ElectromagneticControlRod, 4)]),
+            new Recipe(Machine.Assembler, [new RecipeInput(Item.VersatileFramework, 2.5), new RecipeInput(Item.ElectromagneticControlRod, 1)], [new RecipeOutput(Item.MagneticFieldGenerator, 1)]),
+
+            new Recipe(Machine.OilExtractor, [], [new RecipeOutput(Item.CrudeOil, 60)]),
+            new Recipe(Machine.Refinery, [new RecipeInput(Item.CrudeOil, 30)], [new RecipeOutput(Item.Plastic, 20), new RecipeOutput(Item.HeavyOilResidue, 10)]),
         ];
 
         // Act: read the file next to the program
@@ -367,10 +462,10 @@ public class RecipesTests
     public void RecipeFile_TwoInputRecipeMatchesWiki(Item output, Machine machine, double outputPerMinute, Item firstInput, double firstPerMinute, Item secondInput, double secondPerMinute)
     {
         // Arrange: the recipe from the wiki (the values come from InlineData)
-        var expected = new Recipe(output, machine, outputPerMinute, [new RecipeInput(firstInput, firstPerMinute), new RecipeInput(secondInput, secondPerMinute)]);
+        var expected = new Recipe(machine, [new RecipeInput(firstInput, firstPerMinute), new RecipeInput(secondInput, secondPerMinute)], [new RecipeOutput(output, outputPerMinute)]);
 
         // Act: read the file next to the program and find the recipe for this item
-        var result = TestRecipes.Load().Single(recipe => recipe.Output == output);
+        var result = TestRecipes.Load().Single(recipe => recipe.Outputs.Any(o => o.Item == output));
 
         // Assert: what must come out
         AssertSame.Recipe(expected, result);
@@ -388,7 +483,7 @@ public class RecipesTests
         // Assert: what must come out
         foreach (var input in recipes.SelectMany(recipe => recipe.Inputs))
         {
-            Assert.Single(recipes, recipe => recipe.Output == input.Item);
+            Assert.Single(recipes, recipe => recipe.Outputs.Any(output => output.Item == input.Item));
         }
     }
 //End of Every Input Test
@@ -426,10 +521,10 @@ public class RecipesTests
     {
         // Arrange: the recipe from the wiki (the values come from InlineData)
         List<RecipeInput> inputs = input == null ? [] : [new RecipeInput(input.Value, inputPerMinute)];
-        var expected = new Recipe(output, machine, outputPerMinute, inputs);
+        var expected = new Recipe(machine, inputs, [new RecipeOutput(output, outputPerMinute)]);
 
         // Act: read the file next to the program and find the recipe for this item
-        var result = TestRecipes.Load().Single(recipe => recipe.Output == output);
+        var result = TestRecipes.Load().Single(recipe => recipe.Outputs.Any(o => o.Item == output));
 
         // Assert: what must come out
         AssertSame.Recipe(expected, result);
@@ -442,10 +537,10 @@ public class RecipesTests
     public void RecipeFile_RotorHasTwoInputsFromTheWiki()
     {
         // Arrange: the Rotor recipe from the wiki
-        var expected = new Recipe(Item.Rotor, Machine.Assembler, 4, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)]);
+        var expected = new Recipe(Machine.Assembler, [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], [new RecipeOutput(Item.Rotor, 4)]);
 
         // Act: read the file next to the program and find the Rotor recipe
-        var result = TestRecipes.Load().Single(recipe => recipe.Output == Item.Rotor);
+        var result = TestRecipes.Load().Single(recipe => recipe.Outputs.Any(o => o.Item == Item.Rotor));
 
         // Assert: what must come out
         AssertSame.Recipe(expected, result);
@@ -458,6 +553,7 @@ public class RecipesTests
     public void RecipeFile_EveryItemHasARecipe()
     {
         // Arrange: every value of the Item enum, without None
+        // Week 6 (#24): "has a recipe" means the item is in the OUTPUTS of exactly one recipe (Heavy Oil Residue: the Refinery).
         var allItems = Enum.GetValues<Item>().Where(item => item != Item.None);
 
         // Act: read the file next to the program
@@ -466,7 +562,7 @@ public class RecipesTests
         // Assert: what must come out
         foreach (var item in allItems)
         {
-            Assert.Single(result, recipe => recipe.Output == item);
+            Assert.Single(result, recipe => recipe.Outputs.Any(output => output.Item == item));
         }
     }
 //End of Every Item Test

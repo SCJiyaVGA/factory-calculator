@@ -30,6 +30,21 @@
         <span class="step-item">@DisplayName.For(Step.Item)</span>
         <span class="step-rate">@Format(Step.OutputPerMinute)/min</span>
     </div>
+
+    @* Week 6 (#24, layout by Claude): the by-products of this step go into a Container next to the machine cards.
+       Only when the step has by-products. It is the last part of .flow-step, so the belts above do not change.
+       Tests: FlowStepTests (Container_...) *@
+    @if (Step.ByProducts.Count > 0)
+    {
+        <div class="step-container">
+            <div class="belt-side"></div>
+            <div class="container-box">
+                <span class="container-label">Container</span>
+                @* TODO (Jiya): one <div class="container-item"> per by-product in Step.ByProducts,
+                   with the name (DisplayName.For) and <span class="container-rate"> with the rate (RateText.For). *@
+            </div>
+        </div>
+    }
 </div>
 
 @code {

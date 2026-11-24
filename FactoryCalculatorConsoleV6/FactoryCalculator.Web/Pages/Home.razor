@@ -97,6 +97,17 @@
                     class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
                   }
                 </div>
+
+                @* Week 6 (#24, layout by Claude): all by-products, added into one total, next to the raw ores.
+                   Only when there are by-products. Tests: HomeTests (Plastic50_...) *@
+                @if (_result!.ByProducts.Count > 0)
+                {
+                  <div class="summary-card byproducts-card">
+                    <span class="summary-label">By-products</span>
+                    @* TODO (Jiya): one <div class="byproduct"> per by-product in _result.ByProducts,
+                       with the name (DisplayName.For) and <span class="byproduct-rate"> with the rate (RateText.For). *@
+                  </div>
+                }
               </div>
             </div>
           }

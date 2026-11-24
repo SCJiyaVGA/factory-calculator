@@ -10,15 +10,16 @@ namespace FactoryCalculator.Tests;
 
 public class ItemGroupsTests
 {
-//This test is used to test that there are 10 groups with the right names, in the order of the design.
+//This test is used to test that there are 11 groups with the right names, in the order of the design.
     // Week 5 (Jiya's group rules): Sulfur is a new ore, Steel counts as its own base material,
     // and an item made from two or more ore types (Steel counts as one) goes in MixedInput.
-    // The expected result is the empty group first, then the ores, then Steel, then MixedInput last.
+    // Week 6 (#24): Oil is a new raw material (Crude Oil, from an Oil Extractor), so it gets its own group after SAM.
+    // The expected result is the empty group first, then the ores, then Oil, then Steel, then MixedInput last.
     [Fact]
-    public void All_HasTenGroupsInDesignOrder()
+    public void All_HasElevenGroupsInDesignOrder()
     {
         // Arrange: the order from the design
-        List<string> expected = ["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Steel", "MixedInput"];
+        List<string> expected = ["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "MixedInput"];
 
         // Act: read the group names
         var result = ItemGroups.All.Keys.ToList();
@@ -30,6 +31,7 @@ public class ItemGroupsTests
 
 //This test is used to test that every item is in exactly one group, so the dropdown never misses or repeats an item.
     // The expected result is that each Item shows up 1 time over all the groups.
+    // Week 6 (#24): also Heavy Oil Residue, it can be picked (the Refinery makes it, Plastic goes into the Container).
     [Fact]
     public void All_EveryItemIsInExactlyOneGroup()
     {
@@ -90,6 +92,10 @@ public class ItemGroupsTests
     [InlineData(Item.VersatileFramework, "MixedInput")]
     [InlineData(Item.ElectromagneticControlRod, "MixedInput")]
     [InlineData(Item.MagneticFieldGenerator, "MixedInput")]
+    // Week 6 (#24): Crude Oil and the two outputs of the Refinery
+    [InlineData(Item.CrudeOil, "Oil")]
+    [InlineData(Item.Plastic, "Oil")]
+    [InlineData(Item.HeavyOilResidue, "Oil")]
     public void All_ItemIsInRightGroup(Item item, string expectedGroup)
     {
         // Arrange: what goes in (item and expectedGroup come from InlineData)

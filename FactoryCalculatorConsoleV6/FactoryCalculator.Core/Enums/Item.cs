@@ -46,5 +46,10 @@ public enum Item
     AutomatedWiring,
     VersatileFramework,
     ElectromagneticControlRod,
-    MagneticFieldGenerator
+    MagneticFieldGenerator,
+    // Week 6 (#24, added by Claude, data only): the Plastic recipe from the wiki (Spec example 7).
+    // CrudeOil and HeavyOilResidue are fluids (m³). HeavyOilResidue only comes as a by-product.
+    CrudeOil,
+    Plastic,
+    HeavyOilResidue
 }

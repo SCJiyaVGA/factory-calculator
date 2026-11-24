@@ -27,6 +27,11 @@
 //   .loading                 only while the recipes are not there yet, text: "Loading recipes..."
 //                            the form (#item, #rate) and the flow come only after the recipes are there
 //   The tests give the page a fake server (FakeRecipeServer) and wait for #item (RenderLoaded).
+// Week 6 (#24, Claude writes the layout, Jiya writes the text inside):
+//   .step-container          the Container next to the machine that makes a by-product (in FlowStep)
+//   .byproducts-card         a third card in .output-summary, only when there are by-products
+//     .byproduct             one per by-product, the name and the rate with RateText, like "Heavy Oil Residue 25 m³/min"
+//   .raw-ore                 a fluid is shown with m³, like "Crude Oil 75 m³/min"
 //
 // Numbers: all from the Spec examples.
 using System.Globalization;
@@ -78,21 +83,23 @@ public class HomeTests : BunitContext
 
 //This test is used to test the dropdown groups.
     // Week 5 (wiki recipes): Sulfur, Steel and MixedInput are new.
-    // The expected result is the empty group first, then 10 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Steel, MixedInput.
+    // Week 6 (#24): Oil is new (Crude Oil and Plastic), after SAM.
+    // The expected result is the empty group first, then 11 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Oil, Steel, MixedInput.
     [Fact]
-    public void Dropdown_HasTenGroupsInOrder()
+    public void Dropdown_HasElevenGroupsInOrder()
     {
         // Arrange and Act: draw the page
         var page = RenderLoaded();
 
         // Assert: what must come out
         var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
-        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Steel", "MixedInput"], labels);
+        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "MixedInput"], labels);
     }
 //End of Dropdown Groups Test
 
 //This test is used to test that every item is in the dropdown with a nice name.
     // The expected result is one option per Item value, and Copper Ingot has value "CopperIngot" and text "Copper Ingot".
+    // Week 6 (#24): every item, also Heavy Oil Residue (the Refinery makes it, Plastic then goes into the Container).
     [Fact]
     public void Dropdown_HasEveryItemWithNiceName()
     {
@@ -102,6 +109,7 @@ public class HomeTests : BunitContext
         // Assert: what must come out
         var options = page.FindAll("#item option");
         Assert.Equal(Enum.GetValues<Item>().Length, options.Count);
+        Assert.Contains(options, option => option.GetAttribute("value") == "HeavyOilResidue");
         var copperIngot = options.Single(option => option.GetAttribute("value") == "CopperIngot");
         Assert.Equal("Copper Ingot", copperIngot.TextContent.Trim());
     }
@@ -461,4 +469,64 @@ public class HomeTests : BunitContext
         Assert.Equal(["/recipes.json"], server.AskedPaths);
     }
 //End of Loading File Test
+
+//This test is used to test the Container in the flow for 50 Plastic per minute (Spec example 7, new in week 6, #24).
+    // The expected result is one Container (next to the Refineries) with Heavy Oil Residue in it.
+    [Fact]
+    public void Plastic50_ShowsOneContainerWithHeavyOilResidue()
+    {
+        // Arrange and Act: pick Plastic and type 50
+        var page = RenderWith(Item.Plastic, "50");
+
+        // Assert: what must come out
+        var container = Assert.Single(page.FindAll(".step-container"));
+        Assert.Contains("Heavy Oil Residue", container.TextContent);
+    }
+//End of Plastic Container Test
+
+//This test is used to test the By-products card for 50 Plastic per minute (Spec example 7, new in week 6, #24).
+    // From Spec example 7: 25 m³ Heavy Oil Residue. The expected result is one .byproduct line in .byproducts-card.
+    [Fact]
+    public void Plastic50_ShowsByProductsCard()
+    {
+        // Arrange and Act: pick Plastic and type 50
+        var page = RenderWith(Item.Plastic, "50");
+
+        // Assert: what must come out
+        var card = page.Find(".output-summary .byproducts-card");
+        Assert.Contains("By-products", card.TextContent);
+        var line = Assert.Single(page.FindAll(".byproduct")).TextContent;
+        Assert.Contains("Heavy Oil Residue", line);
+        Assert.Contains("25 m³/min", line);
+    }
+//End of Plastic By-products Card Test
+
+//This test is used to test the raw material of 50 Plastic per minute: a fluid (Spec example 7, new in week 6, #24).
+    // From Spec example 7: 75 m³ Crude Oil. The expected result is one .raw-ore line with "Crude Oil" and "75 m³/min".
+    [Fact]
+    public void Plastic50_RawOreIsCrudeOilInCubicMeters()
+    {
+        // Arrange and Act: pick Plastic and type 50
+        var page = RenderWith(Item.Plastic, "50");
+
+        // Assert: what must come out
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Crude Oil", rawOre);
+        Assert.Contains("75 m³/min", rawOre);
+    }
+//End of Plastic Raw Ore Test
+
+//This test is used to test that an item without by-products shows no Container and no By-products card (new in week 6, #24).
+    // From Spec example 2 (130 Cable). The expected result is the page like before week 6.
+    [Fact]
+    public void Cable130_HasNoContainerAndNoByProductsCard()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".step-container"));
+        Assert.Empty(page.FindAll(".byproducts-card"));
+    }
+//End of No By-products Test
 }

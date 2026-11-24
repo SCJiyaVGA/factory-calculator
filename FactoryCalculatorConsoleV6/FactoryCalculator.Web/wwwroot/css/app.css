@@ -856,6 +856,115 @@ body {
     font-weight: 700;
 }
 
+/* week 6 (#24): the By-products card, a third card next to the raw ores (HomeTests: .byproducts-card, .byproduct) */
+.output-summary:has(.byproducts-card) {
+    grid-template-columns: 1fr 1.3fr 1.3fr;
+}
+
+.byproduct {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 1.05rem;
+}
+
+.byproduct + .byproduct {
+    margin-top: 6px;
+}
+
+.byproduct-rate {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+/* ---------- week 6 (#24): the Container for by-products (FlowStepTests: .step-container) ----------
+   <div class="step-container">                 the last part of .flow-step, only when there are by-products
+     <div class="belt-side"></div>               a short belt with an arrow, from the machine cards to the box
+     <div class="container-box">
+       <span class="container-label">Container</span>
+       <div class="container-item">Heavy Oil Residue <span class="container-rate">25 m³/min</span></div>
+     </div>
+   </div>
+   It sits to the right of the machine cards, so the belts and the tree above and below do not move.
+   ------------------------------------------------------------------------------------------------ */
+.flow-step {
+    position: relative;
+}
+
+/* a step with a Container gets the same empty space on BOTH sides, so it stays centered
+   and the belts still line up with the steps above and below */
+.flow-step:has(> .step-container) {
+    padding: 0 200px;
+}
+
+.step-container {
+    position: absolute;
+    right: 0;
+    width: 196px;
+    top: 24px;
+    display: flex;
+    align-items: center;
+}
+
+/* with a splitter belt on top, the cards start lower */
+.flow-step:has(> .belt-split) > .step-container {
+    top: 56px;
+}
+
+.belt-side {
+    position: relative;
+    flex: none;
+    width: 28px;
+    border-top: 2px dashed var(--line);
+}
+
+.belt-side::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    top: -7px;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 7px solid var(--line);
+}
+
+.container-box {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-small);
+}
+
+.container-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* the name on one line, the rate under it, so the box stays narrow */
+.container-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.container-item + .container-item {
+    margin-top: 4px;
+}
+
+.container-rate {
+    color: var(--muted);
+    font-family: var(--font-mono);
+}
+
 /* ---------- Small screens: stack the panels ---------- */
 
 @media (max-width: 800px) {
@@ -901,10 +1010,37 @@ body {
         font-size: 0.9rem;
     }
 
-    .output-summary {
+    .output-summary,
+    .output-summary:has(.byproducts-card) {
         grid-template-columns: 1fr;
     }
 
+}
+
+/* week 6 (#24): on a narrow screen there is no room on the right, so the Container goes under the item */
+@media (max-width: 1100px) {
+    .flow-step:has(> .step-container) {
+        padding: 0;
+    }
+
+    .step-container {
+        position: static;
+        width: auto;
+        align-self: center;
+        flex-direction: column;
+        margin-top: 4px;
+    }
+
+    .belt-side {
+        width: 0;
+        height: 20px;
+        border-top: 0;
+        border-left: 2px dashed var(--line);
+    }
+
+    .belt-side::after {
+        display: none;
+    }
 }
 
 /* ==========================================================================
