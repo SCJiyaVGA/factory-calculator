@@ -11,6 +11,8 @@
 \-Recipe comes from a JSON file that the console read in the program's own folder
 \-JSON file is the numbers from Satisfactory Wiki.  
  \-The table number is deprecated from this point on.
+\-Fluid are treated as an item and shown with m³.
+\-Raw fluid came from it's own extractor machine and the extractor "needs nothing".
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  
@@ -19,12 +21,18 @@
  \-If the same items is needed in two places in the chain, each place get it’s own machine
 \-Raw Materials that are the same are added into one total
 \-Recipes can have two inputs and the calculator follows every input down to the ores on each branch
+\-Recipes can have a list of outputs the one the user ask and the byproducts of that calculations.
+\-By-products aren't used only shown.
+\-By-product amount follows the wanted amount, like Needed (not the rounded machines).
+\-`FindRecipe` looks for a recipe that has the item in any of it's outputs.
 \-If the recipe is null then throw an InvalidOperationException with a message "The JSON needs to contain recipes!"
+An Oil Extractor makes 60 m³ Crude Oil per minute (impure node, the same quality as the Miner's 30)
 \-The formula used will be:  
-Machines \= roundUP(Wanted / Machine Output)  
-Needed \= wanted \* (Machine input /Machine Output)  
+Machines \= roundUP(wanted / Machine Output)  
+Needed \= wanted \* (Machine input /Machine Output)
+By-product = wanted \* (By-product Output / Machine Output)
 **4\. Output**  
- \-Console:
+\-Console:
 \-Total Machines needed  
  \-Steps list all inputs joined with +  
  \-Total Item needed
@@ -33,7 +41,8 @@ Needed \= wanted \* (Machine input /Machine Output)
 \-Web Page:
 \-Dropdown with item list based on which raw materials they are made of
 \-Steel count as it's own base material
-\-If the item is made by item from two different raw materials it goes in the MixedInput group  
+\-If the item is made by item from two different raw materials it goes in the MixedInput group
+\-In the flow tree, a byproduct goes into a container next to the machine that makes it  
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
@@ -326,3 +335,35 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    Machine \= 1
 
    5 Cable per Minute will need a total of 2 Constructor, 1 Smelters, 1 Miners, and 0.5 Copper Ore.
+
+7. 50 Plastics per Minute
+   Recipe (from the wiki): Refinery: 30 m³ Crude Oil → 20 Plastic + 10 m³ Heavy Oil Residue
+   Machines needed:
+   \-Oil Extractors
+   \-Refinery
+
+   **Refinery**
+   Machines \= RoundUP(Wanted/Machines Output)
+   Machines \= RoundUP(50/20)
+   Machines \= RoundUP(2.5)
+   Machines \= 3
+
+   **Crude Oil**
+   Needed \= 50 \* (30/20)
+   Needed \= 50 \* 1.5
+   Needed \= 75 m³
+
+   **Oil Extractor**
+   Machines \= RoundUP(Wanted/Machines Output)
+   Machines \= RoundUP(75 m³/60 m³)
+   Machines \= RoundUP(1.25)
+   Machines \= 2
+
+   **By-product(Heavy Oil Residue)**
+   By-product = Wanted \* (By-product Output / Machine Output)
+   By-product = 50 \* (10 / 20)
+   By-product = 50 \* 0.5
+   By-product = 25 m³
+
+   50 Plastic per Minute will need 3 Refinery, 2 Oil Extractor, and 75 m³ Crude Oil.
+   By-product: 25 m³ Heavy Oil Residue per minute.
