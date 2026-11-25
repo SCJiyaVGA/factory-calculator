@@ -11,5 +11,5 @@ public static class Fluids
     public static List<Item> All => [Item.CrudeOil, Item.HeavyOilResidue];
 
     // STUB: Jiya, replace the throw with your code. true when the item is in the list above.
-    public static bool IsFluid(Item item) => throw new NotImplementedException();
+    public static bool IsFluid(Item item) => All.Contains(item);
 }
