@@ -7,7 +7,6 @@
 @using FactoryCalculator.Core.RecipeData
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
-@using System.Globalization
 @inject HttpClient Http
 
 <PageTitle>Factory Calculator</PageTitle>
@@ -93,8 +92,8 @@
                 <span class="summary-label">Raw ores needed</span>
                 @foreach (var totalOre in _result!.RawMaterials)
                 {
-                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span
-                    class="raw-ore-rate">@Format(totalOre.PerMinute)/min</span></div>
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
+                                                                                                                                        totalOre.PerMinute)</span></div>
                   }
                 </div>
 
@@ -104,17 +103,20 @@
                 {
                   <div class="summary-card byproducts-card">
                     <span class="summary-label">By-products</span>
-                    @* TODO (Jiya): one <div class="byproduct"> per by-product in _result.ByProducts,
-                       with the name (DisplayName.For) and <span class="byproduct-rate"> with the rate (RateText.For). *@
-                  </div>
-                }
+                    @foreach (var byProduct in _result.ByProducts)
+                    {
+                      <div class="byproduct">@DisplayName.For(byProduct.Item)<span
+                        class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span></div>
+                      }
+                    </div>
+                  }
+                </div>
               </div>
-            </div>
-          }
-        </section>
-      }
-    </main>
-  </div>
+            }
+          </section>
+        }
+      </main>
+    </div>
 
 
 @code {
@@ -136,7 +138,5 @@
     _result = _calculator!.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
     return FlowTree.Build(_result);
   }
-  private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-
   private bool _isDark = true;
 }

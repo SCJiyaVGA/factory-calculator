@@ -13,7 +13,7 @@
             @foreach (var input in Tile.Inputs)
             {
                 <div class="tile-in-line">
-                    @DisplayName.For(input.Item) <span class="tile-rate">@Format(input.PerMinute)/min</span>
+                    @DisplayName.For(input.Item) <span class="tile-rate">@RateText.For(input.Item, input.PerMinute)</span>
                 </div>
             }
         </div>
@@ -26,15 +26,15 @@
     </span>
 
     <div class="tile-bar">
-        <div class="tile-bar-fill" style="width: @Format(Tile.Use*100)%"></div>
+        <div class="tile-bar-fill" style="width: @Format(Tile.Use * 100)%"></div>
     </div>
 
     <span class="tile-use">
-        @Format(Tile.Use*100)%
+        @Format(Tile.Use * 100)%
     </span>
 
     <div class="tile-out">
-        @DisplayName.For(Output)<span class="tile-rate">@Format(Tile.OutputPerMinute)/min</span>
+        @DisplayName.For(Output)<span class="tile-rate">@RateText.For(Output, Tile.OutputPerMinute)</span>
     </div>
 </div>
 

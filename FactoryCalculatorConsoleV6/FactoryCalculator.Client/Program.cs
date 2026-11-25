@@ -3,6 +3,7 @@ using FactoryCalculator.Core.Validation;
 using FactoryCalculator.Core.RecipeData;
 using FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Models;
+using FactoryCalculator.Core.Display;
 
 Item? itemSelection = null;
 int? amount = null;
@@ -77,5 +78,10 @@ foreach (var step in result.Steps)
 
 foreach (var rawMaterial in result.RawMaterials)
 {
-    Console.WriteLine($"You will need: {rawMaterial.PerMinute:0.##} {rawMaterial.Item}");
+    Console.WriteLine($"You will need: {DisplayName.For(rawMaterial.Item)} {RateText.For(rawMaterial.Item, rawMaterial.PerMinute)}");
+}
+
+foreach (var byProduct in result.ByProducts)
+{
+    Console.WriteLine($"You will also get: {DisplayName.For(byProduct.Item)} {RateText.For(byProduct.Item, byProduct.PerMinute)}");
 }

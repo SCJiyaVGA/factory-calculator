@@ -12,5 +12,5 @@ public static class RateText
 {
     // "75 m³/min" for a fluid (Fluids.IsFluid), "30/min" for any other item.
     // The number like "0.##" with CultureInfo.InvariantCulture (a dot, on any computer), like the page today.
-    public static string For(Item item, double perMinute) => perMinute.ToString("0.##", CultureInfo.InvariantCulture) + (Fluids.IsFluid(item) ? "m³/min" : "/min");
+    public static string For(Item item, double perMinute) => perMinute.ToString("0.##", CultureInfo.InvariantCulture) + (Fluids.IsFluid(item) ? " m³/min" : "/min");
 }
