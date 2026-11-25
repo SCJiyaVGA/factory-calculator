@@ -130,8 +130,7 @@
   private Item _selectedItem = Item.None;
   private string? _selectedAmount = null!;
   private CalculationResult? _result;
-  // Week 5 (Claude): was GetSteps() (a flat list, reversed). Now FlowTree.Build makes the tree, and it is drawn top to
-  //bottom.
+
   private FlowNode GetTree()
   {
     _result = _calculator!.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
