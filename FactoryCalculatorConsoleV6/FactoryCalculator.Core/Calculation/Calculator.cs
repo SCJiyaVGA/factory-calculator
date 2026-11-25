@@ -7,14 +7,14 @@ using FactoryCalculator.Core.RecipeData;
 
 public class Calculator
 {
-    private readonly List<Recipe> _recipes;
+    private readonly List<Recipe> recipes;
     public Calculator(List<Recipe> recipes)
     {
-        _recipes = recipes;
+        this.recipes = recipes;
     }
     private Recipe FindRecipe(Item item)
     {
-        foreach (var recipe in _recipes)
+        foreach (var recipe in recipes)
         {
             foreach (var output in recipe.Outputs)
             {

@@ -22,7 +22,7 @@ namespace FactoryCalculator.Tests.Web;
 public class ThemeToggleTests : BunitContext
 {
     // The last value the toggle sent to the page, or null if it sent nothing.
-    private bool? _sentToPage;
+    private bool? sentToPage;
 
     // Draws the toggle. savedTheme is what the fake localStorage gives back.
     private IRenderedComponent<ThemeToggle> RenderToggle(bool isDark, string? savedTheme)
@@ -34,7 +34,7 @@ public class ThemeToggleTests : BunitContext
 
         return Render<ThemeToggle>(parameters => parameters
             .Add(p => p.IsDark, isDark)
-            .Add(p => p.IsDarkChanged, (bool value) => _sentToPage = value));
+            .Add(p => p.IsDarkChanged, (bool value) => sentToPage = value));
     }
 
 //This test is used to test the button text for screen readers when the page is dark.
@@ -85,7 +85,7 @@ public class ThemeToggleTests : BunitContext
         RenderToggle(isDark: true, savedTheme: "light");
 
         // Assert: what must come out
-        Assert.False(_sentToPage);
+        Assert.False(sentToPage);
     }
 //End of Saved Light Test
 
@@ -100,7 +100,7 @@ public class ThemeToggleTests : BunitContext
         RenderToggle(isDark: true, savedTheme: savedTheme);
 
         // Assert: what must come out
-        Assert.Null(_sentToPage);
+        Assert.Null(sentToPage);
     }
 //End of Nothing Saved Test
 
@@ -116,7 +116,7 @@ public class ThemeToggleTests : BunitContext
         component.Find(".theme-toggle").Click();
 
         // Assert: what must come out
-        Assert.False(_sentToPage);
+        Assert.False(sentToPage);
         var saveCall = JSInterop.VerifyInvoke("localStorage.setItem");
         Assert.Equal(["theme", "light"], saveCall.Arguments);
     }
@@ -129,13 +129,13 @@ public class ThemeToggleTests : BunitContext
     {
         // Arrange: draw the toggle on a light page
         var component = RenderToggle(isDark: false, savedTheme: "light");
-        _sentToPage = null;
+        sentToPage = null;
 
         // Act: click the button
         component.Find(".theme-toggle").Click();
 
         // Assert: what must come out
-        Assert.True(_sentToPage);
+        Assert.True(sentToPage);
         var saveCall = JSInterop.VerifyInvoke("localStorage.setItem");
         Assert.Equal(["theme", "dark"], saveCall.Arguments);
     }

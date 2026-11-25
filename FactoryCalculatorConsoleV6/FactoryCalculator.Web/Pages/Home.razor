@@ -13,9 +13,9 @@
 
 @* Layout wrappers and labels added by Claude for the styling (no logic).
    "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
-<div class="app @(_isDark ? "theme-dark" : "theme-light")">
+<div class="app @(isDark ? "theme-dark" : "theme-light")">
   <header class="app-header">
-    <ThemeToggle @bind-IsDark="_isDark"></ThemeToggle>
+    <ThemeToggle @bind-IsDark="isDark"></ThemeToggle>
     <h1>Factory Calculator</h1>
     <p class="app-subtitle">Pick an item and a rate. See every steps, machine and ore you need.</p>
   </header>
@@ -23,7 +23,7 @@
   <main class="app-main">
     @* Week 6 (#26, layout by Claude): while recipes.json is still downloading, only "Loading recipes..." is shown.
        Jiya: the logic (@inject HttpClient, the _recipes field that starts as null, OnInitializedAsync) is yours. *@
-    @if (_recipes is null)
+    @if (recipe is null)
     {
       <section class="panel loading-panel">
         <p class="loading">Loading recipes...</p>
@@ -37,7 +37,7 @@
 
         <div class="form-field">
           <label class="field-label" for="item">Item</label>
-          <select id="item" @bind="_selectedItem">
+          <select id="item" @bind="selectedItem">
             @foreach (var group in ItemGroups.All)
             {
               <optgroup label="@group.Key">
@@ -52,9 +52,9 @@
 
         <div class="form-field">
           <label class="field-label" for="rate">How much (items per minute)</label>
-          <input type="text" id="rate" @bind="_selectedAmount" @bind:event="oninput" />
+          <input type="text" id="rate" @bind="selectedAmount" @bind:event="oninput" />
 
-          @if (_selectedAmount != null && InputValidator.ParseAmount(_selectedAmount) == null)
+          @if (selectedAmount != null && InputValidator.ParseAmount(selectedAmount) == null)
           {
             <p class="rate-error">Please type a whole number above 0.</p>
           }
@@ -68,21 +68,21 @@
           <h2 class="panel-title">Production flow</h2>
         </div>
 
-        @if (InputValidator.ParseAmount(_selectedAmount) != null && _selectedItem != Item.None)
+        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != Item.None)
         {
           <div class="output">
             <h2>Output</h2>
-            <p>@_selectedAmount @DisplayName.For(_selectedItem) per minute</p>
+            <p>@selectedAmount @DisplayName.For(selectedItem) per minute</p>
 
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
                (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
-            <FlowBranch Node="GetTree()" Recipes="_recipes" IsLast="true" />
+            <FlowBranch Node="GetTree()" Recipes="recipe" IsLast="true" />
 
             
             <div class="output-summary">
               <div class="summary-card">
                 <span class="summary-label">Total machines</span>
-                @foreach (var total in MachineTotals.ByType(_result!))
+                @foreach (var total in MachineTotals.ByType(result!))
                 {
                   <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
                 }
@@ -90,20 +90,20 @@
 
               <div class="summary-card">
                 <span class="summary-label">Raw ores needed</span>
-                @foreach (var totalOre in _result!.RawMaterials)
+                @foreach (var totalOre in result!.RawMaterials)
                 {
                   <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
-                                                                                                                                        totalOre.PerMinute)</span></div>
+                                                                                                                                                                                totalOre.PerMinute)</span></div>
                   }
                 </div>
 
                 @* Week 6 (#24, layout by Claude): all by-products, added into one total, next to the raw ores.
                    Only when there are by-products. Tests: HomeTests (Plastic50_...) *@
-                @if (_result!.ByProducts.Count > 0)
+                @if (result!.ByProducts.Count > 0)
                 {
                   <div class="summary-card byproducts-card">
                     <span class="summary-label">By-products</span>
-                    @foreach (var byProduct in _result.ByProducts)
+                    @foreach (var byProduct in result.ByProducts)
                     {
                       <div class="byproduct">@DisplayName.For(byProduct.Item)<span
                         class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span></div>
@@ -120,23 +120,23 @@
 
 
 @code {
-  private List<Recipe>? _recipes;
-  private Calculator? _calculator;
+  private List<Recipe>? recipe;
+  private Calculator? calculator;
 
   protected override async Task OnInitializedAsync()
   {
     string text = await Http.GetStringAsync("recipes.json");
-    _recipes = new Recipes().Parse(text);
-    _calculator = new Calculator(_recipes);
+    recipe = new Recipes().Parse(text);
+    calculator = new Calculator(recipe);
   }
-  private Item _selectedItem = Item.None;
-  private string? _selectedAmount = null!;
-  private CalculationResult? _result;
+  private Item selectedItem = Item.None;
+  private string? selectedAmount = null!;
+  private CalculationResult? result;
 
   private FlowNode GetTree()
   {
-    _result = _calculator!.Calculate(_selectedItem, InputValidator.ParseAmount(_selectedAmount)!.Value);
-    return FlowTree.Build(_result);
+    result = calculator!.Calculate(selectedItem, InputValidator.ParseAmount(selectedAmount)!.Value);
+    return FlowTree.Build(result);
   }
-  private bool _isDark = true;
+  private bool isDark = true;
 }

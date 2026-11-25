@@ -12,15 +12,15 @@ namespace FactoryCalculator.Tests.Web;
 
 public class FakeRecipeServer : HttpMessageHandler
 {
-    private readonly string _json;
-    private readonly TaskCompletionSource _door = new();
+    private readonly string json;
+    private readonly TaskCompletionSource door = new();
 
     // Every path the page asked for, like "/recipes.json".
     public List<string> AskedPaths { get; } = [];
 
     public FakeRecipeServer(string json, bool doorOpen)
     {
-        _json = json;
+        this.json = json;
         if (doorOpen)
         {
             OpenDoor();
@@ -28,7 +28,7 @@ public class FakeRecipeServer : HttpMessageHandler
     }
 
     // Lets the waiting answer go out. Like the download that finishes.
-    public void OpenDoor() => _door.TrySetResult();
+    public void OpenDoor() => door.TrySetResult();
 
     // A ready HttpClient for the page. The address is only a name: nothing goes to the internet.
     public HttpClient Client() => new(this) { BaseAddress = new Uri("http://localhost/") };
@@ -38,13 +38,13 @@ public class FakeRecipeServer : HttpMessageHandler
         AskedPaths.Add(request.RequestUri!.AbsolutePath);
 
         // Wait behind the door, like a slow download.
-        await _door.Task.WaitAsync(cancellationToken);
+        await door.Task.WaitAsync(cancellationToken);
 
         // Only recipes.json exists on this server. Anything else is "404 Not Found".
         if (request.RequestUri.AbsolutePath != "/recipes.json")
         {
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         }
-        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(_json) };
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
     }
 }
