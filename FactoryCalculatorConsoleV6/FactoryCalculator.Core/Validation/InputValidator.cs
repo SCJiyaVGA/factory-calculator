@@ -1,5 +1,7 @@
 namespace FactoryCalculator.Core.Validation;
-using FactoryCalculator.Core.Enums;  
+
+using System.Xml.Serialization;
+using FactoryCalculator.Core.Enums;
 
 public static class InputValidator
 {
@@ -30,5 +32,22 @@ public static class InputValidator
     // Anything else gives null, so the console shows an error and asks again.
     // STUB: written by Claude so the tests compile.
     // TODO (Jiya): replace the throw with your code. Tests: InputValidatorTests (ParseQuality_...)
-    public static NodeQuality? ParseQuality(string? input) => throw new NotImplementedException();
+    public static NodeQuality? ParseQuality(string? input)
+    {
+        if (input == "")
+        {
+            return NodeQuality.Impure;
+        }
+        if (!int.TryParse(input, out int choice))
+        {
+            return null;
+        }
+        return choice switch
+        {
+            1 => NodeQuality.Impure,
+            2 => NodeQuality.Normal,
+            3 => NodeQuality.Pure,
+            _ => (NodeQuality?)null
+        };
+    }
 }
