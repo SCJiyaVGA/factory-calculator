@@ -5,6 +5,7 @@ using FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Display;
 
+
 Item? itemSelection = null;
 int? amount = null;
 string folder = AppContext.BaseDirectory;
@@ -57,7 +58,36 @@ while (true)
     Console.WriteLine("Invalid amount. Please enter a whole number greater than 0");
 }
 
+// Week 6 (#27, question by Claude): one node quality for all Miners, Oil Extractors and Resource Well Extractors.
+// Jiya's InputValidator.ParseQuality reads the answer: 1, 2, 3, or Enter alone for Impure.
+NodeQuality? nodeQuality = null;
+Console.WriteLine("Which node quality do the Miners, Oil Extractors and Resource Well Extractors stand on?");
+Console.WriteLine("1. Impure  2. Normal  3. Pure  (press Enter for Impure)");
+while (true)
+{
+    string? qualityInput = Console.ReadLine();
+    nodeQuality = InputValidator.ParseQuality(qualityInput);
+    if (nodeQuality != null)
+    {
+        break;
+    }
+    Console.WriteLine("Invalid quality. Please enter 1, 2 or 3, or press Enter for Impure.");
+}
+
+
+Dictionary<int, NodeQuality> quality = new();
 var result = calculator.Calculate(itemSelection.Value, amount.Value);
+for (int i = 0; i < result.Steps.Count; i++)
+{
+    if (result.Steps[i].Quality is not null)
+    {
+        quality[i] = nodeQuality.Value;
+    }
+}
+result = calculator.Calculate(itemSelection.Value, amount.Value, quality);
+
+
+
 Console.WriteLine($"To make {amount} {itemSelection} you will need: ");
 
 foreach (var step in result.Steps)
