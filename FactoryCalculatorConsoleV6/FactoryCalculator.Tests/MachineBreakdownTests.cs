@@ -310,4 +310,73 @@ public class MachineBreakdownTests
         Assert.Equal(500, allInputs.Where(tileInput => tileInput.Item == Item.Screw).Sum(tileInput => tileInput.PerMinute), 6);
     }
 //End of Inputs Add Up Test
+
+    // Week 6 (#27, tests by Claude): node quality. A Miner, Oil Extractor or Resource Well Extractor makes more
+    // on a better node, so its cards must show the rate of that quality (Spec.md, the table of qualities).
+    // Steps without a Quality (null) keep the JSON rate: all tests above stay the same.
+
+//This test is used to test the exact machine count of the Miner in hand example 8 (60 Iron Ingot, Miner on Normal).
+    // From Spec example 8: RoundUP(60 / 60), the number inside is 1. The expected result is 1.
+    [Fact]
+    public void Quality_ExactMachineCount_MinerOnNormal_Is1()
+    {
+        // Arrange: the Miner step of hand example 8
+        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60) { Quality = NodeQuality.Normal };
+        var recipe = RecipeFor(Item.IronOre);
+
+        // Act: get the exact count
+        var result = MachineBreakdown.ExactMachineCount(step, recipe);
+
+        // Assert: what must come out
+        Assert.Equal(1, result);
+    }
+//End of Exact Count Normal Miner Test
+
+//This test is used to test the card of the Miner in hand example 8.
+    // From Spec example 8 and the table of qualities: 1 Miner on Normal makes 60 Iron Ore per minute.
+    // The expected result is 1 full tile that makes 60, with no input.
+    [Fact]
+    public void Quality_ForStep_MinerOnNormal_Gives1FullTileOf60()
+    {
+        // Arrange: the Miner step of hand example 8
+        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60) { Quality = NodeQuality.Normal };
+        var recipe = RecipeFor(Item.IronOre);
+
+        // Act: split the step into tiles
+        var result = MachineBreakdown.ForStep(step, recipe);
+
+        // Assert: what must come out
+        List<MachineTile> expected =
+        [
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [], OutputPerMinute: 60)
+        ];
+        AssertSame.Tiles(expected, result);
+    }
+//End of Normal Miner Tile Test
+
+//This test is used to test one full machine on a Pure node, for each machine that has a quality.
+    // From the Spec table of qualities: on Pure a Miner makes 120, an Oil Extractor 240 m³
+    // and a Resource Well Extractor 120 m³ per minute. The step is exactly one full machine.
+    // The expected result is 1 full tile with the Pure rate from the Spec table.
+    [Theory]
+    [InlineData(Item.IronOre, Machine.Miner, 120)]
+    [InlineData(Item.CrudeOil, Machine.OilExtractor, 240)]
+    [InlineData(Item.NitrogenGas, Machine.ResourceWellExtractor, 120)]
+    public void Quality_ForStep_OneMachineOnPure_GivesTheSpecRate(Item item, Machine machine, double pureRate)
+    {
+        // Arrange: one full machine on a Pure node
+        var step = new Step(item, machine, 1, [], pureRate) { Quality = NodeQuality.Pure };
+        var recipe = RecipeFor(item);
+
+        // Act: split the step into tiles
+        var result = MachineBreakdown.ForStep(step, recipe);
+
+        // Assert: what must come out
+        List<MachineTile> expected =
+        [
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [], OutputPerMinute: pureRate)
+        ];
+        AssertSame.Tiles(expected, result);
+    }
+//End of Pure Tile Test
 }

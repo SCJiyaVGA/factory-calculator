@@ -7,6 +7,9 @@ using FactoryCalculator.Core.Models;
 public static class MachineBreakdown
 {
   // The machine count before rounding up, like 1.5.
+  // TODO (Jiya): #27, a Miner, Oil Extractor or Resource Well Extractor makes more on a better node (step.Quality).
+  //   Use the same machine rate as Calculate in ExactMachineCount and in the tile OutputPerMinute in ForStep.
+  //   Tests: MachineBreakdownTests (Quality_...)
   public static double ExactMachineCount(Step step, Recipe recipe)
   {
     var exactCount = step.OutputPerMinute / recipe.PerMinuteOf(step.Item);
