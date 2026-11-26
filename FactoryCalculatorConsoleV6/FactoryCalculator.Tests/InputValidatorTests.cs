@@ -89,4 +89,54 @@ public class InputValidatorTests
         Assert.Null(result);
     }
 //End of Invalid Item Choice Test
+
+    // Week 6 (#27, tests by Claude): the console question for the node quality (Spec.md).
+
+//This test is used to test that 1, 2 and 3 are accepted as a quality.
+    // The expected result is 1 Impure, 2 Normal, 3 Pure.
+    [Theory]
+    [InlineData("1", NodeQuality.Impure)]
+    [InlineData("2", NodeQuality.Normal)]
+    [InlineData("3", NodeQuality.Pure)]
+    public void ParseQuality_OneTwoOrThree_ReturnsQuality(string input, NodeQuality expected)
+    {
+        // Act: run the check
+        var result = InputValidator.ParseQuality(input);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of Valid Quality Test
+
+//This test is used to test that Enter alone (an empty line) is the default.
+    // The expected result is Impure (Spec.md: Enter alone means Impure).
+    [Fact]
+    public void ParseQuality_EnterAlone_ReturnsImpure()
+    {
+        // Act: run the check with an empty line
+        var result = InputValidator.ParseQuality("");
+
+        // Assert: what must come out
+        Assert.Equal(NodeQuality.Impure, result);
+    }
+//End of Enter Alone Test
+
+//This test is used to test that a wrong choice is refused: too small, too big, negative, letters, a decimal, or nothing at all.
+    // The expected result is null, so the console can show an error and ask again.
+    [Theory]
+    [InlineData("0")]
+    [InlineData("4")]
+    [InlineData("-1")]
+    [InlineData("abc")]
+    [InlineData("2.5")]
+    [InlineData(null)]
+    public void ParseQuality_InvalidChoice_ReturnsNull(string? input)
+    {
+        // Act: run the check
+        var result = InputValidator.ParseQuality(input);
+
+        // Assert: what must come out
+        Assert.Null(result);
+    }
+//End of Invalid Quality Test
 }

@@ -24,4 +24,11 @@ public static class InputValidator
         }
         return null;
     }
+
+    // Week 6 (#27): the console question for the node quality (Spec.md).
+    // "1" is Impure, "2" is Normal, "3" is Pure, and Enter alone ("") is Impure (the default).
+    // Anything else gives null, so the console shows an error and asks again.
+    // STUB: written by Claude so the tests compile.
+    // TODO (Jiya): replace the throw with your code. Tests: InputValidatorTests (ParseQuality_...)
+    public static NodeQuality? ParseQuality(string? input) => throw new NotImplementedException();
 }
