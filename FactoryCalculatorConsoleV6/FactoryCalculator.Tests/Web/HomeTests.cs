@@ -531,4 +531,100 @@ public class HomeTests : BunitContext
         Assert.Empty(page.FindAll(".byproducts-card"));
     }
 //End of No By-products Test
+
+    // Week 6 (#27, tests by Claude, Jiya writes the logic in Home):
+    //   .node-quality-select     the dropdown in FlowStep, one per step with a quality (Miner, Oil Extractor, Resource Well Extractor)
+    //   ChangeQuality(QualityPick) in Home keeps the picks (step number → quality) and gives them to Calculate.
+    //   A new item forgets the picks (all Impure again), a new amount keeps them (Spec.md).
+
+//This test is used to test the dropdown of 60 Iron Ingot per minute before the user picks anything.
+    // The expected result is one dropdown (only the Miner has a node), on Impure (the default in Spec.md).
+    [Fact]
+    public void Quality_IronIngot60_OneDropdownOnImpure()
+    {
+        // Arrange and Act: pick Iron Ingot and type 60
+        var page = RenderWith(Item.IronIngot, "60");
+
+        // Assert: what must come out
+        var select = Assert.Single(page.FindAll(".node-quality-select"));
+        Assert.Equal("Impure", select.GetAttribute("value"));
+    }
+//End of First Dropdown Test
+
+//This test is used to test hand example 8 on the page: 60 Iron Ingot per minute with the Miner on Normal.
+    // From Spec example 8: 2 Smelters and 1 Miner.
+    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card.
+    [Fact]
+    public void Quality_IronIngot60_MinerOnNormal_Shows1Miner()
+    {
+        // Arrange: pick Iron Ingot and type 60
+        var page = RenderWith(Item.IronIngot, "60");
+
+        // Act: the user picks Normal for the Miner
+        page.Find(".node-quality-select").Change("Normal");
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        Assert.Contains("2 Smelter", totals);
+        Assert.Contains("1 Miner", totals);
+        var minerStep = page.FindComponents<FlowStep>().Single(step => step.Instance.Step.Machine == Machine.Miner);
+        Assert.Single(minerStep.FindComponents<MachineTileCard>());
+        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of Hand Example 8 Page Test
+
+//This test is used to test that a new amount keeps the pick (Spec.md).
+    // The expected result is the Miner is still on Normal after typing 120.
+    [Fact]
+    public void Quality_NewAmount_KeepsThePick()
+    {
+        // Arrange: 60 Iron Ingot with the Miner on Normal
+        var page = RenderWith(Item.IronIngot, "60");
+        page.Find(".node-quality-select").Change("Normal");
+
+        // Act: the user types a new amount
+        page.Find("#rate").Input("120");
+
+        // Assert: what must come out
+        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of New Amount Test
+
+//This test is used to test that a new item forgets the picks (Spec.md).
+    // Iron Ingot → Iron Plate → Iron Ingot again: the Miner must be back on Impure, the old pick is gone.
+    // The expected result is Impure.
+    [Fact]
+    public void Quality_NewItem_ResetsToImpure()
+    {
+        // Arrange: 60 Iron Ingot with the Miner on Normal
+        var page = RenderWith(Item.IronIngot, "60");
+        page.Find(".node-quality-select").Change("Normal");
+
+        // Act: the user picks another item, then Iron Ingot again
+        page.Find("#item").Change(nameof(Item.IronPlate));
+        page.Find("#item").Change(nameof(Item.IronIngot));
+
+        // Assert: what must come out
+        Assert.Equal("Impure", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of New Item Test
+
+//This test is used to test that two Miners keep their own pick: 45 Steel Ingot (Iron Ore Miner and Coal Miner).
+    // The expected result is 2 dropdowns, the Iron Ore Miner still on Impure, the Coal Miner on Pure.
+    [Fact]
+    public void Quality_SteelIngot_EachMinerKeepsItsOwnPick()
+    {
+        // Arrange: pick Steel Ingot and type 45
+        var page = RenderWith(Item.SteelIngot, "45");
+        Assert.Equal(2, page.FindAll(".node-quality-select").Count);
+
+        // Act: the user picks Pure for the second Miner (Coal)
+        page.FindAll(".node-quality-select")[1].Change("Pure");
+
+        // Assert: what must come out
+        var selects = page.FindAll(".node-quality-select");
+        Assert.Equal("Impure", selects[0].GetAttribute("value"));
+        Assert.Equal("Pure", selects[1].GetAttribute("value"));
+    }
+//End of Two Miners Page Test
 }

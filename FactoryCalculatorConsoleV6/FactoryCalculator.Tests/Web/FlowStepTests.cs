@@ -309,4 +309,81 @@ public class FlowStepTests : BunitContext
         Assert.Equal(7, component.FindComponents<MachineTileCard>().Count);
     }
 //End of Four Columns Test
+
+    // Week 6 (#27, layout and tests by Claude): the node quality dropdown.
+    //   .node-quality          a <label>, only when Step.Quality is not null, the first part of .flow-step
+    //     .node-quality-label  the text "Node"
+    //     .node-quality-select a <select> with Impure, Normal, Pure; its value is Step.Quality
+    //   [Parameter] EventCallback<QualityPick> OnQualityChanged: called with the step and the new quality
+
+    // The Miner step of hand example 1 (120 Iron Ingot): 4 Miners on Impure.
+    private static readonly Step ImpureMinerStep = new(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 120) { Quality = NodeQuality.Impure };
+
+//This test is used to test the dropdown on a Miner step.
+    // The expected result is one dropdown with the label "Node", the 3 qualities in order, and the step's quality picked.
+    [Fact]
+    public void Quality_MinerStep_HasDropdownWithThreeQualities()
+    {
+        // Arrange and Act: draw the Miner step at the top of the flow
+        var component = RenderStep(ImpureMinerStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        Assert.Equal("Node", component.Find(".node-quality-label").TextContent.Trim());
+        var select = component.Find(".node-quality-select");
+        var options = select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")).ToList();
+        Assert.Equal(["Impure", "Normal", "Pure"], options);
+        Assert.Equal("Impure", select.GetAttribute("value"));
+    }
+//End of Miner Dropdown Test
+
+//This test is used to test where the dropdown is: above the machine cards.
+    // The expected result is node-quality, tiles, merger, output.
+    [Fact]
+    public void Quality_MinerStep_DropdownIsAboveTheCards()
+    {
+        // Arrange and Act: draw the Miner step at the top of the flow
+        var component = RenderStep(ImpureMinerStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["node-quality", "step-tiles", "belt-merge", "step-output"], parts);
+    }
+//End of Dropdown Place Test
+
+//This test is used to test a step that has no quality (Quality is null), like a Constructor.
+    // The expected result is no dropdown, so the other steps look the same as before.
+    [Fact]
+    public void Quality_StepWithoutQuality_HasNoDropdown()
+    {
+        // Arrange and Act: draw the Iron Plate step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".node-quality"));
+    }
+//End of No Dropdown Test
+
+//This test is used to test that a pick in the dropdown is sent up with OnQualityChanged.
+    // The expected result is one QualityPick with this same step and Pure.
+    [Fact]
+    public void Quality_PickPure_SendsStepAndPure()
+    {
+        // Arrange: draw the Miner step and keep every pick it sends
+        var picks = new List<QualityPick>();
+        var component = Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, ImpureMinerStep)
+            .Add(p => p.Recipe, RecipeFor(Item.IronOre))
+            .Add(p => p.IsFirst, true)
+            .Add(p => p.IsLast, false)
+            .Add(p => p.OnQualityChanged, (QualityPick pick) => picks.Add(pick)));
+
+        // Act: the user picks Pure
+        component.Find(".node-quality-select").Change("Pure");
+
+        // Assert: what must come out
+        var pick = Assert.Single(picks);
+        Assert.Same(ImpureMinerStep, pick.Step);
+        Assert.Equal(NodeQuality.Pure, pick.Quality);
+    }
+//End of Pick Test
 }

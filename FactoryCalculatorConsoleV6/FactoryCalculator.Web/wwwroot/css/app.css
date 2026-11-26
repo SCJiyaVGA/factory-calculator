@@ -978,6 +978,55 @@ body {
     font-family: var(--font-mono);
 }
 
+/* ---------- week 6 (#27): the node quality dropdown (FlowStepTests: .node-quality) ----------
+   <label class="node-quality">                  only on a step with a quality, above the machine cards
+     <span class="node-quality-label">Node</span>
+     <select class="node-quality-select">Impure / Normal / Pure</select>
+   </label>
+   A small pill in the middle above the cards, so the belts below do not move.
+   ------------------------------------------------------------------------------------------ */
+.node-quality {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 4px 4px 4px 14px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.node-quality-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.node-quality-select {
+    padding: 5px 10px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.node-quality-select:hover {
+    border-color: var(--border-strong);
+}
+
+.node-quality-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 /* ---------- Small screens: stack the panels ---------- */
 
 @media (max-width: 800px) {

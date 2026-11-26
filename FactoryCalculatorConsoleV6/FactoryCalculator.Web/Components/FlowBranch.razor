@@ -18,7 +18,7 @@
                     @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
                     <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
                                         input.Step.OutputPerMinute)</legend>
-                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" />
+                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" OnQualityChanged="OnQualityChanged" />
                     </fieldset>
                 }
             </div>
@@ -26,10 +26,10 @@
         }
     else if (Node.Inputs.Count == 1)
         {
-            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" />
+            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" OnQualityChanged="OnQualityChanged" />
         }
 
-        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" />
+        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" OnQualityChanged="OnQualityChanged" />
     </div>
 
 @code {
@@ -41,6 +41,10 @@
 
     // true only for the item the user asked for (the root of the tree).
     [Parameter] public bool IsLast { get; set; }
+
+    // Week 6 (#27, by Claude): a node quality pick from any FlowStep in this branch.
+    // Every FlowBranch passes it on, so a pick from a Miner deep in the tree reaches Home.
+    [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
 
     // The recipe that makes this step's item (FlowStep needs it for the machine cards).
     // Week 6 (#24): the item is in the recipe's outputs (a recipe has no main output any more).

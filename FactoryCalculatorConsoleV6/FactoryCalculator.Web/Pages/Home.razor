@@ -76,7 +76,7 @@
 
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
                (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
-            <FlowBranch Node="GetTree()" Recipes="recipe" IsLast="true" />
+            <FlowBranch Node="GetTree()" Recipes="recipe" IsLast="true" OnQualityChanged="ChangeQuality" />
 
             
             <div class="output-summary">
@@ -139,4 +139,13 @@
     return FlowTree.Build(result);
   }
   private bool isDark = true;
+
+  // Week 6 (#27): the user picked a node quality in the dropdown of one step (FlowStep sends it up).
+  // STUB: written by Claude so the page builds. It does nothing yet.
+  // TODO (Jiya): keep the picks (step number → quality), give them to Calculate in GetTree,
+  //   and forget them when the user picks a new item (a new amount keeps them).
+  //   Tests: HomeTests (Quality_...)
+  private void ChangeQuality(QualityPick pick)
+  {
+  }
 }

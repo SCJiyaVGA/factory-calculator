@@ -273,4 +273,34 @@ public class FlowBranchTests : BunitContext
         Assert.Same(expected, flowStep.Instance.Recipe);
     }
 //End of Shared Item Recipe Test
+
+//This test is used to test that a node quality pick from a Miner deep in the tree reaches the top (week 6, #27).
+    // 30 Iron Plates per minute (Spec example 4), now with the Miner on Impure, like Calculate gives it.
+    // Every FlowBranch passes OnQualityChanged on, down to the FlowStep of the Miner.
+    // The expected result is one QualityPick with the Miner step and Normal.
+    [Fact]
+    public void Quality_PickInDeepMiner_ReachesTheTop()
+    {
+        // Arrange: the Iron Plate chain, the Miner is two branches deep
+        var miner = new Step(Item.IronOre, Machine.Miner, 2, [], 45) { Quality = NodeQuality.Impure };
+        var tree =
+            Node(new Step(Item.IronPlate, Machine.Constructor, 2, [new RecipeInput(Item.IronIngot, 45)], 30),
+                Node(new Step(Item.IronIngot, Machine.Smelter, 2, [new RecipeInput(Item.IronOre, 45)], 45),
+                    Node(miner)));
+        var picks = new List<QualityPick>();
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, tree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.OnQualityChanged, (QualityPick pick) => picks.Add(pick)));
+
+        // Act: the user picks Normal on the only dropdown (the Miner)
+        component.Find(".node-quality-select").Change("Normal");
+
+        // Assert: what must come out
+        var pick = Assert.Single(picks);
+        Assert.Same(miner, pick.Step);
+        Assert.Equal(NodeQuality.Normal, pick.Quality);
+    }
+//End of Deep Pick Test
 }

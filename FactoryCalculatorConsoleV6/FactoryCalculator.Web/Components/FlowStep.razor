@@ -16,6 +16,22 @@
         <div class="belt-split"></div>
     }
 
+    @* Week 6 (#27, layout by Claude): the node quality dropdown, only on a step that has a quality
+       (Miner, Oil Extractor, Resource Well Extractor). It sits above the machine cards.
+       A pick goes up to Home with OnQualityChanged. Tests: FlowStepTests (Quality_...) *@
+    @if (Step.Quality is not null)
+    {
+        <label class="node-quality">
+            <span class="node-quality-label">Node</span>
+            <select class="node-quality-select" value="@Step.Quality" @onchange="ChangeQuality">
+                @foreach (var quality in Enum.GetValues<NodeQuality>())
+                {
+                    <option value="@quality">@quality</option>
+                }
+            </select>
+        </label>
+    }
+
     <div class="step-tiles">
         @foreach (var tile in tiles)
         {
@@ -67,4 +83,11 @@
 
     // The final item: no merger belt below it, and the header is highlighted.
     [Parameter] public bool IsLast { get; set; }
+
+    // Week 6 (#27, by Claude): called when the user picks a node quality in this step's dropdown.
+    [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
+
+    // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
+    private Task ChangeQuality(ChangeEventArgs args) =>
+        OnQualityChanged.InvokeAsync(new QualityPick(Step, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
 }
