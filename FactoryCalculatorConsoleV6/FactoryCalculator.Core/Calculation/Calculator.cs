@@ -65,15 +65,7 @@ public class Calculator
         {
             quality = NodeQuality.Impure;
         }
-        double multiplier;
-        if (quality is null)
-        {
-            multiplier = 1.0;
-        }
-        else
-        {
-            multiplier = NodeQualities.Multiplier(quality.Value);
-        }
+        double multiplier = NodeQualities.MultiplierOrOne(quality);
         var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier);
         steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality });
         if (neededInputs.Count == 0)

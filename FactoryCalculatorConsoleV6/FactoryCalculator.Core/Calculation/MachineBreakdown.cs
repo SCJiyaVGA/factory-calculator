@@ -1,18 +1,16 @@
 namespace FactoryCalculator.Core.Calculation;
 
-using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
 // Tests: MachineBreakdownTests
 public static class MachineBreakdown
 {
   // The machine count before rounding up, like 1.5.
-  // TODO (Jiya): #27, a Miner, Oil Extractor or Resource Well Extractor makes more on a better node (step.Quality).
-  //   Use the same machine rate as Calculate in ExactMachineCount and in the tile OutputPerMinute in ForStep.
   //   Tests: MachineBreakdownTests (Quality_...)
   public static double ExactMachineCount(Step step, Recipe recipe)
   {
-    var exactCount = step.OutputPerMinute / recipe.PerMinuteOf(step.Item);
+    var multiplier = NodeQualities.MultiplierOrOne(step.Quality);
+    var exactCount = step.OutputPerMinute / (recipe.PerMinuteOf(step.Item) * multiplier);
     return exactCount;
   }
 
@@ -20,7 +18,7 @@ public static class MachineBreakdown
   public static List<MachineTile> ForStep(Step step, Recipe recipe)
   {
     var machineCards = new List<MachineTile>();
-
+    var multiplier = NodeQualities.MultiplierOrOne(step.Quality);
     var exactCount = ExactMachineCount(step, recipe);
     double use;
     for (int i = 1; i <= step.MachineCount; i++)
@@ -38,7 +36,7 @@ public static class MachineBreakdown
       {
         tileInputs.Add(new RecipeInput(input.Item, input.PerMinute * use));
       }
-      double outputPerMinute = recipe.PerMinuteOf(step.Item) * use;
+      double outputPerMinute = recipe.PerMinuteOf(step.Item) * multiplier * use;
       machineCards.Add(new MachineTile(i, use, tileInputs, outputPerMinute));
     }
 

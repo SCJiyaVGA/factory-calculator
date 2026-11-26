@@ -26,7 +26,15 @@ public static class NodeQualities
     public static bool HasQuality(Machine machine) => All.Contains(machine);
 
     // The multiplier of one step: 1.0 when the step has no quality (null), else Multiplier(quality).
-    // STUB: written by Claude so the tests compile. Calculate and MachineBreakdown both use it.
-    // TODO (Jiya): move your Task B rule from CalculateBox here. Tests: MultiplierOrOne_...
-    public static double MultiplierOrOne(NodeQuality? quality) => throw new NotImplementedException();
+    public static double MultiplierOrOne(NodeQuality? quality)
+    {
+        if (quality is null)
+        {
+            return 1.0;
+        }
+        else
+        {
+            return NodeQualities.Multiplier(quality.Value);
+        }
+    }
 }
