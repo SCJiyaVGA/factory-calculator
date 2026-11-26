@@ -64,7 +64,11 @@ public class Calculator
     }
 
 
-    public CalculationResult Calculate(Item item, double perMinute)
+    // Week 6 (#27, parameter added by Claude so the tests compile): the quality the user picked for each step.
+    // The key is the place of the step in result.Steps (0 is the item the user asked for), the value is the quality.
+    // A step with a quality that is not in it (or qualities is null) uses Impure. A key for another step is ignored.
+    // TODO (Jiya): use qualities for the Miner, Oil Extractor and Resource Well Extractor steps. Tests: CalculatorTests (Quality_...)
+    public CalculationResult Calculate(Item item, double perMinute, Dictionary<int, NodeQuality>? qualities = null)
     {
         if (perMinute <= 0)
         {

@@ -431,4 +431,163 @@ public class CalculatorTests
         Assert.Equal(Item.Plastic, Assert.Single(result.ByProducts).Item);
     }
 //End of Other Output Test
+
+    // Week 6 (#27, tests by Claude): node quality. Spec.md: Impure 1x, Normal 2x, Pure 4x the JSON rate,
+    // Impure when the user picks nothing, each Miner / Oil Extractor / Resource Well Extractor step has its own quality,
+    // all other machines keep their numbers. The key of qualities is the place of the step in result.Steps.
+    // Numbers only come from Jiya's hand example 8. The other tests check the quality or compare with no quality.
+
+//This test is used to test hand example 8 in Spec.md: 60 Iron Ingot per minute with the Miner on Normal.
+    // The expected result is 2 Smelters, 1 Miner on Normal and 60 Iron Ore per minute.
+    [Fact]
+    public void Quality_IronIngot60PerMinute_MinerOnNormal_Needs2Smelters1MinerAnd60IronOre()
+    {
+        // Arrange: what goes in. Step 0 is the Smelter, step 1 is the Miner.
+        var item = Item.IronIngot;
+        var perMinute = 60;
+        var qualities = new Dictionary<int, NodeQuality> { [1] = NodeQuality.Normal };
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: run the calculation
+        var result = calculator.Calculate(item, perMinute, qualities);
+
+        // Assert: what must come out
+        List<Step> expectedSteps =
+        [
+            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(Item.IronOre, 60)], OutputPerMinute: 60),
+            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60)
+        ];
+        List<RawMaterial> expectedRawMaterials =
+        [
+            new RawMaterial(Item: Item.IronOre, PerMinute: 60)
+        ];
+
+        AssertSame.Steps(expectedSteps, result.Steps);
+        Assert.Equal(expectedRawMaterials, result.RawMaterials);
+        Assert.Null(result.Steps[0].Quality);
+        Assert.Equal(NodeQuality.Normal, result.Steps[1].Quality);
+    }
+//End of Hand Example 8 Test
+
+//This test is used to test the default when the user picks nothing (no qualities, or an empty one).
+    // The expected result is the Miner step is Impure and the numbers are the same as hand example 1 (4 Miners).
+    [Fact]
+    public void Quality_NoPick_MinerIsImpure()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: once without qualities, once with an empty one
+        var noQualities = calculator.Calculate(Item.IronIngot, 120);
+        var emptyQualities = calculator.Calculate(Item.IronIngot, 120, new Dictionary<int, NodeQuality>());
+
+        // Assert: both are Impure, with 4 Miners like hand example 1
+        Assert.Equal(NodeQuality.Impure, noQualities.Steps[1].Quality);
+        Assert.Equal(4, noQualities.Steps[1].MachineCount);
+        Assert.Equal(NodeQuality.Impure, emptyQualities.Steps[1].Quality);
+        Assert.Equal(4, emptyQualities.Steps[1].MachineCount);
+    }
+//End of No Pick Test
+
+//This test is used to test that two Miner steps can have different qualities.
+    // Steel Ingot: step 0 is the Foundry, step 1 the Iron Ore Miner, step 2 the Coal Miner.
+    // The expected result is each Miner step gets its own quality, the Foundry has none.
+    [Fact]
+    public void Quality_TwoMinerSteps_EachGetsItsOwnQuality()
+    {
+        // Arrange: Pure for the Iron Ore Miner, Normal for the Coal Miner
+        var qualities = new Dictionary<int, NodeQuality> { [1] = NodeQuality.Pure, [2] = NodeQuality.Normal };
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: run the calculation
+        var result = calculator.Calculate(Item.SteelIngot, 45, qualities);
+
+        // Assert: what must come out
+        Assert.Equal(Machine.Foundry, result.Steps[0].Machine);
+        Assert.Null(result.Steps[0].Quality);
+        Assert.Equal(Item.IronOre, result.Steps[1].Item);
+        Assert.Equal(NodeQuality.Pure, result.Steps[1].Quality);
+        Assert.Equal(Item.Coal, result.Steps[2].Item);
+        Assert.Equal(NodeQuality.Normal, result.Steps[2].Quality);
+    }
+//End of Two Miner Steps Test
+
+//This test is used to test that only the node machines change (Spec.md).
+    // The expected result is the Foundry step and the raw materials are the same as with no quality at all.
+    [Fact]
+    public void Quality_PureMiners_OtherMachinesAndRawMaterialsDoNotChange()
+    {
+        // Arrange: both Miners on Pure
+        var qualities = new Dictionary<int, NodeQuality> { [1] = NodeQuality.Pure, [2] = NodeQuality.Pure };
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: once with qualities, once without
+        var withQuality = calculator.Calculate(Item.SteelIngot, 45, qualities);
+        var withoutQuality = calculator.Calculate(Item.SteelIngot, 45);
+
+        // Assert: the Foundry and the raw materials are the same
+        AssertSame.Step(withoutQuality.Steps[0], withQuality.Steps[0]);
+        Assert.Equal(withoutQuality.RawMaterials, withQuality.RawMaterials);
+    }
+//End of Other Machines Test
+
+//This test is used to test a quality picked for a step that has no node.
+    // The expected result is it is ignored: the Smelter has no quality and keeps its number.
+    [Fact]
+    public void Quality_PickForSmelter_IsIgnored()
+    {
+        // Arrange: step 0 is the Smelter
+        var qualities = new Dictionary<int, NodeQuality> { [0] = NodeQuality.Pure };
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: run the calculation
+        var result = calculator.Calculate(Item.IronIngot, 120, qualities);
+
+        // Assert: the Smelter has no quality and still 4 machines (hand example 1)
+        Assert.Null(result.Steps[0].Quality);
+        Assert.Equal(4, result.Steps[0].MachineCount);
+    }
+//End of Ignored Pick Test
+
+//This test is used to test the Oil Extractor and the Resource Well Extractor.
+    // The expected result is they get the quality the user picked, like a Miner.
+    [Theory]
+    [InlineData(Item.CrudeOil, Machine.OilExtractor)]
+    [InlineData(Item.NitrogenGas, Machine.ResourceWellExtractor)]
+    public void Quality_FluidExtractor_GetsThePickedQuality(Item item, Machine machine)
+    {
+        // Arrange: step 0 is the extractor itself
+        var qualities = new Dictionary<int, NodeQuality> { [0] = NodeQuality.Pure };
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: run the calculation
+        var result = calculator.Calculate(item, 60, qualities);
+
+        // Assert: what must come out
+        Assert.Equal(machine, result.Steps[0].Machine);
+        Assert.Equal(NodeQuality.Pure, result.Steps[0].Quality);
+    }
+//End of Fluid Extractor Test
+
+//This test is used to test machines that need nothing but do not stand on a node.
+    // Sulfuric Acid: step 0 is the Refinery, step 1 the Sulfur Miner, step 2 the Water Extractor.
+    // Excited Photonic Matter: step 0 is the Converter.
+    // The expected result is the Water Extractor and the Converter have no quality.
+    [Fact]
+    public void Quality_WaterExtractorAndConverter_HaveNoQuality()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: run both calculations
+        var sulfuricAcid = calculator.Calculate(Item.SulfuricAcid, 50);
+        var photonicMatter = calculator.Calculate(Item.ExcitedPhotonicMatter, 200);
+
+        // Assert: what must come out
+        Assert.Equal(Machine.WaterExtractor, sulfuricAcid.Steps[2].Machine);
+        Assert.Null(sulfuricAcid.Steps[2].Quality);
+        Assert.Equal(Machine.Converter, photonicMatter.Steps[0].Machine);
+        Assert.Null(photonicMatter.Steps[0].Quality);
+    }
+//End of No Node Test
 }

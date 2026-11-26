@@ -9,4 +9,11 @@ public record Step(Item Item, Machine Machine, int MachineCount, List<RecipeInpu
     //   new Step(...) { ByProducts = ... }
     // Only shown (the Container next to the machine), never used for another step.
     public List<RecipeOutput> ByProducts { get; init; } = [];
+
+    // Week 6 (#27, shape added by Claude so the tests compile): the node quality of this step.
+    // A Miner, Oil Extractor or Resource Well Extractor step has a value (Impure when the user picks nothing).
+    // Every other step has null: the machine does not stand on a node. Jiya fills it in Calculate, for example:
+    //   new Step(...) { ByProducts = ..., Quality = ... }
+    // Not in AssertSame.Step on purpose, so the old tests do not need a Quality. Tests: CalculatorTests (Quality_...)
+    public NodeQuality? Quality { get; init; }
 }
