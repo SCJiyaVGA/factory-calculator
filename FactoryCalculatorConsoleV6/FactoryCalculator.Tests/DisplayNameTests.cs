@@ -59,6 +59,10 @@ public class DisplayNameTests
     [InlineData(Item.MagneticFieldGenerator, "Magnetic Field Generator")]
     // Two capitals in a row belong together (an abbreviation like "AI"), so no space between them.
     [InlineData(Item.AILimiter, "AI Limiter")]
+    // Week 6 (two-output recipes): new names with an abbreviation at the start
+    [InlineData(Item.SAMFluctuator, "SAM Fluctuator")]
+    [InlineData(Item.AIExpansionServer, "AI Expansion Server")]
+    [InlineData(Item.NitrogenGas, "Nitrogen Gas")]
     public void For_Item_ReturnsNameWithSpaces(Item item, string expected)
     {
         // Arrange: what goes in (item and expected come from InlineData)
@@ -81,6 +85,13 @@ public class DisplayNameTests
     [InlineData(Machine.ParticleAccelerator, "Particle Accelerator")]
     [InlineData(Machine.Assembler, "Assembler")]
     [InlineData(Machine.Foundry, "Foundry")]
+    // Week 6 (two-output recipes): the new machines
+    [InlineData(Machine.WaterExtractor, "Water Extractor")]
+    [InlineData(Machine.ResourceWellExtractor, "Resource Well Extractor")]
+    [InlineData(Machine.Blender, "Blender")]
+    [InlineData(Machine.Manufacturer, "Manufacturer")]
+    [InlineData(Machine.QuantumEncoder, "Quantum Encoder")]
+    [InlineData(Machine.NuclearPowerPlant, "Nuclear Power Plant")]
     public void For_Machine_ReturnsName(Machine machine, string expected)
     {
         // Arrange: what goes in (machine and expected come from InlineData)

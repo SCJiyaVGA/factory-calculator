@@ -246,4 +246,31 @@ public class FlowBranchTests : BunitContext
         Assert.All(firstSteps, step => Assert.Equal(Item.IronOre, step.Instance.Step.Item));
     }
 //End of Ores First Test
+
+//This test is used to test an item that comes out of MORE THAN ONE recipe in the real file (new in week 6, two-output recipes).
+    // Found on the page: Battery crashed with "MoreThanOneMatch", because Water comes out of 4 recipes.
+    // The page must give FlowStep the SAME recipe the Calculator used: the FIRST one in the file (like FindRecipe).
+    // No hand numbers: the step is ONE machine of that first recipe, with the recipe's own rates.
+    // The expected result is no crash, and FlowStep gets exactly that first recipe.
+    [Theory]
+    [InlineData(Item.Water)]
+    [InlineData(Item.Silica)]
+    [InlineData(Item.HeavyOilResidue)]
+    [InlineData(Item.SulfuricAcid)]
+    [InlineData(Item.CompactedCoal)]
+    [InlineData(Item.DarkMatterResidue)]
+    public void SharedItem_GivesFlowStepTheFirstRecipe(Item item)
+    {
+        // Arrange: the first recipe that makes the item, and one machine of it as the step
+        var expected = AllRecipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+        var step = new Step(item, expected.Machine, 1, expected.Inputs, expected.PerMinuteOf(item));
+
+        // Act: draw the step as the whole flow
+        var component = DrawTree(Node(step));
+
+        // Assert: what must come out
+        var flowStep = Assert.Single(component.FindComponents<FlowStep>());
+        Assert.Same(expected, flowStep.Instance.Recipe);
+    }
+//End of Shared Item Recipe Test
 }

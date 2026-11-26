@@ -14,6 +14,19 @@ public class FluidsTests
     [Theory]
     [InlineData(Item.CrudeOil)]
     [InlineData(Item.HeavyOilResidue)]
+    // Week 6 (two-output recipes): the new fluids from the wiki (shown in m³ in the game)
+    [InlineData(Item.Water)]
+    [InlineData(Item.NitrogenGas)]
+    [InlineData(Item.AluminaSolution)]
+    [InlineData(Item.SulfuricAcid)]
+    [InlineData(Item.NitricAcid)]
+    [InlineData(Item.Fuel)]
+    [InlineData(Item.Turbofuel)]
+    [InlineData(Item.RocketFuel)]
+    [InlineData(Item.IonizedFuel)]
+    [InlineData(Item.ExcitedPhotonicMatter)]
+    // Week 6 (two-output recipes, Jiya's pick): an old item from week 5 that is a fluid on the wiki
+    [InlineData(Item.DarkMatterResidue)]
     public void IsFluid_Fluid_IsTrue(Item item)
     {
         // Act: ask if the item is a fluid
@@ -31,6 +44,12 @@ public class FluidsTests
     [InlineData(Item.IronIngot)]
     [InlineData(Item.Plastic)]
     [InlineData(Item.None)]
+    // Week 6 (two-output recipes): made from fluids, or next to a fluid in a recipe, but normal items
+    [InlineData(Item.Rubber)]
+    [InlineData(Item.PolymerResin)]
+    [InlineData(Item.Bauxite)]
+    [InlineData(Item.AluminumScrap)]
+    [InlineData(Item.DarkMatterCrystal)]
     public void IsFluid_NotFluid_IsFalse(Item item)
     {
         // Act: ask if the item is a fluid

@@ -8,7 +8,15 @@ using FactoryCalculator.Core.Enums;
 public static class Fluids
 {
     // Every item that is a fluid (counted in m³ per minute in the game).
-    public static List<Item> All => [Item.CrudeOil, Item.HeavyOilResidue];
+    // Week 6 (two-output recipes, added by Claude, data only): the new fluids from the wiki,
+    // and Dark Matter Residue (an item from week 5 that is a fluid on the wiki, Jiya's pick).
+    public static List<Item> All =>
+    [
+        Item.CrudeOil, Item.HeavyOilResidue,
+        Item.Water, Item.NitrogenGas, Item.AluminaSolution, Item.SulfuricAcid, Item.NitricAcid,
+        Item.Fuel, Item.Turbofuel, Item.RocketFuel, Item.IonizedFuel,
+        Item.ExcitedPhotonicMatter, Item.DarkMatterResidue
+    ];
 
     // STUB: Jiya, replace the throw with your code. true when the item is in the list above.
     public static bool IsFluid(Item item) => All.Contains(item);

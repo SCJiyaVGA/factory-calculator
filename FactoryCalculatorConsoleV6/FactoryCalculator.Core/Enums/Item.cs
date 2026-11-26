@@ -51,5 +51,64 @@ public enum Item
     // CrudeOil and HeavyOilResidue are fluids (m³). HeavyOilResidue only comes as a by-product.
     CrudeOil,
     Plastic,
-    HeavyOilResidue
+    HeavyOilResidue,
+    // Week 6 (two-output recipes, added by Claude, data only): the 16 standard two-output recipes from the wiki
+    // and every item they need, down to the raw materials.
+    // Raw materials (no inputs)
+    Water,
+    NitrogenGas,
+    Bauxite,
+    Uranium,
+    ExcitedPhotonicMatter,
+    // Oil family
+    Rubber,
+    Fuel,
+    PolymerResin,
+    Turbofuel,
+    RocketFuel,
+    IonizedFuel,
+    // Aluminum family (from Bauxite)
+    AluminaSolution,
+    AluminumScrap,
+    AluminumIngot,
+    AluminumCasing,
+    AlcladAluminumSheet,
+    // Mixed inputs
+    SulfuricAcid,
+    NitricAcid,
+    CompactedCoal,
+    Battery,
+    HeatSink,
+    CircuitBoard,
+    Computer,
+    HighSpeedConnector,
+    Supercomputer,
+    CrystalOscillator,
+    HeavyModularFrame,
+    FusedModularFrame,
+    RadioControlUnit,
+    PressureConversionCube,
+    NuclearPasta,
+    SingularityCell,
+    PowerShard,
+    SuperpositionOscillator,
+    NeuralQuantumProcessor,
+    AIExpansionServer,
+    AlienPowerMatrix,
+    // Nuclear family (from Uranium). The waste comes from the Nuclear Power Plant burning fuel rods.
+    EncasedUraniumCell,
+    UraniumFuelRod,
+    UraniumWaste,
+    NonFissileUranium,
+    PlutoniumPellet,
+    EncasedPlutoniumCell,
+    PlutoniumFuelRod,
+    PlutoniumWaste,
+    Ficsonium,
+    FicsoniumFuelRod,
+    // SAM family
+    DarkMatterCrystal,
+    FicsiteIngot,
+    FicsiteTrigon,
+    SAMFluctuator
 }

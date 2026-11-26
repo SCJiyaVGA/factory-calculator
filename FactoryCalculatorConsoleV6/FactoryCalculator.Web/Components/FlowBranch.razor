@@ -16,20 +16,21 @@
             {
                 <fieldset class="flow-box">
                     @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
-                    <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item, input.Step.OutputPerMinute)</legend>
-                    <FlowBranch Node="input" Recipes="Recipes" IsLast="false" />
-                </fieldset>
-            }
-        </div>
-        <div class="belt-join"></div>
-    }
+                    <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
+                                        input.Step.OutputPerMinute)</legend>
+                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" />
+                    </fieldset>
+                }
+            </div>
+            <div class="belt-join"></div>
+        }
     else if (Node.Inputs.Count == 1)
-    {
-        <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" />
-    }
+        {
+            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" />
+        }
 
-    <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" />
-</div>
+        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" />
+    </div>
 
 @code {
     // One step + the steps that feed it (from FlowTree.Build).
@@ -43,5 +44,5 @@
 
     // The recipe that makes this step's item (FlowStep needs it for the machine cards).
     // Week 6 (#24): the item is in the recipe's outputs (a recipe has no main output any more).
-    private Recipe RecipeForStep() => Recipes.Single(recipe => recipe.Outputs.Any(output => output.Item == Node.Step.Item));
+    private Recipe RecipeForStep() => Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == Node.Step.Item));
 }

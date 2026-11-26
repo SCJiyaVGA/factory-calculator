@@ -13,9 +13,11 @@
  \-The table number is deprecated from this point on.
 \-Fluid are treated as an item and shown with m³.
 \-Raw fluid came from it's own extractor machine and the extractor "needs nothing".
-\-Miner and Oil Extractor have quality that decide their output
+\-Miner, Oil Extractor and Resource Well Extractor have quality that decide their output
 \-Qualites for Miner are Impure(30/min), Normal(60/min), Pure(120/min)
 \-Qualites for Oil Extractor are Impure(60 m³/min), Normal(120 m³/min), Pure(240 m³/min)
+\-Qualites for Resource Well Extractor (Nitrogen Gas) are Impure(30 m³/min), Normal(60 m³/min), Pure(120 m³/min)
+\-Water Extractor has no quality, it always makes 120 m³/min
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  
@@ -28,13 +30,15 @@
 \-By-products aren't used only shown.
 \-By-product amount follows the wanted amount, like Needed (not the rounded machines).
 \-`FindRecipe` looks for a recipe that has the item in any of it's outputs.
+\-If more than one recipe has the item in it's outputs, `FindRecipe` uses the first one in the JSON.
 \-If the recipe is null then throw an InvalidOperationException with a message "The JSON needs to contain recipes!"
 An Oil Extractor makes 60 m³ Crude Oil per minute (impure node, the same quality as the Miner's 30)
+A Resource Well Extractor makes 30 m³ Nitrogen Gas per minute (impure node, the same quality as the Miner's 30)
 \-Impure Quality are 1x the JSON rate
 \-Normal Quality are 2 x the JSON rate
 \-Pure Quality are 4 x the JSON rate
-\-Only the Miners and the Oil Extractor changes other machines keep their number.
-\-Each Miner and each Oil Extractor step has it's own quality
+\-Only the Miners, the Oil Extractor and the Resource Well Extractor changes other machines keep their number.
+\-Each Miner, each Oil Extractor and each Resource Well Extractor step has it's own quality
 \-The formula used will be:  
 Machines \= roundUP(wanted / Machine Output)  
 Needed \= wanted \* (Machine input /Machine Output)
@@ -46,7 +50,7 @@ By-product = wanted \* (By-product Output / Machine Output)
  \-Total Item needed
 \-Console should print one line and stop when the file is missing or the recipe is empty.
 \-Miner says "needs nothing"
-\-One question for all Miners and Oil Extractors. Enter alone means Impure. Anything else show an error and ask again.
+\-One question for all Miners, Oil Extractors and Resource Well Extractors. Enter alone means Impure. Anything else show an error and ask again.
 \-The user types 1 for Impure, 2 for Normal, and 3 for Pure
 \-If the user pick nothing then impure are the default.
 \-Web Page:
@@ -54,7 +58,7 @@ By-product = wanted \* (By-product Output / Machine Output)
 \-Steel count as it's own base material
 \-If the item is made by item from two different raw materials it goes in the MixedInput group
 \-In the flow tree, a byproduct goes into a container next to the machine that makes it
-\-Dropdown at each miner or oil extractor step. A new item resets all picks to Impure, and a new amount keeps them.  
+\-Dropdown at each miner, oil extractor or resource well extractor step. A new item resets all picks to Impure, and a new amount keeps them.  
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  

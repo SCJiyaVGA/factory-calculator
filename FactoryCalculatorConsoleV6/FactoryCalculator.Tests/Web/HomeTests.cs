@@ -84,16 +84,18 @@ public class HomeTests : BunitContext
 //This test is used to test the dropdown groups.
     // Week 5 (wiki recipes): Sulfur, Steel and MixedInput are new.
     // Week 6 (#24): Oil is new (Crude Oil and Plastic), after SAM.
-    // The expected result is the empty group first, then 11 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Oil, Steel, MixedInput.
+    // Week 6 (two-output recipes): Water, Nitrogen, Bauxite and Uranium are new, after Steel.
+    // The expected result is the empty group first, then 15 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Oil, Steel,
+    // Water, Nitrogen, Bauxite, Uranium, MixedInput.
     [Fact]
-    public void Dropdown_HasElevenGroupsInOrder()
+    public void Dropdown_HasFifteenGroupsInOrder()
     {
         // Arrange and Act: draw the page
         var page = RenderLoaded();
 
         // Assert: what must come out
         var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
-        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "MixedInput"], labels);
+        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "Water", "Nitrogen", "Bauxite", "Uranium", "MixedInput"], labels);
     }
 //End of Dropdown Groups Test
 
