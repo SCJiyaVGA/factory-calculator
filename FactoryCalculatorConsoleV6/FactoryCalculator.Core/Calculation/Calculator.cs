@@ -27,10 +27,10 @@ public class Calculator
         throw new ArgumentException($"No recipe found for {item}");
     }
 
-    private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item)
+    private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier)
     {
         var neededInputs = new List<RecipeInput>();
-        int machineCount = (int)Math.Ceiling(wanted / recipe.PerMinuteOf(item));
+        int machineCount = (int)Math.Ceiling((wanted / (recipe.PerMinuteOf(item) * multiplier)));
         var neededByProducts = new List<RecipeOutput>();
         foreach (var input in recipe.Inputs)
         {
@@ -48,18 +48,41 @@ public class Calculator
         return (machineCount, neededInputs, neededByProducts);
     }
 
-    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials)
+    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities)
     {
         var recipe = FindRecipe(item);
-        var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item);
-        steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts });
+        var stepNumber = steps.Count;
+        NodeQuality? quality;
+        if (!NodeQualities.HasQuality(recipe.Machine))
+        {
+            quality = null;
+        }
+        else if (qualities?.TryGetValue(stepNumber, out var picked) == true)
+        {
+            quality = picked;
+        }
+        else
+        {
+            quality = NodeQuality.Impure;
+        }
+        double multiplier;
+        if (quality is null)
+        {
+            multiplier = 1.0;
+        }
+        else
+        {
+            multiplier = NodeQualities.Multiplier(quality.Value);
+        }
+        var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier);
+        steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality });
         if (neededInputs.Count == 0)
         {
             rawMaterials.Add(new RawMaterial(item, perMinute));
         }
         foreach (var input in neededInputs)
         {
-            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials);
+            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials, qualities);
         }
     }
 
@@ -77,7 +100,7 @@ public class Calculator
         var resultSteps = new List<Step>();
         var resultRawMaterials = new List<RawMaterial>();
         var resultByProducts = new List<RecipeOutput>();
-        CalculateBox(item, perMinute, resultSteps, resultRawMaterials);
+        CalculateBox(item, perMinute, resultSteps, resultRawMaterials, qualities);
         foreach (var step in resultSteps)
         {
             resultByProducts.AddRange(step.ByProducts);
