@@ -16,6 +16,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - Do not do my hand calculations.
 - V1, V2, V3, V4 and V5 are done so never touch them unless I specifically ask for it.
 - Spec stay in V6 for now, may change in the future so remind me to update this.
+- Always close the running application when you need to (for example when it locks files and `dotnet build` or `dotnet test` fails), and when you are done with it.
 
 ## Project:
 - The FactoryCalculatorConsoleV6 has the Solution, Core, Tests, Client, and Web (Blazor WebAssembly) in it.
