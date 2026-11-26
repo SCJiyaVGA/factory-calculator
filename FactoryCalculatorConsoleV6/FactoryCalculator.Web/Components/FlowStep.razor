@@ -6,15 +6,18 @@
 @using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
 
+@* Week 6 (belt fix, layout by Claude): the step gets the number of card columns (Jiya's TileGrid.Columns, max 4),
+   so the card grid and the belts above and below it all line up. Tests: FlowStepTests (Tiles_...) *@
+@{ var tiles = MachineBreakdown.ForStep(Step, Recipe); }
 
-<div class="flow-step">
+<div class="flow-step" style="--columns: @TileGrid.Columns(tiles.Count)">
     @if (!IsFirst)
     {
         <div class="belt-split"></div>
     }
 
     <div class="step-tiles">
-        @foreach (var tile in MachineBreakdown.ForStep(Step, Recipe))
+        @foreach (var tile in tiles)
         {
             @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
             <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />

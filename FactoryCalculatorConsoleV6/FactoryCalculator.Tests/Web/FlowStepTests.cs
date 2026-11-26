@@ -19,6 +19,9 @@
 //     .container-label     the text "Container"
 //     .container-item      one per by-product: the name and the rate with RateText, like "Heavy Oil Residue 25 m³/min"
 //   .step-output           a fluid is shown with m³ (RateText), like "Crude Oil 75 m³/min"
+// Week 6 (belt fix, Claude writes the markup and CSS, Jiya writes TileGrid.Columns):
+//   .flow-step             has style="--columns: N" with N from TileGrid.Columns (max 4 cards in a row),
+//                          so the card grid AND the belts above and below it know the columns
 //
 // Numbers: the Steps are Jiya's hand numbers from CalculatorTests, the exact counts are from the Spec.
 using Bunit;
@@ -274,4 +277,36 @@ public class FlowStepTests : BunitContext
         Assert.Contains("75 m³/min", output);
     }
 //End of Fluid Output Test
+
+//This test is used to test the columns of a step with 2 machines (week 6, belt fix).
+    // The expected result is --columns: 2 on .flow-step, so the 2 Constructors are side by side.
+    [Fact]
+    public void Tiles_TwoMachines_TwoColumns()
+    {
+        // Arrange and Act: draw the Iron Plate step (2 Constructors)
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var style = component.Find(".flow-step").GetAttribute("style");
+        Assert.Equal("--columns: 2", style);
+    }
+//End of Two Columns Test
+
+//This test is used to test the columns of a step with 7 machines: the Copper Ore of 10 Automated Wiring per minute (week 6, belt fix).
+    // The expected result is --columns: 4 (never more than 4 in a row), and still 7 cards.
+    [Fact]
+    public void Tiles_SevenMachines_FourColumns()
+    {
+        // Arrange: the Copper Ore step from the page (7 Miners, 200/min)
+        var copperOreStep = new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 7, Inputs: [], OutputPerMinute: 200);
+
+        // Act: draw the step at the top of the flow
+        var component = RenderStep(copperOreStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        var style = component.Find(".flow-step").GetAttribute("style");
+        Assert.Equal("--columns: 4", style);
+        Assert.Equal(7, component.FindComponents<MachineTileCard>().Count);
+    }
+//End of Four Columns Test
 }
