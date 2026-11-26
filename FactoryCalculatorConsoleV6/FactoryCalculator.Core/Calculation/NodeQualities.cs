@@ -16,7 +16,7 @@ public static class NodeQualities
         NodeQuality.Pure => 4.0,
         _ => throw new ArgumentOutOfRangeException(nameof(quality))
     };
-    public static readonly List<Machine> All =>
+    public static List<Machine> All =>
     [
         Machine.Miner, Machine.OilExtractor, Machine.ResourceWellExtractor
     ];
