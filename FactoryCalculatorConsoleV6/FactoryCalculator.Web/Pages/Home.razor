@@ -1,5 +1,4 @@
 ﻿@page "/"
-@using System.Text.RegularExpressions
 @using FactoryCalculator.Core.Calculation
 @using FactoryCalculator.Core.Display
 @using FactoryCalculator.Core.Enums
@@ -37,7 +36,7 @@
 
         <div class="form-field">
           <label class="field-label" for="item">Item</label>
-          <select id="item" @bind="selectedItem">
+          <select id="item" @bind="selectedItem" @bind:after="ResetQuality">
             @foreach (var group in ItemGroups.All)
             {
               <optgroup label="@group.Key">
@@ -93,7 +92,7 @@
                 @foreach (var totalOre in result!.RawMaterials)
                 {
                   <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
-                                                                                                                                                                                totalOre.PerMinute)</span></div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    totalOre.PerMinute)</span></div>
                   }
                 </div>
 
@@ -132,20 +131,23 @@
   private Item selectedItem = Item.None;
   private string? selectedAmount = null!;
   private CalculationResult? result;
+  private Dictionary<int, NodeQuality> qualities = new();
 
   private FlowNode GetTree()
   {
-    result = calculator!.Calculate(selectedItem, InputValidator.ParseAmount(selectedAmount)!.Value);
+    result = calculator!.Calculate(selectedItem, InputValidator.ParseAmount(selectedAmount)!.Value, qualities);
     return FlowTree.Build(result);
   }
   private bool isDark = true;
 
-  // Week 6 (#27): the user picked a node quality in the dropdown of one step (FlowStep sends it up).
-  // STUB: written by Claude so the page builds. It does nothing yet.
-  // TODO (Jiya): keep the picks (step number → quality), give them to Calculate in GetTree,
-  //   and forget them when the user picks a new item (a new amount keeps them).
-  //   Tests: HomeTests (Quality_...)
+  // Tests: HomeTests (Quality_...)
   private void ChangeQuality(QualityPick pick)
   {
+    var stepNumber = result!.Steps.IndexOf(pick.Step);
+    qualities[stepNumber] = pick.Quality;
+  }
+  private void ResetQuality()
+  {
+    qualities.Clear();
   }
 }
