@@ -94,4 +94,33 @@ public class NodeQualitiesTests
         Assert.False(result);
     }
 //End of Other Machine Test
+
+//This test is used to test the multiplier of a step with no quality (a Smelter, a Water Extractor, ...).
+    // The expected result is 1, so the machine keeps its JSON rate.
+    [Fact]
+    public void MultiplierOrOne_NoQuality_Is1()
+    {
+        // Act: get the multiplier of a step with no quality
+        var result = NodeQualities.MultiplierOrOne(null);
+
+        // Assert: what must come out
+        Assert.Equal(1.0, result);
+    }
+//End of No Quality Multiplier Test
+
+//This test is used to test the multiplier of a step with a quality.
+    // The expected result is the same as Multiplier: Impure 1x, Normal 2x, Pure 4x (Spec.md).
+    [Theory]
+    [InlineData(NodeQuality.Impure, 1.0)]
+    [InlineData(NodeQuality.Normal, 2.0)]
+    [InlineData(NodeQuality.Pure, 4.0)]
+    public void MultiplierOrOne_WithQuality_SameAsMultiplier(NodeQuality quality, double expected)
+    {
+        // Act: get the multiplier of a step with this quality
+        var result = NodeQualities.MultiplierOrOne(quality);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of With Quality Multiplier Test
 }

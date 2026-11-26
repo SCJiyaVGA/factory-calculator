@@ -24,4 +24,9 @@ public static class NodeQualities
     // The machine type decides, not "the recipe has no inputs":
     // the Water Extractor and the Converter (Excited Photonic Matter) need nothing too, but have no quality.
     public static bool HasQuality(Machine machine) => All.Contains(machine);
+
+    // The multiplier of one step: 1.0 when the step has no quality (null), else Multiplier(quality).
+    // STUB: written by Claude so the tests compile. Calculate and MachineBreakdown both use it.
+    // TODO (Jiya): move your Task B rule from CalculateBox here. Tests: MultiplierOrOne_...
+    public static double MultiplierOrOne(NodeQuality? quality) => throw new NotImplementedException();
 }
