@@ -1,0 +1,93 @@
+@* Class parts written by Claude (on Jiya's request): the structure, the belts and the final highlight.
+   Jiya: fill in the TODO parts (header text and the cards). Tests: FlowStepTests *@
+@using System.Globalization
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+@* Week 6 (belt fix, layout by Claude): the step gets the number of card columns (Jiya's TileGrid.Columns, max 4),
+   so the card grid and the belts above and below it all line up. Tests: FlowStepTests (Tiles_...) *@
+@{ var tiles = MachineBreakdown.ForStep(Step, Recipe); }
+
+<div class="flow-step" style="--columns: @TileGrid.Columns(tiles.Count)">
+    @if (!IsFirst)
+    {
+        <div class="belt-split"></div>
+    }
+
+    @* Week 6 (#27, layout by Claude): the node quality dropdown, only on a step that has a quality
+       (Miner, Oil Extractor, Resource Well Extractor). It sits above the machine cards.
+       A pick goes up to Home with OnQualityChanged. Tests: FlowStepTests (Quality_...) *@
+    @if (Step.Quality is not null)
+    {
+        <label class="node-quality">
+            <span class="node-quality-label">Node</span>
+            <select class="node-quality-select" value="@Step.Quality" @onchange="ChangeQuality">
+                @foreach (var quality in Enum.GetValues<NodeQuality>())
+                {
+                    <option value="@quality">@quality</option>
+                }
+            </select>
+        </label>
+    }
+
+    <div class="step-tiles">
+        @foreach (var tile in tiles)
+        {
+            @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
+            <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
+        }
+    </div>
+
+    @if (!IsLast)
+    {
+        <div class="belt-merge"></div>
+    }
+
+    <div class="step-output @(IsLast ? "step-output--final" : "")">
+        <span class="step-item">@DisplayName.For(Step.Item)</span>
+        <span class="step-rate">@RateText.For(Step.Item, Step.OutputPerMinute)</span>
+    </div>
+
+    @* Week 6 (#24, layout by Claude): the by-products of this step go into a Container next to the machine cards.
+       Only when the step has by-products. It is the last part of .flow-step, so the belts above do not change.
+       Tests: FlowStepTests (Container_...) *@
+    @if (Step.ByProducts.Count > 0)
+    {
+        <div class="step-container">
+            <div class="belt-side"></div>
+            <div class="container-box">
+                <span class="container-label">Container</span>
+                @foreach (var byProduct in Step.ByProducts)
+                {
+                    <div class="container-item">
+                        @DisplayName.For(byProduct.Item)
+                        <span class="container-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    // The step to draw (from Calculator.Calculate).
+    [Parameter] public Step Step { get; set; } = default!;
+
+    // The recipe that makes Step.Item (MachineBreakdown needs it).
+    [Parameter] public Recipe Recipe { get; set; } = default!;
+
+    // The top step: no splitter belt above it.
+    [Parameter] public bool IsFirst { get; set; }
+
+    // The final item: no merger belt below it, and the header is highlighted.
+    [Parameter] public bool IsLast { get; set; }
+
+    // Week 6 (#27, by Claude): called when the user picks a node quality in this step's dropdown.
+    [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
+
+    // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
+    private Task ChangeQuality(ChangeEventArgs args) =>
+        OnQualityChanged.InvokeAsync(new QualityPick(Step, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
+}

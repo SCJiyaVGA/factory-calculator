@@ -4,7 +4,7 @@
     {
       "name": "web",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "FactoryCalculatorConsoleV5/FactoryCalculator.Web", "--no-launch-profile", "--urls", "http://localhost:5092"],
+      "runtimeArgs": ["run", "--project", "FactoryCalculatorConsoleV6/FactoryCalculator.Web", "--no-launch-profile", "--urls", "http://localhost:5092"],
       "port": 5092,
       "autoPort": false
     }

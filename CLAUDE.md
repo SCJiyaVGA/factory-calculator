@@ -14,16 +14,17 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - In FactoryCalculator.Core, FactoryCalculator.Client and FactoryCalculator.Web I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
 - Do not commit or push
 - Do not do my hand calculations.
-- V1, V2, V3 and V4 are done so never touch them unless I specifically ask for it.
-- Spec stay in V5 for now, may change in the future so remind me to update this.
+- V1, V2, V3, V4 and V5 are done so never touch them unless I specifically ask for it.
+- Spec stay in V6 for now, may change in the future so remind me to update this.
+- Always close the running application when you need to (for example when it locks files and `dotnet build` or `dotnet test` fails), and when you are done with it.
 
 ## Project:
-- The FactoryCalculatorConsoleV5 has the Solution, Core, Tests, Client, and Web (Blazor WebAssembly) in it.
+- The FactoryCalculatorConsoleV6 has the Solution, Core, Tests, Client, and Web (Blazor WebAssembly) in it.
 - The app takes the user input of what item they want and how many of that item they want per minute, then it will output the steps to make that input, how many machines needed, how many items needed, and how many ores it needs. 
 - Recipe came from JSON File
-- V5 uses .NET11.
+- V6 uses .NET11.
 
 ## Commands:
-- `dotnet build` in the V5 folder.
-- `dotnet test` in the V5 folder.
+- `dotnet build` in the V6 folder.
+- `dotnet test` in the V6 folder.
 

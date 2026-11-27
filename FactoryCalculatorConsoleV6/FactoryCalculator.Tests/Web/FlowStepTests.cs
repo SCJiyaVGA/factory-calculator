@@ -1,0 +1,389 @@
+// These tests were written by Claude as the "teammate", before the code exists.
+// Jiya writes FlowStep.razor to make them pass:
+// a component in Web (folder Components, namespace FactoryCalculator.Web.Components) with
+//   [Parameter] Step Step
+//   [Parameter] Recipe Recipe
+//   [Parameter] bool IsFirst   (the top step: no splitter belt above it)
+//   [Parameter] bool IsLast    (the final item: no merger belt below it, and highlighted)
+// It uses MachineBreakdown.ForStep and draws one MachineTileCard per tile.
+// CSS classes the tests look for:
+//   .flow-step             the outside of one step
+//   .belt-split            the splitter lines above the tiles (not when IsFirst)
+//   .belt-merge            the merger lines below the tiles (not when IsLast)
+//   .step-output           the item it makes, at the bottom, like "Iron Plate 30/min" (issue #19)
+//   .step-output--final    also on .step-output, only when IsLast
+// Order inside .flow-step: belt-split, step-tiles, belt-merge, step-output.
+// There is no .step-header any more (issue #19): the machine cards show the machines.
+// Week 6 (#24, Claude writes the Container layout, Jiya writes the text inside):
+//   .step-container        only when Step.ByProducts is not empty, the last part of .flow-step
+//     .container-label     the text "Container"
+//     .container-item      one per by-product: the name and the rate with RateText, like "Heavy Oil Residue 25 m³/min"
+//   .step-output           a fluid is shown with m³ (RateText), like "Crude Oil 75 m³/min"
+// Week 6 (belt fix, Claude writes the markup and CSS, Jiya writes TileGrid.Columns):
+//   .flow-step             has style="--columns: N" with N from TileGrid.Columns (max 4 cards in a row),
+//                          so the card grid AND the belts above and below it know the columns
+//
+// Numbers: the Steps are Jiya's hand numbers from CalculatorTests, the exact counts are from the Spec.
+using Bunit;
+using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
+using FactoryCalculator.Core.RecipeData;
+using FactoryCalculator.Web.Components;
+
+namespace FactoryCalculator.Tests.Web;
+
+public class FlowStepTests : BunitContext
+{
+    // The Constructor step of 30 Iron Plates per minute, from CalculatorTests.
+    private static readonly Step IronPlateStep = new(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30);
+
+    // Finds the recipe that makes this item, from the recipes in the Spec.
+    // Week 6 (#24): the recipe that has this item in its outputs (a recipe has no main output any more).
+    private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Outputs.Any(output => output.Item == item));
+
+    // Draws one step with the given values.
+    private IRenderedComponent<FlowStep> RenderStep(Step step, bool isFirst, bool isLast)
+    {
+        return Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, step)
+            .Add(p => p.Recipe, RecipeFor(step.Item))
+            .Add(p => p.IsFirst, isFirst)
+            .Add(p => p.IsLast, isLast));
+    }
+
+//This test is used to test that a step has no header card on top any more (issue #19).
+    // The expected result is no .step-header.
+    [Fact]
+    public void Step_HasNoHeader()
+    {
+        // Arrange and Act: draw the step in the middle of the flow
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".step-header"));
+    }
+//End of No Header Test
+
+//This test is used to test the step output (bottom part) for 30 Iron Plates per minute.
+    // The expected result is "Iron Plate" and "30/min", but NOT the machine.
+    [Fact]
+    public void Output_ShowsItemAndRateOnly()
+    {
+        // Arrange and Act: draw the step in the middle of the flow
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var output = component.Find(".step-output").TextContent;
+        Assert.Contains("Iron Plate", output);
+        Assert.Contains("30/min", output);
+        Assert.DoesNotContain("Constructor", output);
+    }
+//End of Output Test
+
+//This test is used to test the order inside a middle step: machine cards first, item at the bottom.
+    // The expected result is splitter, tiles, merger, output.
+    [Fact]
+    public void MiddleStep_OutputIsAtTheBottom()
+    {
+        // Arrange and Act: draw the step in the middle of the flow
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["belt-split", "step-tiles", "belt-merge", "step-output"], parts);
+    }
+//End of Middle Step Order Test
+
+//This test is used to test the order inside the last step (no merger belt).
+    // The expected result is splitter, tiles, output.
+    [Fact]
+    public void LastStep_OutputIsAtTheBottom()
+    {
+        // Arrange and Act: draw the step as the last step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["belt-split", "step-tiles", "step-output"], parts);
+    }
+//End of Last Step Order Test
+
+//This test is used to test that the step draws one tile per machine.
+    // The expected result is 2 MachineTileCards for 2 Constructors, numbered 1 and 2.
+    [Fact]
+    public void Step_DrawsOneTilePerMachine()
+    {
+        // Arrange and Act: draw the step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var tiles = component.FindComponents<MachineTileCard>();
+        Assert.Equal(2, tiles.Count);
+        Assert.Equal(1, tiles[0].Instance.Tile.Number);
+        Assert.Equal(2, tiles[1].Instance.Tile.Number);
+        Assert.Equal(Machine.Constructor, tiles[0].Instance.Machine);
+        // Week 5: the card has no Input parameter any more, the inputs are inside the tile.
+        List<Item> expectedInputs = [Item.IronIngot];
+        Assert.Equal(expectedInputs, tiles[0].Instance.Tile.Inputs.Select(tileInput => tileInput.Item));
+        Assert.Equal(Item.IronPlate, tiles[0].Instance.Output);
+    }
+//End of One Tile Per Machine Test
+
+//This test is used to test that the second tile of 30 Iron Plates per minute is the half used one.
+    // The expected result is the second tile has the .machine-tile--partial class, the first does not.
+    [Fact]
+    public void Step_LastTileIsPartial()
+    {
+        // Arrange and Act: draw the step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var tiles = component.FindAll(".machine-tile");
+        Assert.False(tiles[0].ClassList.Contains("machine-tile--partial"));
+        Assert.True(tiles[1].ClassList.Contains("machine-tile--partial"));
+    }
+//End of Last Tile Partial Test
+
+//This test is used to test the belts on a step in the middle of the flow.
+    // The expected result is a splitter above and a merger below.
+    [Fact]
+    public void MiddleStep_HasSplitterAndMerger()
+    {
+        // Arrange and Act: draw the step in the middle
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.NotEmpty(component.FindAll(".belt-split"));
+        Assert.NotEmpty(component.FindAll(".belt-merge"));
+    }
+//End of Middle Step Belts Test
+
+//This test is used to test the belts on the first step (the ore at the top).
+    // The expected result is no splitter above (nothing comes in), but a merger below.
+    [Fact]
+    public void FirstStep_HasNoSplitter()
+    {
+        // Arrange and Act: draw the Miner step as the first step
+        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45);
+        var component = RenderStep(step, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".belt-split"));
+        Assert.NotEmpty(component.FindAll(".belt-merge"));
+    }
+//End of First Step Belts Test
+
+//This test is used to test the last step (the item the user asked for).
+    // The expected result is a splitter above, no merger below, and the output (bottom part) is highlighted.
+    [Fact]
+    public void LastStep_HasNoMergerAndIsHighlighted()
+    {
+        // Arrange and Act: draw the step as the last step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        Assert.NotEmpty(component.FindAll(".belt-split"));
+        Assert.Empty(component.FindAll(".belt-merge"));
+        Assert.True(component.Find(".step-output").ClassList.Contains("step-output--final"));
+    }
+//End of Last Step Test
+
+//This test is used to test that a step that is not last is not highlighted.
+    // The expected result is no .step-output--final class.
+    [Fact]
+    public void MiddleStep_IsNotHighlighted()
+    {
+        // Arrange and Act: draw the step in the middle
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.False(component.Find(".step-output").ClassList.Contains("step-output--final"));
+    }
+//End of Not Highlighted Test
+
+//This test is used to test a step with two inputs, the Assembler step of 20 Rotors per minute (week 5 layout).
+    // From Spec example 3: 5 Assemblers, each takes Iron Rod and Screw.
+    // The expected result is 5 cards, and every card shows both inputs: Iron Rod first, then Screw.
+    [Fact]
+    public void TwoInputStep_EveryCardShowsBothInputs()
+    {
+        // Arrange and Act: draw the Assembler step from CalculatorTests as the last step
+        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
+        var component = RenderStep(step, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        var cards = component.FindAll(".machine-tile");
+        Assert.Equal(5, cards.Count);
+        foreach (var card in cards)
+        {
+            var lines = card.QuerySelectorAll(".tile-in-line").Select(line => line.TextContent).ToList();
+            Assert.Equal(2, lines.Count);
+            Assert.Contains("Iron Rod", lines[0]);
+            Assert.Contains("Screw", lines[1]);
+        }
+    }
+//End of Two Input Step Test
+
+//This test is used to test the Container for the Refinery step of 50 Plastic per minute (Spec example 7, new in week 6, #24).
+    // The expected result is a .step-container with the label "Container" and one line: Heavy Oil Residue 25 m³/min.
+    [Fact]
+    public void Container_PlasticStep_ShowsHeavyOilResidue()
+    {
+        // Arrange: the Refinery step from CalculatorTests (Jiya's hand numbers)
+        var plasticStep = new Step(Item: Item.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(Item.CrudeOil, 75)], OutputPerMinute: 50)
+        {
+            ByProducts = [new RecipeOutput(Item.HeavyOilResidue, 25)]
+        };
+
+        // Act: draw the step as the final item
+        var component = RenderStep(plasticStep, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        var container = component.Find(".step-container");
+        Assert.Equal("Container", container.QuerySelector(".container-label")!.TextContent.Trim());
+        var line = Assert.Single(component.FindAll(".container-item")).TextContent;
+        Assert.Contains("Heavy Oil Residue", line);
+        Assert.Contains("25 m³/min", line);
+    }
+//End of Container Test
+
+//This test is used to test a step without by-products, like all steps before week 6 (new in week 6, #24).
+    // The expected result is no .step-container, so the old steps look the same.
+    [Fact]
+    public void Container_StepWithoutByProducts_IsNotThere()
+    {
+        // Arrange and Act: draw the Iron Plate step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".step-container"));
+    }
+//End of No Container Test
+
+//This test is used to test the step output of a fluid: 75 m³ Crude Oil from the Oil Extractors (Spec example 7, new in week 6, #24).
+    // The expected result is "Crude Oil" and "75 m³/min" (RateText).
+    [Fact]
+    public void Output_Fluid_ShowsCubicMeters()
+    {
+        // Arrange: the Oil Extractor step from CalculatorTests (Jiya's hand numbers)
+        var crudeOilStep = new Step(Item: Item.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75);
+
+        // Act: draw the step at the top of the flow
+        var component = RenderStep(crudeOilStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        var output = component.Find(".step-output").TextContent;
+        Assert.Contains("Crude Oil", output);
+        Assert.Contains("75 m³/min", output);
+    }
+//End of Fluid Output Test
+
+//This test is used to test the columns of a step with 2 machines (week 6, belt fix).
+    // The expected result is --columns: 2 on .flow-step, so the 2 Constructors are side by side.
+    [Fact]
+    public void Tiles_TwoMachines_TwoColumns()
+    {
+        // Arrange and Act: draw the Iron Plate step (2 Constructors)
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        var style = component.Find(".flow-step").GetAttribute("style");
+        Assert.Equal("--columns: 2", style);
+    }
+//End of Two Columns Test
+
+//This test is used to test the columns of a step with 7 machines: the Copper Ore of 10 Automated Wiring per minute (week 6, belt fix).
+    // The expected result is --columns: 4 (never more than 4 in a row), and still 7 cards.
+    [Fact]
+    public void Tiles_SevenMachines_FourColumns()
+    {
+        // Arrange: the Copper Ore step from the page (7 Miners, 200/min)
+        var copperOreStep = new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 7, Inputs: [], OutputPerMinute: 200);
+
+        // Act: draw the step at the top of the flow
+        var component = RenderStep(copperOreStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        var style = component.Find(".flow-step").GetAttribute("style");
+        Assert.Equal("--columns: 4", style);
+        Assert.Equal(7, component.FindComponents<MachineTileCard>().Count);
+    }
+//End of Four Columns Test
+
+    // Week 6 (#27, layout and tests by Claude): the node quality dropdown.
+    //   .node-quality          a <label>, only when Step.Quality is not null, the first part of .flow-step
+    //     .node-quality-label  the text "Node"
+    //     .node-quality-select a <select> with Impure, Normal, Pure; its value is Step.Quality
+    //   [Parameter] EventCallback<QualityPick> OnQualityChanged: called with the step and the new quality
+
+    // The Miner step of hand example 1 (120 Iron Ingot): 4 Miners on Impure.
+    private static readonly Step ImpureMinerStep = new(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 120) { Quality = NodeQuality.Impure };
+
+//This test is used to test the dropdown on a Miner step.
+    // The expected result is one dropdown with the label "Node", the 3 qualities in order, and the step's quality picked.
+    [Fact]
+    public void Quality_MinerStep_HasDropdownWithThreeQualities()
+    {
+        // Arrange and Act: draw the Miner step at the top of the flow
+        var component = RenderStep(ImpureMinerStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        Assert.Equal("Node", component.Find(".node-quality-label").TextContent.Trim());
+        var select = component.Find(".node-quality-select");
+        var options = select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")).ToList();
+        Assert.Equal(["Impure", "Normal", "Pure"], options);
+        Assert.Equal("Impure", select.GetAttribute("value"));
+    }
+//End of Miner Dropdown Test
+
+//This test is used to test where the dropdown is: above the machine cards.
+    // The expected result is node-quality, tiles, merger, output.
+    [Fact]
+    public void Quality_MinerStep_DropdownIsAboveTheCards()
+    {
+        // Arrange and Act: draw the Miner step at the top of the flow
+        var component = RenderStep(ImpureMinerStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["node-quality", "step-tiles", "belt-merge", "step-output"], parts);
+    }
+//End of Dropdown Place Test
+
+//This test is used to test a step that has no quality (Quality is null), like a Constructor.
+    // The expected result is no dropdown, so the other steps look the same as before.
+    [Fact]
+    public void Quality_StepWithoutQuality_HasNoDropdown()
+    {
+        // Arrange and Act: draw the Iron Plate step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".node-quality"));
+    }
+//End of No Dropdown Test
+
+//This test is used to test that a pick in the dropdown is sent up with OnQualityChanged.
+    // The expected result is one QualityPick with this same step and Pure.
+    [Fact]
+    public void Quality_PickPure_SendsStepAndPure()
+    {
+        // Arrange: draw the Miner step and keep every pick it sends
+        var picks = new List<QualityPick>();
+        var component = Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, ImpureMinerStep)
+            .Add(p => p.Recipe, RecipeFor(Item.IronOre))
+            .Add(p => p.IsFirst, true)
+            .Add(p => p.IsLast, false)
+            .Add(p => p.OnQualityChanged, (QualityPick pick) => picks.Add(pick)));
+
+        // Act: the user picks Pure
+        component.Find(".node-quality-select").Change("Pure");
+
+        // Assert: what must come out
+        var pick = Assert.Single(picks);
+        Assert.Same(ImpureMinerStep, pick.Step);
+        Assert.Equal(NodeQuality.Pure, pick.Quality);
+    }
+//End of Pick Test
+}
