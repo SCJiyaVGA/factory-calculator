@@ -1,0 +1,66 @@
+// These tests were written by Claude as the "teammate", before the code exists (week 6, #24).
+// Jiya writes RateText.For (Core, namespace FactoryCalculator.Core.Display) to make them pass.
+// Spec.md: fluids are shown with m³. Numbers use "0.##" with CultureInfo.InvariantCulture.
+// Numbers: from the Spec examples (7: Crude Oil and Heavy Oil Residue, 1 and 5: ores).
+using System.Globalization;
+using FactoryCalculator.Core.Display;
+using FactoryCalculator.Core.Enums;
+
+namespace FactoryCalculator.Tests;
+
+public class RateTextTests
+{
+//This test is used to test a rate of a fluid (Spec example 7).
+    // The expected result is the number, a space, then "m³/min".
+    [Theory]
+    [InlineData(Item.CrudeOil, 75, "75 m³/min")]
+    [InlineData(Item.HeavyOilResidue, 25, "25 m³/min")]
+    public void For_Fluid_ShowsCubicMeters(Item item, double perMinute, string expected)
+    {
+        // Act: write the rate as text
+        var result = RateText.For(item, perMinute);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of Fluid Rate Test
+
+//This test is used to test a rate of a normal item, the same text as the page shows today (Spec examples 1 and 5).
+    // The expected result is the number right before "/min", with no m³.
+    [Theory]
+    [InlineData(Item.IronOre, 120, "120/min")]
+    [InlineData(Item.IronOre, 37.5, "37.5/min")]
+    [InlineData(Item.Plastic, 50, "50/min")]
+    public void For_Item_ShowsPerMinute(Item item, double perMinute, string expected)
+    {
+        // Act: write the rate as text
+        var result = RateText.For(item, perMinute);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of Item Rate Test
+
+//This test is used to test that the number always uses a dot, also on a computer set to Indonesian (it uses a comma).
+    // The expected result is "37.5/min", not "37,5/min".
+    [Fact]
+    public void For_UsesDot_OnAnyComputer()
+    {
+        // Arrange: pretend the computer uses Indonesian number style
+        var before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("id-ID");
+        try
+        {
+            // Act: write the rate as text
+            var result = RateText.For(Item.IronOre, 37.5);
+
+            // Assert: what must come out
+            Assert.Equal("37.5/min", result);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+//End of Dot Test
+}

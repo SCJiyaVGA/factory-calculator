@@ -1,0 +1,782 @@
+// These tests were written by Claude as the "teammate", before the code exists.
+// Jiya writes Home.razor (namespace FactoryCalculator.Web.Pages) to make them pass.
+// What the page has:
+//   .app                     the outside div, also with class "theme-dark" or "theme-light"
+//   ThemeToggle              with @bind-IsDark, starts dark
+//   <select id="item">       one <optgroup label="..."> per ItemGroups group,
+//                            one <option value="IronOre">Iron Ore</option> per item
+//                            (value = enum name, text = DisplayName). The first item is selected.
+//   <input id="rate">        @bind with @bind:event="oninput", starts empty
+//   .rate-error              only when the user typed a bad amount (InputValidator.ParseAmount is null)
+//                            text: "Please type a whole number above 0."
+// Week 5 (page layout, Claude writes the layout):
+//   .app-main                two parts, top to bottom:
+//     .form-bar              the form in one row at the top: #item, #rate and .rate-error are inside it
+//     .flow-panel            the production flow under the form bar
+//   FlowBranch               the tree from FlowTree.Build, drawn with IsLast = true
+//                            a machine with 2 inputs gets 2 .flow-box group boxes side by side
+//   .output-summary          the totals, the last part of .output (under the flow)
+//   .output                  only when the amount is good
+//     FlowStep               one per step, ORE FIRST (FlowBranch draws the inputs on top)
+//                            each step: machine cards, then the item at the bottom (.step-output), no .step-header
+//     .machine-total         one per machine type from MachineTotals.ByType, like "10 Constructor"
+//     .raw-ore               one per raw material, like "Copper Ore 130/min"
+// Numbers use "0.##" with CultureInfo.InvariantCulture.
+// Week 6 (#26, Claude writes the "Loading" layout, Jiya writes the logic):
+//   @inject HttpClient       the page downloads "recipes.json" in OnInitializedAsync, then calls Parse
+//   .loading                 only while the recipes are not there yet, text: "Loading recipes..."
+//                            the form (#item, #rate) and the flow come only after the recipes are there
+//   The tests give the page a fake server (FakeRecipeServer) and wait for #item (RenderLoaded).
+// Week 6 (#24, Claude writes the layout, Jiya writes the text inside):
+//   .step-container          the Container next to the machine that makes a by-product (in FlowStep)
+//   .byproducts-card         a third card in .output-summary, only when there are by-products
+//     .byproduct             one per by-product, the name and the rate with RateText, like "Heavy Oil Residue 25 m³/min"
+//   .raw-ore                 a fluid is shown with m³, like "Crude Oil 75 m³/min"
+// Week 6 (scroll box and sticky bar, Claude writes the layout and the JavaScript):
+//   .flow-area               a box in .output with 2 parts, top to bottom:
+//     .flow-scroll           the box around FlowBranch, it scrolls left/right (its own bar is hidden, app.css)
+//     .flow-scrollbar        the sticky side scroll bar under the tree, it sticks to the bottom of the screen (app.css)
+//       .flow-scrollbar-track  the inside of the bar, as wide as the tree (the JavaScript sets the width)
+//   .output-summary comes right after .flow-area, outside it, so the totals never scroll sideways
+//   wwwroot/js/flow-scroll.js  the page imports it one time, then calls link(.flow-area) after a render with a flow
+//
+// Numbers: all from the Spec examples.
+using System.Globalization;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Web.Components;
+using FactoryCalculator.Web.Pages;
+
+namespace FactoryCalculator.Tests.Web;
+
+public class HomeTests : BunitContext
+{
+    private const string ErrorText = "Please type a whole number above 0.";
+
+    public HomeTests()
+    {
+        // The page has a ThemeToggle that talks to localStorage.
+        // Loose mode: any JS call is allowed and gives back nothing (like a first visit).
+        JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    // Week 6 (#26): the page downloads recipes.json with its HttpClient.
+    // Gives the page a fake server with the real recipes.json (see FakeRecipeServer.cs).
+    private FakeRecipeServer UseFakeServer(bool doorOpen)
+    {
+        var server = new FakeRecipeServer(TestRecipes.Json(), doorOpen);
+        Services.AddSingleton(server.Client());
+        return server;
+    }
+
+    // Draws the page and waits until the recipes are loaded and the form is there.
+    private IRenderedComponent<Home> RenderLoaded()
+    {
+        UseFakeServer(doorOpen: true);
+        var page = Render<Home>();
+        page.WaitForElement("#item");
+        return page;
+    }
+
+    // Draws the page, picks an item and types an amount, like a user would.
+    private IRenderedComponent<Home> RenderWith(Item item, string amount)
+    {
+        var page = RenderLoaded();
+        page.Find("#item").Change(item.ToString());
+        page.Find("#rate").Input(amount);
+        return page;
+    }
+
+    // Week 6 (#27): the web page starts every Miner on Normal, but the Spec examples 1 to 7 were done on Impure.
+    // Picks Impure in every quality dropdown, so the tests of those examples keep their hand numbers.
+    // FindAll again each time, because the page draws again after every pick.
+    private static void PickImpureEverywhere(IRenderedComponent<Home> page)
+    {
+        int count = page.FindAll(".node-quality-select").Count;
+        for (int i = 0; i < count; i++)
+        {
+            page.FindAll(".node-quality-select")[i].Change("Impure");
+        }
+    }
+
+//This test is used to test the dropdown groups.
+    // Week 5 (wiki recipes): Sulfur, Steel and MixedInput are new.
+    // Week 6 (#24): Oil is new (Crude Oil and Plastic), after SAM.
+    // Week 6 (two-output recipes): Water, Nitrogen, Bauxite and Uranium are new, after Steel.
+    // The expected result is the empty group first, then 15 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Oil, Steel,
+    // Water, Nitrogen, Bauxite, Uranium, MixedInput.
+    [Fact]
+    public void Dropdown_HasFifteenGroupsInOrder()
+    {
+        // Arrange and Act: draw the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
+        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "Water", "Nitrogen", "Bauxite", "Uranium", "MixedInput"], labels);
+    }
+//End of Dropdown Groups Test
+
+//This test is used to test that every item is in the dropdown with a nice name.
+    // The expected result is one option per Item value, and Copper Ingot has value "CopperIngot" and text "Copper Ingot".
+    // Week 6 (#24): every item, also Heavy Oil Residue (the Refinery makes it, Plastic then goes into the Container).
+    [Fact]
+    public void Dropdown_HasEveryItemWithNiceName()
+    {
+        // Arrange and Act: draw the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var options = page.FindAll("#item option");
+        Assert.Equal(Enum.GetValues<Item>().Length, options.Count);
+        Assert.Contains(options, option => option.GetAttribute("value") == "HeavyOilResidue");
+        var copperIngot = options.Single(option => option.GetAttribute("value") == "CopperIngot");
+        Assert.Equal("Copper Ingot", copperIngot.TextContent.Trim());
+    }
+//End of Dropdown Items Test
+
+//This test is used to test the page when it first opens (your choice: empty amount, no error).
+    // The expected result is an empty amount box, no error text, and no output.
+    [Fact]
+    public void FirstOpen_EmptyAmountNoErrorNoOutput()
+    {
+        // Arrange and Act: draw the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        Assert.Equal("", page.Find("#rate").GetAttribute("value") ?? "");
+        Assert.Empty(page.FindAll(".rate-error"));
+        Assert.Empty(page.FindAll(".output"));
+    }
+//End of First Open Test
+
+//This test is used to test a bad amount: 0, negative, letters, a decimal, or empty after typing.
+    // The expected result is the error text and no output.
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-5")]
+    [InlineData("abc")]
+    [InlineData("2.5")]
+    [InlineData("")]
+    public void BadAmount_ShowsErrorAndHidesOutput(string amount)
+    {
+        // Arrange and Act: pick Iron Ingot and type the bad amount
+        var page = RenderWith(Item.IronIngot, amount);
+
+        // Assert: what must come out
+        Assert.Equal(ErrorText, page.Find(".rate-error").TextContent.Trim());
+        Assert.Empty(page.FindAll(".output"));
+    }
+//End of Bad Amount Test
+
+//This test is used to test that the error goes away when the user fixes the amount (live update).
+    // The expected result is no error and the output shows.
+    [Fact]
+    public void FixedAmount_RemovesErrorAndShowsOutput()
+    {
+        // Arrange: type a bad amount first
+        var page = RenderWith(Item.IronIngot, "0");
+
+        // Act: fix it
+        page.Find("#rate").Input("120");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".rate-error"));
+        Assert.Single(page.FindAll(".output"));
+    }
+//End of Fixed Amount Test
+
+//This test is used to test the flow order for 130 Cables per minute: ore at the top, Cable at the bottom.
+    // From Spec example 2: Copper Ore, Copper Ingot, Wire, Cable.
+    // The expected result is 4 FlowSteps in that order, only the first IsFirst and only the last IsLast.
+    [Fact]
+    public void GoodAmount_ShowsFlowOreFirst()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var steps = page.FindComponents<FlowStep>();
+        var items = steps.Select(step => step.Instance.Step.Item).ToList();
+        Assert.Equal([Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable], items);
+        Assert.True(steps[0].Instance.IsFirst);
+        Assert.False(steps[0].Instance.IsLast);
+        Assert.False(steps[3].Instance.IsFirst);
+        Assert.True(steps[3].Instance.IsLast);
+    }
+//End of Flow Order Test
+
+//This test is used to test the item lines under the machines for 130 Cables per minute (issue #19).
+    // From Spec example 2: Copper Ore, Copper Ingot, Wire, Cable. There is no header card on top.
+    // The expected result is the .step-output lines in that order, top to bottom, and no .step-header.
+    [Fact]
+    public void GoodAmount_FlowShowsItemUnderMachines()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".step-header"));
+        var lines = page.FindAll(".step-output").Select(line => line.TextContent).ToList();
+        string[] expected = ["Copper Ore", "Copper Ingot", "Wire", "Cable"];
+        Assert.Equal(expected.Length, lines.Count);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            Assert.Contains(expected[i], lines[i]);
+        }
+        Assert.Contains("130/min", lines[^1]);
+    }
+//End of Item Under Machines Test
+
+//This test is used to test the machine totals for 130 Cables per minute.
+    // From Spec example 2, with the wiki Wire recipe: "14 Constructor, 5 Smelters, 5 Miners".
+    // Week 6 (#27): Spec example 2 is on Impure, so the test picks Impure for the Miner first.
+    // The expected result is 3 totals with those numbers.
+    [Fact]
+    public void GoodAmount_ShowsMachineTotalsPerType()
+    {
+        // Arrange and Act: pick Cable, type 130 and pick Impure for the Miner
+        var page = RenderWith(Item.Cable, "130");
+        PickImpureEverywhere(page);
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
+        Assert.Equal(3, totals.Count);
+        Assert.Contains(totals, total => total.Contains("14") && total.Contains("Constructor"));
+        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Smelter"));
+        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Miner"));
+    }
+//End of Machine Totals Test
+
+//This test is used to test the raw ore for 130 Cables per minute.
+    // From Spec example 2: 130 Copper Ore. The expected result is one .raw-ore with "Copper Ore" and "130/min".
+    [Fact]
+    public void GoodAmount_ShowsRawOre()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Copper Ore", rawOre);
+        Assert.Contains("130/min", rawOre);
+    }
+//End of Raw Ore Test
+
+//This test is used to test a raw ore with decimals on a German computer, 25 Iron Plates per minute.
+    // From Spec example 5: 37.5 Iron Ore. The expected result is "37.5/min" with a dot.
+    [Fact]
+    public void GoodAmount_RawOreUsesDot_OnAnyComputer()
+    {
+        // Arrange: pretend this computer is German (they write 37,5)
+        var oldCulture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+        try
+        {
+            // Act: pick Iron Plate and type 25
+            var page = RenderWith(Item.IronPlate, "25");
+
+            // Assert: what must come out
+            Assert.Contains("37.5/min", page.Find(".raw-ore").TextContent);
+        }
+        finally
+        {
+            // Put the computer language back, so other tests are not changed
+            CultureInfo.CurrentCulture = oldCulture;
+        }
+    }
+//End of Raw Ore Dot Test
+
+//This test is used to test that changing the item updates the output right away (live update).
+    // From Spec example 1: 120 Iron Ingot has 2 steps. Example 2: 130 Cable has 4 steps.
+    // The expected result is 4 steps first, then 2 steps after picking Iron Ingot.
+    [Fact]
+    public void ChangeItem_UpdatesOutputLive()
+    {
+        // Arrange: Cable 130 shows 4 steps
+        var page = RenderWith(Item.Cable, "130");
+        Assert.Equal(4, page.FindComponents<FlowStep>().Count);
+
+        // Act: pick Iron Ingot and type 120
+        page.Find("#item").Change(nameof(Item.IronIngot));
+        page.Find("#rate").Input("120");
+
+        // Assert: what must come out
+        Assert.Equal(2, page.FindComponents<FlowStep>().Count);
+    }
+//End of Live Item Change Test
+
+//This test is used to test that the page starts dark.
+    // The expected result is the .app div has "theme-dark" and not "theme-light".
+    [Fact]
+    public void FirstOpen_IsDark()
+    {
+        // Arrange and Act: draw the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var app = page.Find(".app");
+        Assert.True(app.ClassList.Contains("theme-dark"));
+        Assert.False(app.ClassList.Contains("theme-light"));
+    }
+//End of Starts Dark Test
+
+//This test is used to test that clicking the toggle changes the page theme, and clicking again changes it back.
+    // The expected result is "theme-light" after one click, "theme-dark" after two clicks.
+    [Fact]
+    public void ToggleClick_SwitchesPageTheme()
+    {
+        // Arrange: draw the page
+        var page = RenderLoaded();
+
+        // Act and Assert: first click goes light
+        page.Find(".theme-toggle").Click();
+        Assert.True(page.Find(".app").ClassList.Contains("theme-light"));
+
+        // Act and Assert: second click goes dark again
+        page.Find(".theme-toggle").Click();
+        Assert.True(page.Find(".app").ClassList.Contains("theme-dark"));
+    }
+//End of Toggle Theme Test
+
+//This test is used to test that the form is a bar at the top, above the flow (week 5 layout).
+    // The expected result is .app-main with 2 parts: first .form-bar, then .flow-panel.
+    [Fact]
+    public void FormBar_IsAboveTheFlow()
+    {
+        // Arrange and Act: draw the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var parts = page.Find(".app-main").Children;
+        Assert.Equal(2, parts.Length);
+        Assert.True(parts[0].ClassList.Contains("form-bar"));
+        Assert.True(parts[1].ClassList.Contains("flow-panel"));
+    }
+//End of Form Bar Position Test
+
+//This test is used to test that the dropdown, the amount box and the error are all inside the form bar.
+    // The expected result is #item, #rate and .rate-error found inside .form-bar.
+    [Fact]
+    public void FormBar_HoldsItemAmountAndError()
+    {
+        // Arrange and Act: pick Iron Ingot and type a bad amount
+        var page = RenderWith(Item.IronIngot, "0");
+
+        // Assert: what must come out
+        Assert.Single(page.FindAll(".form-bar #item"));
+        Assert.Single(page.FindAll(".form-bar #rate"));
+        Assert.Single(page.FindAll(".form-bar .rate-error"));
+    }
+//End of Form Bar Fields Test
+
+//This test is used to test that the totals are under the flow.
+    // The expected result is .output-summary is the last part of .output.
+    [Fact]
+    public void GoodAmount_TotalsAreUnderTheFlow()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var lastPart = page.Find(".output").LastElementChild!;
+        Assert.True(lastPart.ClassList.Contains("output-summary"));
+    }
+//End of Totals Under Flow Test
+
+//This test is used to test that the whole flow tree is inside the scroll box, for 130 Cables per minute.
+    // From Spec example 2: 4 steps. The expected result is one .flow-scroll in .output, with all 4 .step-output lines in it.
+    [Fact]
+    public void GoodAmount_FlowTreeIsInsideScrollBox()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Single(page.FindAll(".output .flow-scroll"));
+        Assert.Equal(4, page.FindAll(".flow-scroll .step-output").Count);
+        Assert.Equal(page.FindAll(".step-output").Count, page.FindAll(".flow-scroll .step-output").Count);
+    }
+//End of Scroll Box Tree Test
+
+//This test is used to test that the totals are not in the scroll area, for 130 Cables per minute.
+    // Sticky bar change: the element before the totals is now .flow-area (the tree box and the sticky bar).
+    // The expected result is no .output-summary and no .machine-total inside .flow-area,
+    // and .output-summary comes right after .flow-area.
+    [Fact]
+    public void GoodAmount_TotalsAreOutsideScrollBox()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".flow-area .output-summary"));
+        Assert.Empty(page.FindAll(".flow-area .machine-total"));
+        var areaBeforeTotals = page.Find(".output-summary").PreviousElementSibling;
+        Assert.NotNull(areaBeforeTotals);
+        Assert.True(areaBeforeTotals.ClassList.Contains("flow-area"));
+    }
+//End of Scroll Box Totals Test
+
+//This test is used to test that the sticky bar is right under the tree, for 130 Cables per minute.
+    // The expected result is .flow-area with 2 parts: first .flow-scroll, then .flow-scrollbar,
+    // and the bar has one .flow-scrollbar-track inside.
+    [Fact]
+    public void GoodAmount_StickyBarIsUnderTheTree()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var parts = page.Find(".flow-area").Children;
+        Assert.Equal(2, parts.Length);
+        Assert.True(parts[0].ClassList.Contains("flow-scroll"));
+        Assert.True(parts[1].ClassList.Contains("flow-scrollbar"));
+        Assert.Single(parts[1].QuerySelectorAll(".flow-scrollbar-track"));
+    }
+//End of Sticky Bar Place Test
+
+//This test is used to test that the page starts the sticky bar when there is a flow, for 130 Cables per minute.
+    // The expected result is that link in flow-scroll.js is called, with the .flow-area element.
+    [Fact]
+    public void GoodAmount_StartsTheStickyBar()
+    {
+        // Arrange: a fake flow-scroll.js
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+
+        // Act: pick Cable and type 130
+        RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var links = module.Invocations["link"];
+        Assert.NotEmpty(links);
+        Assert.IsType<ElementReference>(links[0].Arguments[0]);
+    }
+//End of Sticky Bar Start Test
+
+//This test is used to test that the page does not start the sticky bar when there is no flow (first open).
+    // The expected result is no call to link.
+    [Fact]
+    public void FirstOpen_DoesNotStartTheStickyBar()
+    {
+        // Arrange: a fake flow-scroll.js
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+
+        // Act: draw the page, no item and no amount
+        RenderLoaded();
+
+        // Assert: what must come out
+        Assert.Empty(module.Invocations["link"]);
+    }
+//End of No Flow No Sticky Bar Test
+
+//This test is used to test that flow-scroll.js is loaded only one time, also when the user changes the amount.
+    // The expected result is one import of "./js/flow-scroll.js".
+    [Fact]
+    public void StickyBar_ImportsTheJavaScriptOnce()
+    {
+        // Arrange: a fake flow-scroll.js
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+
+        // Act: pick Cable, type 130, then type 60
+        var page = RenderWith(Item.Cable, "130");
+        page.Find("#rate").Input("60");
+
+        // Assert: what must come out
+        Assert.Single(JSInterop.Invocations["import"]);
+    }
+//End of Import Once Test
+
+//This test is used to test the two flows of 20 Rotors per minute (Spec example 3).
+    // The expected result is 2 group boxes, "Iron Rod · 100/min" on the left and "Screw · 500/min" on the right,
+    // and the Rotor as the last (highlighted) step under them.
+    [Fact]
+    public void Rotor20_ShowsTwoFlowsIntoTheAssembler()
+    {
+        // Arrange and Act: pick Rotor and type 20
+        var page = RenderWith(Item.Rotor, "20");
+
+        // Assert: what must come out
+        var labels = page.FindAll(".flow-box-label").Select(label => label.TextContent.Trim()).ToList();
+        Assert.Equal(["Iron Rod · 100/min", "Screw · 500/min"], labels);
+        var steps = page.FindComponents<FlowStep>();
+        Assert.Equal(8, steps.Count);
+        Assert.Equal(Item.Rotor, steps[^1].Instance.Step.Item);
+        Assert.True(steps[^1].Instance.IsLast);
+    }
+//End of Rotor Two Flows Test
+
+//This test is used to test the machine totals for 20 Rotors per minute.
+    // From Spec example 3: "5 Assemblers, 29 Constructors, 9 Smelters, 9 Miners".
+    // Week 6 (#27): Spec example 3 is on Impure, so the test picks Impure for both Miners first.
+    // The expected result is 4 totals with those numbers.
+    [Fact]
+    public void Rotor20_ShowsMachineTotalsPerType()
+    {
+        // Arrange and Act: pick Rotor, type 20 and pick Impure for both Miners
+        var page = RenderWith(Item.Rotor, "20");
+        PickImpureEverywhere(page);
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
+        Assert.Equal(4, totals.Count);
+        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Assembler"));
+        Assert.Contains(totals, total => total.Contains("29") && total.Contains("Constructor"));
+        Assert.Contains(totals, total => total.Contains("9") && total.Contains("Smelter"));
+        Assert.Contains(totals, total => total.Contains("9") && total.Contains("Miner"));
+    }
+//End of Rotor Totals Test
+
+//This test is used to test the raw ore for 20 Rotors per minute: both flows add up into one line.
+    // From Spec example 3: 225 Iron Ore. The expected result is one .raw-ore with "Iron Ore" and "225/min".
+    [Fact]
+    public void Rotor20_ShowsOneRawOreLine()
+    {
+        // Arrange and Act: pick Rotor and type 20
+        var page = RenderWith(Item.Rotor, "20");
+
+        // Assert: what must come out
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Iron Ore", rawOre);
+        Assert.Contains("225/min", rawOre);
+    }
+//End of Rotor Raw Ore Test
+
+//This test is used to test the page while recipes.json is still downloading (new in week 6, #26).
+    // The door of the fake server stays closed, so the download never finishes in this test.
+    // The expected result is "Loading recipes..." and no form yet.
+    [Fact]
+    public void Loading_ShowsLoadingTextFirst()
+    {
+        // Arrange: a fake server that waits
+        UseFakeServer(doorOpen: false);
+
+        // Act: draw the page
+        var page = Render<Home>();
+
+        // Assert: what must come out
+        Assert.Equal("Loading recipes...", page.Find(".loading").TextContent.Trim());
+        Assert.Empty(page.FindAll("#item"));
+        Assert.Empty(page.FindAll("#rate"));
+    }
+//End of Loading Text Test
+
+//This test is used to test the page when the download finishes (new in week 6, #26).
+    // The expected result is that "Loading recipes..." goes away and the form comes.
+    [Fact]
+    public void Loading_ShowsFormWhenRecipesAreThere()
+    {
+        // Arrange: a fake server that waits, and the page
+        var server = UseFakeServer(doorOpen: false);
+        var page = Render<Home>();
+
+        // Act: the download finishes
+        server.OpenDoor();
+
+        // Assert: what must come out (WaitForAssertion tries again until the page has drawn again)
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".loading")));
+        Assert.Single(page.FindAll("#item"));
+        Assert.Single(page.FindAll("#rate"));
+    }
+//End of Loading Done Test
+
+//This test is used to test that the page asks the server for the right file (new in week 6, #26).
+    // The expected result is one download of "/recipes.json".
+    [Fact]
+    public void Loading_DownloadsRecipesJsonOnce()
+    {
+        // Arrange: a fake server that answers at once
+        var server = UseFakeServer(doorOpen: true);
+
+        // Act: draw the page and wait for the form
+        var page = Render<Home>();
+        page.WaitForElement("#item");
+
+        // Assert: what must come out
+        Assert.Equal(["/recipes.json"], server.AskedPaths);
+    }
+//End of Loading File Test
+
+//This test is used to test the Container in the flow for 50 Plastic per minute (Spec example 7, new in week 6, #24).
+    // The expected result is one Container (next to the Refineries) with Heavy Oil Residue in it.
+    [Fact]
+    public void Plastic50_ShowsOneContainerWithHeavyOilResidue()
+    {
+        // Arrange and Act: pick Plastic and type 50
+        var page = RenderWith(Item.Plastic, "50");
+
+        // Assert: what must come out
+        var container = Assert.Single(page.FindAll(".step-container"));
+        Assert.Contains("Heavy Oil Residue", container.TextContent);
+    }
+//End of Plastic Container Test
+
+//This test is used to test the By-products card for 50 Plastic per minute (Spec example 7, new in week 6, #24).
+    // From Spec example 7: 25 m³ Heavy Oil Residue. The expected result is one .byproduct line in .byproducts-card.
+    [Fact]
+    public void Plastic50_ShowsByProductsCard()
+    {
+        // Arrange and Act: pick Plastic and type 50
+        var page = RenderWith(Item.Plastic, "50");
+
+        // Assert: what must come out
+        var card = page.Find(".output-summary .byproducts-card");
+        Assert.Contains("By-products", card.TextContent);
+        var line = Assert.Single(page.FindAll(".byproduct")).TextContent;
+        Assert.Contains("Heavy Oil Residue", line);
+        Assert.Contains("25 m³/min", line);
+    }
+//End of Plastic By-products Card Test
+
+//This test is used to test the raw material of 50 Plastic per minute: a fluid (Spec example 7, new in week 6, #24).
+    // From Spec example 7: 75 m³ Crude Oil. The expected result is one .raw-ore line with "Crude Oil" and "75 m³/min".
+    [Fact]
+    public void Plastic50_RawOreIsCrudeOilInCubicMeters()
+    {
+        // Arrange and Act: pick Plastic and type 50
+        var page = RenderWith(Item.Plastic, "50");
+
+        // Assert: what must come out
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Crude Oil", rawOre);
+        Assert.Contains("75 m³/min", rawOre);
+    }
+//End of Plastic Raw Ore Test
+
+//This test is used to test that an item without by-products shows no Container and no By-products card (new in week 6, #24).
+    // From Spec example 2 (130 Cable). The expected result is the page like before week 6.
+    [Fact]
+    public void Cable130_HasNoContainerAndNoByProductsCard()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".step-container"));
+        Assert.Empty(page.FindAll(".byproducts-card"));
+    }
+//End of No By-products Test
+
+    // Week 6 (#27, tests by Claude, Jiya writes the logic in Home):
+    //   .node-quality-select     the dropdown in FlowStep, one per step with a quality (Miner, Oil Extractor, Resource Well Extractor)
+    //   ChangeQuality(QualityPick) in Home keeps the picks (step number → quality) and gives them to Calculate.
+    //   A new item forgets the picks (all Impure again), a new amount keeps them (Spec.md).
+    // Week 6 (#27, Jiya's choice 2026-11-27): on the web page a step with no pick is on Normal, not Impure.
+    //   Home fills the picks: every step with a quality and no pick gets Normal. The console and the Calculator keep Impure.
+    //   A new item forgets the picks, so all Miners are on Normal again.
+
+//This test is used to test the dropdown of 60 Iron Ingot per minute before the user picks anything.
+    // The expected result is one dropdown (only the Miner has a node), on Normal (the web page default).
+    [Fact]
+    public void Quality_IronIngot60_OneDropdownOnNormal()
+    {
+        // Arrange and Act: pick Iron Ingot and type 60
+        var page = RenderWith(Item.IronIngot, "60");
+
+        // Assert: what must come out
+        var select = Assert.Single(page.FindAll(".node-quality-select"));
+        Assert.Equal("Normal", select.GetAttribute("value"));
+    }
+//End of First Dropdown Test
+
+//This test is used to test that no pick gives the numbers of hand example 8: 60 Iron Ingot with the Miner on Normal.
+    // From Spec example 8: 2 Smelters and 1 Miner. The user picks nothing, so the Miner is on Normal by itself.
+    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card.
+    [Fact]
+    public void Quality_IronIngot60_NoPick_Shows1Miner()
+    {
+        // Arrange and Act: pick Iron Ingot and type 60, no quality pick
+        var page = RenderWith(Item.IronIngot, "60");
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        Assert.Contains("2 Smelter", totals);
+        Assert.Contains("1 Miner", totals);
+        var minerStep = page.FindComponents<FlowStep>().Single(step => step.Instance.Step.Machine == Machine.Miner);
+        Assert.Single(minerStep.FindComponents<MachineTileCard>());
+    }
+//End of No Pick Test
+
+//This test is used to test hand example 8 on the page: 60 Iron Ingot per minute with the Miner on Normal.
+    // From Spec example 8: 2 Smelters and 1 Miner.
+    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card.
+    [Fact]
+    public void Quality_IronIngot60_MinerOnNormal_Shows1Miner()
+    {
+        // Arrange: pick Iron Ingot and type 60
+        var page = RenderWith(Item.IronIngot, "60");
+
+        // Act: the user picks Normal for the Miner
+        page.Find(".node-quality-select").Change("Normal");
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        Assert.Contains("2 Smelter", totals);
+        Assert.Contains("1 Miner", totals);
+        var minerStep = page.FindComponents<FlowStep>().Single(step => step.Instance.Step.Machine == Machine.Miner);
+        Assert.Single(minerStep.FindComponents<MachineTileCard>());
+        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of Hand Example 8 Page Test
+
+//This test is used to test that a new amount keeps the pick (Spec.md).
+    // Pure, not Normal: Normal is the default now, so only Pure shows that the pick was kept.
+    // The expected result is the Miner is still on Pure after typing 120.
+    [Fact]
+    public void Quality_NewAmount_KeepsThePick()
+    {
+        // Arrange: 60 Iron Ingot with the Miner on Pure
+        var page = RenderWith(Item.IronIngot, "60");
+        page.Find(".node-quality-select").Change("Pure");
+
+        // Act: the user types a new amount
+        page.Find("#rate").Input("120");
+
+        // Assert: what must come out
+        Assert.Equal("Pure", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of New Amount Test
+
+//This test is used to test that a new item forgets the picks (Spec.md).
+    // Iron Ingot → Iron Plate → Iron Ingot again: the Miner must be back on Normal, the old pick is gone.
+    // The expected result is Normal.
+    [Fact]
+    public void Quality_NewItem_ResetsToNormal()
+    {
+        // Arrange: 60 Iron Ingot with the Miner on Pure
+        var page = RenderWith(Item.IronIngot, "60");
+        page.Find(".node-quality-select").Change("Pure");
+
+        // Act: the user picks another item, then Iron Ingot again
+        page.Find("#item").Change(nameof(Item.IronPlate));
+        page.Find("#item").Change(nameof(Item.IronIngot));
+
+        // Assert: what must come out
+        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of New Item Test
+
+//This test is used to test that two Miners keep their own pick: 45 Steel Ingot (Iron Ore Miner and Coal Miner).
+    // The expected result is 2 dropdowns, the Iron Ore Miner still on Normal (no pick), the Coal Miner on Pure.
+    [Fact]
+    public void Quality_SteelIngot_EachMinerKeepsItsOwnPick()
+    {
+        // Arrange: pick Steel Ingot and type 45
+        var page = RenderWith(Item.SteelIngot, "45");
+        Assert.Equal(2, page.FindAll(".node-quality-select").Count);
+
+        // Act: the user picks Pure for the second Miner (Coal)
+        page.FindAll(".node-quality-select")[1].Change("Pure");
+
+        // Assert: what must come out
+        var selects = page.FindAll(".node-quality-select");
+        Assert.Equal("Normal", selects[0].GetAttribute("value"));
+        Assert.Equal("Pure", selects[1].GetAttribute("value"));
+    }
+//End of Two Miners Page Test
+}

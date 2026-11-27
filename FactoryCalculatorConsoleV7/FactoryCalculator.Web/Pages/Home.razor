@@ -1,0 +1,210 @@
+﻿@page "/"
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.RecipeData
+@using FactoryCalculator.Core.Validation
+@using FactoryCalculator.Web.Components
+@inject HttpClient Http
+@* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Factory Calculator</PageTitle>
+
+@* Layout wrappers and labels added by Claude for the styling (no logic).
+   "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
+<div class="app @(isDark ? "theme-dark" : "theme-light")">
+  <header class="app-header">
+    <ThemeToggle @bind-IsDark="isDark"></ThemeToggle>
+    <h1>Factory Calculator</h1>
+    <p class="app-subtitle">Pick an item and a rate. See every steps, machine and ore you need.</p>
+  </header>
+
+  <main class="app-main">
+    @* Week 6 (#26, layout by Claude): while recipes.json is still downloading, only "Loading recipes..." is shown.
+       Jiya: the logic (@inject HttpClient, the _recipes field that starts as null, OnInitializedAsync) is yours. *@
+    @if (recipe is null)
+    {
+      <section class="panel loading-panel">
+        <p class="loading">Loading recipes...</p>
+      </section>
+    }
+    else
+    {
+      @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
+      <section class="panel form-bar">
+        <h2 class="panel-title">What do you want to make?</h2>
+
+        <div class="form-field">
+          <label class="field-label" for="item">Item</label>
+          <select id="item" @bind="selectedItem" @bind:after="ResetQuality">
+            @foreach (var group in ItemGroups.All)
+            {
+              <optgroup label="@group.Key">
+                @foreach (var item in group.Value)
+                {
+                  <option value="@item">@DisplayName.For(item)</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="rate">How much (items per minute)</label>
+          <input type="text" id="rate" @bind="selectedAmount" @bind:event="oninput" />
+
+          @if (selectedAmount != null && InputValidator.ParseAmount(selectedAmount) == null)
+          {
+            <p class="rate-error">Please type a whole number above 0.</p>
+          }
+        </div>
+
+        <p class="panel-hint">The result updates when you change the item or the amount.</p>
+      </section>
+
+      <section class="panel flow-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Production flow</h2>
+        </div>
+
+        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != Item.None)
+        {
+          <div class="output">
+            <h2>Output</h2>
+            <p>@selectedAmount @DisplayName.For(selectedItem) per minute</p>
+
+            @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
+               (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
+            @* Week 6 (scroll box and sticky bar, layout by Claude): only the tree is in .flow-scroll, it scrolls left/right.
+               Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
+               at all times. flow-scroll.js keeps the bar and the tree together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...) *@
+            <div class="flow-area" @ref="flowArea">
+              <div class="flow-scroll">
+                <FlowBranch Node="GetTree()" Recipes="recipe" IsLast="true" OnQualityChanged="ChangeQuality" />
+              </div>
+              <div class="flow-scrollbar" aria-hidden="true">
+                <div class="flow-scrollbar-track"></div>
+              </div>
+            </div>
+            <div class="output-summary">
+              <div class="summary-card">
+                <span class="summary-label">Total machines</span>
+                @foreach (var total in MachineTotals.ByType(result!))
+                {
+                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                }
+              </div>
+
+              <div class="summary-card">
+                <span class="summary-label">Raw ores needed</span>
+                @foreach (var totalOre in result!.RawMaterials)
+                {
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    totalOre.PerMinute)</span></div>
+                  }
+                </div>
+
+                @* Week 6 (#24, layout by Claude): all by-products, added into one total, next to the raw ores.
+                   Only when there are by-products. Tests: HomeTests (Plastic50_...) *@
+                @if (result!.ByProducts.Count > 0)
+                {
+                  <div class="summary-card byproducts-card">
+                    <span class="summary-label">By-products</span>
+                    @foreach (var byProduct in result.ByProducts)
+                    {
+                      <div class="byproduct">@DisplayName.For(byProduct.Item)<span
+                        class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span></div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+        }
+      </main>
+    </div>
+
+
+@code {
+  private List<Recipe>? recipe;
+  private Calculator? calculator;
+
+  protected override async Task OnInitializedAsync()
+  {
+    string text = await Http.GetStringAsync("recipes.json");
+    recipe = new Recipes().Parse(text);
+    calculator = new Calculator(recipe);
+  }
+  private Item selectedItem = Item.None;
+  private string? selectedAmount = null!;
+  private CalculationResult? result;
+  private Dictionary<int, NodeQuality> qualities = new();
+
+  // Tests: HomeTests (Quality_IronIngot60_OneDropdownOnNormal, Quality_IronIngot60_NoPick_Shows1Miner, ...)
+  // Week 6 (#27, written by Claude on Jiya's ask): on the web page a step with a quality and no pick is on Normal.
+  // The Calculator alone still gives Impure, so the page fills the missing picks with Normal and calculates again.
+  private FlowNode GetTree()
+  {
+    int amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    result = calculator!.Calculate(selectedItem, amount, qualities);
+    bool addedPick = false;
+    for (int i = 0; i < result.Steps.Count; i++)
+    {
+      if (result.Steps[i].Quality is not null && !qualities.ContainsKey(i))
+      {
+        qualities[i] = NodeQuality.Normal;
+        addedPick = true;
+      }
+    }
+    if (addedPick)
+    {
+      result = calculator.Calculate(selectedItem, amount, qualities);
+    }
+    return FlowTree.Build(result);
+  }
+  private bool isDark = true;
+
+  // Tests: HomeTests (Quality_...)
+  private void ChangeQuality(QualityPick pick)
+  {
+    var stepNumber = result!.Steps.IndexOf(pick.Step);
+    qualities[stepNumber] = pick.Quality;
+  }
+  private void ResetQuality()
+  {
+    qualities.Clear();
+  }
+
+  // Week 6 (sticky bar, written by Claude): the .flow-area element and flow-scroll.js.
+  // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar, StickyBar_ImportsTheJavaScriptOnce)
+  private ElementReference flowArea;
+  private IJSObjectReference? flowScroll;
+
+  // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
+  private bool ShowsFlow => recipe is not null && selectedItem != Item.None && InputValidator.ParseAmount(selectedAmount) != null;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      flowScroll = await JS.InvokeAsync<IJSObjectReference>("import", "./js/flow-scroll.js");
+    }
+    if (flowScroll is not null && ShowsFlow)
+    {
+      await flowScroll.InvokeVoidAsync("link", flowArea);
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (flowScroll is not null)
+    {
+      await flowScroll.InvokeVoidAsync("unlink");
+      await flowScroll.DisposeAsync();
+    }
+  }
+}
