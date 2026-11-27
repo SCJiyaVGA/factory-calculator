@@ -7,6 +7,9 @@
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
 @inject HttpClient Http
+@* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <PageTitle>Factory Calculator</PageTitle>
 
@@ -75,9 +78,17 @@
 
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
                (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
-            <FlowBranch Node="GetTree()" Recipes="recipe" IsLast="true" OnQualityChanged="ChangeQuality" />
-
-            
+            @* Week 6 (scroll box and sticky bar, layout by Claude): only the tree is in .flow-scroll, it scrolls left/right.
+               Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
+               at all times. flow-scroll.js keeps the bar and the tree together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...) *@
+            <div class="flow-area" @ref="flowArea">
+              <div class="flow-scroll">
+                <FlowBranch Node="GetTree()" Recipes="recipe" IsLast="true" OnQualityChanged="ChangeQuality" />
+              </div>
+              <div class="flow-scrollbar" aria-hidden="true">
+                <div class="flow-scrollbar-track"></div>
+              </div>
+            </div>
             <div class="output-summary">
               <div class="summary-card">
                 <span class="summary-label">Total machines</span>
@@ -166,5 +177,34 @@
   private void ResetQuality()
   {
     qualities.Clear();
+  }
+
+  // Week 6 (sticky bar, written by Claude): the .flow-area element and flow-scroll.js.
+  // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar, StickyBar_ImportsTheJavaScriptOnce)
+  private ElementReference flowArea;
+  private IJSObjectReference? flowScroll;
+
+  // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
+  private bool ShowsFlow => recipe is not null && selectedItem != Item.None && InputValidator.ParseAmount(selectedAmount) != null;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      flowScroll = await JS.InvokeAsync<IJSObjectReference>("import", "./js/flow-scroll.js");
+    }
+    if (flowScroll is not null && ShowsFlow)
+    {
+      await flowScroll.InvokeVoidAsync("link", flowArea);
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (flowScroll is not null)
+    {
+      await flowScroll.InvokeVoidAsync("unlink");
+      await flowScroll.DisposeAsync();
+    }
   }
 }

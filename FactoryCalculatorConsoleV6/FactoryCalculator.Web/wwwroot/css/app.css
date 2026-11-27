@@ -257,9 +257,43 @@ body {
     margin: 12px 0 0;
 }
 
-/* the flow can be wider than the screen (two flows side by side): scroll inside the panel */
-.flow-panel {
+/* week 6 (scroll box and sticky bar, Jiya's choice): the flow can be wider than the screen (two flows side by side).
+   Only the tree scrolls sideways, inside .flow-scroll. The page does the up/down scroll (no height limit).
+   The box hides its own side bar: .flow-scrollbar under it is the bar you see, and it sticks to the bottom
+   of the screen while the flow is on the screen, so it is there at all times (also at the top of the page).
+   At the end of the tree it stops right under the tree, so it never covers the totals.
+   wwwroot/js/flow-scroll.js keeps the bar and the tree together, and hides the bar when the tree fits.
+   (HomeTests: ..._ScrollBox, ..._StickyBar...) */
+.flow-area {
+    position: relative;
+}
+
+.flow-scroll {
     overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    /* hide the box's own side bar; shift + mouse wheel and the touchpad still scroll it */
+    scrollbar-width: none;
+}
+
+.flow-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.flow-scrollbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-top: 4px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+}
+
+/* the inside of the bar: flow-scroll.js makes it as wide as the tree, 1px high so only the bar shows */
+.flow-scrollbar-track {
+    height: 1px;
 }
 
 /* the error under the amount box (HomeTests) */

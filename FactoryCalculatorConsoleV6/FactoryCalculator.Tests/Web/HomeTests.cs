@@ -32,10 +32,18 @@
 //   .byproducts-card         a third card in .output-summary, only when there are by-products
 //     .byproduct             one per by-product, the name and the rate with RateText, like "Heavy Oil Residue 25 m³/min"
 //   .raw-ore                 a fluid is shown with m³, like "Crude Oil 75 m³/min"
+// Week 6 (scroll box and sticky bar, Claude writes the layout and the JavaScript):
+//   .flow-area               a box in .output with 2 parts, top to bottom:
+//     .flow-scroll           the box around FlowBranch, it scrolls left/right (its own bar is hidden, app.css)
+//     .flow-scrollbar        the sticky side scroll bar under the tree, it sticks to the bottom of the screen (app.css)
+//       .flow-scrollbar-track  the inside of the bar, as wide as the tree (the JavaScript sets the width)
+//   .output-summary comes right after .flow-area, outside it, so the totals never scroll sideways
+//   wwwroot/js/flow-scroll.js  the page imports it one time, then calls link(.flow-area) after a render with a flow
 //
 // Numbers: all from the Spec examples.
 using System.Globalization;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Web.Components;
@@ -377,6 +385,112 @@ public class HomeTests : BunitContext
         Assert.True(lastPart.ClassList.Contains("output-summary"));
     }
 //End of Totals Under Flow Test
+
+//This test is used to test that the whole flow tree is inside the scroll box, for 130 Cables per minute.
+    // From Spec example 2: 4 steps. The expected result is one .flow-scroll in .output, with all 4 .step-output lines in it.
+    [Fact]
+    public void GoodAmount_FlowTreeIsInsideScrollBox()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Single(page.FindAll(".output .flow-scroll"));
+        Assert.Equal(4, page.FindAll(".flow-scroll .step-output").Count);
+        Assert.Equal(page.FindAll(".step-output").Count, page.FindAll(".flow-scroll .step-output").Count);
+    }
+//End of Scroll Box Tree Test
+
+//This test is used to test that the totals are not in the scroll area, for 130 Cables per minute.
+    // Sticky bar change: the element before the totals is now .flow-area (the tree box and the sticky bar).
+    // The expected result is no .output-summary and no .machine-total inside .flow-area,
+    // and .output-summary comes right after .flow-area.
+    [Fact]
+    public void GoodAmount_TotalsAreOutsideScrollBox()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".flow-area .output-summary"));
+        Assert.Empty(page.FindAll(".flow-area .machine-total"));
+        var areaBeforeTotals = page.Find(".output-summary").PreviousElementSibling;
+        Assert.NotNull(areaBeforeTotals);
+        Assert.True(areaBeforeTotals.ClassList.Contains("flow-area"));
+    }
+//End of Scroll Box Totals Test
+
+//This test is used to test that the sticky bar is right under the tree, for 130 Cables per minute.
+    // The expected result is .flow-area with 2 parts: first .flow-scroll, then .flow-scrollbar,
+    // and the bar has one .flow-scrollbar-track inside.
+    [Fact]
+    public void GoodAmount_StickyBarIsUnderTheTree()
+    {
+        // Arrange and Act: pick Cable and type 130
+        var page = RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var parts = page.Find(".flow-area").Children;
+        Assert.Equal(2, parts.Length);
+        Assert.True(parts[0].ClassList.Contains("flow-scroll"));
+        Assert.True(parts[1].ClassList.Contains("flow-scrollbar"));
+        Assert.Single(parts[1].QuerySelectorAll(".flow-scrollbar-track"));
+    }
+//End of Sticky Bar Place Test
+
+//This test is used to test that the page starts the sticky bar when there is a flow, for 130 Cables per minute.
+    // The expected result is that link in flow-scroll.js is called, with the .flow-area element.
+    [Fact]
+    public void GoodAmount_StartsTheStickyBar()
+    {
+        // Arrange: a fake flow-scroll.js
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+
+        // Act: pick Cable and type 130
+        RenderWith(Item.Cable, "130");
+
+        // Assert: what must come out
+        var links = module.Invocations["link"];
+        Assert.NotEmpty(links);
+        Assert.IsType<ElementReference>(links[0].Arguments[0]);
+    }
+//End of Sticky Bar Start Test
+
+//This test is used to test that the page does not start the sticky bar when there is no flow (first open).
+    // The expected result is no call to link.
+    [Fact]
+    public void FirstOpen_DoesNotStartTheStickyBar()
+    {
+        // Arrange: a fake flow-scroll.js
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+
+        // Act: draw the page, no item and no amount
+        RenderLoaded();
+
+        // Assert: what must come out
+        Assert.Empty(module.Invocations["link"]);
+    }
+//End of No Flow No Sticky Bar Test
+
+//This test is used to test that flow-scroll.js is loaded only one time, also when the user changes the amount.
+    // The expected result is one import of "./js/flow-scroll.js".
+    [Fact]
+    public void StickyBar_ImportsTheJavaScriptOnce()
+    {
+        // Arrange: a fake flow-scroll.js
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+
+        // Act: pick Cable, type 130, then type 60
+        var page = RenderWith(Item.Cable, "130");
+        page.Find("#rate").Input("60");
+
+        // Assert: what must come out
+        Assert.Single(JSInterop.Invocations["import"]);
+    }
+//End of Import Once Test
 
 //This test is used to test the two flows of 20 Rotors per minute (Spec example 3).
     // The expected result is 2 group boxes, "Iron Rod · 100/min" on the left and "Screw · 500/min" on the right,
