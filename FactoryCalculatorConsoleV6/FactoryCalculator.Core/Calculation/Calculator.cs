@@ -30,7 +30,7 @@ public class Calculator
     private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier)
     {
         var neededInputs = new List<RecipeInput>();
-        int machineCount = (int)Math.Ceiling((wanted / (recipe.PerMinuteOf(item) * multiplier)));
+        int machineCount = (int)Math.Ceiling(wanted / (recipe.PerMinuteOf(item) * multiplier));
         var neededByProducts = new List<RecipeOutput>();
         foreach (var input in recipe.Inputs)
         {
