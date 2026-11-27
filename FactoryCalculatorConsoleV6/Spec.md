@@ -52,13 +52,14 @@ By-product = wanted \* (By-product Output / Machine Output)
 \-Miner says "needs nothing"
 \-One question for all Miners, Oil Extractors and Resource Well Extractors. Enter alone means Impure. Anything else show an error and ask again.
 \-The user types 1 for Impure, 2 for Normal, and 3 for Pure
-\-If the user pick nothing then impure are the default.
+\-If the user picks nothing on the console then Impure is the default.
 \-Web Page:
 \-Dropdown with item list based on which raw materials they are made of
 \-Steel count as it's own base material
 \-If the item is made by item from two different raw materials it goes in the MixedInput group
 \-In the flow tree, a byproduct goes into a container next to the machine that makes it
-\-Dropdown at each miner, oil extractor or resource well extractor step. A new item resets all picks to Impure, and a new amount keeps them.  
+\-Dropdown at each miner, oil extractor or resource well extractor step. Every dropdown starts on Normal. A new item resets all picks to Normal, and a new amount keeps them.
+\-When the flow is wider than the screen, the side scroll bar stays at the bottom of the screen at all times.  
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
