@@ -81,6 +81,18 @@ public class HomeTests : BunitContext
         return page;
     }
 
+    // Week 6 (#27): the web page starts every Miner on Normal, but the Spec examples 1 to 7 were done on Impure.
+    // Picks Impure in every quality dropdown, so the tests of those examples keep their hand numbers.
+    // FindAll again each time, because the page draws again after every pick.
+    private static void PickImpureEverywhere(IRenderedComponent<Home> page)
+    {
+        int count = page.FindAll(".node-quality-select").Count;
+        for (int i = 0; i < count; i++)
+        {
+            page.FindAll(".node-quality-select")[i].Change("Impure");
+        }
+    }
+
 //This test is used to test the dropdown groups.
     // Week 5 (wiki recipes): Sulfur, Steel and MixedInput are new.
     // Week 6 (#24): Oil is new (Crude Oil and Plastic), after SAM.
@@ -212,12 +224,14 @@ public class HomeTests : BunitContext
 
 //This test is used to test the machine totals for 130 Cables per minute.
     // From Spec example 2, with the wiki Wire recipe: "14 Constructor, 5 Smelters, 5 Miners".
+    // Week 6 (#27): Spec example 2 is on Impure, so the test picks Impure for the Miner first.
     // The expected result is 3 totals with those numbers.
     [Fact]
     public void GoodAmount_ShowsMachineTotalsPerType()
     {
-        // Arrange and Act: pick Cable and type 130
+        // Arrange and Act: pick Cable, type 130 and pick Impure for the Miner
         var page = RenderWith(Item.Cable, "130");
+        PickImpureEverywhere(page);
 
         // Assert: what must come out
         var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
@@ -385,12 +399,14 @@ public class HomeTests : BunitContext
 
 //This test is used to test the machine totals for 20 Rotors per minute.
     // From Spec example 3: "5 Assemblers, 29 Constructors, 9 Smelters, 9 Miners".
+    // Week 6 (#27): Spec example 3 is on Impure, so the test picks Impure for both Miners first.
     // The expected result is 4 totals with those numbers.
     [Fact]
     public void Rotor20_ShowsMachineTotalsPerType()
     {
-        // Arrange and Act: pick Rotor and type 20
+        // Arrange and Act: pick Rotor, type 20 and pick Impure for both Miners
         var page = RenderWith(Item.Rotor, "20");
+        PickImpureEverywhere(page);
 
         // Assert: what must come out
         var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
@@ -536,20 +552,41 @@ public class HomeTests : BunitContext
     //   .node-quality-select     the dropdown in FlowStep, one per step with a quality (Miner, Oil Extractor, Resource Well Extractor)
     //   ChangeQuality(QualityPick) in Home keeps the picks (step number → quality) and gives them to Calculate.
     //   A new item forgets the picks (all Impure again), a new amount keeps them (Spec.md).
+    // Week 6 (#27, Jiya's choice 2026-11-27): on the web page a step with no pick is on Normal, not Impure.
+    //   Home fills the picks: every step with a quality and no pick gets Normal. The console and the Calculator keep Impure.
+    //   A new item forgets the picks, so all Miners are on Normal again.
 
 //This test is used to test the dropdown of 60 Iron Ingot per minute before the user picks anything.
-    // The expected result is one dropdown (only the Miner has a node), on Impure (the default in Spec.md).
+    // The expected result is one dropdown (only the Miner has a node), on Normal (the web page default).
     [Fact]
-    public void Quality_IronIngot60_OneDropdownOnImpure()
+    public void Quality_IronIngot60_OneDropdownOnNormal()
     {
         // Arrange and Act: pick Iron Ingot and type 60
         var page = RenderWith(Item.IronIngot, "60");
 
         // Assert: what must come out
         var select = Assert.Single(page.FindAll(".node-quality-select"));
-        Assert.Equal("Impure", select.GetAttribute("value"));
+        Assert.Equal("Normal", select.GetAttribute("value"));
     }
 //End of First Dropdown Test
+
+//This test is used to test that no pick gives the numbers of hand example 8: 60 Iron Ingot with the Miner on Normal.
+    // From Spec example 8: 2 Smelters and 1 Miner. The user picks nothing, so the Miner is on Normal by itself.
+    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card.
+    [Fact]
+    public void Quality_IronIngot60_NoPick_Shows1Miner()
+    {
+        // Arrange and Act: pick Iron Ingot and type 60, no quality pick
+        var page = RenderWith(Item.IronIngot, "60");
+
+        // Assert: what must come out
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        Assert.Contains("2 Smelter", totals);
+        Assert.Contains("1 Miner", totals);
+        var minerStep = page.FindComponents<FlowStep>().Single(step => step.Instance.Step.Machine == Machine.Miner);
+        Assert.Single(minerStep.FindComponents<MachineTileCard>());
+    }
+//End of No Pick Test
 
 //This test is used to test hand example 8 on the page: 60 Iron Ingot per minute with the Miner on Normal.
     // From Spec example 8: 2 Smelters and 1 Miner.
@@ -574,43 +611,44 @@ public class HomeTests : BunitContext
 //End of Hand Example 8 Page Test
 
 //This test is used to test that a new amount keeps the pick (Spec.md).
-    // The expected result is the Miner is still on Normal after typing 120.
+    // Pure, not Normal: Normal is the default now, so only Pure shows that the pick was kept.
+    // The expected result is the Miner is still on Pure after typing 120.
     [Fact]
     public void Quality_NewAmount_KeepsThePick()
     {
-        // Arrange: 60 Iron Ingot with the Miner on Normal
+        // Arrange: 60 Iron Ingot with the Miner on Pure
         var page = RenderWith(Item.IronIngot, "60");
-        page.Find(".node-quality-select").Change("Normal");
+        page.Find(".node-quality-select").Change("Pure");
 
         // Act: the user types a new amount
         page.Find("#rate").Input("120");
 
         // Assert: what must come out
-        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
+        Assert.Equal("Pure", page.Find(".node-quality-select").GetAttribute("value"));
     }
 //End of New Amount Test
 
 //This test is used to test that a new item forgets the picks (Spec.md).
-    // Iron Ingot → Iron Plate → Iron Ingot again: the Miner must be back on Impure, the old pick is gone.
-    // The expected result is Impure.
+    // Iron Ingot → Iron Plate → Iron Ingot again: the Miner must be back on Normal, the old pick is gone.
+    // The expected result is Normal.
     [Fact]
-    public void Quality_NewItem_ResetsToImpure()
+    public void Quality_NewItem_ResetsToNormal()
     {
-        // Arrange: 60 Iron Ingot with the Miner on Normal
+        // Arrange: 60 Iron Ingot with the Miner on Pure
         var page = RenderWith(Item.IronIngot, "60");
-        page.Find(".node-quality-select").Change("Normal");
+        page.Find(".node-quality-select").Change("Pure");
 
         // Act: the user picks another item, then Iron Ingot again
         page.Find("#item").Change(nameof(Item.IronPlate));
         page.Find("#item").Change(nameof(Item.IronIngot));
 
         // Assert: what must come out
-        Assert.Equal("Impure", page.Find(".node-quality-select").GetAttribute("value"));
+        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
     }
 //End of New Item Test
 
 //This test is used to test that two Miners keep their own pick: 45 Steel Ingot (Iron Ore Miner and Coal Miner).
-    // The expected result is 2 dropdowns, the Iron Ore Miner still on Impure, the Coal Miner on Pure.
+    // The expected result is 2 dropdowns, the Iron Ore Miner still on Normal (no pick), the Coal Miner on Pure.
     [Fact]
     public void Quality_SteelIngot_EachMinerKeepsItsOwnPick()
     {
@@ -623,7 +661,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         var selects = page.FindAll(".node-quality-select");
-        Assert.Equal("Impure", selects[0].GetAttribute("value"));
+        Assert.Equal("Normal", selects[0].GetAttribute("value"));
         Assert.Equal("Pure", selects[1].GetAttribute("value"));
     }
 //End of Two Miners Page Test

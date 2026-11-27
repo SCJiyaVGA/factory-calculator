@@ -133,9 +133,26 @@
   private CalculationResult? result;
   private Dictionary<int, NodeQuality> qualities = new();
 
+  // Tests: HomeTests (Quality_IronIngot60_OneDropdownOnNormal, Quality_IronIngot60_NoPick_Shows1Miner, ...)
+  // Week 6 (#27, written by Claude on Jiya's ask): on the web page a step with a quality and no pick is on Normal.
+  // The Calculator alone still gives Impure, so the page fills the missing picks with Normal and calculates again.
   private FlowNode GetTree()
   {
-    result = calculator!.Calculate(selectedItem, InputValidator.ParseAmount(selectedAmount)!.Value, qualities);
+    int amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    result = calculator!.Calculate(selectedItem, amount, qualities);
+    bool addedPick = false;
+    for (int i = 0; i < result.Steps.Count; i++)
+    {
+      if (result.Steps[i].Quality is not null && !qualities.ContainsKey(i))
+      {
+        qualities[i] = NodeQuality.Normal;
+        addedPick = true;
+      }
+    }
+    if (addedPick)
+    {
+      result = calculator.Calculate(selectedItem, amount, qualities);
+    }
     return FlowTree.Build(result);
   }
   private bool isDark = true;
