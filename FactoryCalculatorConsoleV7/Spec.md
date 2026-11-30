@@ -18,6 +18,11 @@
 \-Qualites for Oil Extractor are Impure(60 m³/min), Normal(120 m³/min), Pure(240 m³/min)
 \-Qualites for Resource Well Extractor (Nitrogen Gas) are Impure(30 m³/min), Normal(60 m³/min), Pure(120 m³/min)
 \-Water Extractor has no quality, it always makes 120 m³/min
+\-enum Item goes away and every item is an object because there are way too many items in the game.
+\-An item knows and has its own type (Solid or Fluid) and has it's own name in the recipes.json.
+\-New items only added in the recipes.json so the web doesn't have to download two separate files.
+\-More information per item will be a new property of the item.
+\-Every item in a recipe must be in the item list, or loading stops with an error.
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  
