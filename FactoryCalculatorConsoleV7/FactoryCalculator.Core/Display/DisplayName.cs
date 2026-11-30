@@ -4,16 +4,14 @@ using System.Text;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
-// STUB: written by Claude so the tests compile. Jiya: replace the throws with your code.
+
 // Tests: DisplayNameTests
 public static class DisplayName
 {
-    // TODO (Jiya): #32 use the item's Name (a record's ToString() gives "Item { Name = ... }"), and use the new Item from Models.
-    // Item.None is gone, so the "Please select an item" check for it goes away too. Tests: DisplayNameTests
     // Gives the item name with a space before each new word, like "Copper Ingot".
     public static string For(Item item)
     {
-        return SplitCamelCase(item.ToString());
+        return SplitCamelCase(item.Name);
     }
 
     // Gives the machine name, like "Constructor".
@@ -25,7 +23,7 @@ public static class DisplayName
     //Method to split camel case strings into separate words with spaces
     private static string SplitCamelCase(string input)
     {
-        if (string.IsNullOrEmpty(input) || input == Item.None.ToString())
+        if (string.IsNullOrEmpty(input))
         {
             return "Please select an item";
         }

@@ -1,7 +1,7 @@
 namespace FactoryCalculator.Core.Validation;
 
-using System.Xml.Serialization;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 
 public static class InputValidator
 {
@@ -18,7 +18,7 @@ public static class InputValidator
 
     //This method is used to test that a choice from the user input can be parsed into an item from the list. 
     // The expected result is the item at that place in the list, or null if the choice is invalid.
-    // TODO (Jiya): #32 use the new Item from Models (only the using line should change). Tests: InputValidatorTests
+
     public static Item? ParseItemChoice(string? input, List<Item> items)
     {
         if (int.TryParse(input, out int choice) && choice > 0 && choice <= items.Count)
@@ -28,7 +28,7 @@ public static class InputValidator
         return null;
     }
 
-    // Week 6 (#27): the console question for the node quality (Spec.md).
+
     // "1" is Impure, "2" is Normal, "3" is Pure, and Enter alone ("") is Impure (the default).
     // Anything else gives null, so the console shows an error and asks again.
     public static NodeQuality? ParseQuality(string? input)
