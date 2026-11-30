@@ -30,13 +30,13 @@ public class FlowTreeTests
     public void Build_Rotor20PerMinute_RootIsRotor()
     {
         // Arrange: what goes in
-        var result = Calculate(Item.Rotor, 20);
+        var result = Calculate(TestItems.Rotor, 20);
 
         // Act: make the tree
         var root = FlowTree.Build(result);
 
         // Assert: what must come out
-        Assert.Equal(Item.Rotor, root.Step.Item);
+        Assert.Equal(TestItems.Rotor, root.Step.Item);
         Assert.Equal(Machine.Assembler, root.Step.Machine);
         Assert.Equal(5, root.Step.MachineCount);
         Assert.Equal(20, root.Step.OutputPerMinute);
@@ -50,16 +50,16 @@ public class FlowTreeTests
     public void Build_Rotor20PerMinute_RootHasTwoInputsInRecipeOrder()
     {
         // Arrange: what goes in
-        var result = Calculate(Item.Rotor, 20);
+        var result = Calculate(TestItems.Rotor, 20);
 
         // Act: make the tree
         var root = FlowTree.Build(result);
 
         // Assert: what must come out
         Assert.Equal(2, root.Inputs.Count);
-        Assert.Equal(Item.IronRod, root.Inputs[0].Step.Item);
+        Assert.Equal(TestItems.IronRod, root.Inputs[0].Step.Item);
         Assert.Equal(100, root.Inputs[0].Step.OutputPerMinute);
-        Assert.Equal(Item.Screw, root.Inputs[1].Step.Item);
+        Assert.Equal(TestItems.Screw, root.Inputs[1].Step.Item);
         Assert.Equal(500, root.Inputs[1].Step.OutputPerMinute);
     }
 //End of Two Inputs Test
@@ -71,7 +71,7 @@ public class FlowTreeTests
     public void Build_Rotor20PerMinute_IronRodFlowGoesDownToOre()
     {
         // Arrange: what goes in
-        var result = Calculate(Item.Rotor, 20);
+        var result = Calculate(TestItems.Rotor, 20);
 
         // Act: make the tree
         var ironRod = FlowTree.Build(result).Inputs[0];
@@ -79,10 +79,10 @@ public class FlowTreeTests
         // Assert: what must come out
         Assert.Equal(7, ironRod.Step.MachineCount);
         var ironIngot = Assert.Single(ironRod.Inputs);
-        Assert.Equal(Item.IronIngot, ironIngot.Step.Item);
+        Assert.Equal(TestItems.IronIngot, ironIngot.Step.Item);
         Assert.Equal(4, ironIngot.Step.MachineCount);
         var ironOre = Assert.Single(ironIngot.Inputs);
-        Assert.Equal(Item.IronOre, ironOre.Step.Item);
+        Assert.Equal(TestItems.IronOre, ironOre.Step.Item);
         Assert.Equal(4, ironOre.Step.MachineCount);
         Assert.Empty(ironOre.Inputs);
     }
@@ -95,7 +95,7 @@ public class FlowTreeTests
     public void Build_Rotor20PerMinute_ScrewFlowGoesDownToOre()
     {
         // Arrange: what goes in
-        var result = Calculate(Item.Rotor, 20);
+        var result = Calculate(TestItems.Rotor, 20);
 
         // Act: make the tree
         var screw = FlowTree.Build(result).Inputs[1];
@@ -103,14 +103,14 @@ public class FlowTreeTests
         // Assert: what must come out
         Assert.Equal(13, screw.Step.MachineCount);
         var ironRod = Assert.Single(screw.Inputs);
-        Assert.Equal(Item.IronRod, ironRod.Step.Item);
+        Assert.Equal(TestItems.IronRod, ironRod.Step.Item);
         Assert.Equal(9, ironRod.Step.MachineCount);
         Assert.Equal(125, ironRod.Step.OutputPerMinute);
         var ironIngot = Assert.Single(ironRod.Inputs);
-        Assert.Equal(Item.IronIngot, ironIngot.Step.Item);
+        Assert.Equal(TestItems.IronIngot, ironIngot.Step.Item);
         Assert.Equal(5, ironIngot.Step.MachineCount);
         var ironOre = Assert.Single(ironIngot.Inputs);
-        Assert.Equal(Item.IronOre, ironOre.Step.Item);
+        Assert.Equal(TestItems.IronOre, ironOre.Step.Item);
         Assert.Equal(5, ironOre.Step.MachineCount);
         Assert.Empty(ironOre.Inputs);
     }
@@ -123,19 +123,19 @@ public class FlowTreeTests
     public void Build_Cable130PerMinute_IsOneStraightChain()
     {
         // Arrange: what goes in
-        var result = Calculate(Item.Cable, 130);
+        var result = Calculate(TestItems.Cable, 130);
 
         // Act: make the tree
         var cable = FlowTree.Build(result);
 
         // Assert: what must come out
-        Assert.Equal(Item.Cable, cable.Step.Item);
+        Assert.Equal(TestItems.Cable, cable.Step.Item);
         var wire = Assert.Single(cable.Inputs);
-        Assert.Equal(Item.Wire, wire.Step.Item);
+        Assert.Equal(TestItems.Wire, wire.Step.Item);
         var copperIngot = Assert.Single(wire.Inputs);
-        Assert.Equal(Item.CopperIngot, copperIngot.Step.Item);
+        Assert.Equal(TestItems.CopperIngot, copperIngot.Step.Item);
         var copperOre = Assert.Single(copperIngot.Inputs);
-        Assert.Equal(Item.CopperOre, copperOre.Step.Item);
+        Assert.Equal(TestItems.CopperOre, copperOre.Step.Item);
         Assert.Empty(copperOre.Inputs);
     }
 //End of Straight Chain Test
@@ -147,13 +147,13 @@ public class FlowTreeTests
     public void Build_IronOre120PerMinute_IsOneNodeWithNoInputs()
     {
         // Arrange: what goes in
-        var result = Calculate(Item.IronOre, 120);
+        var result = Calculate(TestItems.IronOre, 120);
 
         // Act: make the tree
         var root = FlowTree.Build(result);
 
         // Assert: what must come out
-        Assert.Equal(Item.IronOre, root.Step.Item);
+        Assert.Equal(TestItems.IronOre, root.Step.Item);
         Assert.Empty(root.Inputs);
     }
 //End of Ore Only Test

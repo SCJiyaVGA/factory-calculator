@@ -15,6 +15,13 @@ public static class TestRecipes
     // The text of recipes.json, as it is in the file.
     public static string Json() => File.ReadAllText(FilePath);
 
+    // Week 7 (#32): Parse gives back a RecipeBook (the items AND the recipes).
+    // Everything in recipes.json, read with Parse.
+    public static RecipeBook Book() => new Recipes().Parse(Json());
+
     // All recipes from recipes.json, read with Parse.
-    public static List<Recipe> Load() => new Recipes().Parse(Json());
+    public static List<Recipe> Load() => Book().Recipes;
+
+    // All items from recipes.json, read with Parse (in the file order).
+    public static List<Item> Items() => Book().Items;
 }

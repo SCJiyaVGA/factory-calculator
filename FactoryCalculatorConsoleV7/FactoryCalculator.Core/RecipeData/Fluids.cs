@@ -1,3 +1,4 @@
+// TODO (Jiya): #32 delete this file when nothing uses it any more (the type is now in recipes.json). FluidsTests is already gone.
 namespace FactoryCalculator.Core.RecipeData;
 
 using FactoryCalculator.Core.Enums;

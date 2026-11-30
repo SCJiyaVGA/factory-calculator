@@ -6,6 +6,7 @@
 // The numbers in the item list start at 1.
 // Moved from Client to Core so the Web page can use the same rules (week 3 UI).
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Validation;
 
 namespace FactoryCalculator.Tests;
@@ -53,12 +54,15 @@ public class InputValidatorTests
 //This test is used to test that a number from the item list gives back the right item. The list starts at 1.
     // The expected result is the item at that place in the list.
     [Theory]
-    [InlineData("1", Item.IronIngot)]
-    [InlineData("3", Item.Cable)]
-    public void ParseItemChoice_NumberInList_ReturnsItem(string input, Item expected)
+    [InlineData("1", nameof(TestItems.IronIngot))]
+    [InlineData("3", nameof(TestItems.Cable))]
+    public void ParseItemChoice_NumberInList_ReturnsItem(string input, string expectedName)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var expected = TestItems.Get(expectedName);
+
         // Arrange: what goes in
-        var items = new List<Item> { Item.IronIngot, Item.IronPlate, Item.Cable };
+        var items = new List<Item> { TestItems.IronIngot, TestItems.IronPlate, TestItems.Cable };
 
         // Act: run the check
         var result = InputValidator.ParseItemChoice(input, items);
@@ -80,7 +84,7 @@ public class InputValidatorTests
     public void ParseItemChoice_InvalidChoice_ReturnsNull(string? input)
     {
         // Arrange: what goes in
-        var items = new List<Item> { Item.IronIngot, Item.IronPlate, Item.Cable };
+        var items = new List<Item> { TestItems.IronIngot, TestItems.IronPlate, TestItems.Cable };
 
         // Act: run the check
         var result = InputValidator.ParseItemChoice(input, items);

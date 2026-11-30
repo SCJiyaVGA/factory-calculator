@@ -31,22 +31,22 @@ public class FlowBranchTests : BunitContext
 
     // 30 Iron Plates per minute (Spec example 4): one straight chain.
     private static readonly FlowNode IronPlateTree =
-        Node(new Step(Item.IronPlate, Machine.Constructor, 2, [new RecipeInput(Item.IronIngot, 45)], 30),
-            Node(new Step(Item.IronIngot, Machine.Smelter, 2, [new RecipeInput(Item.IronOre, 45)], 45),
-                Node(new Step(Item.IronOre, Machine.Miner, 2, [], 45))));
+        Node(new Step(TestItems.IronPlate, Machine.Constructor, 2, [new RecipeInput(TestItems.IronIngot, 45)], 30),
+            Node(new Step(TestItems.IronIngot, Machine.Smelter, 2, [new RecipeInput(TestItems.IronOre, 45)], 45),
+                Node(new Step(TestItems.IronOre, Machine.Miner, 2, [], 45))));
 
     // 20 Rotors per minute (Spec example 3): two flows into the Assembler.
     private static readonly FlowNode RotorTree =
-        Node(new Step(Item.Rotor, Machine.Assembler, 5, [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], 20),
+        Node(new Step(TestItems.Rotor, Machine.Assembler, 5, [new RecipeInput(TestItems.IronRod, 100), new RecipeInput(TestItems.Screw, 500)], 20),
             // Iron Rod flow (left)
-            Node(new Step(Item.IronRod, Machine.Constructor, 7, [new RecipeInput(Item.IronIngot, 100)], 100),
-                Node(new Step(Item.IronIngot, Machine.Smelter, 4, [new RecipeInput(Item.IronOre, 100)], 100),
-                    Node(new Step(Item.IronOre, Machine.Miner, 4, [], 100)))),
+            Node(new Step(TestItems.IronRod, Machine.Constructor, 7, [new RecipeInput(TestItems.IronIngot, 100)], 100),
+                Node(new Step(TestItems.IronIngot, Machine.Smelter, 4, [new RecipeInput(TestItems.IronOre, 100)], 100),
+                    Node(new Step(TestItems.IronOre, Machine.Miner, 4, [], 100)))),
             // Screw flow (right)
-            Node(new Step(Item.Screw, Machine.Constructor, 13, [new RecipeInput(Item.IronRod, 125)], 500),
-                Node(new Step(Item.IronRod, Machine.Constructor, 9, [new RecipeInput(Item.IronIngot, 125)], 125),
-                    Node(new Step(Item.IronIngot, Machine.Smelter, 5, [new RecipeInput(Item.IronOre, 125)], 125),
-                        Node(new Step(Item.IronOre, Machine.Miner, 5, [], 125))))));
+            Node(new Step(TestItems.Screw, Machine.Constructor, 13, [new RecipeInput(TestItems.IronRod, 125)], 500),
+                Node(new Step(TestItems.IronRod, Machine.Constructor, 9, [new RecipeInput(TestItems.IronIngot, 125)], 125),
+                    Node(new Step(TestItems.IronIngot, Machine.Smelter, 5, [new RecipeInput(TestItems.IronOre, 125)], 125),
+                        Node(new Step(TestItems.IronOre, Machine.Miner, 5, [], 125))))));
 
     // Draws a tree as the whole flow (the root is the item the user asked for).
     private IRenderedComponent<FlowBranch> DrawTree(FlowNode tree)
@@ -87,7 +87,7 @@ public class FlowBranchTests : BunitContext
         // Assert: what must come out
         var steps = component.FindComponents<FlowStep>();
         var items = steps.Select(step => step.Instance.Step.Item).ToList();
-        Assert.Equal([Item.IronOre, Item.IronIngot, Item.IronPlate], items);
+        Assert.Equal([TestItems.IronOre, TestItems.IronIngot, TestItems.IronPlate], items);
         Assert.Equal([true, false, false], steps.Select(step => step.Instance.IsFirst).ToList());
         Assert.Equal([false, false, true], steps.Select(step => step.Instance.IsLast).ToList());
     }
@@ -153,10 +153,10 @@ public class FlowBranchTests : BunitContext
         CultureInfo.CurrentCulture = new CultureInfo("de-DE");
         try
         {
-            var tree = Node(new Step(Item.Rotor, Machine.Assembler, 2, [new RecipeInput(Item.IronIngot, 37.5), new RecipeInput(Item.IronOre, 37.5)], 8),
-                Node(new Step(Item.IronIngot, Machine.Smelter, 2, [new RecipeInput(Item.IronOre, 37.5)], 37.5),
-                    Node(new Step(Item.IronOre, Machine.Miner, 2, [], 37.5))),
-                Node(new Step(Item.IronOre, Machine.Miner, 2, [], 37.5)));
+            var tree = Node(new Step(TestItems.Rotor, Machine.Assembler, 2, [new RecipeInput(TestItems.IronIngot, 37.5), new RecipeInput(TestItems.IronOre, 37.5)], 8),
+                Node(new Step(TestItems.IronIngot, Machine.Smelter, 2, [new RecipeInput(TestItems.IronOre, 37.5)], 37.5),
+                    Node(new Step(TestItems.IronOre, Machine.Miner, 2, [], 37.5))),
+                Node(new Step(TestItems.IronOre, Machine.Miner, 2, [], 37.5)));
 
             // Act: draw it
             var component = DrawTree(tree);
@@ -225,7 +225,7 @@ public class FlowBranchTests : BunitContext
 
         // Assert: what must come out
         var steps = component.FindComponents<FlowStep>();
-        Assert.Equal(Item.Rotor, steps[^1].Instance.Step.Item);
+        Assert.Equal(TestItems.Rotor, steps[^1].Instance.Step.Item);
         Assert.True(steps[^1].Instance.IsLast);
         Assert.Single(steps, step => step.Instance.IsLast);
         Assert.Empty(component.FindAll(".flow-box .step-output--final"));
@@ -243,7 +243,7 @@ public class FlowBranchTests : BunitContext
         // Assert: what must come out
         var firstSteps = component.FindComponents<FlowStep>().Where(step => step.Instance.IsFirst).ToList();
         Assert.Equal(2, firstSteps.Count);
-        Assert.All(firstSteps, step => Assert.Equal(Item.IronOre, step.Instance.Step.Item));
+        Assert.All(firstSteps, step => Assert.Equal(TestItems.IronOre, step.Instance.Step.Item));
     }
 //End of Ores First Test
 
@@ -253,14 +253,17 @@ public class FlowBranchTests : BunitContext
     // No hand numbers: the step is ONE machine of that first recipe, with the recipe's own rates.
     // The expected result is no crash, and FlowStep gets exactly that first recipe.
     [Theory]
-    [InlineData(Item.Water)]
-    [InlineData(Item.Silica)]
-    [InlineData(Item.HeavyOilResidue)]
-    [InlineData(Item.SulfuricAcid)]
-    [InlineData(Item.CompactedCoal)]
-    [InlineData(Item.DarkMatterResidue)]
-    public void SharedItem_GivesFlowStepTheFirstRecipe(Item item)
+    [InlineData(nameof(TestItems.Water))]
+    [InlineData(nameof(TestItems.Silica))]
+    [InlineData(nameof(TestItems.HeavyOilResidue))]
+    [InlineData(nameof(TestItems.SulfuricAcid))]
+    [InlineData(nameof(TestItems.CompactedCoal))]
+    [InlineData(nameof(TestItems.DarkMatterResidue))]
+    public void SharedItem_GivesFlowStepTheFirstRecipe(string itemName)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Arrange: the first recipe that makes the item, and one machine of it as the step
         var expected = AllRecipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
         var step = new Step(item, expected.Machine, 1, expected.Inputs, expected.PerMinuteOf(item));
@@ -282,10 +285,10 @@ public class FlowBranchTests : BunitContext
     public void Quality_PickInDeepMiner_ReachesTheTop()
     {
         // Arrange: the Iron Plate chain, the Miner is two branches deep
-        var miner = new Step(Item.IronOre, Machine.Miner, 2, [], 45) { Quality = NodeQuality.Impure };
+        var miner = new Step(TestItems.IronOre, Machine.Miner, 2, [], 45) { Quality = NodeQuality.Impure };
         var tree =
-            Node(new Step(Item.IronPlate, Machine.Constructor, 2, [new RecipeInput(Item.IronIngot, 45)], 30),
-                Node(new Step(Item.IronIngot, Machine.Smelter, 2, [new RecipeInput(Item.IronOre, 45)], 45),
+            Node(new Step(TestItems.IronPlate, Machine.Constructor, 2, [new RecipeInput(TestItems.IronIngot, 45)], 30),
+                Node(new Step(TestItems.IronIngot, Machine.Smelter, 2, [new RecipeInput(TestItems.IronOre, 45)], 45),
                     Node(miner)));
         var picks = new List<QualityPick>();
         var component = Render<FlowBranch>(parameters => parameters

@@ -2,11 +2,15 @@ namespace FactoryCalculator.Core.Display;
 
 using System.Text;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 
 // STUB: written by Claude so the tests compile. Jiya: replace the throws with your code.
 // Tests: DisplayNameTests
 public static class DisplayName
-{// Gives the item name with a space before each new word, like "Copper Ingot".
+{
+    // TODO (Jiya): #32 use the item's Name (a record's ToString() gives "Item { Name = ... }"), and use the new Item from Models.
+    // Item.None is gone, so the "Please select an item" check for it goes away too. Tests: DisplayNameTests
+    // Gives the item name with a space before each new word, like "Copper Ingot".
     public static string For(Item item)
     {
         return SplitCamelCase(item.ToString());

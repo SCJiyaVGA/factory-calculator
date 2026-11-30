@@ -27,7 +27,7 @@ public class MachineBreakdownTests
     private static Recipe RecipeFor(Item item) => TestRecipes.Load().Single(recipe => recipe.Outputs.Any(output => output.Item == item));
 
     // Week 5: a Step has a list of inputs. This makes the list for the one-input rows in InlineData (null = an ore = empty list).
-    private static List<RecipeInput> InputsFor(Item? input, double inputPerMinute) => input == null ? [] : [new RecipeInput(input.Value, inputPerMinute)];
+    private static List<RecipeInput> InputsFor(Item? input, double inputPerMinute) => input == null ? [] : [new RecipeInput(input, inputPerMinute)];
 
 //This test is used to test the exact machine count when the machines are a whole number, 120 Iron Ingots per minute.
     // From Spec example 1: RoundUP(120 / 30), the number inside is 4. The expected result is 4.
@@ -35,8 +35,8 @@ public class MachineBreakdownTests
     public void ExactMachineCount_IronIngot120PerMinute_Is4()
     {
         // Arrange: the Smelter step from CalculatorTests
-        var step = new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(Item.IronOre, 120)], OutputPerMinute: 120);
-        var recipe = RecipeFor(Item.IronIngot);
+        var step = new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(TestItems.IronOre, 120)], OutputPerMinute: 120);
+        var recipe = RecipeFor(TestItems.IronIngot);
 
         // Act: get the exact count
         var result = MachineBreakdown.ExactMachineCount(step, recipe);
@@ -49,11 +49,15 @@ public class MachineBreakdownTests
 //This test is used to test the exact machine count for every step of 30 Iron Plates per minute.
     // From Spec example 4: RoundUP(1.5) on all 3 steps. The expected result is 1.5 for each step.
     [Theory]
-    [InlineData(Item.IronPlate, Machine.Constructor, Item.IronIngot, 45, 30)]
-    [InlineData(Item.IronIngot, Machine.Smelter, Item.IronOre, 45, 45)]
-    [InlineData(Item.IronOre, Machine.Miner, null, 0, 45)]
-    public void ExactMachineCount_IronPlate30PerMinute_Is1_5(Item item, Machine machine, Item? input, double inputPerMinute, double outputPerMinute)
+    [InlineData(nameof(TestItems.IronPlate), Machine.Constructor, nameof(TestItems.IronIngot), 45, 30)]
+    [InlineData(nameof(TestItems.IronIngot), Machine.Smelter, nameof(TestItems.IronOre), 45, 45)]
+    [InlineData(nameof(TestItems.IronOre), Machine.Miner, null, 0, 45)]
+    public void ExactMachineCount_IronPlate30PerMinute_Is1_5(string itemName, Machine machine, string? inputName, double inputPerMinute, double outputPerMinute)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+        var input = TestItems.GetOrNull(inputName);
+
         // Arrange: one step from CalculatorTests (MachineCount 2 on every step)
         var step = new Step(item, machine, 2, InputsFor(input, inputPerMinute), outputPerMinute);
         var recipe = RecipeFor(item);
@@ -69,11 +73,15 @@ public class MachineBreakdownTests
 //This test is used to test the exact machine count for 25 Iron Plates per minute.
     // From Spec example 5: RoundUP(1.25) on all 3 steps. The expected result is 1.25 for each step.
     [Theory]
-    [InlineData(Item.IronPlate, Machine.Constructor, Item.IronIngot, 37.5, 25)]
-    [InlineData(Item.IronIngot, Machine.Smelter, Item.IronOre, 37.5, 37.5)]
-    [InlineData(Item.IronOre, Machine.Miner, null, 0, 37.5)]
-    public void ExactMachineCount_IronPlate25PerMinute_Is1_25(Item item, Machine machine, Item? input, double inputPerMinute, double outputPerMinute)
+    [InlineData(nameof(TestItems.IronPlate), Machine.Constructor, nameof(TestItems.IronIngot), 37.5, 25)]
+    [InlineData(nameof(TestItems.IronIngot), Machine.Smelter, nameof(TestItems.IronOre), 37.5, 37.5)]
+    [InlineData(nameof(TestItems.IronOre), Machine.Miner, null, 0, 37.5)]
+    public void ExactMachineCount_IronPlate25PerMinute_Is1_25(string itemName, Machine machine, string? inputName, double inputPerMinute, double outputPerMinute)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+        var input = TestItems.GetOrNull(inputName);
+
         // Arrange: one step from CalculatorTests (MachineCount 2 on every step)
         var step = new Step(item, machine, 2, InputsFor(input, inputPerMinute), outputPerMinute);
         var recipe = RecipeFor(item);
@@ -92,8 +100,8 @@ public class MachineBreakdownTests
     public void ExactMachineCount_Cable130PerMinute_Is4_3()
     {
         // Arrange: the Cable step from CalculatorTests (MachineCount 5)
-        var step = new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5, Inputs: [new RecipeInput(Item.Wire, 260)], OutputPerMinute: 130);
-        var recipe = RecipeFor(Item.Cable);
+        var step = new Step(Item: TestItems.Cable, Machine: Machine.Constructor, MachineCount: 5, Inputs: [new RecipeInput(TestItems.Wire, 260)], OutputPerMinute: 130);
+        var recipe = RecipeFor(TestItems.Cable);
 
         // Act: get the exact count
         var result = MachineBreakdown.ExactMachineCount(step, recipe);
@@ -109,8 +117,8 @@ public class MachineBreakdownTests
     public void ExactMachineCount_Wire260PerMinute_Is8_7()
     {
         // Arrange: the Wire step from CalculatorTests (MachineCount 9)
-        var step = new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 9, Inputs: [new RecipeInput(Item.CopperIngot, 130)], OutputPerMinute: 260);
-        var recipe = RecipeFor(Item.Wire);
+        var step = new Step(Item: TestItems.Wire, Machine: Machine.Constructor, MachineCount: 9, Inputs: [new RecipeInput(TestItems.CopperIngot, 130)], OutputPerMinute: 260);
+        var recipe = RecipeFor(TestItems.Wire);
 
         // Act: get the exact count
         var result = MachineBreakdown.ExactMachineCount(step, recipe);
@@ -127,8 +135,8 @@ public class MachineBreakdownTests
     public void ForStep_IronIngot120PerMinute_Gives4FullTiles()
     {
         // Arrange: the Smelter step from CalculatorTests
-        var step = new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(Item.IronOre, 120)], OutputPerMinute: 120);
-        var recipe = RecipeFor(Item.IronIngot);
+        var step = new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(TestItems.IronOre, 120)], OutputPerMinute: 120);
+        var recipe = RecipeFor(TestItems.IronIngot);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -136,10 +144,10 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30),
-            new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30),
-            new MachineTile(Number: 3, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30),
-            new MachineTile(Number: 4, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronOre, 30)], OutputPerMinute: 30),
+            new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronOre, 30)], OutputPerMinute: 30),
+            new MachineTile(Number: 3, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronOre, 30)], OutputPerMinute: 30),
+            new MachineTile(Number: 4, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronOre, 30)], OutputPerMinute: 30)
         ];
         AssertSame.Tiles(expected, result);
     }
@@ -152,8 +160,8 @@ public class MachineBreakdownTests
     public void ForStep_IronPlate30PerMinute_GivesFullTileAndHalfTile()
     {
         // Arrange: the Constructor step from CalculatorTests
-        var step = new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30);
-        var recipe = RecipeFor(Item.IronPlate);
+        var step = new Step(Item: TestItems.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronIngot, 45)], OutputPerMinute: 30);
+        var recipe = RecipeFor(TestItems.IronPlate);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -161,8 +169,8 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronIngot, 30)], OutputPerMinute: 20),
-            new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(Item.IronIngot, 15)], OutputPerMinute: 10)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronIngot, 30)], OutputPerMinute: 20),
+            new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(TestItems.IronIngot, 15)], OutputPerMinute: 10)
         ];
         AssertSame.Tiles(expected, result);
     }
@@ -175,8 +183,8 @@ public class MachineBreakdownTests
     public void ForStep_IronPlate25PerMinute_GivesFullTileAndQuarterTile()
     {
         // Arrange: the Constructor step from CalculatorTests
-        var step = new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 37.5)], OutputPerMinute: 25);
-        var recipe = RecipeFor(Item.IronPlate);
+        var step = new Step(Item: TestItems.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronIngot, 37.5)], OutputPerMinute: 25);
+        var recipe = RecipeFor(TestItems.IronPlate);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -184,8 +192,8 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronIngot, 30)], OutputPerMinute: 20),
-            new MachineTile(Number: 2, Use: 0.25, Inputs: [new RecipeInput(Item.IronIngot, 7.5)], OutputPerMinute: 5)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronIngot, 30)], OutputPerMinute: 20),
+            new MachineTile(Number: 2, Use: 0.25, Inputs: [new RecipeInput(TestItems.IronIngot, 7.5)], OutputPerMinute: 5)
         ];
         AssertSame.Tiles(expected, result);
     }
@@ -198,8 +206,8 @@ public class MachineBreakdownTests
     public void ForStep_MinerStep_HasZeroInput()
     {
         // Arrange: the Miner step from CalculatorTests
-        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45);
-        var recipe = RecipeFor(Item.IronOre);
+        var step = new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45);
+        var recipe = RecipeFor(TestItems.IronOre);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -218,12 +226,16 @@ public class MachineBreakdownTests
     // No new numbers here: the tile count must be the step's MachineCount,
     // and all tile rates added up must be the step's rates.
     [Theory]
-    [InlineData(Item.Cable, Machine.Constructor, 5, Item.Wire, 260, 130)]
-    [InlineData(Item.Wire, Machine.Constructor, 9, Item.CopperIngot, 130, 260)]
-    [InlineData(Item.CopperIngot, Machine.Smelter, 5, Item.CopperOre, 130, 130)]
-    [InlineData(Item.CopperOre, Machine.Miner, 5, null, 0, 130)]
-    public void ForStep_Cable130PerMinute_TilesAddUpToStep(Item item, Machine machine, int machineCount, Item? input, double inputPerMinute, double outputPerMinute)
+    [InlineData(nameof(TestItems.Cable), Machine.Constructor, 5, nameof(TestItems.Wire), 260, 130)]
+    [InlineData(nameof(TestItems.Wire), Machine.Constructor, 9, nameof(TestItems.CopperIngot), 130, 260)]
+    [InlineData(nameof(TestItems.CopperIngot), Machine.Smelter, 5, nameof(TestItems.CopperOre), 130, 130)]
+    [InlineData(nameof(TestItems.CopperOre), Machine.Miner, 5, null, 0, 130)]
+    public void ForStep_Cable130PerMinute_TilesAddUpToStep(string itemName, Machine machine, int machineCount, string? inputName, double inputPerMinute, double outputPerMinute)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+        var input = TestItems.GetOrNull(inputName);
+
         // Arrange: one step from CalculatorTests
         var step = new Step(item, machine, machineCount, InputsFor(input, inputPerMinute), outputPerMinute);
         var recipe = RecipeFor(item);
@@ -245,8 +257,8 @@ public class MachineBreakdownTests
     public void ForStep_Cable130PerMinute_OnlyLastTileIsPartial()
     {
         // Arrange: the Cable step from CalculatorTests
-        var step = new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5, Inputs: [new RecipeInput(Item.Wire, 260)], OutputPerMinute: 130);
-        var recipe = RecipeFor(Item.Cable);
+        var step = new Step(Item: TestItems.Cable, Machine: Machine.Constructor, MachineCount: 5, Inputs: [new RecipeInput(TestItems.Wire, 260)], OutputPerMinute: 130);
+        var recipe = RecipeFor(TestItems.Cable);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -273,8 +285,8 @@ public class MachineBreakdownTests
     public void ForStep_Rotor20PerMinute_EveryTileHasBothInputs()
     {
         // Arrange: the Assembler step from CalculatorTests
-        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
-        var recipe = RecipeFor(Item.Rotor);
+        var step = new Step(Item: TestItems.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(TestItems.IronRod, 100), new RecipeInput(TestItems.Screw, 500)], OutputPerMinute: 20);
+        var recipe = RecipeFor(TestItems.Rotor);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -282,11 +294,11 @@ public class MachineBreakdownTests
         // Assert: what must come out
         List<MachineTile> expected =
         [
-            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
-            new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
-            new MachineTile(Number: 3, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
-            new MachineTile(Number: 4, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4),
-            new MachineTile(Number: 5, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4)
+            new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 3, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 4, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4),
+            new MachineTile(Number: 5, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4)
         ];
         AssertSame.Tiles(expected, result);
     }
@@ -298,16 +310,16 @@ public class MachineBreakdownTests
     public void ForStep_Rotor20PerMinute_EachInputAddsUpToStep()
     {
         // Arrange: the Assembler step from CalculatorTests
-        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
-        var recipe = RecipeFor(Item.Rotor);
+        var step = new Step(Item: TestItems.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(TestItems.IronRod, 100), new RecipeInput(TestItems.Screw, 500)], OutputPerMinute: 20);
+        var recipe = RecipeFor(TestItems.Rotor);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
 
         // Assert: what must come out (the 6 means: compare to 6 decimals)
         var allInputs = result.SelectMany(tile => tile.Inputs).ToList();
-        Assert.Equal(100, allInputs.Where(tileInput => tileInput.Item == Item.IronRod).Sum(tileInput => tileInput.PerMinute), 6);
-        Assert.Equal(500, allInputs.Where(tileInput => tileInput.Item == Item.Screw).Sum(tileInput => tileInput.PerMinute), 6);
+        Assert.Equal(100, allInputs.Where(tileInput => tileInput.Item == TestItems.IronRod).Sum(tileInput => tileInput.PerMinute), 6);
+        Assert.Equal(500, allInputs.Where(tileInput => tileInput.Item == TestItems.Screw).Sum(tileInput => tileInput.PerMinute), 6);
     }
 //End of Inputs Add Up Test
 
@@ -321,8 +333,8 @@ public class MachineBreakdownTests
     public void Quality_ExactMachineCount_MinerOnNormal_Is1()
     {
         // Arrange: the Miner step of hand example 8
-        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60) { Quality = NodeQuality.Normal };
-        var recipe = RecipeFor(Item.IronOre);
+        var step = new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60) { Quality = NodeQuality.Normal };
+        var recipe = RecipeFor(TestItems.IronOre);
 
         // Act: get the exact count
         var result = MachineBreakdown.ExactMachineCount(step, recipe);
@@ -339,8 +351,8 @@ public class MachineBreakdownTests
     public void Quality_ForStep_MinerOnNormal_Gives1FullTileOf60()
     {
         // Arrange: the Miner step of hand example 8
-        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60) { Quality = NodeQuality.Normal };
-        var recipe = RecipeFor(Item.IronOre);
+        var step = new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60) { Quality = NodeQuality.Normal };
+        var recipe = RecipeFor(TestItems.IronOre);
 
         // Act: split the step into tiles
         var result = MachineBreakdown.ForStep(step, recipe);
@@ -359,11 +371,14 @@ public class MachineBreakdownTests
     // and a Resource Well Extractor 120 m³ per minute. The step is exactly one full machine.
     // The expected result is 1 full tile with the Pure rate from the Spec table.
     [Theory]
-    [InlineData(Item.IronOre, Machine.Miner, 120)]
-    [InlineData(Item.CrudeOil, Machine.OilExtractor, 240)]
-    [InlineData(Item.NitrogenGas, Machine.ResourceWellExtractor, 120)]
-    public void Quality_ForStep_OneMachineOnPure_GivesTheSpecRate(Item item, Machine machine, double pureRate)
+    [InlineData(nameof(TestItems.IronOre), Machine.Miner, 120)]
+    [InlineData(nameof(TestItems.CrudeOil), Machine.OilExtractor, 240)]
+    [InlineData(nameof(TestItems.NitrogenGas), Machine.ResourceWellExtractor, 120)]
+    public void Quality_ForStep_OneMachineOnPure_GivesTheSpecRate(string itemName, Machine machine, double pureRate)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Arrange: one full machine on a Pure node
         var step = new Step(item, machine, 1, [], pureRate) { Quality = NodeQuality.Pure };
         var recipe = RecipeFor(item);

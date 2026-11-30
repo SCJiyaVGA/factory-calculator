@@ -43,8 +43,8 @@ public class MachineTileCardTests : BunitContext
     public void Tile_ShowsMachineNameAndNumber()
     {
         // Arrange and Act: draw the second Smelter
-        var tile = new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30);
-        var component = RenderTile(tile, Machine.Smelter, Item.IronIngot);
+        var tile = new MachineTile(Number: 2, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronOre, 30)], OutputPerMinute: 30);
+        var component = RenderTile(tile, Machine.Smelter, TestItems.IronIngot);
 
         // Assert: what must come out
         Assert.Equal("Smelter 2", component.Find(".tile-name").TextContent.Trim());
@@ -57,8 +57,8 @@ public class MachineTileCardTests : BunitContext
     public void FullTile_Shows100PercentAndIsNotPartial()
     {
         // Arrange and Act: draw a full Constructor
-        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronIngot, 30)], OutputPerMinute: 20);
-        var component = RenderTile(tile, Machine.Constructor, Item.IronPlate);
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronIngot, 30)], OutputPerMinute: 20);
+        var component = RenderTile(tile, Machine.Constructor, TestItems.IronPlate);
 
         // Assert: what must come out
         Assert.Equal("100%", component.Find(".tile-use").TextContent.Trim());
@@ -73,8 +73,8 @@ public class MachineTileCardTests : BunitContext
     public void HalfTile_Shows50PercentAndIsPartial()
     {
         // Arrange and Act: draw a half used Constructor
-        var tile = new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(Item.IronIngot, 15)], OutputPerMinute: 10);
-        var component = RenderTile(tile, Machine.Constructor, Item.IronPlate);
+        var tile = new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(TestItems.IronIngot, 15)], OutputPerMinute: 10);
+        var component = RenderTile(tile, Machine.Constructor, TestItems.IronPlate);
 
         // Assert: what must come out
         Assert.Equal("50%", component.Find(".tile-use").TextContent.Trim());
@@ -89,8 +89,8 @@ public class MachineTileCardTests : BunitContext
     public void Tile_ShowsInputAndOutputWithRates()
     {
         // Arrange and Act: draw a half used Constructor
-        var tile = new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(Item.IronIngot, 15)], OutputPerMinute: 10);
-        var component = RenderTile(tile, Machine.Constructor, Item.IronPlate);
+        var tile = new MachineTile(Number: 2, Use: 0.5, Inputs: [new RecipeInput(TestItems.IronIngot, 15)], OutputPerMinute: 10);
+        var component = RenderTile(tile, Machine.Constructor, TestItems.IronPlate);
 
         // Assert: what must come out
         var input = component.Find(".tile-in").TextContent;
@@ -109,7 +109,7 @@ public class MachineTileCardTests : BunitContext
     {
         // Arrange and Act: draw a Miner (Inputs is empty)
         var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [], OutputPerMinute: 30);
-        var component = RenderTile(tile, Machine.Miner, Item.IronOre);
+        var component = RenderTile(tile, Machine.Miner, TestItems.IronOre);
 
         // Assert: what must come out
         Assert.Empty(component.FindAll(".tile-in"));
@@ -127,8 +127,8 @@ public class MachineTileCardTests : BunitContext
     public void Tile_ShowsIconForMachine(Machine machine, string expectedIcon)
     {
         // Arrange and Act: draw a tile for this machine
-        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronOre, 30)], OutputPerMinute: 30);
-        var component = RenderTile(tile, machine, Item.IronIngot);
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronOre, 30)], OutputPerMinute: 30);
+        var component = RenderTile(tile, machine, TestItems.IronIngot);
 
         // Assert: what must come out
         Assert.Single(component.FindAll(expectedIcon));
@@ -147,8 +147,8 @@ public class MachineTileCardTests : BunitContext
         try
         {
             // Act: draw a quarter used Constructor
-            var tile = new MachineTile(Number: 2, Use: 0.25, Inputs: [new RecipeInput(Item.IronIngot, 7.5)], OutputPerMinute: 5);
-            var component = RenderTile(tile, Machine.Constructor, Item.IronPlate);
+            var tile = new MachineTile(Number: 2, Use: 0.25, Inputs: [new RecipeInput(TestItems.IronIngot, 7.5)], OutputPerMinute: 5);
+            var component = RenderTile(tile, Machine.Constructor, TestItems.IronPlate);
 
             // Assert: what must come out
             Assert.Contains("7.5/min", component.Find(".tile-in").TextContent);
@@ -169,8 +169,8 @@ public class MachineTileCardTests : BunitContext
     public void TwoInputTile_ShowsBothInputsInOrder()
     {
         // Arrange and Act: draw a full Assembler
-        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronRod, 20), new RecipeInput(Item.Screw, 100)], OutputPerMinute: 4);
-        var component = RenderTile(tile, Machine.Assembler, Item.Rotor);
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4);
+        var component = RenderTile(tile, Machine.Assembler, TestItems.Rotor);
 
         // Assert: what must come out
         Assert.Single(component.FindAll(".tile-in"));
@@ -189,8 +189,8 @@ public class MachineTileCardTests : BunitContext
     public void OneInputTile_ShowsOneInputLine()
     {
         // Arrange and Act: draw a full Constructor
-        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.IronIngot, 30)], OutputPerMinute: 20);
-        var component = RenderTile(tile, Machine.Constructor, Item.IronPlate);
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronIngot, 30)], OutputPerMinute: 20);
+        var component = RenderTile(tile, Machine.Constructor, TestItems.IronPlate);
 
         // Assert: what must come out
         var line = Assert.Single(component.FindAll(".tile-in-line"));
@@ -207,7 +207,7 @@ public class MachineTileCardTests : BunitContext
         var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [], OutputPerMinute: 60);
 
         // Act: draw the card
-        var component = RenderTile(tile, Machine.OilExtractor, Item.CrudeOil);
+        var component = RenderTile(tile, Machine.OilExtractor, TestItems.CrudeOil);
 
         // Assert: what must come out
         var output = component.Find(".tile-out").TextContent;
@@ -223,10 +223,10 @@ public class MachineTileCardTests : BunitContext
     public void FluidInput_ShowsCubicMeters_ItemOutputDoesNot()
     {
         // Arrange: one full Refinery
-        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(Item.CrudeOil, 30)], OutputPerMinute: 20);
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.CrudeOil, 30)], OutputPerMinute: 20);
 
         // Act: draw the card
-        var component = RenderTile(tile, Machine.Refinery, Item.Plastic);
+        var component = RenderTile(tile, Machine.Refinery, TestItems.Plastic);
 
         // Assert: what must come out
         var input = Assert.Single(component.FindAll(".tile-in-line")).TextContent;

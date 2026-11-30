@@ -10,6 +10,7 @@ using FactoryCalculator.Core.RecipeData;
 
 public static class RateText
 {
+    // TODO (Jiya): #32 ask the item itself if it is a fluid (Fluids.cs goes away), and use the new Item from Models. Tests: RateTextTests
     // "75 m³/min" for a fluid (Fluids.IsFluid), "30/min" for any other item.
     // The number like "0.##" with CultureInfo.InvariantCulture (a dot, on any computer), like the page today.
     public static string For(Item item, double perMinute) => perMinute.ToString("0.##", CultureInfo.InvariantCulture) + (Fluids.IsFluid(item) ? " m³/min" : "/min");

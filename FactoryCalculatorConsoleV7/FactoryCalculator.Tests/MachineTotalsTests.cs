@@ -23,7 +23,7 @@ public class MachineTotalsTests
     {
         // Arrange: the result from the Calculator (already tested in CalculatorTests)
         var calculator = new Calculator(TestRecipes.Load());
-        var result = calculator.Calculate(Item.Cable, 130);
+        var result = calculator.Calculate(TestItems.Cable, 130);
 
         // Act: add up per machine type
         var totals = MachineTotals.ByType(result);
@@ -47,7 +47,7 @@ public class MachineTotalsTests
     {
         // Arrange: the result from the Calculator
         var calculator = new Calculator(TestRecipes.Load());
-        var result = calculator.Calculate(Item.IronIngot, 120);
+        var result = calculator.Calculate(TestItems.IronIngot, 120);
 
         // Act: add up per machine type
         var totals = MachineTotals.ByType(result);
@@ -73,7 +73,7 @@ public class MachineTotalsTests
     {
         // Arrange: the result from the Calculator (perMinute comes from InlineData)
         var calculator = new Calculator(TestRecipes.Load());
-        var result = calculator.Calculate(Item.IronPlate, perMinute);
+        var result = calculator.Calculate(TestItems.IronPlate, perMinute);
 
         // Act: add up per machine type
         var totals = MachineTotals.ByType(result);

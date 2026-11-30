@@ -1,9 +1,12 @@
 // These tests were written by Claude as the "teammate", before the code exists.
 // Jiya writes ItemGroups to make them pass:
 // a public static class in Core (namespace FactoryCalculator.Core.RecipeData) with
-//   Dictionary<string, List<Item>> All
+//   Dictionary<string, List<Item>> From(List<Item> items)
+// Week 7 (#32): the group of an item is now in recipes.json (item.Group). From sorts the items into groups,
+// in the order of the list. The tests give it TestItems.All (the same items as recipes.json, RecipesTests checks that).
 // The dropdown on the Web page shows one <optgroup> per group, in this order.
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.RecipeData;
 
 namespace FactoryCalculator.Tests;
@@ -15,15 +18,16 @@ public class ItemGroupsTests
     // and an item made from two or more ore types (Steel counts as one) goes in MixedInput.
     // Week 6 (#24): Oil is a new raw material (Crude Oil, from an Oil Extractor), so it gets its own group after SAM.
     // Week 6 (two-output recipes): four new raw materials get their own group after Steel: Water, Nitrogen, Bauxite, Uranium.
-    // The expected result is the empty group first, then the ores, then Oil, then Steel, then the four new ones, then MixedInput last.
+    // Week 7 (#32): no empty "" group any more (it only held Item.None, the page shows "Please select an item" itself).
+    // The expected result is the ores first, then Oil, then Steel, then the four new ones, then MixedInput last.
     [Fact]
     public void All_HasFifteenGroupsInDesignOrder()
     {
         // Arrange: the order from the design
-        List<string> expected = ["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "Water", "Nitrogen", "Bauxite", "Uranium", "MixedInput"];
+        List<string> expected = ["Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "Water", "Nitrogen", "Bauxite", "Uranium", "MixedInput"];
 
         // Act: read the group names
-        var result = ItemGroups.All.Keys.ToList();
+        var result = ItemGroups.From(TestItems.All).Keys.ToList();
 
         // Assert: what must come out
         Assert.Equal(expected, result);
@@ -36,125 +40,128 @@ public class ItemGroupsTests
     [Fact]
     public void All_EveryItemIsInExactlyOneGroup()
     {
-        // Arrange: every value of the Item enum
-        var allItems = Enum.GetValues<Item>();
+        // Arrange: every item
+        var allItems = TestItems.All;
 
         // Act: put all groups into one long list
-        var itemsInGroups = ItemGroups.All.Values.SelectMany(group => group).ToList();
+        var itemsInGroups = ItemGroups.From(TestItems.All).Values.SelectMany(group => group).ToList();
 
         // Assert: what must come out
         foreach (var item in allItems)
         {
             Assert.Single(itemsInGroups, groupItem => groupItem == item);
         }
-        Assert.Equal(allItems.Length, itemsInGroups.Count);
+        Assert.Equal(allItems.Count, itemsInGroups.Count);
     }
 //End of Every Item Once Test
 
 //This test is used to test that each item is in the right group.
     // The expected result is the group from the design.
     [Theory]
-    [InlineData(Item.IronOre, "Iron")]
-    [InlineData(Item.IronPlate, "Iron")]
-    [InlineData(Item.CopperIngot, "Copper")]
-    [InlineData(Item.Wire, "Copper")]
-    [InlineData(Item.Cable, "Copper")]
-    [InlineData(Item.Quickwire, "Caterium")]
-    [InlineData(Item.Concrete, "Limestone")]
-    [InlineData(Item.IronRod, "Iron")]
-    [InlineData(Item.Screw, "Iron")]
-    [InlineData(Item.IronRebar, "Iron")]
-    [InlineData(Item.Rotor, "Iron")]
-    [InlineData(Item.CopperSheet, "Copper")]
-    [InlineData(Item.CopperPowder, "Copper")]
-    [InlineData(Item.RawQuartz, "Quartz")]
-    [InlineData(Item.QuartzCrystal, "Quartz")]
-    [InlineData(Item.Silica, "Quartz")]
-    [InlineData(Item.Coal, "Coal")]
-    [InlineData(Item.Diamonds, "Coal")]
-    [InlineData(Item.TimeCrystal, "Coal")]
-    [InlineData(Item.Sam, "SAM")]
-    [InlineData(Item.ReanimatedSam, "SAM")]
-    [InlineData(Item.DarkMatterResidue, "SAM")]
+    [InlineData(nameof(TestItems.IronOre), "Iron")]
+    [InlineData(nameof(TestItems.IronPlate), "Iron")]
+    [InlineData(nameof(TestItems.CopperIngot), "Copper")]
+    [InlineData(nameof(TestItems.Wire), "Copper")]
+    [InlineData(nameof(TestItems.Cable), "Copper")]
+    [InlineData(nameof(TestItems.Quickwire), "Caterium")]
+    [InlineData(nameof(TestItems.Concrete), "Limestone")]
+    [InlineData(nameof(TestItems.IronRod), "Iron")]
+    [InlineData(nameof(TestItems.Screw), "Iron")]
+    [InlineData(nameof(TestItems.IronRebar), "Iron")]
+    [InlineData(nameof(TestItems.Rotor), "Iron")]
+    [InlineData(nameof(TestItems.CopperSheet), "Copper")]
+    [InlineData(nameof(TestItems.CopperPowder), "Copper")]
+    [InlineData(nameof(TestItems.RawQuartz), "Quartz")]
+    [InlineData(nameof(TestItems.QuartzCrystal), "Quartz")]
+    [InlineData(nameof(TestItems.Silica), "Quartz")]
+    [InlineData(nameof(TestItems.Coal), "Coal")]
+    [InlineData(nameof(TestItems.Diamonds), "Coal")]
+    [InlineData(nameof(TestItems.TimeCrystal), "Coal")]
+    [InlineData(nameof(TestItems.Sam), "SAM")]
+    [InlineData(nameof(TestItems.ReanimatedSam), "SAM")]
+    [InlineData(nameof(TestItems.DarkMatterResidue), "SAM")]
     // Week 5 (wiki recipes), by Jiya's group rules
-    [InlineData(Item.ReinforcedIronPlate, "Iron")]
-    [InlineData(Item.ModularFrame, "Iron")]
-    [InlineData(Item.SmartPlating, "Iron")]
-    [InlineData(Item.Sulfur, "Sulfur")]
-    [InlineData(Item.SteelIngot, "Steel")]
-    [InlineData(Item.SteelBeam, "Steel")]
-    [InlineData(Item.SteelPipe, "Steel")]
-    [InlineData(Item.AILimiter, "MixedInput")]
-    [InlineData(Item.BlackPowder, "MixedInput")]
-    [InlineData(Item.EncasedIndustrialBeam, "MixedInput")]
-    [InlineData(Item.Stator, "MixedInput")]
-    [InlineData(Item.Motor, "MixedInput")]
-    [InlineData(Item.AutomatedWiring, "MixedInput")]
-    [InlineData(Item.VersatileFramework, "MixedInput")]
-    [InlineData(Item.ElectromagneticControlRod, "MixedInput")]
-    [InlineData(Item.MagneticFieldGenerator, "MixedInput")]
+    [InlineData(nameof(TestItems.ReinforcedIronPlate), "Iron")]
+    [InlineData(nameof(TestItems.ModularFrame), "Iron")]
+    [InlineData(nameof(TestItems.SmartPlating), "Iron")]
+    [InlineData(nameof(TestItems.Sulfur), "Sulfur")]
+    [InlineData(nameof(TestItems.SteelIngot), "Steel")]
+    [InlineData(nameof(TestItems.SteelBeam), "Steel")]
+    [InlineData(nameof(TestItems.SteelPipe), "Steel")]
+    [InlineData(nameof(TestItems.AILimiter), "MixedInput")]
+    [InlineData(nameof(TestItems.BlackPowder), "MixedInput")]
+    [InlineData(nameof(TestItems.EncasedIndustrialBeam), "MixedInput")]
+    [InlineData(nameof(TestItems.Stator), "MixedInput")]
+    [InlineData(nameof(TestItems.Motor), "MixedInput")]
+    [InlineData(nameof(TestItems.AutomatedWiring), "MixedInput")]
+    [InlineData(nameof(TestItems.VersatileFramework), "MixedInput")]
+    [InlineData(nameof(TestItems.ElectromagneticControlRod), "MixedInput")]
+    [InlineData(nameof(TestItems.MagneticFieldGenerator), "MixedInput")]
     // Week 6 (#24): Crude Oil and the two outputs of the Refinery
-    [InlineData(Item.CrudeOil, "Oil")]
-    [InlineData(Item.Plastic, "Oil")]
-    [InlineData(Item.HeavyOilResidue, "Oil")]
+    [InlineData(nameof(TestItems.CrudeOil), "Oil")]
+    [InlineData(nameof(TestItems.Plastic), "Oil")]
+    [InlineData(nameof(TestItems.HeavyOilResidue), "Oil")]
     // Week 6 (two-output recipes): the new raw materials and their families
-    [InlineData(Item.Water, "Water")]
-    [InlineData(Item.NitrogenGas, "Nitrogen")]
-    [InlineData(Item.Bauxite, "Bauxite")]
-    [InlineData(Item.AluminaSolution, "Bauxite")]
-    [InlineData(Item.AluminumScrap, "Bauxite")]
-    [InlineData(Item.AluminumIngot, "Bauxite")]
-    [InlineData(Item.AluminumCasing, "Bauxite")]
-    [InlineData(Item.AlcladAluminumSheet, "Bauxite")]
-    [InlineData(Item.Uranium, "Uranium")]
-    [InlineData(Item.EncasedUraniumCell, "Uranium")]
-    [InlineData(Item.UraniumFuelRod, "Uranium")]
-    [InlineData(Item.UraniumWaste, "Uranium")]
-    [InlineData(Item.NonFissileUranium, "Uranium")]
-    [InlineData(Item.PlutoniumPellet, "Uranium")]
-    [InlineData(Item.EncasedPlutoniumCell, "Uranium")]
-    [InlineData(Item.PlutoniumFuelRod, "Uranium")]
-    [InlineData(Item.PlutoniumWaste, "Uranium")]
-    [InlineData(Item.Ficsonium, "Uranium")]
-    [InlineData(Item.FicsoniumFuelRod, "Uranium")]
-    [InlineData(Item.Rubber, "Oil")]
-    [InlineData(Item.Fuel, "Oil")]
-    [InlineData(Item.PolymerResin, "Oil")]
-    [InlineData(Item.Turbofuel, "Oil")]
-    [InlineData(Item.RocketFuel, "Oil")]
-    [InlineData(Item.IonizedFuel, "Oil")]
-    [InlineData(Item.ExcitedPhotonicMatter, "SAM")]
-    [InlineData(Item.DarkMatterCrystal, "SAM")]
-    [InlineData(Item.FicsiteIngot, "SAM")]
-    [InlineData(Item.FicsiteTrigon, "SAM")]
-    [InlineData(Item.SAMFluctuator, "SAM")]
-    [InlineData(Item.SulfuricAcid, "MixedInput")]
-    [InlineData(Item.NitricAcid, "MixedInput")]
-    [InlineData(Item.CompactedCoal, "MixedInput")]
-    [InlineData(Item.Battery, "MixedInput")]
-    [InlineData(Item.HeatSink, "MixedInput")]
-    [InlineData(Item.CircuitBoard, "MixedInput")]
-    [InlineData(Item.Computer, "MixedInput")]
-    [InlineData(Item.HighSpeedConnector, "MixedInput")]
-    [InlineData(Item.Supercomputer, "MixedInput")]
-    [InlineData(Item.CrystalOscillator, "MixedInput")]
-    [InlineData(Item.HeavyModularFrame, "MixedInput")]
-    [InlineData(Item.FusedModularFrame, "MixedInput")]
-    [InlineData(Item.RadioControlUnit, "MixedInput")]
-    [InlineData(Item.PressureConversionCube, "MixedInput")]
-    [InlineData(Item.NuclearPasta, "MixedInput")]
-    [InlineData(Item.SingularityCell, "MixedInput")]
-    [InlineData(Item.PowerShard, "MixedInput")]
-    [InlineData(Item.SuperpositionOscillator, "MixedInput")]
-    [InlineData(Item.NeuralQuantumProcessor, "MixedInput")]
-    [InlineData(Item.AIExpansionServer, "MixedInput")]
-    [InlineData(Item.AlienPowerMatrix, "MixedInput")]
-    public void All_ItemIsInRightGroup(Item item, string expectedGroup)
+    [InlineData(nameof(TestItems.Water), "Water")]
+    [InlineData(nameof(TestItems.NitrogenGas), "Nitrogen")]
+    [InlineData(nameof(TestItems.Bauxite), "Bauxite")]
+    [InlineData(nameof(TestItems.AluminaSolution), "Bauxite")]
+    [InlineData(nameof(TestItems.AluminumScrap), "Bauxite")]
+    [InlineData(nameof(TestItems.AluminumIngot), "Bauxite")]
+    [InlineData(nameof(TestItems.AluminumCasing), "Bauxite")]
+    [InlineData(nameof(TestItems.AlcladAluminumSheet), "Bauxite")]
+    [InlineData(nameof(TestItems.Uranium), "Uranium")]
+    [InlineData(nameof(TestItems.EncasedUraniumCell), "Uranium")]
+    [InlineData(nameof(TestItems.UraniumFuelRod), "Uranium")]
+    [InlineData(nameof(TestItems.UraniumWaste), "Uranium")]
+    [InlineData(nameof(TestItems.NonFissileUranium), "Uranium")]
+    [InlineData(nameof(TestItems.PlutoniumPellet), "Uranium")]
+    [InlineData(nameof(TestItems.EncasedPlutoniumCell), "Uranium")]
+    [InlineData(nameof(TestItems.PlutoniumFuelRod), "Uranium")]
+    [InlineData(nameof(TestItems.PlutoniumWaste), "Uranium")]
+    [InlineData(nameof(TestItems.Ficsonium), "Uranium")]
+    [InlineData(nameof(TestItems.FicsoniumFuelRod), "Uranium")]
+    [InlineData(nameof(TestItems.Rubber), "Oil")]
+    [InlineData(nameof(TestItems.Fuel), "Oil")]
+    [InlineData(nameof(TestItems.PolymerResin), "Oil")]
+    [InlineData(nameof(TestItems.Turbofuel), "Oil")]
+    [InlineData(nameof(TestItems.RocketFuel), "Oil")]
+    [InlineData(nameof(TestItems.IonizedFuel), "Oil")]
+    [InlineData(nameof(TestItems.ExcitedPhotonicMatter), "SAM")]
+    [InlineData(nameof(TestItems.DarkMatterCrystal), "SAM")]
+    [InlineData(nameof(TestItems.FicsiteIngot), "SAM")]
+    [InlineData(nameof(TestItems.FicsiteTrigon), "SAM")]
+    [InlineData(nameof(TestItems.SAMFluctuator), "SAM")]
+    [InlineData(nameof(TestItems.SulfuricAcid), "MixedInput")]
+    [InlineData(nameof(TestItems.NitricAcid), "MixedInput")]
+    [InlineData(nameof(TestItems.CompactedCoal), "MixedInput")]
+    [InlineData(nameof(TestItems.Battery), "MixedInput")]
+    [InlineData(nameof(TestItems.HeatSink), "MixedInput")]
+    [InlineData(nameof(TestItems.CircuitBoard), "MixedInput")]
+    [InlineData(nameof(TestItems.Computer), "MixedInput")]
+    [InlineData(nameof(TestItems.HighSpeedConnector), "MixedInput")]
+    [InlineData(nameof(TestItems.Supercomputer), "MixedInput")]
+    [InlineData(nameof(TestItems.CrystalOscillator), "MixedInput")]
+    [InlineData(nameof(TestItems.HeavyModularFrame), "MixedInput")]
+    [InlineData(nameof(TestItems.FusedModularFrame), "MixedInput")]
+    [InlineData(nameof(TestItems.RadioControlUnit), "MixedInput")]
+    [InlineData(nameof(TestItems.PressureConversionCube), "MixedInput")]
+    [InlineData(nameof(TestItems.NuclearPasta), "MixedInput")]
+    [InlineData(nameof(TestItems.SingularityCell), "MixedInput")]
+    [InlineData(nameof(TestItems.PowerShard), "MixedInput")]
+    [InlineData(nameof(TestItems.SuperpositionOscillator), "MixedInput")]
+    [InlineData(nameof(TestItems.NeuralQuantumProcessor), "MixedInput")]
+    [InlineData(nameof(TestItems.AIExpansionServer), "MixedInput")]
+    [InlineData(nameof(TestItems.AlienPowerMatrix), "MixedInput")]
+    public void All_ItemIsInRightGroup(string itemName, string expectedGroup)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Arrange: what goes in (item and expectedGroup come from InlineData)
 
         // Act: get the list of that group
-        var group = ItemGroups.All[expectedGroup];
+        var group = ItemGroups.From(TestItems.All)[expectedGroup];
 
         // Assert: what must come out
         Assert.Contains(item, group);
@@ -167,13 +174,32 @@ public class ItemGroupsTests
     public void All_CopperGroupIsInChainOrder()
     {
         // Arrange: the order from the design
-        List<Item> expected = [Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable, Item.CopperSheet, Item.CopperPowder];
+        List<Item> expected = [TestItems.CopperOre, TestItems.CopperIngot, TestItems.Wire, TestItems.Cable, TestItems.CopperSheet, TestItems.CopperPowder];
 
         // Act: get the Copper group
-        var result = ItemGroups.All["Copper"];
+        var result = ItemGroups.From(TestItems.All)["Copper"];
 
         // Assert: what must come out
         Assert.Equal(expected, result);
     }
 //End of Copper Order Test
+
+//This test is used to test From with a small list, where one group shows up again later (new in week 7, #32).
+    // The expected result is the groups in the order they first show up (Iron, then Copper),
+    // and the items inside a group in the list order (Iron Ore, then Iron Rod, even with Copper Ore in between).
+    [Fact]
+    public void From_GroupShowsUpAgain_KeepsFirstOrder()
+    {
+        // Arrange: three items, Iron comes back after Copper
+        List<Item> items = [TestItems.IronOre, TestItems.CopperOre, TestItems.IronRod];
+
+        // Act: sort them into groups
+        var result = ItemGroups.From(items);
+
+        // Assert: what must come out
+        Assert.Equal(["Iron", "Copper"], result.Keys.ToList());
+        Assert.Equal([TestItems.IronOre, TestItems.IronRod], result["Iron"]);
+        Assert.Equal([TestItems.CopperOre], result["Copper"]);
+    }
+//End of Group Again Test
 }

@@ -14,7 +14,7 @@ public class CalculatorTests
     public void IronIngot120PerMinute_Needs4Smelters4MinersAnd120IronOre()
     {
         // Arrange: what goes in
-        var item = Item.IronIngot;
+        var item = TestItems.IronIngot;
         var perMinute = 120;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -26,12 +26,12 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(Item.IronOre, 120)], OutputPerMinute: 120),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 120)
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(TestItems.IronOre, 120)], OutputPerMinute: 120),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 120)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 120)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 120)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -46,7 +46,7 @@ public class CalculatorTests
     public void Cable130PerMinute_Needs14Constructors5Smelters5MinersAnd130CopperOre()
     {
         // Arrange: what goes in
-        var item = Item.Cable;
+        var item = TestItems.Cable;
         var perMinute = 130;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -58,14 +58,14 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 5, Inputs: [new RecipeInput(Item.Wire, 260)], OutputPerMinute: 130),
-            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 9, Inputs: [new RecipeInput(Item.CopperIngot, 130)], OutputPerMinute: 260),
-            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 5, Inputs: [new RecipeInput(Item.CopperOre, 130)], OutputPerMinute: 130),
-            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 5, Inputs: [], OutputPerMinute: 130)
+            new Step(Item: TestItems.Cable, Machine: Machine.Constructor, MachineCount: 5, Inputs: [new RecipeInput(TestItems.Wire, 260)], OutputPerMinute: 130),
+            new Step(Item: TestItems.Wire, Machine: Machine.Constructor, MachineCount: 9, Inputs: [new RecipeInput(TestItems.CopperIngot, 130)], OutputPerMinute: 260),
+            new Step(Item: TestItems.CopperIngot, Machine: Machine.Smelter, MachineCount: 5, Inputs: [new RecipeInput(TestItems.CopperOre, 130)], OutputPerMinute: 130),
+            new Step(Item: TestItems.CopperOre, Machine: Machine.Miner, MachineCount: 5, Inputs: [], OutputPerMinute: 130)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.CopperOre, PerMinute: 130)
+            new RawMaterial(Item: TestItems.CopperOre, PerMinute: 130)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -79,7 +79,7 @@ public class CalculatorTests
     public void IronPlate30PerMinute_Needs2Constructors2Smelters2MinersAnd45IronOre()
     {
         // Arrange: what goes in
-        var item = Item.IronPlate;
+        var item = TestItems.IronPlate;
         var perMinute = 30;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -91,13 +91,13 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30),
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(Item.IronOre, 45)], OutputPerMinute: 45),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45)
+            new Step(Item: TestItems.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronIngot, 45)], OutputPerMinute: 30),
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronOre, 45)], OutputPerMinute: 45),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 45)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 45)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -111,7 +111,7 @@ public class CalculatorTests
     public void IronPlateWithEmptyRecipeList_ThrowsArgumentException()
     {
         // Arrange: what goes in
-        var item = Item.IronPlate;
+        var item = TestItems.IronPlate;
         var perMinute = 30;
         // No recipes at all
         var recipes = new List<Recipe>();
@@ -127,7 +127,7 @@ public class CalculatorTests
     public void IronOre50PerMinute_Needs2MinersAnd50IronOre()
     {
         // Arrange: what goes in
-        var item = Item.IronOre;
+        var item = TestItems.IronOre;
         var perMinute = 50;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -139,11 +139,11 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 50)
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 50)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 50)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 50)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -157,7 +157,7 @@ public class CalculatorTests
     public void IronPlate25PerMinute_Needs2Constructors2Smelters2MinersAnd37_5IronOre()
     {
         // Arrange: what goes in
-        var item = Item.IronPlate;
+        var item = TestItems.IronPlate;
         var perMinute = 25;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -169,13 +169,13 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 37.5)], OutputPerMinute: 25),
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(Item.IronOre, 37.5)], OutputPerMinute: 37.5),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 37.5)
+            new Step(Item: TestItems.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronIngot, 37.5)], OutputPerMinute: 25),
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronOre, 37.5)], OutputPerMinute: 37.5),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 37.5)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 37.5)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 37.5)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -189,7 +189,7 @@ public class CalculatorTests
     public void Cable1PerMinute_Needs2Constructors1Smelter1MinerAnd1CopperOre()
     {
         // Arrange: what goes in
-        var item = Item.Cable;
+        var item = TestItems.Cable;
         var perMinute = 1;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -201,14 +201,14 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.Cable, Machine: Machine.Constructor, MachineCount: 1, Inputs: [new RecipeInput(Item.Wire, 2)], OutputPerMinute: 1),
-            new Step(Item: Item.Wire, Machine: Machine.Constructor, MachineCount: 1, Inputs: [new RecipeInput(Item.CopperIngot, 1)], OutputPerMinute: 2),
-            new Step(Item: Item.CopperIngot, Machine: Machine.Smelter, MachineCount: 1, Inputs: [new RecipeInput(Item.CopperOre, 1)], OutputPerMinute: 1),
-            new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 1)
+            new Step(Item: TestItems.Cable, Machine: Machine.Constructor, MachineCount: 1, Inputs: [new RecipeInput(TestItems.Wire, 2)], OutputPerMinute: 1),
+            new Step(Item: TestItems.Wire, Machine: Machine.Constructor, MachineCount: 1, Inputs: [new RecipeInput(TestItems.CopperIngot, 1)], OutputPerMinute: 2),
+            new Step(Item: TestItems.CopperIngot, Machine: Machine.Smelter, MachineCount: 1, Inputs: [new RecipeInput(TestItems.CopperOre, 1)], OutputPerMinute: 1),
+            new Step(Item: TestItems.CopperOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 1)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.CopperOre, PerMinute: 1)
+            new RawMaterial(Item: TestItems.CopperOre, PerMinute: 1)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -224,7 +224,7 @@ public class CalculatorTests
     public void IronPlateWithZeroOrNegativePerMinute_ThrowsArgumentOutOfRangeException(double perMinute)
     {
         // Arrange: what goes in (perMinute comes from InlineData)
-        var item = Item.IronPlate;
+        var item = TestItems.IronPlate;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
 
@@ -241,7 +241,7 @@ public class CalculatorTests
     public void Rotor20PerMinute_StepsBranchByBranchAnd225IronOre()
     {
         // Arrange: what goes in
-        var item = Item.Rotor;
+        var item = TestItems.Rotor;
         var perMinute = 20;
         // Recipes from my spec
         var recipes = TestRecipes.Load();
@@ -253,20 +253,20 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20),
+            new Step(Item: TestItems.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(TestItems.IronRod, 100), new RecipeInput(TestItems.Screw, 500)], OutputPerMinute: 20),
             // Iron Rod branch
-            new Step(Item: Item.IronRod, Machine: Machine.Constructor, MachineCount: 7, Inputs: [new RecipeInput(Item.IronIngot, 100)], OutputPerMinute: 100),
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(Item.IronOre, 100)], OutputPerMinute: 100),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 100),
+            new Step(Item: TestItems.IronRod, Machine: Machine.Constructor, MachineCount: 7, Inputs: [new RecipeInput(TestItems.IronIngot, 100)], OutputPerMinute: 100),
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 4, Inputs: [new RecipeInput(TestItems.IronOre, 100)], OutputPerMinute: 100),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 100),
             // Screw branch
-            new Step(Item: Item.Screw, Machine: Machine.Constructor, MachineCount: 13, Inputs: [new RecipeInput(Item.IronRod, 125)], OutputPerMinute: 500),
-            new Step(Item: Item.IronRod, Machine: Machine.Constructor, MachineCount: 9, Inputs: [new RecipeInput(Item.IronIngot, 125)], OutputPerMinute: 125),
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 5, Inputs: [new RecipeInput(Item.IronOre, 125)], OutputPerMinute: 125),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 5, Inputs: [], OutputPerMinute: 125)
+            new Step(Item: TestItems.Screw, Machine: Machine.Constructor, MachineCount: 13, Inputs: [new RecipeInput(TestItems.IronRod, 125)], OutputPerMinute: 500),
+            new Step(Item: TestItems.IronRod, Machine: Machine.Constructor, MachineCount: 9, Inputs: [new RecipeInput(TestItems.IronIngot, 125)], OutputPerMinute: 125),
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 5, Inputs: [new RecipeInput(TestItems.IronOre, 125)], OutputPerMinute: 125),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 5, Inputs: [], OutputPerMinute: 125)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 225)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 225)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -281,7 +281,7 @@ public class CalculatorTests
     {
         // Arrange: what goes in
         var recipes = TestRecipes.Load();
-        var result = new Calculator(recipes).Calculate(Item.Rotor, 20);
+        var result = new Calculator(recipes).Calculate(TestItems.Rotor, 20);
 
         // Act: add up the machines per type
         var totals = MachineTotals.ByType(result);
@@ -308,17 +308,17 @@ public class CalculatorTests
         var recipes = TestRecipes.Load();
 
         // Act: run the calculation
-        var result = new Calculator(recipes).Calculate(Item.SteelIngot, 45);
+        var result = new Calculator(recipes).Calculate(TestItems.SteelIngot, 45);
 
         // Assert: what must come out
-        List<Item> expectedStepItems = [Item.SteelIngot, Item.IronOre, Item.Coal];
+        List<Item> expectedStepItems = [TestItems.SteelIngot, TestItems.IronOre, TestItems.Coal];
         Assert.Equal(expectedStepItems, result.Steps.Select(step => step.Item).ToList());
         Assert.Equal(Machine.Foundry, result.Steps[0].Machine);
         Assert.Equal(1, result.Steps[0].MachineCount);
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 45),
-            new RawMaterial(Item: Item.Coal, PerMinute: 45)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 45),
+            new RawMaterial(Item: TestItems.Coal, PerMinute: 45)
         ];
         Assert.Equal(expectedRawMaterials, result.RawMaterials);
     }
@@ -329,11 +329,11 @@ public class CalculatorTests
     [Fact]
     public void EveryItem_CanBeCalculated()
     {
-        // Arrange: the real recipes and every item except None
+        // Arrange: the real recipes and every item
         var recipes = TestRecipes.Load();
         var calculator = new Calculator(recipes);
         // Week 6 (#24): also Heavy Oil Residue, made by the Refinery (Plastic then goes into the Container)
-        var allItems = Enum.GetValues<Item>().Where(item => item != Item.None);
+        var allItems = TestItems.All;
 
         foreach (var item in allItems)
         {
@@ -354,7 +354,7 @@ public class CalculatorTests
     public void Plastic50PerMinute_Needs3Refineries2OilExtractorsAndMakes25HeavyOilResidue()
     {
         // Arrange: what goes in
-        var item = Item.Plastic;
+        var item = TestItems.Plastic;
         var perMinute = 50;
         var recipes = TestRecipes.Load();
 
@@ -364,19 +364,19 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(Item.CrudeOil, 75)], OutputPerMinute: 50)
+            new Step(Item: TestItems.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(TestItems.CrudeOil, 75)], OutputPerMinute: 50)
             {
-                ByProducts = [new RecipeOutput(Item.HeavyOilResidue, 25)]
+                ByProducts = [new RecipeOutput(TestItems.HeavyOilResidue, 25)]
             },
-            new Step(Item: Item.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75)
+            new Step(Item: TestItems.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.CrudeOil, PerMinute: 75)
+            new RawMaterial(Item: TestItems.CrudeOil, PerMinute: 75)
         ];
         List<RecipeOutput> expectedByProducts =
         [
-            new RecipeOutput(Item.HeavyOilResidue, 25)
+            new RecipeOutput(TestItems.HeavyOilResidue, 25)
         ];
         AssertSame.Steps(expectedSteps, result.Steps);
         Assert.Equal(expectedRawMaterials, result.RawMaterials);
@@ -391,7 +391,7 @@ public class CalculatorTests
     public void Rotor20PerMinute_HasNoByProducts()
     {
         // Arrange and Act: run the calculation
-        var result = new Calculator(TestRecipes.Load()).Calculate(Item.Rotor, 20);
+        var result = new Calculator(TestRecipes.Load()).Calculate(TestItems.Rotor, 20);
 
         // Assert: what must come out
         Assert.Empty(result.ByProducts);
@@ -410,25 +410,25 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: ask for Heavy Oil Residue
-        var result = calculator.Calculate(Item.HeavyOilResidue, 10);
+        var result = calculator.Calculate(TestItems.HeavyOilResidue, 10);
 
         // Assert: the Refinery makes it, from Crude Oil, and Plastic is its by-product
         Assert.Equal(2, result.Steps.Count);
         var refinery = result.Steps[0];
-        Assert.Equal(Item.HeavyOilResidue, refinery.Item);
+        Assert.Equal(TestItems.HeavyOilResidue, refinery.Item);
         Assert.Equal(Machine.Refinery, refinery.Machine);
-        Assert.Equal(Item.CrudeOil, Assert.Single(refinery.Inputs).Item);
-        Assert.Equal(Item.Plastic, Assert.Single(refinery.ByProducts).Item);
+        Assert.Equal(TestItems.CrudeOil, Assert.Single(refinery.Inputs).Item);
+        Assert.Equal(TestItems.Plastic, Assert.Single(refinery.ByProducts).Item);
 
         // the Oil Extractor makes the Crude Oil and has no by-products
         var extractor = result.Steps[1];
-        Assert.Equal(Item.CrudeOil, extractor.Item);
+        Assert.Equal(TestItems.CrudeOil, extractor.Item);
         Assert.Equal(Machine.OilExtractor, extractor.Machine);
         Assert.Empty(extractor.ByProducts);
 
         // in the totals: Crude Oil is the raw material, Plastic the by-product
-        Assert.Equal(Item.CrudeOil, Assert.Single(result.RawMaterials).Item);
-        Assert.Equal(Item.Plastic, Assert.Single(result.ByProducts).Item);
+        Assert.Equal(TestItems.CrudeOil, Assert.Single(result.RawMaterials).Item);
+        Assert.Equal(TestItems.Plastic, Assert.Single(result.ByProducts).Item);
     }
 //End of Other Output Test
 
@@ -443,7 +443,7 @@ public class CalculatorTests
     public void Quality_IronIngot60PerMinute_MinerOnNormal_Needs2Smelters1MinerAnd60IronOre()
     {
         // Arrange: what goes in. Step 0 is the Smelter, step 1 is the Miner.
-        var item = Item.IronIngot;
+        var item = TestItems.IronIngot;
         var perMinute = 60;
         var qualities = new Dictionary<int, NodeQuality> { [1] = NodeQuality.Normal };
         var calculator = new Calculator(TestRecipes.Load());
@@ -454,12 +454,12 @@ public class CalculatorTests
         // Assert: what must come out
         List<Step> expectedSteps =
         [
-            new Step(Item: Item.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(Item.IronOre, 60)], OutputPerMinute: 60),
-            new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60)
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronOre, 60)], OutputPerMinute: 60),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 60)
         ];
         List<RawMaterial> expectedRawMaterials =
         [
-            new RawMaterial(Item: Item.IronOre, PerMinute: 60)
+            new RawMaterial(Item: TestItems.IronOre, PerMinute: 60)
         ];
 
         AssertSame.Steps(expectedSteps, result.Steps);
@@ -478,8 +478,8 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: once without qualities, once with an empty one
-        var noQualities = calculator.Calculate(Item.IronIngot, 120);
-        var emptyQualities = calculator.Calculate(Item.IronIngot, 120, new Dictionary<int, NodeQuality>());
+        var noQualities = calculator.Calculate(TestItems.IronIngot, 120);
+        var emptyQualities = calculator.Calculate(TestItems.IronIngot, 120, new Dictionary<int, NodeQuality>());
 
         // Assert: both are Impure, with 4 Miners like hand example 1
         Assert.Equal(NodeQuality.Impure, noQualities.Steps[1].Quality);
@@ -500,14 +500,14 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: run the calculation
-        var result = calculator.Calculate(Item.SteelIngot, 45, qualities);
+        var result = calculator.Calculate(TestItems.SteelIngot, 45, qualities);
 
         // Assert: what must come out
         Assert.Equal(Machine.Foundry, result.Steps[0].Machine);
         Assert.Null(result.Steps[0].Quality);
-        Assert.Equal(Item.IronOre, result.Steps[1].Item);
+        Assert.Equal(TestItems.IronOre, result.Steps[1].Item);
         Assert.Equal(NodeQuality.Pure, result.Steps[1].Quality);
-        Assert.Equal(Item.Coal, result.Steps[2].Item);
+        Assert.Equal(TestItems.Coal, result.Steps[2].Item);
         Assert.Equal(NodeQuality.Normal, result.Steps[2].Quality);
     }
 //End of Two Miner Steps Test
@@ -522,8 +522,8 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: once with qualities, once without
-        var withQuality = calculator.Calculate(Item.SteelIngot, 45, qualities);
-        var withoutQuality = calculator.Calculate(Item.SteelIngot, 45);
+        var withQuality = calculator.Calculate(TestItems.SteelIngot, 45, qualities);
+        var withoutQuality = calculator.Calculate(TestItems.SteelIngot, 45);
 
         // Assert: the Foundry and the raw materials are the same
         AssertSame.Step(withoutQuality.Steps[0], withQuality.Steps[0]);
@@ -541,7 +541,7 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: run the calculation
-        var result = calculator.Calculate(Item.IronIngot, 120, qualities);
+        var result = calculator.Calculate(TestItems.IronIngot, 120, qualities);
 
         // Assert: the Smelter has no quality and still 4 machines (hand example 1)
         Assert.Null(result.Steps[0].Quality);
@@ -552,10 +552,13 @@ public class CalculatorTests
 //This test is used to test the Oil Extractor and the Resource Well Extractor.
     // The expected result is they get the quality the user picked, like a Miner.
     [Theory]
-    [InlineData(Item.CrudeOil, Machine.OilExtractor)]
-    [InlineData(Item.NitrogenGas, Machine.ResourceWellExtractor)]
-    public void Quality_FluidExtractor_GetsThePickedQuality(Item item, Machine machine)
+    [InlineData(nameof(TestItems.CrudeOil), Machine.OilExtractor)]
+    [InlineData(nameof(TestItems.NitrogenGas), Machine.ResourceWellExtractor)]
+    public void Quality_FluidExtractor_GetsThePickedQuality(string itemName, Machine machine)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Arrange: step 0 is the extractor itself
         var qualities = new Dictionary<int, NodeQuality> { [0] = NodeQuality.Pure };
         var calculator = new Calculator(TestRecipes.Load());
@@ -580,8 +583,8 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: run both calculations
-        var sulfuricAcid = calculator.Calculate(Item.SulfuricAcid, 50);
-        var photonicMatter = calculator.Calculate(Item.ExcitedPhotonicMatter, 200);
+        var sulfuricAcid = calculator.Calculate(TestItems.SulfuricAcid, 50);
+        var photonicMatter = calculator.Calculate(TestItems.ExcitedPhotonicMatter, 200);
 
         // Assert: what must come out
         Assert.Equal(Machine.WaterExtractor, sulfuricAcid.Steps[2].Machine);

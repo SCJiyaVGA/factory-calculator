@@ -35,7 +35,7 @@ namespace FactoryCalculator.Tests.Web;
 public class FlowStepTests : BunitContext
 {
     // The Constructor step of 30 Iron Plates per minute, from CalculatorTests.
-    private static readonly Step IronPlateStep = new(Item: Item.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(Item.IronIngot, 45)], OutputPerMinute: 30);
+    private static readonly Step IronPlateStep = new(Item: TestItems.IronPlate, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronIngot, 45)], OutputPerMinute: 30);
 
     // Finds the recipe that makes this item, from the recipes in the Spec.
     // Week 6 (#24): the recipe that has this item in its outputs (a recipe has no main output any more).
@@ -123,9 +123,9 @@ public class FlowStepTests : BunitContext
         Assert.Equal(2, tiles[1].Instance.Tile.Number);
         Assert.Equal(Machine.Constructor, tiles[0].Instance.Machine);
         // Week 5: the card has no Input parameter any more, the inputs are inside the tile.
-        List<Item> expectedInputs = [Item.IronIngot];
+        List<Item> expectedInputs = [TestItems.IronIngot];
         Assert.Equal(expectedInputs, tiles[0].Instance.Tile.Inputs.Select(tileInput => tileInput.Item));
-        Assert.Equal(Item.IronPlate, tiles[0].Instance.Output);
+        Assert.Equal(TestItems.IronPlate, tiles[0].Instance.Output);
     }
 //End of One Tile Per Machine Test
 
@@ -164,7 +164,7 @@ public class FlowStepTests : BunitContext
     public void FirstStep_HasNoSplitter()
     {
         // Arrange and Act: draw the Miner step as the first step
-        var step = new Step(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45);
+        var step = new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 2, Inputs: [], OutputPerMinute: 45);
         var component = RenderStep(step, isFirst: true, isLast: false);
 
         // Assert: what must come out
@@ -208,7 +208,7 @@ public class FlowStepTests : BunitContext
     public void TwoInputStep_EveryCardShowsBothInputs()
     {
         // Arrange and Act: draw the Assembler step from CalculatorTests as the last step
-        var step = new Step(Item: Item.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(Item.IronRod, 100), new RecipeInput(Item.Screw, 500)], OutputPerMinute: 20);
+        var step = new Step(Item: TestItems.Rotor, Machine: Machine.Assembler, MachineCount: 5, Inputs: [new RecipeInput(TestItems.IronRod, 100), new RecipeInput(TestItems.Screw, 500)], OutputPerMinute: 20);
         var component = RenderStep(step, isFirst: false, isLast: true);
 
         // Assert: what must come out
@@ -230,9 +230,9 @@ public class FlowStepTests : BunitContext
     public void Container_PlasticStep_ShowsHeavyOilResidue()
     {
         // Arrange: the Refinery step from CalculatorTests (Jiya's hand numbers)
-        var plasticStep = new Step(Item: Item.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(Item.CrudeOil, 75)], OutputPerMinute: 50)
+        var plasticStep = new Step(Item: TestItems.Plastic, Machine: Machine.Refinery, MachineCount: 3, Inputs: [new RecipeInput(TestItems.CrudeOil, 75)], OutputPerMinute: 50)
         {
-            ByProducts = [new RecipeOutput(Item.HeavyOilResidue, 25)]
+            ByProducts = [new RecipeOutput(TestItems.HeavyOilResidue, 25)]
         };
 
         // Act: draw the step as the final item
@@ -266,7 +266,7 @@ public class FlowStepTests : BunitContext
     public void Output_Fluid_ShowsCubicMeters()
     {
         // Arrange: the Oil Extractor step from CalculatorTests (Jiya's hand numbers)
-        var crudeOilStep = new Step(Item: Item.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75);
+        var crudeOilStep = new Step(Item: TestItems.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75);
 
         // Act: draw the step at the top of the flow
         var component = RenderStep(crudeOilStep, isFirst: true, isLast: false);
@@ -298,7 +298,7 @@ public class FlowStepTests : BunitContext
     public void Tiles_SevenMachines_FourColumns()
     {
         // Arrange: the Copper Ore step from the page (7 Miners, 200/min)
-        var copperOreStep = new Step(Item: Item.CopperOre, Machine: Machine.Miner, MachineCount: 7, Inputs: [], OutputPerMinute: 200);
+        var copperOreStep = new Step(Item: TestItems.CopperOre, Machine: Machine.Miner, MachineCount: 7, Inputs: [], OutputPerMinute: 200);
 
         // Act: draw the step at the top of the flow
         var component = RenderStep(copperOreStep, isFirst: true, isLast: false);
@@ -317,7 +317,7 @@ public class FlowStepTests : BunitContext
     //   [Parameter] EventCallback<QualityPick> OnQualityChanged: called with the step and the new quality
 
     // The Miner step of hand example 1 (120 Iron Ingot): 4 Miners on Impure.
-    private static readonly Step ImpureMinerStep = new(Item: Item.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 120) { Quality = NodeQuality.Impure };
+    private static readonly Step ImpureMinerStep = new(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 4, Inputs: [], OutputPerMinute: 120) { Quality = NodeQuality.Impure };
 
 //This test is used to test the dropdown on a Miner step.
     // The expected result is one dropdown with the label "Node", the 3 qualities in order, and the step's quality picked.
@@ -372,7 +372,7 @@ public class FlowStepTests : BunitContext
         var picks = new List<QualityPick>();
         var component = Render<FlowStep>(parameters => parameters
             .Add(p => p.Step, ImpureMinerStep)
-            .Add(p => p.Recipe, RecipeFor(Item.IronOre))
+            .Add(p => p.Recipe, RecipeFor(TestItems.IronOre))
             .Add(p => p.IsFirst, true)
             .Add(p => p.IsLast, false)
             .Add(p => p.OnQualityChanged, (QualityPick pick) => picks.Add(pick)));

@@ -4,67 +4,72 @@
 //   string For(Item item)
 //   string For(Machine machine)
 // It puts a space before every capital letter, except the first one.
+// Week 7 (#32): an item is an object now. For(Item item) uses the item's Name (like "CopperIngot").
 using FactoryCalculator.Core.Display;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 
 namespace FactoryCalculator.Tests;
 
 public class DisplayNameTests
 {
 //This test is used to test that every item gets a nice name for the page.
-    // The expected result is the enum name with a space before each new word.
+    // The expected result is the item's name with a space before each new word.
     [Theory]
-    [InlineData(Item.IronOre, "Iron Ore")]
-    [InlineData(Item.IronIngot, "Iron Ingot")]
-    [InlineData(Item.IronPlate, "Iron Plate")]
-    [InlineData(Item.CopperOre, "Copper Ore")]
-    [InlineData(Item.CopperIngot, "Copper Ingot")]
-    [InlineData(Item.Wire, "Wire")]
-    [InlineData(Item.Cable, "Cable")]
-    [InlineData(Item.CateriumOre, "Caterium Ore")]
-    [InlineData(Item.CateriumIngot, "Caterium Ingot")]
-    [InlineData(Item.Quickwire, "Quickwire")]
-    [InlineData(Item.Limestone, "Limestone")]
-    [InlineData(Item.Concrete, "Concrete")]
-    [InlineData(Item.IronRod, "Iron Rod")]
-    [InlineData(Item.Screw, "Screw")]
-    [InlineData(Item.IronRebar, "Iron Rebar")]
-    [InlineData(Item.CopperSheet, "Copper Sheet")]
-    [InlineData(Item.CopperPowder, "Copper Powder")]
-    [InlineData(Item.RawQuartz, "Raw Quartz")]
-    [InlineData(Item.QuartzCrystal, "Quartz Crystal")]
-    [InlineData(Item.Silica, "Silica")]
-    [InlineData(Item.Coal, "Coal")]
-    [InlineData(Item.Diamonds, "Diamonds")]
-    [InlineData(Item.TimeCrystal, "Time Crystal")]
-    [InlineData(Item.Sam, "Sam")]
-    [InlineData(Item.ReanimatedSam, "Reanimated Sam")]
-    [InlineData(Item.DarkMatterResidue, "Dark Matter Residue")]
-    [InlineData(Item.Rotor, "Rotor")]
+    [InlineData(nameof(TestItems.IronOre), "Iron Ore")]
+    [InlineData(nameof(TestItems.IronIngot), "Iron Ingot")]
+    [InlineData(nameof(TestItems.IronPlate), "Iron Plate")]
+    [InlineData(nameof(TestItems.CopperOre), "Copper Ore")]
+    [InlineData(nameof(TestItems.CopperIngot), "Copper Ingot")]
+    [InlineData(nameof(TestItems.Wire), "Wire")]
+    [InlineData(nameof(TestItems.Cable), "Cable")]
+    [InlineData(nameof(TestItems.CateriumOre), "Caterium Ore")]
+    [InlineData(nameof(TestItems.CateriumIngot), "Caterium Ingot")]
+    [InlineData(nameof(TestItems.Quickwire), "Quickwire")]
+    [InlineData(nameof(TestItems.Limestone), "Limestone")]
+    [InlineData(nameof(TestItems.Concrete), "Concrete")]
+    [InlineData(nameof(TestItems.IronRod), "Iron Rod")]
+    [InlineData(nameof(TestItems.Screw), "Screw")]
+    [InlineData(nameof(TestItems.IronRebar), "Iron Rebar")]
+    [InlineData(nameof(TestItems.CopperSheet), "Copper Sheet")]
+    [InlineData(nameof(TestItems.CopperPowder), "Copper Powder")]
+    [InlineData(nameof(TestItems.RawQuartz), "Raw Quartz")]
+    [InlineData(nameof(TestItems.QuartzCrystal), "Quartz Crystal")]
+    [InlineData(nameof(TestItems.Silica), "Silica")]
+    [InlineData(nameof(TestItems.Coal), "Coal")]
+    [InlineData(nameof(TestItems.Diamonds), "Diamonds")]
+    [InlineData(nameof(TestItems.TimeCrystal), "Time Crystal")]
+    [InlineData(nameof(TestItems.Sam), "Sam")]
+    [InlineData(nameof(TestItems.ReanimatedSam), "Reanimated Sam")]
+    [InlineData(nameof(TestItems.DarkMatterResidue), "Dark Matter Residue")]
+    [InlineData(nameof(TestItems.Rotor), "Rotor")]
     // Week 5 (wiki recipes)
-    [InlineData(Item.Sulfur, "Sulfur")]
-    [InlineData(Item.SteelIngot, "Steel Ingot")]
-    [InlineData(Item.SteelBeam, "Steel Beam")]
-    [InlineData(Item.SteelPipe, "Steel Pipe")]
-    [InlineData(Item.ReinforcedIronPlate, "Reinforced Iron Plate")]
-    [InlineData(Item.ModularFrame, "Modular Frame")]
-    [InlineData(Item.SmartPlating, "Smart Plating")]
-    [InlineData(Item.BlackPowder, "Black Powder")]
-    [InlineData(Item.EncasedIndustrialBeam, "Encased Industrial Beam")]
-    [InlineData(Item.Stator, "Stator")]
-    [InlineData(Item.Motor, "Motor")]
-    [InlineData(Item.AutomatedWiring, "Automated Wiring")]
-    [InlineData(Item.VersatileFramework, "Versatile Framework")]
-    [InlineData(Item.ElectromagneticControlRod, "Electromagnetic Control Rod")]
-    [InlineData(Item.MagneticFieldGenerator, "Magnetic Field Generator")]
+    [InlineData(nameof(TestItems.Sulfur), "Sulfur")]
+    [InlineData(nameof(TestItems.SteelIngot), "Steel Ingot")]
+    [InlineData(nameof(TestItems.SteelBeam), "Steel Beam")]
+    [InlineData(nameof(TestItems.SteelPipe), "Steel Pipe")]
+    [InlineData(nameof(TestItems.ReinforcedIronPlate), "Reinforced Iron Plate")]
+    [InlineData(nameof(TestItems.ModularFrame), "Modular Frame")]
+    [InlineData(nameof(TestItems.SmartPlating), "Smart Plating")]
+    [InlineData(nameof(TestItems.BlackPowder), "Black Powder")]
+    [InlineData(nameof(TestItems.EncasedIndustrialBeam), "Encased Industrial Beam")]
+    [InlineData(nameof(TestItems.Stator), "Stator")]
+    [InlineData(nameof(TestItems.Motor), "Motor")]
+    [InlineData(nameof(TestItems.AutomatedWiring), "Automated Wiring")]
+    [InlineData(nameof(TestItems.VersatileFramework), "Versatile Framework")]
+    [InlineData(nameof(TestItems.ElectromagneticControlRod), "Electromagnetic Control Rod")]
+    [InlineData(nameof(TestItems.MagneticFieldGenerator), "Magnetic Field Generator")]
     // Two capitals in a row belong together (an abbreviation like "AI"), so no space between them.
-    [InlineData(Item.AILimiter, "AI Limiter")]
+    [InlineData(nameof(TestItems.AILimiter), "AI Limiter")]
     // Week 6 (two-output recipes): new names with an abbreviation at the start
-    [InlineData(Item.SAMFluctuator, "SAM Fluctuator")]
-    [InlineData(Item.AIExpansionServer, "AI Expansion Server")]
-    [InlineData(Item.NitrogenGas, "Nitrogen Gas")]
-    public void For_Item_ReturnsNameWithSpaces(Item item, string expected)
+    [InlineData(nameof(TestItems.SAMFluctuator), "SAM Fluctuator")]
+    [InlineData(nameof(TestItems.AIExpansionServer), "AI Expansion Server")]
+    [InlineData(nameof(TestItems.NitrogenGas), "Nitrogen Gas")]
+    public void For_Item_ReturnsNameWithSpaces(string itemName, string expected)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Arrange: what goes in (item and expected come from InlineData)
 
         // Act: get the name
@@ -104,13 +109,13 @@ public class DisplayNameTests
     }
 //End of Machine Name Test
 
-//This test is used to test that no item name is forgotten when a new Item is added to the enum.
+//This test is used to test that no item name is forgotten when a new item is added to recipes.json.
     // The expected result is that every name is not empty and has no space at the start or the end.
     [Fact]
     public void For_EveryItem_IsNotEmptyAndTrimmed()
     {
-        // Arrange: every value of the Item enum
-        var allItems = Enum.GetValues<Item>();
+        // Arrange: every item
+        var allItems = TestItems.All;
 
         foreach (var item in allItems)
         {

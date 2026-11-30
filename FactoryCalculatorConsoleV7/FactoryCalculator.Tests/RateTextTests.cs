@@ -5,6 +5,7 @@
 using System.Globalization;
 using FactoryCalculator.Core.Display;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 
 namespace FactoryCalculator.Tests;
 
@@ -13,10 +14,13 @@ public class RateTextTests
 //This test is used to test a rate of a fluid (Spec example 7).
     // The expected result is the number, a space, then "m³/min".
     [Theory]
-    [InlineData(Item.CrudeOil, 75, "75 m³/min")]
-    [InlineData(Item.HeavyOilResidue, 25, "25 m³/min")]
-    public void For_Fluid_ShowsCubicMeters(Item item, double perMinute, string expected)
+    [InlineData(nameof(TestItems.CrudeOil), 75, "75 m³/min")]
+    [InlineData(nameof(TestItems.HeavyOilResidue), 25, "25 m³/min")]
+    public void For_Fluid_ShowsCubicMeters(string itemName, double perMinute, string expected)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Act: write the rate as text
         var result = RateText.For(item, perMinute);
 
@@ -28,11 +32,14 @@ public class RateTextTests
 //This test is used to test a rate of a normal item, the same text as the page shows today (Spec examples 1 and 5).
     // The expected result is the number right before "/min", with no m³.
     [Theory]
-    [InlineData(Item.IronOre, 120, "120/min")]
-    [InlineData(Item.IronOre, 37.5, "37.5/min")]
-    [InlineData(Item.Plastic, 50, "50/min")]
-    public void For_Item_ShowsPerMinute(Item item, double perMinute, string expected)
+    [InlineData(nameof(TestItems.IronOre), 120, "120/min")]
+    [InlineData(nameof(TestItems.IronOre), 37.5, "37.5/min")]
+    [InlineData(nameof(TestItems.Plastic), 50, "50/min")]
+    public void For_Item_ShowsPerMinute(string itemName, double perMinute, string expected)
     {
+        // Arrange: the items from their names (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+
         // Act: write the rate as text
         var result = RateText.For(item, perMinute);
 
@@ -52,7 +59,7 @@ public class RateTextTests
         try
         {
             // Act: write the rate as text
-            var result = RateText.For(Item.IronOre, 37.5);
+            var result = RateText.For(TestItems.IronOre, 37.5);
 
             // Assert: what must come out
             Assert.Equal("37.5/min", result);

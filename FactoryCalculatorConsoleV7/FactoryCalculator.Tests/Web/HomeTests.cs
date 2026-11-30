@@ -46,6 +46,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 using FactoryCalculator.Web.Components;
 using FactoryCalculator.Web.Pages;
 
@@ -84,7 +85,7 @@ public class HomeTests : BunitContext
     private IRenderedComponent<Home> RenderWith(Item item, string amount)
     {
         var page = RenderLoaded();
-        page.Find("#item").Change(item.ToString());
+        page.Find("#item").Change(item.Name);
         page.Find("#rate").Input(amount);
         return page;
     }
@@ -130,7 +131,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         var options = page.FindAll("#item option");
-        Assert.Equal(Enum.GetValues<Item>().Length, options.Count);
+        Assert.Equal(TestItems.All.Count, options.Count);
         Assert.Contains(options, option => option.GetAttribute("value") == "HeavyOilResidue");
         var copperIngot = options.Single(option => option.GetAttribute("value") == "CopperIngot");
         Assert.Equal("Copper Ingot", copperIngot.TextContent.Trim());
@@ -163,7 +164,7 @@ public class HomeTests : BunitContext
     public void BadAmount_ShowsErrorAndHidesOutput(string amount)
     {
         // Arrange and Act: pick Iron Ingot and type the bad amount
-        var page = RenderWith(Item.IronIngot, amount);
+        var page = RenderWith(TestItems.IronIngot, amount);
 
         // Assert: what must come out
         Assert.Equal(ErrorText, page.Find(".rate-error").TextContent.Trim());
@@ -177,7 +178,7 @@ public class HomeTests : BunitContext
     public void FixedAmount_RemovesErrorAndShowsOutput()
     {
         // Arrange: type a bad amount first
-        var page = RenderWith(Item.IronIngot, "0");
+        var page = RenderWith(TestItems.IronIngot, "0");
 
         // Act: fix it
         page.Find("#rate").Input("120");
@@ -195,12 +196,12 @@ public class HomeTests : BunitContext
     public void GoodAmount_ShowsFlowOreFirst()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         var steps = page.FindComponents<FlowStep>();
         var items = steps.Select(step => step.Instance.Step.Item).ToList();
-        Assert.Equal([Item.CopperOre, Item.CopperIngot, Item.Wire, Item.Cable], items);
+        Assert.Equal([TestItems.CopperOre, TestItems.CopperIngot, TestItems.Wire, TestItems.Cable], items);
         Assert.True(steps[0].Instance.IsFirst);
         Assert.False(steps[0].Instance.IsLast);
         Assert.False(steps[3].Instance.IsFirst);
@@ -215,7 +216,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_FlowShowsItemUnderMachines()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".step-header"));
@@ -238,7 +239,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_ShowsMachineTotalsPerType()
     {
         // Arrange and Act: pick Cable, type 130 and pick Impure for the Miner
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
         PickImpureEverywhere(page);
 
         // Assert: what must come out
@@ -256,7 +257,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_ShowsRawOre()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -276,7 +277,7 @@ public class HomeTests : BunitContext
         try
         {
             // Act: pick Iron Plate and type 25
-            var page = RenderWith(Item.IronPlate, "25");
+            var page = RenderWith(TestItems.IronPlate, "25");
 
             // Assert: what must come out
             Assert.Contains("37.5/min", page.Find(".raw-ore").TextContent);
@@ -296,11 +297,11 @@ public class HomeTests : BunitContext
     public void ChangeItem_UpdatesOutputLive()
     {
         // Arrange: Cable 130 shows 4 steps
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
         Assert.Equal(4, page.FindComponents<FlowStep>().Count);
 
         // Act: pick Iron Ingot and type 120
-        page.Find("#item").Change(nameof(Item.IronIngot));
+        page.Find("#item").Change(nameof(TestItems.IronIngot));
         page.Find("#rate").Input("120");
 
         // Assert: what must come out
@@ -363,7 +364,7 @@ public class HomeTests : BunitContext
     public void FormBar_HoldsItemAmountAndError()
     {
         // Arrange and Act: pick Iron Ingot and type a bad amount
-        var page = RenderWith(Item.IronIngot, "0");
+        var page = RenderWith(TestItems.IronIngot, "0");
 
         // Assert: what must come out
         Assert.Single(page.FindAll(".form-bar #item"));
@@ -378,7 +379,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_TotalsAreUnderTheFlow()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         var lastPart = page.Find(".output").LastElementChild!;
@@ -392,7 +393,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_FlowTreeIsInsideScrollBox()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Single(page.FindAll(".output .flow-scroll"));
@@ -409,7 +410,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_TotalsAreOutsideScrollBox()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".flow-area .output-summary"));
@@ -427,7 +428,7 @@ public class HomeTests : BunitContext
     public void GoodAmount_StickyBarIsUnderTheTree()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         var parts = page.Find(".flow-area").Children;
@@ -448,7 +449,7 @@ public class HomeTests : BunitContext
         module.SetupVoid("link", _ => true).SetVoidResult();
 
         // Act: pick Cable and type 130
-        RenderWith(Item.Cable, "130");
+        RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         var links = module.Invocations["link"];
@@ -484,7 +485,7 @@ public class HomeTests : BunitContext
         module.SetupVoid("link", _ => true).SetVoidResult();
 
         // Act: pick Cable, type 130, then type 60
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
         page.Find("#rate").Input("60");
 
         // Assert: what must come out
@@ -499,14 +500,14 @@ public class HomeTests : BunitContext
     public void Rotor20_ShowsTwoFlowsIntoTheAssembler()
     {
         // Arrange and Act: pick Rotor and type 20
-        var page = RenderWith(Item.Rotor, "20");
+        var page = RenderWith(TestItems.Rotor, "20");
 
         // Assert: what must come out
         var labels = page.FindAll(".flow-box-label").Select(label => label.TextContent.Trim()).ToList();
         Assert.Equal(["Iron Rod · 100/min", "Screw · 500/min"], labels);
         var steps = page.FindComponents<FlowStep>();
         Assert.Equal(8, steps.Count);
-        Assert.Equal(Item.Rotor, steps[^1].Instance.Step.Item);
+        Assert.Equal(TestItems.Rotor, steps[^1].Instance.Step.Item);
         Assert.True(steps[^1].Instance.IsLast);
     }
 //End of Rotor Two Flows Test
@@ -519,7 +520,7 @@ public class HomeTests : BunitContext
     public void Rotor20_ShowsMachineTotalsPerType()
     {
         // Arrange and Act: pick Rotor, type 20 and pick Impure for both Miners
-        var page = RenderWith(Item.Rotor, "20");
+        var page = RenderWith(TestItems.Rotor, "20");
         PickImpureEverywhere(page);
 
         // Assert: what must come out
@@ -538,7 +539,7 @@ public class HomeTests : BunitContext
     public void Rotor20_ShowsOneRawOreLine()
     {
         // Arrange and Act: pick Rotor and type 20
-        var page = RenderWith(Item.Rotor, "20");
+        var page = RenderWith(TestItems.Rotor, "20");
 
         // Assert: what must come out
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -608,7 +609,7 @@ public class HomeTests : BunitContext
     public void Plastic50_ShowsOneContainerWithHeavyOilResidue()
     {
         // Arrange and Act: pick Plastic and type 50
-        var page = RenderWith(Item.Plastic, "50");
+        var page = RenderWith(TestItems.Plastic, "50");
 
         // Assert: what must come out
         var container = Assert.Single(page.FindAll(".step-container"));
@@ -622,7 +623,7 @@ public class HomeTests : BunitContext
     public void Plastic50_ShowsByProductsCard()
     {
         // Arrange and Act: pick Plastic and type 50
-        var page = RenderWith(Item.Plastic, "50");
+        var page = RenderWith(TestItems.Plastic, "50");
 
         // Assert: what must come out
         var card = page.Find(".output-summary .byproducts-card");
@@ -639,7 +640,7 @@ public class HomeTests : BunitContext
     public void Plastic50_RawOreIsCrudeOilInCubicMeters()
     {
         // Arrange and Act: pick Plastic and type 50
-        var page = RenderWith(Item.Plastic, "50");
+        var page = RenderWith(TestItems.Plastic, "50");
 
         // Assert: what must come out
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -654,7 +655,7 @@ public class HomeTests : BunitContext
     public void Cable130_HasNoContainerAndNoByProductsCard()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(Item.Cable, "130");
+        var page = RenderWith(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".step-container"));
@@ -676,7 +677,7 @@ public class HomeTests : BunitContext
     public void Quality_IronIngot60_OneDropdownOnNormal()
     {
         // Arrange and Act: pick Iron Ingot and type 60
-        var page = RenderWith(Item.IronIngot, "60");
+        var page = RenderWith(TestItems.IronIngot, "60");
 
         // Assert: what must come out
         var select = Assert.Single(page.FindAll(".node-quality-select"));
@@ -691,7 +692,7 @@ public class HomeTests : BunitContext
     public void Quality_IronIngot60_NoPick_Shows1Miner()
     {
         // Arrange and Act: pick Iron Ingot and type 60, no quality pick
-        var page = RenderWith(Item.IronIngot, "60");
+        var page = RenderWith(TestItems.IronIngot, "60");
 
         // Assert: what must come out
         var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
@@ -709,7 +710,7 @@ public class HomeTests : BunitContext
     public void Quality_IronIngot60_MinerOnNormal_Shows1Miner()
     {
         // Arrange: pick Iron Ingot and type 60
-        var page = RenderWith(Item.IronIngot, "60");
+        var page = RenderWith(TestItems.IronIngot, "60");
 
         // Act: the user picks Normal for the Miner
         page.Find(".node-quality-select").Change("Normal");
@@ -731,7 +732,7 @@ public class HomeTests : BunitContext
     public void Quality_NewAmount_KeepsThePick()
     {
         // Arrange: 60 Iron Ingot with the Miner on Pure
-        var page = RenderWith(Item.IronIngot, "60");
+        var page = RenderWith(TestItems.IronIngot, "60");
         page.Find(".node-quality-select").Change("Pure");
 
         // Act: the user types a new amount
@@ -749,12 +750,12 @@ public class HomeTests : BunitContext
     public void Quality_NewItem_ResetsToNormal()
     {
         // Arrange: 60 Iron Ingot with the Miner on Pure
-        var page = RenderWith(Item.IronIngot, "60");
+        var page = RenderWith(TestItems.IronIngot, "60");
         page.Find(".node-quality-select").Change("Pure");
 
         // Act: the user picks another item, then Iron Ingot again
-        page.Find("#item").Change(nameof(Item.IronPlate));
-        page.Find("#item").Change(nameof(Item.IronIngot));
+        page.Find("#item").Change(nameof(TestItems.IronPlate));
+        page.Find("#item").Change(nameof(TestItems.IronIngot));
 
         // Assert: what must come out
         Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
@@ -767,7 +768,7 @@ public class HomeTests : BunitContext
     public void Quality_SteelIngot_EachMinerKeepsItsOwnPick()
     {
         // Arrange: pick Steel Ingot and type 45
-        var page = RenderWith(Item.SteelIngot, "45");
+        var page = RenderWith(TestItems.SteelIngot, "45");
         Assert.Equal(2, page.FindAll(".node-quality-select").Count);
 
         // Act: the user picks Pure for the second Miner (Coal)
