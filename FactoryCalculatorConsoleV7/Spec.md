@@ -19,7 +19,8 @@
 \-Qualites for Resource Well Extractor (Nitrogen Gas) are Impure(30 m³/min), Normal(60 m³/min), Pure(120 m³/min)
 \-Water Extractor has no quality, it always makes 120 m³/min
 \-enum Item goes away and every item is an object because there are way too many items in the game.
-\-An item knows and has its own type (Solid or Fluid) and has it's own name in the recipes.json.
+\-An item knows and has its own type (Solid or Fluid), has it's own name, knows its group in the recipes.json.
+\-The items in recipes.json are in dropdown order.
 \-New items only added in the recipes.json so the web doesn't have to download two separate files.
 \-More information per item will be a new property of the item.
 \-Every item in a recipe must be in the item list, or loading stops with an error.
