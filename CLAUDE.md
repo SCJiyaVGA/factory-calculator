@@ -17,6 +17,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - V1, V2, V3, V4, V5 and V6 are done so never touch them unless I specifically ask for it.
 - Spec stay in V7 for now, may change in the future so remind me to update this.
 - Always close the running application when you need to (for example when it locks files and `dotnet build` or `dotnet test` fails), and when you are done with it.
+- Private fields are written in camelCase without `_` in front, for example `recipes`. In a constructor use `this.recipes = recipes`.
 
 ## Project:
 - The FactoryCalculatorConsoleV7 has the Solution, Core, Tests, Client, and Web (Blazor WebAssembly) in it.
