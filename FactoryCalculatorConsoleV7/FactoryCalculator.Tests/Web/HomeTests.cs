@@ -3,9 +3,11 @@
 // What the page has:
 //   .app                     the outside div, also with class "theme-dark" or "theme-light"
 //   ThemeToggle              with @bind-IsDark, starts dark
-//   <select id="item">       one <optgroup label="..."> per ItemGroups group,
-//                            one <option value="IronOre">Iron Ore</option> per item
-//                            (value = enum name, text = DisplayName). The first item is selected.
+//   <select id="item">       first <option value="">Please select an item</option> (outside the groups, picked at the start),
+//                            then one <optgroup label="..."> per ItemGroups group,
+//                            one <option value="(the item's Id)">Iron Ore</option> per item
+//                            (value = the item's GUID id, text = DisplayName).
+//                            Week 7 (#32): the value is the id, not the name (Spec: the id never changes).
 //   <input id="rate">        @bind with @bind:event="oninput", starts empty
 //   .rate-error              only when the user typed a bad amount (InputValidator.ParseAmount is null)
 //                            text: "Please type a whole number above 0."
@@ -85,7 +87,7 @@ public class HomeTests : BunitContext
     private IRenderedComponent<Home> RenderWith(Item item, string amount)
     {
         var page = RenderLoaded();
-        page.Find("#item").Change(item.Name);
+        page.Find("#item").Change(item.Id.ToString());
         page.Find("#rate").Input(amount);
         return page;
     }
@@ -106,7 +108,8 @@ public class HomeTests : BunitContext
     // Week 5 (wiki recipes): Sulfur, Steel and MixedInput are new.
     // Week 6 (#24): Oil is new (Crude Oil and Plastic), after SAM.
     // Week 6 (two-output recipes): Water, Nitrogen, Bauxite and Uranium are new, after Steel.
-    // The expected result is the empty group first, then 15 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Oil, Steel,
+    // Week 7 (#32): no empty "" group any more ("Please select an item" is its own option, see the next tests).
+    // The expected result is 15 optgroups: Iron, Copper, Caterium, Limestone, Quartz, Coal, Sulfur, SAM, Oil, Steel,
     // Water, Nitrogen, Bauxite, Uranium, MixedInput.
     [Fact]
     public void Dropdown_HasFifteenGroupsInOrder()
@@ -116,12 +119,13 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         var labels = page.FindAll("#item optgroup").Select(group => group.GetAttribute("label")).ToList();
-        Assert.Equal(["", "Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "Water", "Nitrogen", "Bauxite", "Uranium", "MixedInput"], labels);
+        Assert.Equal(["Iron", "Copper", "Caterium", "Limestone", "Quartz", "Coal", "Sulfur", "SAM", "Oil", "Steel", "Water", "Nitrogen", "Bauxite", "Uranium", "MixedInput"], labels);
     }
 //End of Dropdown Groups Test
 
 //This test is used to test that every item is in the dropdown with a nice name.
-    // The expected result is one option per Item value, and Copper Ingot has value "CopperIngot" and text "Copper Ingot".
+    // Week 7 (#32): plus the "Please select an item" option, and the value is the item's id.
+    // The expected result is one option per item and one more, and Copper Ingot has its id as value and text "Copper Ingot".
     // Week 6 (#24): every item, also Heavy Oil Residue (the Refinery makes it, Plastic then goes into the Container).
     [Fact]
     public void Dropdown_HasEveryItemWithNiceName()
@@ -131,12 +135,47 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         var options = page.FindAll("#item option");
-        Assert.Equal(TestItems.All.Count, options.Count);
-        Assert.Contains(options, option => option.GetAttribute("value") == "HeavyOilResidue");
-        var copperIngot = options.Single(option => option.GetAttribute("value") == "CopperIngot");
+        Assert.Equal(TestItems.All.Count + 1, options.Count);
+        Assert.Contains(options, option => option.GetAttribute("value") == TestItems.HeavyOilResidue.Id.ToString());
+        var copperIngot = options.Single(option => option.GetAttribute("value") == TestItems.CopperIngot.Id.ToString());
         Assert.Equal("Copper Ingot", copperIngot.TextContent.Trim());
     }
 //End of Dropdown Items Test
+
+//This test is used to test the first option of the dropdown (new in week 7, #32: Item.None is gone).
+    // The expected result is "Please select an item" with an empty value, as the first option,
+    // directly in the select (not in a group), and picked when the page opens.
+    [Fact]
+    public void Dropdown_FirstOptionIsPleaseSelect()
+    {
+        // Arrange and Act: draw the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var first = page.FindAll("#item option")[0];
+        Assert.Equal("", first.GetAttribute("value"));
+        Assert.Equal("Please select an item", first.TextContent.Trim());
+        Assert.Equal("SELECT", first.ParentElement!.TagName);
+        Assert.Equal("", page.Find("#item").GetAttribute("value") ?? "");
+    }
+//End of Please Select Test
+
+//This test is used to test going back to "Please select an item" after an item was picked (new in week 7, #32).
+    // The expected result is no output: no item is picked any more, even with a good amount.
+    [Fact]
+    public void PleaseSelectAgain_HidesTheOutput()
+    {
+        // Arrange: 120 Iron Ingot shows the output
+        var page = RenderWith(TestItems.IronIngot, "120");
+        Assert.Single(page.FindAll(".output"));
+
+        // Act: pick "Please select an item" again
+        page.Find("#item").Change("");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".output"));
+    }
+//End of Please Select Again Test
 
 //This test is used to test the page when it first opens (your choice: empty amount, no error).
     // The expected result is an empty amount box, no error text, and no output.
@@ -301,7 +340,7 @@ public class HomeTests : BunitContext
         Assert.Equal(4, page.FindComponents<FlowStep>().Count);
 
         // Act: pick Iron Ingot and type 120
-        page.Find("#item").Change(nameof(TestItems.IronIngot));
+        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
         page.Find("#rate").Input("120");
 
         // Assert: what must come out
@@ -754,8 +793,8 @@ public class HomeTests : BunitContext
         page.Find(".node-quality-select").Change("Pure");
 
         // Act: the user picks another item, then Iron Ingot again
-        page.Find("#item").Change(nameof(TestItems.IronPlate));
-        page.Find("#item").Change(nameof(TestItems.IronIngot));
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
 
         // Assert: what must come out
         Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
