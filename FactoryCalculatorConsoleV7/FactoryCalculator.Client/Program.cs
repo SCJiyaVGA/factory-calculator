@@ -16,22 +16,22 @@ if (!File.Exists(path))
     return;
 }
 string baseRecipe = File.ReadAllText(path);
-List<Recipe> recipes;
+RecipeBook book;
 try
 {
-    recipes = new Recipes().Parse(baseRecipe);
+    book = new Recipes().Parse(baseRecipe);
 }
 catch (InvalidOperationException ex)
 {
     Console.WriteLine(ex.Message);
     return;
 }
-var calculator = new Calculator(recipes);
+var calculator = new Calculator(book.Recipes);
 
-List<Item> allItems = Enum.GetValues(typeof(Item)).Cast<Item>().ToList();
-foreach (var item in allItems)
+List<Item> allItems = book.Items;
+for (int i = 0; i < allItems.Count; i++)
 {
-    Console.WriteLine($"{allItems.IndexOf(item) + 1}. {item}");
+    Console.WriteLine($"({i + 1}) {DisplayName.For(allItems[i])}");
 }
 Console.WriteLine("Which item you want to produce:");
 
@@ -46,7 +46,7 @@ while (true)
     Console.WriteLine("Invalid selection. Please enter a number corresponding to the item you want to produce.");
 }
 
-Console.WriteLine($"How many {itemSelection} per minute do you want to produce?");
+Console.WriteLine($"How many {DisplayName.For(itemSelection)} per minute do you want to produce?");
 while (true)
 {
     string? amountInput = Console.ReadLine();
@@ -76,7 +76,7 @@ while (true)
 
 
 Dictionary<int, NodeQuality> quality = new();
-var result = calculator.Calculate(itemSelection.Value, amount.Value);
+var result = calculator.Calculate(itemSelection, amount.Value);
 for (int i = 0; i < result.Steps.Count; i++)
 {
     if (result.Steps[i].Quality is not null)
@@ -84,11 +84,11 @@ for (int i = 0; i < result.Steps.Count; i++)
         quality[i] = nodeQuality.Value;
     }
 }
-result = calculator.Calculate(itemSelection.Value, amount.Value, quality);
+result = calculator.Calculate(itemSelection, amount.Value, quality);
 
 
 
-Console.WriteLine($"To make {amount} {itemSelection} you will need: ");
+Console.WriteLine($"To make {amount} {DisplayName.For(itemSelection)} you will need: ");
 
 foreach (var step in result.Steps)
 {
@@ -98,11 +98,11 @@ foreach (var step in result.Steps)
         var inputTexts = new List<string>();
         foreach (var input in step.Inputs)
         {
-            inputTexts.Add($"{input.PerMinute:0.##} {input.Item}");
+            inputTexts.Add($"{input.PerMinute:0.##} {DisplayName.For(input.Item)}");
         }
         needsText = string.Join(" + ", inputTexts);
     }
-    Console.WriteLine($"{step.Machine} x {step.MachineCount} makes {step.OutputPerMinute:0.##} {step.Item} needs {needsText}");
+    Console.WriteLine($"{DisplayName.For(step.Machine)} x {step.MachineCount} makes {step.OutputPerMinute:0.##} {DisplayName.For(step.Item)} needs {needsText}");
 
 }
 
