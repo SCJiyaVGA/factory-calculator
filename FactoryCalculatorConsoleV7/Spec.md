@@ -20,10 +20,14 @@
 \-Water Extractor has no quality, it always makes 120 m³/min
 \-enum Item goes away and every item is an object because there are way too many items in the game.
 \-An item knows and has its own type (Solid or Fluid), has it's own name, knows its group in the recipes.json.
+\-Every item has its own id (a GUID) in recipes.json. The id never changes, even when the name changes.
+\-Every recipe has its own id (a GUID) in recipes.json too.
+\-A recipe points to its input and output items by their id, not by their name.
+\-No two items and no two recipes have the same id.
 \-The items in recipes.json are in dropdown order.
 \-New items only added in the recipes.json so the web doesn't have to download two separate files.
 \-More information per item will be a new property of the item.
-\-Every item in a recipe must be in the item list, or loading stops with an error.
+\-Every item id in a recipe must be in the item list, or loading stops with an error that says the id.
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  

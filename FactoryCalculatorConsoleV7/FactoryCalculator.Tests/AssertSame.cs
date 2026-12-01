@@ -21,7 +21,26 @@ public static class AssertSame
 
     // Week 6 (#24): a recipe has a list of outputs. Compared by the list, not by Output/OutputPerMinute,
     // so reading the JSON is tested on its own (Output is Jiya's code, it has its own tests).
+    // Week 7 (#32): a recipe has an Id too, so this also checks the Id.
     public static void Recipe(Recipe expected, Recipe actual)
+    {
+        Assert.Equal(expected.Id, actual.Id);
+        RecipeContent(expected, actual);
+    }
+
+    // Week 7 (#32): the same recipes, but WITHOUT the Id. For the tests of the real recipes.json:
+    // they write the expected recipes from the wiki and do not repeat the 95 GUIDs (other tests check the ids).
+    public static void RecipesContent(List<Recipe> expected, List<Recipe> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (int i = 0; i < expected.Count; i++)
+        {
+            RecipeContent(expected[i], actual[i]);
+        }
+    }
+
+    // Same machine, same inputs, same outputs (the Id is not checked).
+    public static void RecipeContent(Recipe expected, Recipe actual)
     {
         Assert.Equal(expected.Machine, actual.Machine);
         Assert.Equal(expected.Inputs, actual.Inputs);

@@ -1,9 +1,11 @@
 // These tests were written by Claude as the "teammate", before the code exists.
 // Jiya writes the method in Recipes (Core, namespace FactoryCalculator.Core.RecipeData) to make them pass:
 //   public RecipeBook Parse(string json)   -> turns JSON text into the items and the recipes
-// Week 7 (#32): the file is { "items": [...], "recipes": [...] }. Every item has a name, a type and a group.
-// A recipe says its item by name, and Parse connects it to the item from the list (Spec: a name that is
-// not in the list stops loading with an error).
+// Week 7 (#32): the file is { "items": [...], "recipes": [...] }. Every item has an id (GUID), a name, a type and a group.
+// Every recipe has an id too. A recipe says its items by id ("itemId"), and Parse connects each id to the item
+// from the list (Spec: an id that is not in the list stops loading with an error that says the id).
+// The JSON in the tests is written with $$""" ... """: then {{TestItems.IronOre.Id}} puts the id into the text,
+// and a single { is just a { of the JSON.
 // Week 6 (#26): LoadDefault (recipes.json inside the DLL) goes away. The build copies recipes.json
 // next to the program, and the RecipeFile_ tests read it from there with TestRecipes (see TestRecipes.cs).
 // Parse("null") throws Jiya's own InvalidOperationException with the message from Spec.md.
@@ -18,20 +20,28 @@ namespace FactoryCalculator.Tests;
 
 public class RecipesTests
 {
+    // Recipe ids for the JSON in the tests below (the real recipes.json has its own).
+    private static readonly Guid FirstRecipeId = new("10000000-0000-0000-0000-000000000001");
+    private static readonly Guid SecondRecipeId = new("10000000-0000-0000-0000-000000000002");
+    private static readonly Guid ThirdRecipeId = new("10000000-0000-0000-0000-000000000003");
+
+    // An item id that is in no item list (like the old GoldOre).
+    private static readonly Guid UnknownItemId = new("99999999-9999-9999-9999-999999999999");
+
 //This test is used to test that one recipe in the JSON text becomes one Recipe.
     // The expected result is Iron Plate, made by a Constructor, 20 per minute, from 30 Iron Ingot.
     [Fact]
     public void Parse_OneRecipe_GivesThatRecipe()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronIngot", "type": "Solid", "group": "Iron" },
-                { "name": "IronPlate", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronIngot.Id}}", "name": "IronIngot", "type": "Solid", "group": "Iron" },
+                { "id": "{{TestItems.IronPlate.Id}}", "name": "IronPlate", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Constructor", "inputs": [ { "item": "IronIngot", "perMinute": 30 } ], "outputs": [ { "item": "IronPlate", "perMinute": 20 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Constructor", "inputs": [ { "itemId": "{{TestItems.IronIngot.Id}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.IronPlate.Id}}", "perMinute": 20 } ] }
               ]
             }
             """;
@@ -42,7 +52,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 30)], [new RecipeOutput(TestItems.IronPlate, 20)])
+            new Recipe(FirstRecipeId, Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 30)], [new RecipeOutput(TestItems.IronPlate, 20)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -54,15 +64,15 @@ public class RecipesTests
     public void Parse_TwoInputs_GivesBothInputsInOrder()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronRod", "type": "Solid", "group": "Iron" },
-                { "name": "Screw", "type": "Solid", "group": "Iron" },
-                { "name": "Rotor", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronRod.Id}}", "name": "IronRod", "type": "Solid", "group": "Iron" },
+                { "id": "{{TestItems.Screw.Id}}", "name": "Screw", "type": "Solid", "group": "Iron" },
+                { "id": "{{TestItems.Rotor.Id}}", "name": "Rotor", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Assembler", "inputs": [ { "item": "IronRod", "perMinute": 20 }, { "item": "Screw", "perMinute": 100 } ], "outputs": [ { "item": "Rotor", "perMinute": 4 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Assembler", "inputs": [ { "itemId": "{{TestItems.IronRod.Id}}", "perMinute": 20 }, { "itemId": "{{TestItems.Screw.Id}}", "perMinute": 100 } ], "outputs": [ { "itemId": "{{TestItems.Rotor.Id}}", "perMinute": 4 } ] }
               ]
             }
             """;
@@ -73,7 +83,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], [new RecipeOutput(TestItems.Rotor, 4)])
+            new Recipe(FirstRecipeId, Machine.Assembler, [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], [new RecipeOutput(TestItems.Rotor, 4)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -85,13 +95,13 @@ public class RecipesTests
     public void Parse_OreWithEmptyInputs_GivesRecipeWithNoInputs()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronOre", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronOre.Id}}", "name": "IronOre", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Miner", "inputs": [], "outputs": [ { "item": "IronOre", "perMinute": 30 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Miner", "inputs": [], "outputs": [ { "itemId": "{{TestItems.IronOre.Id}}", "perMinute": 30 } ] }
               ]
             }
             """;
@@ -102,7 +112,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.IronOre, 30)])
+            new Recipe(FirstRecipeId, Machine.Miner, [], [new RecipeOutput(TestItems.IronOre, 30)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -114,17 +124,17 @@ public class RecipesTests
     public void Parse_ThreeRecipes_KeepsTheOrder()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "CopperOre", "type": "Solid", "group": "Copper" },
-                { "name": "CopperIngot", "type": "Solid", "group": "Copper" },
-                { "name": "Wire", "type": "Solid", "group": "Copper" }
+                { "id": "{{TestItems.CopperOre.Id}}", "name": "CopperOre", "type": "Solid", "group": "Copper" },
+                { "id": "{{TestItems.CopperIngot.Id}}", "name": "CopperIngot", "type": "Solid", "group": "Copper" },
+                { "id": "{{TestItems.Wire.Id}}", "name": "Wire", "type": "Solid", "group": "Copper" }
               ],
               "recipes": [
-                { "machine": "Miner", "inputs": [], "outputs": [ { "item": "CopperOre", "perMinute": 30 } ] },
-                { "machine": "Smelter", "inputs": [ { "item": "CopperOre", "perMinute": 30 } ], "outputs": [ { "item": "CopperIngot", "perMinute": 30 } ] },
-                { "machine": "Constructor", "inputs": [ { "item": "CopperIngot", "perMinute": 30 } ], "outputs": [ { "item": "Wire", "perMinute": 60 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Miner", "inputs": [], "outputs": [ { "itemId": "{{TestItems.CopperOre.Id}}", "perMinute": 30 } ] },
+                { "id": "{{SecondRecipeId}}", "machine": "Smelter", "inputs": [ { "itemId": "{{TestItems.CopperOre.Id}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.CopperIngot.Id}}", "perMinute": 30 } ] },
+                { "id": "{{ThirdRecipeId}}", "machine": "Constructor", "inputs": [ { "itemId": "{{TestItems.CopperIngot.Id}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.Wire.Id}}", "perMinute": 60 } ] }
               ]
             }
             """;
@@ -135,9 +145,9 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.CopperOre, 30)]),
-            new Recipe(Machine.Smelter, [new RecipeInput(TestItems.CopperOre, 30)], [new RecipeOutput(TestItems.CopperIngot, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 30)], [new RecipeOutput(TestItems.Wire, 60)])
+            new Recipe(FirstRecipeId, Machine.Miner, [], [new RecipeOutput(TestItems.CopperOre, 30)]),
+            new Recipe(SecondRecipeId, Machine.Smelter, [new RecipeInput(TestItems.CopperOre, 30)], [new RecipeOutput(TestItems.CopperIngot, 30)]),
+            new Recipe(ThirdRecipeId, Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 30)], [new RecipeOutput(TestItems.Wire, 60)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -149,14 +159,14 @@ public class RecipesTests
     public void Parse_DecimalNumbers_AreRead()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "Limestone", "type": "Solid", "group": "Limestone" },
-                { "name": "Concrete", "type": "Solid", "group": "Limestone" }
+                { "id": "{{TestItems.Limestone.Id}}", "name": "Limestone", "type": "Solid", "group": "Limestone" },
+                { "id": "{{TestItems.Concrete.Id}}", "name": "Concrete", "type": "Solid", "group": "Limestone" }
               ],
               "recipes": [
-                { "machine": "Constructor", "inputs": [ { "item": "Limestone", "perMinute": 22.5 } ], "outputs": [ { "item": "Concrete", "perMinute": 7.5 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Constructor", "inputs": [ { "itemId": "{{TestItems.Limestone.Id}}", "perMinute": 22.5 } ], "outputs": [ { "itemId": "{{TestItems.Concrete.Id}}", "perMinute": 7.5 } ] }
               ]
             }
             """;
@@ -167,7 +177,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.Limestone, 22.5)], [new RecipeOutput(TestItems.Concrete, 7.5)])
+            new Recipe(FirstRecipeId, Machine.Constructor, [new RecipeInput(TestItems.Limestone, 22.5)], [new RecipeOutput(TestItems.Concrete, 7.5)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -179,14 +189,14 @@ public class RecipesTests
     public void Parse_PascalCaseNames_AlsoWork()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "Items": [
-                { "Name": "CopperIngot", "Type": "Solid", "Group": "Copper" },
-                { "Name": "Wire", "Type": "Solid", "Group": "Copper" }
+                { "Id": "{{TestItems.CopperIngot.Id}}", "Name": "CopperIngot", "Type": "Solid", "Group": "Copper" },
+                { "Id": "{{TestItems.Wire.Id}}", "Name": "Wire", "Type": "Solid", "Group": "Copper" }
               ],
               "Recipes": [
-                { "Machine": "Constructor", "Inputs": [ { "Item": "CopperIngot", "PerMinute": 30 } ], "Outputs": [ { "Item": "Wire", "PerMinute": 60 } ] }
+                { "Id": "{{FirstRecipeId}}", "Machine": "Constructor", "Inputs": [ { "ItemId": "{{TestItems.CopperIngot.Id}}", "PerMinute": 30 } ], "Outputs": [ { "ItemId": "{{TestItems.Wire.Id}}", "PerMinute": 60 } ] }
               ]
             }
             """;
@@ -197,7 +207,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 30)], [new RecipeOutput(TestItems.Wire, 60)])
+            new Recipe(FirstRecipeId, Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 30)], [new RecipeOutput(TestItems.Wire, 60)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -205,17 +215,17 @@ public class RecipesTests
 
 //This test is used to test an item that is not in the item list.
     // Week 7 (#32): before, the enum gave a JsonException. Now the item list decides (Spec: loading stops with an error).
-    // The expected result is an InvalidOperationException that says the name (GoldOre is not in the list).
+    // The expected result is an InvalidOperationException that says the id (UnknownItemId, for example GoldOre, is not in the list).
     [Fact]
     public void Parse_UnknownItem_ThrowsInvalidOperationException()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
               ],
               "recipes": [
-                { "machine": "Miner", "inputs": [], "outputs": [ { "item": "GoldOre", "perMinute": 30 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Miner", "inputs": [], "outputs": [ { "itemId": "{{UnknownItemId}}", "perMinute": 30 } ] }
               ]
             }
             """;
@@ -223,25 +233,25 @@ public class RecipesTests
         // Act: read the text, it must throw
         var exception = Assert.Throws<InvalidOperationException>(() => new Recipes().Parse(json));
 
-        // Assert: the message says which name is missing
-        Assert.Contains("GoldOre", exception.Message);
+        // Assert: the message says which id is missing
+        Assert.Contains(UnknownItemId.ToString(), exception.Message);
     }
 //End of Unknown Item Test
 
 //This test is used to test an item inside the inputs list that is not in the item list.
     // Week 7 (#32): before, the enum gave a JsonException. Now the item list decides (Spec: loading stops with an error).
-    // The expected result is an InvalidOperationException that says the name (GoldIngot is not in the list).
+    // The expected result is an InvalidOperationException that says the id (UnknownItemId, for example GoldIngot, is not in the list).
     [Fact]
     public void Parse_UnknownInputItem_ThrowsInvalidOperationException()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronPlate", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronPlate.Id}}", "name": "IronPlate", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Constructor", "inputs": [ { "item": "GoldIngot", "perMinute": 30 } ], "outputs": [ { "item": "IronPlate", "perMinute": 20 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Constructor", "inputs": [ { "itemId": "{{UnknownItemId}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.IronPlate.Id}}", "perMinute": 20 } ] }
               ]
             }
             """;
@@ -249,8 +259,8 @@ public class RecipesTests
         // Act: read the text, it must throw
         var exception = Assert.Throws<InvalidOperationException>(() => new Recipes().Parse(json));
 
-        // Assert: the message says which name is missing
-        Assert.Contains("GoldIngot", exception.Message);
+        // Assert: the message says which id is missing
+        Assert.Contains(UnknownItemId.ToString(), exception.Message);
     }
 //End of Unknown Input Item Test
 
@@ -260,14 +270,14 @@ public class RecipesTests
     public void Parse_UnknownMachine_ThrowsJsonException()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronIngot", "type": "Solid", "group": "Iron" },
-                { "name": "IronPlate", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronIngot.Id}}", "name": "IronIngot", "type": "Solid", "group": "Iron" },
+                { "id": "{{TestItems.IronPlate.Id}}", "name": "IronPlate", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Toaster", "inputs": [ { "item": "IronIngot", "perMinute": 30 } ], "outputs": [ { "item": "IronPlate", "perMinute": 20 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Toaster", "inputs": [ { "itemId": "{{TestItems.IronIngot.Id}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.IronPlate.Id}}", "perMinute": 20 } ] }
               ]
             }
             """;
@@ -283,13 +293,13 @@ public class RecipesTests
     public void Parse_BrokenJson_ThrowsJsonException()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronOre", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronOre.Id}}", "name": "IronOre", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Miner", "inputs": [], "outputs": [ { "item": "IronOre", "perMinute": 30 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Miner", "inputs": [], "outputs": [ { "itemId": "{{TestItems.IronOre.Id}}", "perMinute": 30 } ] }
               ]
             """;
 
@@ -304,13 +314,13 @@ public class RecipesTests
     public void Parse_NumberAsText_ThrowsJsonException()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "IronOre", "type": "Solid", "group": "Iron" }
+                { "id": "{{TestItems.IronOre.Id}}", "name": "IronOre", "type": "Solid", "group": "Iron" }
               ],
               "recipes": [
-                { "machine": "Miner", "inputs": [], "outputs": [ { "item": "IronOre", "perMinute": "30" } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Miner", "inputs": [], "outputs": [ { "itemId": "{{TestItems.IronOre.Id}}", "perMinute": "30" } ] }
               ]
             }
             """;
@@ -343,10 +353,10 @@ public class RecipesTests
     public void Parse_OneItem_GivesItemWithNameTypeAndGroup()
     {
         // Arrange: what goes in (no recipes, only the item)
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "Water", "type": "Fluid", "group": "Water" }
+                { "id": "{{TestItems.Water.Id}}", "name": "Water", "type": "Fluid", "group": "Water" }
               ],
               "recipes": []
             }
@@ -356,7 +366,7 @@ public class RecipesTests
         var result = new Recipes().Parse(json);
 
         // Assert: what must come out
-        Assert.Equal([new Item("Water", ItemType.Fluid, "Water")], result.Items);
+        Assert.Equal([TestItems.Water], result.Items);
     }
 //End of One Item Test
 
@@ -367,12 +377,12 @@ public class RecipesTests
     public void Parse_ThreeItems_KeepsTheOrder()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "CopperOre", "type": "Solid", "group": "Copper" },
-                { "name": "IronOre", "type": "Solid", "group": "Iron" },
-                { "name": "CopperIngot", "type": "Solid", "group": "Copper" }
+                { "id": "{{TestItems.CopperOre.Id}}", "name": "CopperOre", "type": "Solid", "group": "Copper" },
+                { "id": "{{TestItems.IronOre.Id}}", "name": "IronOre", "type": "Solid", "group": "Iron" },
+                { "id": "{{TestItems.CopperIngot.Id}}", "name": "CopperIngot", "type": "Solid", "group": "Copper" }
               ],
               "recipes": []
             }
@@ -393,15 +403,15 @@ public class RecipesTests
     public void Parse_RecipeItem_IsTheItemFromTheList()
     {
         // Arrange: what goes in (Spec example 7, the Plastic recipe)
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "CrudeOil", "type": "Fluid", "group": "Oil" },
-                { "name": "Plastic", "type": "Solid", "group": "Oil" },
-                { "name": "HeavyOilResidue", "type": "Fluid", "group": "Oil" }
+                { "id": "{{TestItems.CrudeOil.Id}}", "name": "CrudeOil", "type": "Fluid", "group": "Oil" },
+                { "id": "{{TestItems.Plastic.Id}}", "name": "Plastic", "type": "Solid", "group": "Oil" },
+                { "id": "{{TestItems.HeavyOilResidue.Id}}", "name": "HeavyOilResidue", "type": "Fluid", "group": "Oil" }
               ],
               "recipes": [
-                { "machine": "Refinery", "inputs": [ { "item": "CrudeOil", "perMinute": 30 } ], "outputs": [ { "item": "Plastic", "perMinute": 20 }, { "item": "HeavyOilResidue", "perMinute": 10 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Refinery", "inputs": [ { "itemId": "{{TestItems.CrudeOil.Id}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.Plastic.Id}}", "perMinute": 20 }, { "itemId": "{{TestItems.HeavyOilResidue.Id}}", "perMinute": 10 } ] }
               ]
             }
             """;
@@ -425,10 +435,10 @@ public class RecipesTests
     public void Parse_UnknownItemType_ThrowsJsonException()
     {
         // Arrange: what goes in
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "NitrogenGas", "type": "Gas", "group": "Nitrogen" }
+                { "id": "{{TestItems.NitrogenGas.Id}}", "name": "NitrogenGas", "type": "Gas", "group": "Nitrogen" }
               ],
               "recipes": []
             }
@@ -438,6 +448,56 @@ public class RecipesTests
         Assert.ThrowsAny<JsonException>(() => new Recipes().Parse(json));
     }
 //End of Unknown Item Type Test
+
+//This test is used to test an id that is not a GUID (new in week 7, #32, after the meeting).
+    // The expected result is a JsonException, so a typo in an id is found fast.
+    [Fact]
+    public void Parse_IdIsNotAGuid_ThrowsJsonException()
+    {
+        // Arrange: what goes in
+        var json = """
+            {
+              "items": [
+                { "id": "not-a-guid", "name": "Water", "type": "Fluid", "group": "Water" }
+              ],
+              "recipes": []
+            }
+            """;
+
+        // Act and Assert: it must fail with a JSON error
+        Assert.ThrowsAny<JsonException>(() => new Recipes().Parse(json));
+    }
+//End of Bad Id Test
+
+//This test is used to test that every item in the real file has its own id (new in week 7, #32, Spec: no two items have the same id).
+    // An empty id (all zeros) means the "id" is missing in the file.
+    // The expected result is 97 ids, none of them empty, all different.
+    [Fact]
+    public void RecipeFile_EveryItemHasItsOwnId()
+    {
+        // Act: read the ids of the file next to the program
+        var ids = TestRecipes.Items().Select(item => item.Id).ToList();
+
+        // Assert: what must come out
+        Assert.DoesNotContain(Guid.Empty, ids);
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+    }
+//End of Item Id Test
+
+//This test is used to test that every recipe in the real file has its own id (new in week 7, #32, Spec: no two recipes have the same id).
+    // The expected result is 95 ids, none of them empty, all different.
+    [Fact]
+    public void RecipeFile_EveryRecipeHasItsOwnId()
+    {
+        // Act: read the ids of the file next to the program
+        var ids = TestRecipes.Load().Select(recipe => recipe.Id).ToList();
+
+        // Assert: what must come out
+        Assert.Equal(95, ids.Count);
+        Assert.DoesNotContain(Guid.Empty, ids);
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+    }
+//End of Recipe Id Test
 
 //This test is used to test that the real recipes.json has the same items as TestItems (new in week 7, #32).
     // Why: every test uses TestItems.IronOre and so on, so TestItems must be the same as the file.
@@ -534,15 +594,15 @@ public class RecipesTests
     public void Parse_TwoOutputs_GivesBothOutputsInOrder()
     {
         // Arrange: what goes in (Spec example 7)
-        var json = """
+        var json = $$"""
             {
               "items": [
-                { "name": "CrudeOil", "type": "Fluid", "group": "Oil" },
-                { "name": "Plastic", "type": "Solid", "group": "Oil" },
-                { "name": "HeavyOilResidue", "type": "Fluid", "group": "Oil" }
+                { "id": "{{TestItems.CrudeOil.Id}}", "name": "CrudeOil", "type": "Fluid", "group": "Oil" },
+                { "id": "{{TestItems.Plastic.Id}}", "name": "Plastic", "type": "Solid", "group": "Oil" },
+                { "id": "{{TestItems.HeavyOilResidue.Id}}", "name": "HeavyOilResidue", "type": "Fluid", "group": "Oil" }
               ],
               "recipes": [
-                { "machine": "Refinery", "inputs": [ { "item": "CrudeOil", "perMinute": 30 } ], "outputs": [ { "item": "Plastic", "perMinute": 20 }, { "item": "HeavyOilResidue", "perMinute": 10 } ] }
+                { "id": "{{FirstRecipeId}}", "machine": "Refinery", "inputs": [ { "itemId": "{{TestItems.CrudeOil.Id}}", "perMinute": 30 } ], "outputs": [ { "itemId": "{{TestItems.Plastic.Id}}", "perMinute": 20 }, { "itemId": "{{TestItems.HeavyOilResidue.Id}}", "perMinute": 10 } ] }
               ]
             }
             """;
@@ -553,7 +613,7 @@ public class RecipesTests
         // Assert: what must come out
         List<Recipe> expected =
         [
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)])
+            new Recipe(FirstRecipeId, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)])
         ];
         AssertSame.Recipes(expected, result.Recipes);
     }
@@ -571,7 +631,7 @@ public class RecipesTests
         var item = TestItems.Get(itemName);
 
         // Arrange: the Plastic recipe from Spec example 7
-        var recipe = new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]);
+        var recipe = new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]);
 
         // Act: ask for the rate of this output
         var result = recipe.PerMinuteOf(item);
@@ -587,7 +647,7 @@ public class RecipesTests
     public void PerMinuteOf_OneOutput_GivesItsRate()
     {
         // Arrange: a recipe with one output
-        var recipe = new Recipe(Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 30)], [new RecipeOutput(TestItems.IronPlate, 20)]);
+        var recipe = new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 30)], [new RecipeOutput(TestItems.IronPlate, 20)]);
 
         // Act and Assert: what must come out
         Assert.Equal(20, recipe.PerMinuteOf(TestItems.IronPlate));
@@ -600,7 +660,7 @@ public class RecipesTests
     public void PerMinuteOf_NotAnOutput_ThrowsArgumentException()
     {
         // Arrange: the Plastic recipe from Spec example 7
-        var recipe = new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]);
+        var recipe = new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]);
 
         // Act and Assert: it must throw
         Assert.Throws<ArgumentException>(() => recipe.PerMinuteOf(TestItems.CrudeOil));
@@ -614,8 +674,8 @@ public class RecipesTests
     public void RecipeFile_HasPlasticAndCrudeOil()
     {
         // Arrange: the two recipes from the spec
-        var expectedPlastic = new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]);
-        var expectedCrudeOil = new Recipe(Machine.OilExtractor, [], [new RecipeOutput(TestItems.CrudeOil, 60)]);
+        var expectedPlastic = new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]);
+        var expectedCrudeOil = new Recipe(Guid.Empty, Machine.OilExtractor, [], [new RecipeOutput(TestItems.CrudeOil, 60)]);
 
         // Act: read the file next to the program and find the recipes that have the item in their outputs
         var recipes = TestRecipes.Load();
@@ -623,8 +683,8 @@ public class RecipesTests
         var crudeOil = recipes.Single(recipe => recipe.Outputs.Any(output => output.Item == TestItems.CrudeOil));
 
         // Assert: what must come out
-        AssertSame.Recipe(expectedPlastic, plastic);
-        AssertSame.Recipe(expectedCrudeOil, crudeOil);
+        AssertSame.RecipeContent(expectedPlastic, plastic);
+        AssertSame.RecipeContent(expectedCrudeOil, crudeOil);
     }
 //End of Plastic Recipe Test
 
@@ -644,128 +704,128 @@ public class RecipesTests
         // Week 6 (#24): the Oil Extractor (60 from the spec) and the Refinery with two outputs.
         List<Recipe> expected =
         [
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.IronOre, 30)]),
-            new Recipe(Machine.Smelter, [new RecipeInput(TestItems.IronOre, 30)], [new RecipeOutput(TestItems.IronIngot, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 30)], [new RecipeOutput(TestItems.IronPlate, 20)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 15)], [new RecipeOutput(TestItems.IronRod, 15)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.IronRod, 10)], [new RecipeOutput(TestItems.Screw, 40)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.IronRod, 15)], [new RecipeOutput(TestItems.IronRebar, 15)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], [new RecipeOutput(TestItems.Rotor, 4)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.IronOre, 30)]),
+            new Recipe(Guid.Empty, Machine.Smelter, [new RecipeInput(TestItems.IronOre, 30)], [new RecipeOutput(TestItems.IronIngot, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 30)], [new RecipeOutput(TestItems.IronPlate, 20)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.IronIngot, 15)], [new RecipeOutput(TestItems.IronRod, 15)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.IronRod, 10)], [new RecipeOutput(TestItems.Screw, 40)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.IronRod, 15)], [new RecipeOutput(TestItems.IronRebar, 15)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], [new RecipeOutput(TestItems.Rotor, 4)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.CopperOre, 30)]),
-            new Recipe(Machine.Smelter, [new RecipeInput(TestItems.CopperOre, 30)], [new RecipeOutput(TestItems.CopperIngot, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 15)], [new RecipeOutput(TestItems.Wire, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.Wire, 60)], [new RecipeOutput(TestItems.Cable, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 20)], [new RecipeOutput(TestItems.CopperSheet, 10)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 300)], [new RecipeOutput(TestItems.CopperPowder, 50)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.CopperOre, 30)]),
+            new Recipe(Guid.Empty, Machine.Smelter, [new RecipeInput(TestItems.CopperOre, 30)], [new RecipeOutput(TestItems.CopperIngot, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 15)], [new RecipeOutput(TestItems.Wire, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.Wire, 60)], [new RecipeOutput(TestItems.Cable, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 20)], [new RecipeOutput(TestItems.CopperSheet, 10)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.CopperIngot, 300)], [new RecipeOutput(TestItems.CopperPowder, 50)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.CateriumOre, 30)]),
-            new Recipe(Machine.Smelter, [new RecipeInput(TestItems.CateriumOre, 45)], [new RecipeOutput(TestItems.CateriumIngot, 15)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.CateriumIngot, 12)], [new RecipeOutput(TestItems.Quickwire, 60)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.CateriumOre, 30)]),
+            new Recipe(Guid.Empty, Machine.Smelter, [new RecipeInput(TestItems.CateriumOre, 45)], [new RecipeOutput(TestItems.CateriumIngot, 15)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.CateriumIngot, 12)], [new RecipeOutput(TestItems.Quickwire, 60)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.Limestone, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.Limestone, 45)], [new RecipeOutput(TestItems.Concrete, 15)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.Limestone, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.Limestone, 45)], [new RecipeOutput(TestItems.Concrete, 15)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.RawQuartz, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.RawQuartz, 37.5)], [new RecipeOutput(TestItems.QuartzCrystal, 22.5)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.RawQuartz, 22.5)], [new RecipeOutput(TestItems.Silica, 37.5)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.RawQuartz, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.RawQuartz, 37.5)], [new RecipeOutput(TestItems.QuartzCrystal, 22.5)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.RawQuartz, 22.5)], [new RecipeOutput(TestItems.Silica, 37.5)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.Coal, 30)]),
-            new Recipe(Machine.ParticleAccelerator, [new RecipeInput(TestItems.Coal, 600)], [new RecipeOutput(TestItems.Diamonds, 30)]),
-            new Recipe(Machine.Converter, [new RecipeInput(TestItems.Diamonds, 12)], [new RecipeOutput(TestItems.TimeCrystal, 6)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.Coal, 30)]),
+            new Recipe(Guid.Empty, Machine.ParticleAccelerator, [new RecipeInput(TestItems.Coal, 600)], [new RecipeOutput(TestItems.Diamonds, 30)]),
+            new Recipe(Guid.Empty, Machine.Converter, [new RecipeInput(TestItems.Diamonds, 12)], [new RecipeOutput(TestItems.TimeCrystal, 6)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.Sam, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.Sam, 120)], [new RecipeOutput(TestItems.ReanimatedSam, 30)]),
-            new Recipe(Machine.Converter, [new RecipeInput(TestItems.ReanimatedSam, 50)], [new RecipeOutput(TestItems.DarkMatterResidue, 100)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.Sam, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.Sam, 120)], [new RecipeOutput(TestItems.ReanimatedSam, 30)]),
+            new Recipe(Guid.Empty, Machine.Converter, [new RecipeInput(TestItems.ReanimatedSam, 50)], [new RecipeOutput(TestItems.DarkMatterResidue, 100)]),
 
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.Sulfur, 30)]),
-            new Recipe(Machine.Foundry, [new RecipeInput(TestItems.IronOre, 45), new RecipeInput(TestItems.Coal, 45)], [new RecipeOutput(TestItems.SteelIngot, 45)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.SteelIngot, 60)], [new RecipeOutput(TestItems.SteelBeam, 15)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.SteelIngot, 30)], [new RecipeOutput(TestItems.SteelPipe, 20)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.IronPlate, 30), new RecipeInput(TestItems.Screw, 60)], [new RecipeOutput(TestItems.ReinforcedIronPlate, 5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.ReinforcedIronPlate, 3), new RecipeInput(TestItems.IronRod, 12)], [new RecipeOutput(TestItems.ModularFrame, 2)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.ReinforcedIronPlate, 2), new RecipeInput(TestItems.Rotor, 2)], [new RecipeOutput(TestItems.SmartPlating, 2)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.CopperSheet, 25), new RecipeInput(TestItems.Quickwire, 100)], [new RecipeOutput(TestItems.AILimiter, 5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.Coal, 15), new RecipeInput(TestItems.Sulfur, 15)], [new RecipeOutput(TestItems.BlackPowder, 30)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.SteelBeam, 18), new RecipeInput(TestItems.Concrete, 36)], [new RecipeOutput(TestItems.EncasedIndustrialBeam, 6)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.SteelPipe, 15), new RecipeInput(TestItems.Wire, 40)], [new RecipeOutput(TestItems.Stator, 5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.Rotor, 10), new RecipeInput(TestItems.Stator, 10)], [new RecipeOutput(TestItems.Motor, 5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.Stator, 2.5), new RecipeInput(TestItems.Cable, 50)], [new RecipeOutput(TestItems.AutomatedWiring, 2.5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.ModularFrame, 2.5), new RecipeInput(TestItems.SteelBeam, 30)], [new RecipeOutput(TestItems.VersatileFramework, 5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.Stator, 6), new RecipeInput(TestItems.AILimiter, 4)], [new RecipeOutput(TestItems.ElectromagneticControlRod, 4)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.VersatileFramework, 2.5), new RecipeInput(TestItems.ElectromagneticControlRod, 1)], [new RecipeOutput(TestItems.MagneticFieldGenerator, 1)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.Sulfur, 30)]),
+            new Recipe(Guid.Empty, Machine.Foundry, [new RecipeInput(TestItems.IronOre, 45), new RecipeInput(TestItems.Coal, 45)], [new RecipeOutput(TestItems.SteelIngot, 45)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.SteelIngot, 60)], [new RecipeOutput(TestItems.SteelBeam, 15)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.SteelIngot, 30)], [new RecipeOutput(TestItems.SteelPipe, 20)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.IronPlate, 30), new RecipeInput(TestItems.Screw, 60)], [new RecipeOutput(TestItems.ReinforcedIronPlate, 5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.ReinforcedIronPlate, 3), new RecipeInput(TestItems.IronRod, 12)], [new RecipeOutput(TestItems.ModularFrame, 2)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.ReinforcedIronPlate, 2), new RecipeInput(TestItems.Rotor, 2)], [new RecipeOutput(TestItems.SmartPlating, 2)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.CopperSheet, 25), new RecipeInput(TestItems.Quickwire, 100)], [new RecipeOutput(TestItems.AILimiter, 5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.Coal, 15), new RecipeInput(TestItems.Sulfur, 15)], [new RecipeOutput(TestItems.BlackPowder, 30)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.SteelBeam, 18), new RecipeInput(TestItems.Concrete, 36)], [new RecipeOutput(TestItems.EncasedIndustrialBeam, 6)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.SteelPipe, 15), new RecipeInput(TestItems.Wire, 40)], [new RecipeOutput(TestItems.Stator, 5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.Rotor, 10), new RecipeInput(TestItems.Stator, 10)], [new RecipeOutput(TestItems.Motor, 5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.Stator, 2.5), new RecipeInput(TestItems.Cable, 50)], [new RecipeOutput(TestItems.AutomatedWiring, 2.5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.ModularFrame, 2.5), new RecipeInput(TestItems.SteelBeam, 30)], [new RecipeOutput(TestItems.VersatileFramework, 5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.Stator, 6), new RecipeInput(TestItems.AILimiter, 4)], [new RecipeOutput(TestItems.ElectromagneticControlRod, 4)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.VersatileFramework, 2.5), new RecipeInput(TestItems.ElectromagneticControlRod, 1)], [new RecipeOutput(TestItems.MagneticFieldGenerator, 1)]),
 
-            new Recipe(Machine.OilExtractor, [], [new RecipeOutput(TestItems.CrudeOil, 60)]),
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]),
+            new Recipe(Guid.Empty, Machine.OilExtractor, [], [new RecipeOutput(TestItems.CrudeOil, 60)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]),
 
             // Week 6 (two-output recipes): raw items (Nitrogen Gas uses the impure node rate 30, like the Miner) and the main recipes of shared items
-            new Recipe(Machine.WaterExtractor, [], [new RecipeOutput(TestItems.Water, 120)]),
-            new Recipe(Machine.ResourceWellExtractor, [], [new RecipeOutput(TestItems.NitrogenGas, 30)]),
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.Bauxite, 30)]),
-            new Recipe(Machine.Miner, [], [new RecipeOutput(TestItems.Uranium, 30)]),
-            new Recipe(Machine.Converter, [], [new RecipeOutput(TestItems.ExcitedPhotonicMatter, 200)]),
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.Sulfur, 50), new RecipeInput(TestItems.Water, 50)], [new RecipeOutput(TestItems.SulfuricAcid, 50)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.Coal, 25), new RecipeInput(TestItems.Sulfur, 25)], [new RecipeOutput(TestItems.CompactedCoal, 25)]),
-            new Recipe(Machine.Blender, [new RecipeInput(TestItems.NitrogenGas, 120), new RecipeInput(TestItems.Water, 30), new RecipeInput(TestItems.IronPlate, 10)], [new RecipeOutput(TestItems.NitricAcid, 30)]),
+            new Recipe(Guid.Empty, Machine.WaterExtractor, [], [new RecipeOutput(TestItems.Water, 120)]),
+            new Recipe(Guid.Empty, Machine.ResourceWellExtractor, [], [new RecipeOutput(TestItems.NitrogenGas, 30)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.Bauxite, 30)]),
+            new Recipe(Guid.Empty, Machine.Miner, [], [new RecipeOutput(TestItems.Uranium, 30)]),
+            new Recipe(Guid.Empty, Machine.Converter, [], [new RecipeOutput(TestItems.ExcitedPhotonicMatter, 200)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.Sulfur, 50), new RecipeInput(TestItems.Water, 50)], [new RecipeOutput(TestItems.SulfuricAcid, 50)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.Coal, 25), new RecipeInput(TestItems.Sulfur, 25)], [new RecipeOutput(TestItems.CompactedCoal, 25)]),
+            new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.NitrogenGas, 120), new RecipeInput(TestItems.Water, 30), new RecipeInput(TestItems.IronPlate, 10)], [new RecipeOutput(TestItems.NitricAcid, 30)]),
 
             // Oil family
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Rubber, 20), new RecipeOutput(TestItems.HeavyOilResidue, 20)]),
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 60)], [new RecipeOutput(TestItems.Fuel, 40), new RecipeOutput(TestItems.PolymerResin, 30)]),
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.Fuel, 22.5), new RecipeInput(TestItems.CompactedCoal, 15)], [new RecipeOutput(TestItems.Turbofuel, 18.75)]),
-            new Recipe(Machine.Blender, [new RecipeInput(TestItems.Turbofuel, 60), new RecipeInput(TestItems.NitricAcid, 10)], [new RecipeOutput(TestItems.RocketFuel, 100), new RecipeOutput(TestItems.CompactedCoal, 10)]),
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.RocketFuel, 40), new RecipeInput(TestItems.PowerShard, 2.5)], [new RecipeOutput(TestItems.IonizedFuel, 40), new RecipeOutput(TestItems.CompactedCoal, 5)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Rubber, 20), new RecipeOutput(TestItems.HeavyOilResidue, 20)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 60)], [new RecipeOutput(TestItems.Fuel, 40), new RecipeOutput(TestItems.PolymerResin, 30)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.Fuel, 22.5), new RecipeInput(TestItems.CompactedCoal, 15)], [new RecipeOutput(TestItems.Turbofuel, 18.75)]),
+            new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.Turbofuel, 60), new RecipeInput(TestItems.NitricAcid, 10)], [new RecipeOutput(TestItems.RocketFuel, 100), new RecipeOutput(TestItems.CompactedCoal, 10)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.RocketFuel, 40), new RecipeInput(TestItems.PowerShard, 2.5)], [new RecipeOutput(TestItems.IonizedFuel, 40), new RecipeOutput(TestItems.CompactedCoal, 5)]),
 
             // Aluminum family (Bauxite)
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.Bauxite, 120), new RecipeInput(TestItems.Water, 180)], [new RecipeOutput(TestItems.AluminaSolution, 120), new RecipeOutput(TestItems.Silica, 50)]),
-            new Recipe(Machine.Refinery, [new RecipeInput(TestItems.AluminaSolution, 240), new RecipeInput(TestItems.Coal, 120)], [new RecipeOutput(TestItems.AluminumScrap, 360), new RecipeOutput(TestItems.Water, 120)]),
-            new Recipe(Machine.Foundry, [new RecipeInput(TestItems.AluminumScrap, 90), new RecipeInput(TestItems.Silica, 75)], [new RecipeOutput(TestItems.AluminumIngot, 60)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.AluminumIngot, 90)], [new RecipeOutput(TestItems.AluminumCasing, 60)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.AluminumIngot, 30), new RecipeInput(TestItems.CopperIngot, 10)], [new RecipeOutput(TestItems.AlcladAluminumSheet, 30)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.Bauxite, 120), new RecipeInput(TestItems.Water, 180)], [new RecipeOutput(TestItems.AluminaSolution, 120), new RecipeOutput(TestItems.Silica, 50)]),
+            new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.AluminaSolution, 240), new RecipeInput(TestItems.Coal, 120)], [new RecipeOutput(TestItems.AluminumScrap, 360), new RecipeOutput(TestItems.Water, 120)]),
+            new Recipe(Guid.Empty, Machine.Foundry, [new RecipeInput(TestItems.AluminumScrap, 90), new RecipeInput(TestItems.Silica, 75)], [new RecipeOutput(TestItems.AluminumIngot, 60)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.AluminumIngot, 90)], [new RecipeOutput(TestItems.AluminumCasing, 60)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.AluminumIngot, 30), new RecipeInput(TestItems.CopperIngot, 10)], [new RecipeOutput(TestItems.AlcladAluminumSheet, 30)]),
 
             // Mixed inputs
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.AlcladAluminumSheet, 37.5), new RecipeInput(TestItems.CopperSheet, 22.5)], [new RecipeOutput(TestItems.HeatSink, 7.5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.CopperSheet, 15), new RecipeInput(TestItems.Plastic, 30)], [new RecipeOutput(TestItems.CircuitBoard, 7.5)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.CircuitBoard, 10), new RecipeInput(TestItems.Cable, 20), new RecipeInput(TestItems.Plastic, 40)], [new RecipeOutput(TestItems.Computer, 2.5)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.Quickwire, 210), new RecipeInput(TestItems.Cable, 37.5), new RecipeInput(TestItems.CircuitBoard, 3.75)], [new RecipeOutput(TestItems.HighSpeedConnector, 3.75)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.Computer, 7.5), new RecipeInput(TestItems.AILimiter, 3.75), new RecipeInput(TestItems.HighSpeedConnector, 5.625), new RecipeInput(TestItems.Plastic, 52.5)], [new RecipeOutput(TestItems.Supercomputer, 1.875)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.QuartzCrystal, 18), new RecipeInput(TestItems.Cable, 14), new RecipeInput(TestItems.ReinforcedIronPlate, 2.5)], [new RecipeOutput(TestItems.CrystalOscillator, 1)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.ModularFrame, 10), new RecipeInput(TestItems.SteelPipe, 40), new RecipeInput(TestItems.EncasedIndustrialBeam, 10), new RecipeInput(TestItems.Screw, 240)], [new RecipeOutput(TestItems.HeavyModularFrame, 2)]),
-            new Recipe(Machine.Blender, [new RecipeInput(TestItems.HeavyModularFrame, 1.5), new RecipeInput(TestItems.AluminumCasing, 75), new RecipeInput(TestItems.NitrogenGas, 37.5)], [new RecipeOutput(TestItems.FusedModularFrame, 1.5)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.AluminumCasing, 40), new RecipeInput(TestItems.CrystalOscillator, 1.25), new RecipeInput(TestItems.Computer, 2.5)], [new RecipeOutput(TestItems.RadioControlUnit, 2.5)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.FusedModularFrame, 1), new RecipeInput(TestItems.RadioControlUnit, 2)], [new RecipeOutput(TestItems.PressureConversionCube, 1)]),
-            new Recipe(Machine.Blender, [new RecipeInput(TestItems.SulfuricAcid, 50), new RecipeInput(TestItems.AluminaSolution, 40), new RecipeInput(TestItems.AluminumCasing, 20)], [new RecipeOutput(TestItems.Battery, 20), new RecipeOutput(TestItems.Water, 30)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.AlcladAluminumSheet, 37.5), new RecipeInput(TestItems.CopperSheet, 22.5)], [new RecipeOutput(TestItems.HeatSink, 7.5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.CopperSheet, 15), new RecipeInput(TestItems.Plastic, 30)], [new RecipeOutput(TestItems.CircuitBoard, 7.5)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.CircuitBoard, 10), new RecipeInput(TestItems.Cable, 20), new RecipeInput(TestItems.Plastic, 40)], [new RecipeOutput(TestItems.Computer, 2.5)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.Quickwire, 210), new RecipeInput(TestItems.Cable, 37.5), new RecipeInput(TestItems.CircuitBoard, 3.75)], [new RecipeOutput(TestItems.HighSpeedConnector, 3.75)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.Computer, 7.5), new RecipeInput(TestItems.AILimiter, 3.75), new RecipeInput(TestItems.HighSpeedConnector, 5.625), new RecipeInput(TestItems.Plastic, 52.5)], [new RecipeOutput(TestItems.Supercomputer, 1.875)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.QuartzCrystal, 18), new RecipeInput(TestItems.Cable, 14), new RecipeInput(TestItems.ReinforcedIronPlate, 2.5)], [new RecipeOutput(TestItems.CrystalOscillator, 1)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.ModularFrame, 10), new RecipeInput(TestItems.SteelPipe, 40), new RecipeInput(TestItems.EncasedIndustrialBeam, 10), new RecipeInput(TestItems.Screw, 240)], [new RecipeOutput(TestItems.HeavyModularFrame, 2)]),
+            new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.HeavyModularFrame, 1.5), new RecipeInput(TestItems.AluminumCasing, 75), new RecipeInput(TestItems.NitrogenGas, 37.5)], [new RecipeOutput(TestItems.FusedModularFrame, 1.5)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.AluminumCasing, 40), new RecipeInput(TestItems.CrystalOscillator, 1.25), new RecipeInput(TestItems.Computer, 2.5)], [new RecipeOutput(TestItems.RadioControlUnit, 2.5)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.FusedModularFrame, 1), new RecipeInput(TestItems.RadioControlUnit, 2)], [new RecipeOutput(TestItems.PressureConversionCube, 1)]),
+            new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.SulfuricAcid, 50), new RecipeInput(TestItems.AluminaSolution, 40), new RecipeInput(TestItems.AluminumCasing, 20)], [new RecipeOutput(TestItems.Battery, 20), new RecipeOutput(TestItems.Water, 30)]),
 
             // Nuclear family (Uranium). The Nuclear Power Plant recipes make the waste from burning fuel rods.
-            new Recipe(Machine.Blender, [new RecipeInput(TestItems.Uranium, 50), new RecipeInput(TestItems.Concrete, 15), new RecipeInput(TestItems.SulfuricAcid, 40)], [new RecipeOutput(TestItems.EncasedUraniumCell, 25), new RecipeOutput(TestItems.SulfuricAcid, 10)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.EncasedUraniumCell, 20), new RecipeInput(TestItems.EncasedIndustrialBeam, 1.2), new RecipeInput(TestItems.ElectromagneticControlRod, 2)], [new RecipeOutput(TestItems.UraniumFuelRod, 0.4)]),
-            new Recipe(Machine.NuclearPowerPlant, [new RecipeInput(TestItems.UraniumFuelRod, 0.2), new RecipeInput(TestItems.Water, 240)], [new RecipeOutput(TestItems.UraniumWaste, 10)]),
-            new Recipe(Machine.Blender, [new RecipeInput(TestItems.UraniumWaste, 37.5), new RecipeInput(TestItems.Silica, 25), new RecipeInput(TestItems.NitricAcid, 15), new RecipeInput(TestItems.SulfuricAcid, 15)], [new RecipeOutput(TestItems.NonFissileUranium, 50), new RecipeOutput(TestItems.Water, 15)]),
-            new Recipe(Machine.ParticleAccelerator, [new RecipeInput(TestItems.NonFissileUranium, 100), new RecipeInput(TestItems.UraniumWaste, 25)], [new RecipeOutput(TestItems.PlutoniumPellet, 30)]),
-            new Recipe(Machine.Assembler, [new RecipeInput(TestItems.PlutoniumPellet, 10), new RecipeInput(TestItems.Concrete, 20)], [new RecipeOutput(TestItems.EncasedPlutoniumCell, 5)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.EncasedPlutoniumCell, 7.5), new RecipeInput(TestItems.SteelBeam, 4.5), new RecipeInput(TestItems.ElectromagneticControlRod, 1.5), new RecipeInput(TestItems.HeatSink, 2.5)], [new RecipeOutput(TestItems.PlutoniumFuelRod, 0.25)]),
-            new Recipe(Machine.NuclearPowerPlant, [new RecipeInput(TestItems.PlutoniumFuelRod, 0.1), new RecipeInput(TestItems.Water, 240)], [new RecipeOutput(TestItems.PlutoniumWaste, 1)]),
+            new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.Uranium, 50), new RecipeInput(TestItems.Concrete, 15), new RecipeInput(TestItems.SulfuricAcid, 40)], [new RecipeOutput(TestItems.EncasedUraniumCell, 25), new RecipeOutput(TestItems.SulfuricAcid, 10)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.EncasedUraniumCell, 20), new RecipeInput(TestItems.EncasedIndustrialBeam, 1.2), new RecipeInput(TestItems.ElectromagneticControlRod, 2)], [new RecipeOutput(TestItems.UraniumFuelRod, 0.4)]),
+            new Recipe(Guid.Empty, Machine.NuclearPowerPlant, [new RecipeInput(TestItems.UraniumFuelRod, 0.2), new RecipeInput(TestItems.Water, 240)], [new RecipeOutput(TestItems.UraniumWaste, 10)]),
+            new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.UraniumWaste, 37.5), new RecipeInput(TestItems.Silica, 25), new RecipeInput(TestItems.NitricAcid, 15), new RecipeInput(TestItems.SulfuricAcid, 15)], [new RecipeOutput(TestItems.NonFissileUranium, 50), new RecipeOutput(TestItems.Water, 15)]),
+            new Recipe(Guid.Empty, Machine.ParticleAccelerator, [new RecipeInput(TestItems.NonFissileUranium, 100), new RecipeInput(TestItems.UraniumWaste, 25)], [new RecipeOutput(TestItems.PlutoniumPellet, 30)]),
+            new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.PlutoniumPellet, 10), new RecipeInput(TestItems.Concrete, 20)], [new RecipeOutput(TestItems.EncasedPlutoniumCell, 5)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.EncasedPlutoniumCell, 7.5), new RecipeInput(TestItems.SteelBeam, 4.5), new RecipeInput(TestItems.ElectromagneticControlRod, 1.5), new RecipeInput(TestItems.HeatSink, 2.5)], [new RecipeOutput(TestItems.PlutoniumFuelRod, 0.25)]),
+            new Recipe(Guid.Empty, Machine.NuclearPowerPlant, [new RecipeInput(TestItems.PlutoniumFuelRod, 0.1), new RecipeInput(TestItems.Water, 240)], [new RecipeOutput(TestItems.PlutoniumWaste, 1)]),
 
             // SAM and Quantum Encoder family. Ficsite Ingot: the Aluminum recipe (Jiya's pick). Power Shard: only the Synthetic recipe.
-            new Recipe(Machine.ParticleAccelerator, [new RecipeInput(TestItems.Diamonds, 30), new RecipeInput(TestItems.DarkMatterResidue, 150)], [new RecipeOutput(TestItems.DarkMatterCrystal, 30)]),
-            new Recipe(Machine.Converter, [new RecipeInput(TestItems.ReanimatedSam, 60), new RecipeInput(TestItems.AluminumIngot, 120)], [new RecipeOutput(TestItems.FicsiteIngot, 30)]),
-            new Recipe(Machine.Constructor, [new RecipeInput(TestItems.FicsiteIngot, 10)], [new RecipeOutput(TestItems.FicsiteTrigon, 30)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.ReanimatedSam, 60), new RecipeInput(TestItems.Wire, 50), new RecipeInput(TestItems.SteelPipe, 30)], [new RecipeOutput(TestItems.SAMFluctuator, 10)]),
-            new Recipe(Machine.ParticleAccelerator, [new RecipeInput(TestItems.CopperPowder, 100), new RecipeInput(TestItems.PressureConversionCube, 0.5)], [new RecipeOutput(TestItems.NuclearPasta, 0.5)]),
-            new Recipe(Machine.Manufacturer, [new RecipeInput(TestItems.NuclearPasta, 1), new RecipeInput(TestItems.DarkMatterCrystal, 20), new RecipeInput(TestItems.IronPlate, 100), new RecipeInput(TestItems.Concrete, 200)], [new RecipeOutput(TestItems.SingularityCell, 10)]),
-            new Recipe(Machine.ParticleAccelerator, [new RecipeInput(TestItems.PlutoniumWaste, 10), new RecipeInput(TestItems.SingularityCell, 10), new RecipeInput(TestItems.DarkMatterResidue, 200)], [new RecipeOutput(TestItems.Ficsonium, 10)]),
-            new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 10), new RecipeInput(TestItems.DarkMatterCrystal, 10), new RecipeInput(TestItems.QuartzCrystal, 60), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.PowerShard, 5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]),
-            new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.DarkMatterCrystal, 30), new RecipeInput(TestItems.CrystalOscillator, 5), new RecipeInput(TestItems.AlcladAluminumSheet, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 125)], [new RecipeOutput(TestItems.SuperpositionOscillator, 5), new RecipeOutput(TestItems.DarkMatterResidue, 125)]),
-            new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 15), new RecipeInput(TestItems.Supercomputer, 3), new RecipeInput(TestItems.FicsiteTrigon, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 75)], [new RecipeOutput(TestItems.NeuralQuantumProcessor, 3), new RecipeOutput(TestItems.DarkMatterResidue, 75)]),
-            new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.MagneticFieldGenerator, 4), new RecipeInput(TestItems.NeuralQuantumProcessor, 4), new RecipeInput(TestItems.SuperpositionOscillator, 4), new RecipeInput(TestItems.ExcitedPhotonicMatter, 100)], [new RecipeOutput(TestItems.AIExpansionServer, 4), new RecipeOutput(TestItems.DarkMatterResidue, 100)]),
-            new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.SAMFluctuator, 12.5), new RecipeInput(TestItems.PowerShard, 7.5), new RecipeInput(TestItems.SuperpositionOscillator, 7.5), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.AlienPowerMatrix, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]),
-            new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.Ficsonium, 5), new RecipeInput(TestItems.ElectromagneticControlRod, 5), new RecipeInput(TestItems.FicsiteTrigon, 100), new RecipeInput(TestItems.ExcitedPhotonicMatter, 50)], [new RecipeOutput(TestItems.FicsoniumFuelRod, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 50)]),
+            new Recipe(Guid.Empty, Machine.ParticleAccelerator, [new RecipeInput(TestItems.Diamonds, 30), new RecipeInput(TestItems.DarkMatterResidue, 150)], [new RecipeOutput(TestItems.DarkMatterCrystal, 30)]),
+            new Recipe(Guid.Empty, Machine.Converter, [new RecipeInput(TestItems.ReanimatedSam, 60), new RecipeInput(TestItems.AluminumIngot, 120)], [new RecipeOutput(TestItems.FicsiteIngot, 30)]),
+            new Recipe(Guid.Empty, Machine.Constructor, [new RecipeInput(TestItems.FicsiteIngot, 10)], [new RecipeOutput(TestItems.FicsiteTrigon, 30)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.ReanimatedSam, 60), new RecipeInput(TestItems.Wire, 50), new RecipeInput(TestItems.SteelPipe, 30)], [new RecipeOutput(TestItems.SAMFluctuator, 10)]),
+            new Recipe(Guid.Empty, Machine.ParticleAccelerator, [new RecipeInput(TestItems.CopperPowder, 100), new RecipeInput(TestItems.PressureConversionCube, 0.5)], [new RecipeOutput(TestItems.NuclearPasta, 0.5)]),
+            new Recipe(Guid.Empty, Machine.Manufacturer, [new RecipeInput(TestItems.NuclearPasta, 1), new RecipeInput(TestItems.DarkMatterCrystal, 20), new RecipeInput(TestItems.IronPlate, 100), new RecipeInput(TestItems.Concrete, 200)], [new RecipeOutput(TestItems.SingularityCell, 10)]),
+            new Recipe(Guid.Empty, Machine.ParticleAccelerator, [new RecipeInput(TestItems.PlutoniumWaste, 10), new RecipeInput(TestItems.SingularityCell, 10), new RecipeInput(TestItems.DarkMatterResidue, 200)], [new RecipeOutput(TestItems.Ficsonium, 10)]),
+            new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 10), new RecipeInput(TestItems.DarkMatterCrystal, 10), new RecipeInput(TestItems.QuartzCrystal, 60), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.PowerShard, 5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]),
+            new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.DarkMatterCrystal, 30), new RecipeInput(TestItems.CrystalOscillator, 5), new RecipeInput(TestItems.AlcladAluminumSheet, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 125)], [new RecipeOutput(TestItems.SuperpositionOscillator, 5), new RecipeOutput(TestItems.DarkMatterResidue, 125)]),
+            new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 15), new RecipeInput(TestItems.Supercomputer, 3), new RecipeInput(TestItems.FicsiteTrigon, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 75)], [new RecipeOutput(TestItems.NeuralQuantumProcessor, 3), new RecipeOutput(TestItems.DarkMatterResidue, 75)]),
+            new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.MagneticFieldGenerator, 4), new RecipeInput(TestItems.NeuralQuantumProcessor, 4), new RecipeInput(TestItems.SuperpositionOscillator, 4), new RecipeInput(TestItems.ExcitedPhotonicMatter, 100)], [new RecipeOutput(TestItems.AIExpansionServer, 4), new RecipeOutput(TestItems.DarkMatterResidue, 100)]),
+            new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.SAMFluctuator, 12.5), new RecipeInput(TestItems.PowerShard, 7.5), new RecipeInput(TestItems.SuperpositionOscillator, 7.5), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.AlienPowerMatrix, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]),
+            new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.Ficsonium, 5), new RecipeInput(TestItems.ElectromagneticControlRod, 5), new RecipeInput(TestItems.FicsiteTrigon, 100), new RecipeInput(TestItems.ExcitedPhotonicMatter, 50)], [new RecipeOutput(TestItems.FicsoniumFuelRod, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 50)]),
         ];
 
         // Act: read the file next to the program
         var result = TestRecipes.Load();
 
         // Assert: what must come out
-        AssertSame.Recipes(expected, result);
+        AssertSame.RecipesContent(expected, result);
     }
 //End of Real File Test
 
@@ -809,7 +869,7 @@ public class RecipesTests
         var secondInput = TestItems.Get(secondInputName);
 
         // Arrange: the recipe from the wiki (the values come from InlineData)
-        var expected = new Recipe(machine, [new RecipeInput(firstInput, firstPerMinute), new RecipeInput(secondInput, secondPerMinute)], [new RecipeOutput(output, outputPerMinute)]);
+        var expected = new Recipe(Guid.Empty, machine, [new RecipeInput(firstInput, firstPerMinute), new RecipeInput(secondInput, secondPerMinute)], [new RecipeOutput(output, outputPerMinute)]);
 
         // Act: read the file next to the program and find the recipe for this item
         // Week 6 (two-output recipes): First, not Single. Some items now come out of more than one recipe
@@ -817,7 +877,7 @@ public class RecipesTests
         var result = TestRecipes.Load().First(recipe => recipe.Outputs.Any(o => o.Item == output));
 
         // Assert: what must come out
-        AssertSame.Recipe(expected, result);
+        AssertSame.RecipeContent(expected, result);
     }
 //End of Two Input Wiki Recipe Test
 
@@ -885,7 +945,7 @@ public class RecipesTests
 
         // Arrange: the recipe from the wiki (the values come from InlineData)
         List<RecipeInput> inputs = input == null ? [] : [new RecipeInput(input, inputPerMinute)];
-        var expected = new Recipe(machine, inputs, [new RecipeOutput(output, outputPerMinute)]);
+        var expected = new Recipe(Guid.Empty, machine, inputs, [new RecipeOutput(output, outputPerMinute)]);
 
         // Act: read the file next to the program and find the recipe for this item
         // Week 6 (two-output recipes): First, not Single. Silica, Dark Matter Residue and Water now come out of more
@@ -893,7 +953,7 @@ public class RecipesTests
         var result = TestRecipes.Load().First(recipe => recipe.Outputs.Any(o => o.Item == output));
 
         // Assert: what must come out
-        AssertSame.Recipe(expected, result);
+        AssertSame.RecipeContent(expected, result);
     }
 //End of Wiki Recipe Test
 
@@ -903,13 +963,13 @@ public class RecipesTests
     public void RecipeFile_RotorHasTwoInputsFromTheWiki()
     {
         // Arrange: the Rotor recipe from the wiki
-        var expected = new Recipe(Machine.Assembler, [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], [new RecipeOutput(TestItems.Rotor, 4)]);
+        var expected = new Recipe(Guid.Empty, Machine.Assembler, [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], [new RecipeOutput(TestItems.Rotor, 4)]);
 
         // Act: read the file next to the program and find the Rotor recipe
         var result = TestRecipes.Load().Single(recipe => recipe.Outputs.Any(o => o.Item == TestItems.Rotor));
 
         // Assert: what must come out
-        AssertSame.Recipe(expected, result);
+        AssertSame.RecipeContent(expected, result);
     }
 //End of Rotor Recipe Test
 
@@ -968,22 +1028,22 @@ public class RecipesTests
     // The first output is the main one, the second is the by-product.
     public static TheoryData<string, Recipe> TwoOutputRecipes => new()
     {
-        { "Plastic", new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]) },
-        { "Rubber", new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Rubber, 20), new RecipeOutput(TestItems.HeavyOilResidue, 20)]) },
-        { "Fuel", new Recipe(Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 60)], [new RecipeOutput(TestItems.Fuel, 40), new RecipeOutput(TestItems.PolymerResin, 30)]) },
-        { "Alumina Solution", new Recipe(Machine.Refinery, [new RecipeInput(TestItems.Bauxite, 120), new RecipeInput(TestItems.Water, 180)], [new RecipeOutput(TestItems.AluminaSolution, 120), new RecipeOutput(TestItems.Silica, 50)]) },
-        { "Aluminum Scrap", new Recipe(Machine.Refinery, [new RecipeInput(TestItems.AluminaSolution, 240), new RecipeInput(TestItems.Coal, 120)], [new RecipeOutput(TestItems.AluminumScrap, 360), new RecipeOutput(TestItems.Water, 120)]) },
-        { "Ionized Fuel", new Recipe(Machine.Refinery, [new RecipeInput(TestItems.RocketFuel, 40), new RecipeInput(TestItems.PowerShard, 2.5)], [new RecipeOutput(TestItems.IonizedFuel, 40), new RecipeOutput(TestItems.CompactedCoal, 5)]) },
-        { "Encased Uranium Cell", new Recipe(Machine.Blender, [new RecipeInput(TestItems.Uranium, 50), new RecipeInput(TestItems.Concrete, 15), new RecipeInput(TestItems.SulfuricAcid, 40)], [new RecipeOutput(TestItems.EncasedUraniumCell, 25), new RecipeOutput(TestItems.SulfuricAcid, 10)]) },
-        { "Rocket Fuel", new Recipe(Machine.Blender, [new RecipeInput(TestItems.Turbofuel, 60), new RecipeInput(TestItems.NitricAcid, 10)], [new RecipeOutput(TestItems.RocketFuel, 100), new RecipeOutput(TestItems.CompactedCoal, 10)]) },
-        { "Battery", new Recipe(Machine.Blender, [new RecipeInput(TestItems.SulfuricAcid, 50), new RecipeInput(TestItems.AluminaSolution, 40), new RecipeInput(TestItems.AluminumCasing, 20)], [new RecipeOutput(TestItems.Battery, 20), new RecipeOutput(TestItems.Water, 30)]) },
-        { "Non-Fissile Uranium", new Recipe(Machine.Blender, [new RecipeInput(TestItems.UraniumWaste, 37.5), new RecipeInput(TestItems.Silica, 25), new RecipeInput(TestItems.NitricAcid, 15), new RecipeInput(TestItems.SulfuricAcid, 15)], [new RecipeOutput(TestItems.NonFissileUranium, 50), new RecipeOutput(TestItems.Water, 15)]) },
-        { "AI Expansion Server", new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.MagneticFieldGenerator, 4), new RecipeInput(TestItems.NeuralQuantumProcessor, 4), new RecipeInput(TestItems.SuperpositionOscillator, 4), new RecipeInput(TestItems.ExcitedPhotonicMatter, 100)], [new RecipeOutput(TestItems.AIExpansionServer, 4), new RecipeOutput(TestItems.DarkMatterResidue, 100)]) },
-        { "Alien Power Matrix", new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.SAMFluctuator, 12.5), new RecipeInput(TestItems.PowerShard, 7.5), new RecipeInput(TestItems.SuperpositionOscillator, 7.5), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.AlienPowerMatrix, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]) },
-        { "Ficsonium Fuel Rod", new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.Ficsonium, 5), new RecipeInput(TestItems.ElectromagneticControlRod, 5), new RecipeInput(TestItems.FicsiteTrigon, 100), new RecipeInput(TestItems.ExcitedPhotonicMatter, 50)], [new RecipeOutput(TestItems.FicsoniumFuelRod, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 50)]) },
-        { "Neural-Quantum Processor", new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 15), new RecipeInput(TestItems.Supercomputer, 3), new RecipeInput(TestItems.FicsiteTrigon, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 75)], [new RecipeOutput(TestItems.NeuralQuantumProcessor, 3), new RecipeOutput(TestItems.DarkMatterResidue, 75)]) },
-        { "Superposition Oscillator", new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.DarkMatterCrystal, 30), new RecipeInput(TestItems.CrystalOscillator, 5), new RecipeInput(TestItems.AlcladAluminumSheet, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 125)], [new RecipeOutput(TestItems.SuperpositionOscillator, 5), new RecipeOutput(TestItems.DarkMatterResidue, 125)]) },
-        { "Synthetic Power Shard", new Recipe(Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 10), new RecipeInput(TestItems.DarkMatterCrystal, 10), new RecipeInput(TestItems.QuartzCrystal, 60), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.PowerShard, 5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]) },
+        { "Plastic", new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Plastic, 20), new RecipeOutput(TestItems.HeavyOilResidue, 10)]) },
+        { "Rubber", new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 30)], [new RecipeOutput(TestItems.Rubber, 20), new RecipeOutput(TestItems.HeavyOilResidue, 20)]) },
+        { "Fuel", new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.CrudeOil, 60)], [new RecipeOutput(TestItems.Fuel, 40), new RecipeOutput(TestItems.PolymerResin, 30)]) },
+        { "Alumina Solution", new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.Bauxite, 120), new RecipeInput(TestItems.Water, 180)], [new RecipeOutput(TestItems.AluminaSolution, 120), new RecipeOutput(TestItems.Silica, 50)]) },
+        { "Aluminum Scrap", new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.AluminaSolution, 240), new RecipeInput(TestItems.Coal, 120)], [new RecipeOutput(TestItems.AluminumScrap, 360), new RecipeOutput(TestItems.Water, 120)]) },
+        { "Ionized Fuel", new Recipe(Guid.Empty, Machine.Refinery, [new RecipeInput(TestItems.RocketFuel, 40), new RecipeInput(TestItems.PowerShard, 2.5)], [new RecipeOutput(TestItems.IonizedFuel, 40), new RecipeOutput(TestItems.CompactedCoal, 5)]) },
+        { "Encased Uranium Cell", new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.Uranium, 50), new RecipeInput(TestItems.Concrete, 15), new RecipeInput(TestItems.SulfuricAcid, 40)], [new RecipeOutput(TestItems.EncasedUraniumCell, 25), new RecipeOutput(TestItems.SulfuricAcid, 10)]) },
+        { "Rocket Fuel", new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.Turbofuel, 60), new RecipeInput(TestItems.NitricAcid, 10)], [new RecipeOutput(TestItems.RocketFuel, 100), new RecipeOutput(TestItems.CompactedCoal, 10)]) },
+        { "Battery", new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.SulfuricAcid, 50), new RecipeInput(TestItems.AluminaSolution, 40), new RecipeInput(TestItems.AluminumCasing, 20)], [new RecipeOutput(TestItems.Battery, 20), new RecipeOutput(TestItems.Water, 30)]) },
+        { "Non-Fissile Uranium", new Recipe(Guid.Empty, Machine.Blender, [new RecipeInput(TestItems.UraniumWaste, 37.5), new RecipeInput(TestItems.Silica, 25), new RecipeInput(TestItems.NitricAcid, 15), new RecipeInput(TestItems.SulfuricAcid, 15)], [new RecipeOutput(TestItems.NonFissileUranium, 50), new RecipeOutput(TestItems.Water, 15)]) },
+        { "AI Expansion Server", new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.MagneticFieldGenerator, 4), new RecipeInput(TestItems.NeuralQuantumProcessor, 4), new RecipeInput(TestItems.SuperpositionOscillator, 4), new RecipeInput(TestItems.ExcitedPhotonicMatter, 100)], [new RecipeOutput(TestItems.AIExpansionServer, 4), new RecipeOutput(TestItems.DarkMatterResidue, 100)]) },
+        { "Alien Power Matrix", new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.SAMFluctuator, 12.5), new RecipeInput(TestItems.PowerShard, 7.5), new RecipeInput(TestItems.SuperpositionOscillator, 7.5), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.AlienPowerMatrix, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]) },
+        { "Ficsonium Fuel Rod", new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.Ficsonium, 5), new RecipeInput(TestItems.ElectromagneticControlRod, 5), new RecipeInput(TestItems.FicsiteTrigon, 100), new RecipeInput(TestItems.ExcitedPhotonicMatter, 50)], [new RecipeOutput(TestItems.FicsoniumFuelRod, 2.5), new RecipeOutput(TestItems.DarkMatterResidue, 50)]) },
+        { "Neural-Quantum Processor", new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 15), new RecipeInput(TestItems.Supercomputer, 3), new RecipeInput(TestItems.FicsiteTrigon, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 75)], [new RecipeOutput(TestItems.NeuralQuantumProcessor, 3), new RecipeOutput(TestItems.DarkMatterResidue, 75)]) },
+        { "Superposition Oscillator", new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.DarkMatterCrystal, 30), new RecipeInput(TestItems.CrystalOscillator, 5), new RecipeInput(TestItems.AlcladAluminumSheet, 45), new RecipeInput(TestItems.ExcitedPhotonicMatter, 125)], [new RecipeOutput(TestItems.SuperpositionOscillator, 5), new RecipeOutput(TestItems.DarkMatterResidue, 125)]) },
+        { "Synthetic Power Shard", new Recipe(Guid.Empty, Machine.QuantumEncoder, [new RecipeInput(TestItems.TimeCrystal, 10), new RecipeInput(TestItems.DarkMatterCrystal, 10), new RecipeInput(TestItems.QuartzCrystal, 60), new RecipeInput(TestItems.ExcitedPhotonicMatter, 60)], [new RecipeOutput(TestItems.PowerShard, 5), new RecipeOutput(TestItems.DarkMatterResidue, 60)]) },
     };
 
 //This test is used to test each standard two-output recipe from the wiki one by one (new in week 6, two-output recipes).
@@ -1000,7 +1060,7 @@ public class RecipesTests
         var result = TestRecipes.Load().Single(recipe => recipe.Outputs[0].Item == expected.Outputs[0].Item);
 
         // Assert: what must come out
-        AssertSame.Recipe(expected, result);
+        AssertSame.RecipeContent(expected, result);
     }
 //End of Two Output Wiki Recipe Test
 }
