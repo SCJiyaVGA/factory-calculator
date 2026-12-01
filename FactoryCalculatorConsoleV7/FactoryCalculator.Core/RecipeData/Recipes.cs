@@ -6,12 +6,8 @@ using System.Text.Json.Serialization;
 
 public class Recipes
 {
-    // TODO (Jiya): #32 Parse gives back a RecipeBook (the items AND the recipes), not only List<Recipe>.
-    // The file is now { "items": [...], "recipes": [...] }. Every item and recipe has an "id" (a GUID, Guid in C#).
-    // A recipe says its item by id ("itemId"), so connect each id to the item from the list. An id that is not
-    // in the list stops loading with an InvalidOperationException that says the id. "null" keeps your message.
     // Tests: RecipesTests (Parse_...)
-    public List<Recipe> Parse(string json)
+    public RecipeBook Parse(string json)
     {
         var options = new JsonSerializerOptions
         {
@@ -19,9 +15,42 @@ public class Recipes
         };
         options.Converters.Add(new JsonStringEnumConverter());
 
-        var recipes = JsonSerializer.Deserialize<List<Recipe>>(json, options);
-        return recipes ?? throw new InvalidOperationException("The JSON needs to contain recipes!");
+        var file = JsonSerializer.Deserialize<JsonFile>(json, options);
+        if (file?.Recipes == null)
+        {
+            throw new InvalidOperationException("The JSON needs to contain recipes!");
+        }
 
+        var itemsById = new Dictionary<Guid, Item>();
+        foreach (var item in file.Items)
+        {
+            itemsById.Add(item.Id, item);
+        }
+        var recipes = new List<Recipe>();
+        foreach (var recipe in file.Recipes)
+        {
+            var inputs = new List<RecipeInput>();
+            foreach (var input in recipe.Inputs)
+            {
+                inputs.Add(new RecipeInput(GetItemById(input.ItemId, itemsById), input.PerMinute));
+            }
+
+            var outputs = new List<RecipeOutput>();
+            foreach (var output in recipe.Outputs)
+            {
+                outputs.Add(new RecipeOutput(GetItemById(output.ItemId, itemsById), output.PerMinute));
+            }
+            recipes.Add(new Recipe(recipe.Id, recipe.Machine, inputs, outputs));
+        }
+        return new RecipeBook(file.Items, recipes);
     }
 
+    private Item GetItemById(Guid itemId, Dictionary<Guid, Item> itemsById)
+    {
+        if (!itemsById.TryGetValue(itemId, out var item))
+        {
+            throw new InvalidOperationException($"Item with id {itemId} not found in the items list.");
+        }
+        return item;
+    }
 }
