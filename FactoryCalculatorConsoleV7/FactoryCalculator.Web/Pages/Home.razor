@@ -75,7 +75,7 @@
           <h2 class="panel-title">Production flow</h2>
         </div>
 
-        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != Item.None)
+        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
         {
           <div class="output">
             <h2>Output</h2>
@@ -108,7 +108,7 @@
                 @foreach (var totalOre in result!.RawMaterials)
                 {
                   <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    totalOre.PerMinute)</span></div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    totalOre.PerMinute)</span></div>
                   }
                 </div>
 
@@ -137,27 +137,24 @@
 @code {
   // Week 7 (#32, stub by Claude for the layout): the whole recipes.json. The layout uses book.Items (the dropdown)
   // and book.Recipes (FlowBranch). null while the file is still downloading ("Loading recipes...").
-  // TODO (Jiya): #32 fill book in OnInitializedAsync with what Parse gives back. It takes the place of recipe below,
-  // so give the Calculator book.Recipes, then delete recipe. Tests: HomeTests
+  /// Tests: HomeTests
   private RecipeBook? book;
 
-  // Week 7 (#32, stub by Claude for the layout): the dropdown writes the picked option's value here: the item's id as text,
+  // Week 7 (#32, stub by Claude for the layout): the dropdown writes the picked option's value here: the item's id as
+  // text,
   // or "" for "Please select an item" (null at the start).
-  // TODO (Jiya): #32 find the Item with this id in book.Items and use it as selectedItem (null when nothing is picked).
-  // Then replace the Item.None checks with null checks (the @if above the Output, and ShowsFlow).
   // Tests: HomeTests (Dropdown_..., PleaseSelectAgain_HidesTheOutput, ChangeItem_UpdatesOutputLive)
   private string? selectedItemId;
 
-  private List<Recipe>? recipe;
   private Calculator? calculator;
 
   protected override async Task OnInitializedAsync()
   {
     string text = await Http.GetStringAsync("recipes.json");
-    recipe = new Recipes().Parse(text);
-    calculator = new Calculator(recipe);
+    book = new Recipes().Parse(text);
+    calculator = new Calculator(book.Recipes);
   }
-  private Item selectedItem = Item.None;
+  private Item? selectedItem => FindSelectedItem();
   private string? selectedAmount = null!;
   private CalculationResult? result;
   private Dictionary<int, NodeQuality> qualities = new();
@@ -198,12 +195,14 @@
   }
 
   // Week 6 (sticky bar, written by Claude): the .flow-area element and flow-scroll.js.
-  // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar, StickyBar_ImportsTheJavaScriptOnce)
+  // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar,
+  // StickyBar_ImportsTheJavaScriptOnce)
   private ElementReference flowArea;
   private IJSObjectReference? flowScroll;
 
   // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
-  private bool ShowsFlow => recipe is not null && selectedItem != Item.None && InputValidator.ParseAmount(selectedAmount) != null;
+  private bool ShowsFlow => book is not null && selectedItem != null && InputValidator.ParseAmount(selectedAmount) !=
+null;
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
@@ -225,4 +224,22 @@
       await flowScroll.DisposeAsync();
     }
   }
+
+  private Item? FindSelectedItem()
+  {
+    if (book is null)
+    {
+      return null;
+    }
+    
+    foreach (var item in book.Items)
+    {
+      if (item.Id.ToString() == selectedItemId)
+      {
+        return item;
+      }
+    }
+    return null;
+  }
+}
 }

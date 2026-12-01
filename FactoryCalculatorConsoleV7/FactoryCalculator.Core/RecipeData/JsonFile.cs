@@ -3,7 +3,6 @@ namespace FactoryCalculator.Core.RecipeData;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
-// STUB (shape only): written by Claude in week 7 (#32), on Jiya's ask.
 // These records look EXACTLY like recipes.json, so JsonSerializer can read the file into them by itself.
 // They are only used inside Recipes.Parse: Parse reads the text into a JsonFile, then turns every JsonRecipe
 // into a real Recipe (the item ids become the Item objects from the list). Nobody else needs them.

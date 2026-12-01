@@ -3,7 +3,7 @@ namespace FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
-// STUB: written by Claude so the tests compile. Jiya: replace the throw with your code.
+
 // Tests: MachineTotalsTests
 public static class MachineTotals
 {

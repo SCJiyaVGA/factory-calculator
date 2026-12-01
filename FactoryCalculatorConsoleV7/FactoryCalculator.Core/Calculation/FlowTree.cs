@@ -2,8 +2,7 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Models;
 
-// STUB: written by Claude so the tests compile. Jiya: replace the throw with your code.
-// Tests: FlowTreeTests
+
 public static class FlowTree
 {
     // Turns the flat list from Calculator.Calculate into a tree.
