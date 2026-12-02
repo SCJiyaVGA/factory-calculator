@@ -2,8 +2,6 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Enums;
-using System.Xml;
-using FactoryCalculator.Core.RecipeData;
 
 public class Calculator
 {
@@ -27,10 +25,10 @@ public class Calculator
         throw new ArgumentException($"No recipe found for {item}");
     }
 
-    private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier)
+    private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier, double factor)
     {
         var neededInputs = new List<RecipeInput>();
-        int machineCount = (int)Math.Ceiling(wanted / (recipe.PerMinuteOf(item) * multiplier));
+        int machineCount = (int)Math.Ceiling(wanted / (recipe.PerMinuteOf(item) * multiplier * factor));
         var neededByProducts = new List<RecipeOutput>();
         foreach (var input in recipe.Inputs)
         {
@@ -48,7 +46,7 @@ public class Calculator
         return (machineCount, neededInputs, neededByProducts);
     }
 
-    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities)
+    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities, BeltLevel? level)
     {
         var recipe = FindRecipe(item);
         var stepNumber = steps.Count;
@@ -66,19 +64,18 @@ public class Calculator
             quality = NodeQuality.Impure;
         }
         double multiplier = NodeQualities.MultiplierOrOne(quality);
-        var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier);
-        steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality });
+        double factor = SpeedFactor(recipe, multiplier, level);
+        var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
+        steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality, SpeedFactor = factor });
         if (neededInputs.Count == 0)
         {
             rawMaterials.Add(new RawMaterial(item, perMinute));
         }
         foreach (var input in neededInputs)
         {
-            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials, qualities);
+            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials, qualities, level);
         }
     }
-
-
     // Week 6 (#27, parameter added by Claude so the tests compile): the quality the user picked for each step.
     // The key is the place of the step in result.Steps (0 is the item the user asked for), the value is the quality.
     // A step with a quality that is not in it (or qualities is null) uses Impure. A key for another step is ignored.
@@ -95,7 +92,7 @@ public class Calculator
         var resultSteps = new List<Step>();
         var resultRawMaterials = new List<RawMaterial>();
         var resultByProducts = new List<RecipeOutput>();
-        CalculateBox(item, perMinute, resultSteps, resultRawMaterials, qualities);
+        CalculateBox(item, perMinute, resultSteps, resultRawMaterials, qualities, level);
         foreach (var step in resultSteps)
         {
             resultByProducts.AddRange(step.ByProducts);
@@ -146,6 +143,26 @@ public class Calculator
         }
         return totalOre;
     }
+
+    private static double SpeedFactor(Recipe recipe, double multiplier, BeltLevel? level)
+    {
+        if (level is null)
+        {
+            return 1.0;
+        }
+        var factor = 1.0;
+        foreach (var input in recipe.Inputs)
+        {
+            var portAmount = input.PerMinute * multiplier;
+            var lineSpeed = LineSpeeds.For(input.Item, level.Value);
+            factor = Math.Min(factor, lineSpeed / portAmount);
+        }
+        foreach (var output in recipe.Outputs)
+        {
+            var portAmount = output.PerMinute * multiplier;
+            var lineSpeed = LineSpeeds.For(output.Item, level.Value);
+            factor = Math.Min(factor, lineSpeed / portAmount);
+        }
+        return factor;
+    }
 }
-
-

@@ -12,7 +12,7 @@ public static class MachineBreakdown
   public static double ExactMachineCount(Step step, Recipe recipe)
   {
     var multiplier = NodeQualities.MultiplierOrOne(step.Quality);
-    var exactCount = step.OutputPerMinute / (recipe.PerMinuteOf(step.Item) * multiplier);
+    var exactCount = step.OutputPerMinute / (recipe.PerMinuteOf(step.Item) * multiplier * step.SpeedFactor);
     return exactCount;
   }
 
@@ -36,9 +36,9 @@ public static class MachineBreakdown
       var tileInputs = new List<RecipeInput>();
       foreach (var input in recipe.Inputs)
       {
-        tileInputs.Add(new RecipeInput(input.Item, input.PerMinute * use));
+        tileInputs.Add(new RecipeInput(input.Item, input.PerMinute * step.SpeedFactor * use));
       }
-      double outputPerMinute = recipe.PerMinuteOf(step.Item) * multiplier * use;
+      double outputPerMinute = recipe.PerMinuteOf(step.Item) * multiplier * step.SpeedFactor * use;
       machineCards.Add(new MachineTile(i, use, tileInputs, outputPerMinute));
     }
 
