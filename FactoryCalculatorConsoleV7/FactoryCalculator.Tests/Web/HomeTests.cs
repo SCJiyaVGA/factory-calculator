@@ -41,6 +41,17 @@
 //       .flow-scrollbar-track  the inside of the bar, as wide as the tree (the JavaScript sets the width)
 //   .output-summary comes right after .flow-area, outside it, so the totals never scroll sideways
 //   wwwroot/js/flow-scroll.js  the page imports it one time, then calls link(.flow-area) after a render with a flow
+// Week 7 (#33, Claude writes the layout, Jiya writes the logic in @code: GetPlan, OutputAmount, BeltWarning, ChangeQuality):
+//   <select id="belt-level">   in .form-bar, one option per BeltLevel (value "Mk1"…"Mk6", text BeltText.Option), starts on Mk1
+//   #parallel-flows            in .form-bar, a checkbox with role="switch", off at the start (= "One flow only")
+//   .belt-warning              only when "One flow only" lowered the target: "Belt speed is not sufficient. One flow makes ..."
+//   .output-amount             the Output line: the Lower target when lowered, else the typed amount
+//   .flow-list                 inside .flow-scroll, the flows side by side
+//     .flow-tree               one per flow, each with its own FlowBranch (and its own quality dropdowns)
+//       .flow-title            "Flow 1 of 2", only when there are 2 or more flows
+//   .step-belt-load            in every .step-output (FlowStep), like "30 / 60"
+//   The level and the switch stay when the item or the amount changes. Picks: every flow that is still there keeps them,
+//   a new flow starts on Normal, a new item resets all flows (Spec.md).
 //
 // Numbers: all from the Spec examples.
 using System.Globalization;
@@ -819,4 +830,250 @@ public class HomeTests : BunitContext
         Assert.Equal("Pure", selects[1].GetAttribute("value"));
     }
 //End of Two Miners Page Test
+
+    // Week 7 (#33, tests by Claude): the belt level, the "Parallel flows" switch and the flows (see the top of this file).
+    // No hand numbers here: the exact numbers (hand examples 9 and 10, 4 Rotor on Mk.1) come later.
+    // Mk.1 carries 60/min: 30 Iron Ingot fits on it, 120 Iron Ingot and 20 Rotor do not.
+
+    // The quality dropdowns of one flow (flow 0 is flow 1). FindAll again after each pick, the page draws again.
+    private static IReadOnlyList<AngleSharp.Dom.IElement> SelectsOfFlow(IRenderedComponent<Home> page, int flow) =>
+        page.FindAll(".flow-tree")[flow].QuerySelectorAll(".node-quality-select").ToList();
+
+//This test is used to test the belt level dropdown.
+    // The expected result is 6 options Mk1 to Mk6 in order, the first text from Spec.md, and Mk1 picked at the start.
+    [Fact]
+    public void BeltLevel_SixLevelsInOrder_StartsOnMk1()
+    {
+        // Arrange and Act: open the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var select = page.Find("#belt-level");
+        var values = select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")).ToList();
+        Assert.Equal(["Mk1", "Mk2", "Mk3", "Mk4", "Mk5", "Mk6"], values);
+        Assert.Equal("Mk.1 · belt 60/min · pipe 300 m³/min", select.QuerySelector("option")!.TextContent.Trim());
+        Assert.Equal("Mk1", select.GetAttribute("value"));
+    }
+//End of Belt Level Dropdown Test
+
+//This test is used to test that the belt level and the switch are at the top of the page.
+    // The expected result is #belt-level and #parallel-flows are inside .form-bar.
+    [Fact]
+    public void FormBar_HoldsBeltLevelAndSwitch()
+    {
+        // Arrange and Act: open the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var formBar = page.Find(".form-bar");
+        Assert.NotNull(formBar.QuerySelector("#belt-level"));
+        Assert.NotNull(formBar.QuerySelector("#parallel-flows"));
+    }
+//End of Form Bar Belt Test
+
+//This test is used to test the "Parallel flows" switch at the start.
+    // The expected result is a checkbox with role="switch" that is not checked ("One flow only").
+    [Fact]
+    public void ParallelSwitch_IsASwitch_StartsOff()
+    {
+        // Arrange and Act: open the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var toggle = page.Find("#parallel-flows");
+        Assert.Equal("checkbox", toggle.GetAttribute("type"));
+        Assert.Equal("switch", toggle.GetAttribute("role"));
+        Assert.False(toggle.HasAttribute("checked"));
+    }
+//End of Switch Start Test
+
+//This test is used to test that a new item and a new amount keep the belt level and the switch (Spec.md).
+    // The expected result is still Mk3 and still on.
+    [Fact]
+    public void BeltLevelAndSwitch_NewItemAndAmount_AreKept()
+    {
+        // Arrange: Mk.3 and the switch on
+        var page = RenderLoaded();
+        page.Find("#belt-level").Change("Mk3");
+        page.Find("#parallel-flows").Change(true);
+
+        // Act: the user picks an item, types an amount, then picks another item
+        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
+        page.Find("#rate").Input("30");
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+
+        // Assert: what must come out
+        Assert.Equal("Mk3", page.Find("#belt-level").GetAttribute("value"));
+        Assert.True(page.Find("#parallel-flows").HasAttribute("checked"));
+    }
+//End of Keep Level Test
+
+//This test is used to test the belt load of the final item: 30 Iron Ingot on Mk.1.
+    // The expected result is "30 / 60" in the final step output.
+    [Fact]
+    public void GoodAmount_FinalStepShowsBeltLoad()
+    {
+        // Arrange and Act: pick Iron Ingot and type 30 (the page starts on Mk.1)
+        var page = RenderWith(TestItems.IronIngot, "30");
+
+        // Assert: what must come out
+        Assert.Equal("30 / 60", page.Find(".step-output--final .step-belt-load").TextContent.Trim());
+    }
+//End of Final Belt Load Test
+
+//This test is used to test "One flow only" when nothing is over: 30 Iron Ingot on Mk.1.
+    // The expected result is no warning, one tree with no title, and the Output line shows the typed 30.
+    [Fact]
+    public void OneFlow_NothingOver_NoWarningAndOneTree()
+    {
+        // Arrange and Act: pick Iron Ingot and type 30
+        var page = RenderWith(TestItems.IronIngot, "30");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".belt-warning"));
+        Assert.Single(page.FindAll(".flow-tree"));
+        Assert.Empty(page.FindAll(".flow-title"));
+        Assert.Equal("30 Iron Ingot per minute", page.Find(".output-amount").TextContent.Trim());
+    }
+//End of One Flow Nothing Over Test
+
+//This test is used to test "One flow only" when a line is over: 20 Rotor on Mk.1 (Spec.md, the warning).
+    // The expected result is the warning text with the item and the typed 20, one tree,
+    // and the Output line does not show 20 any more (it shows the Lower target).
+    [Fact]
+    public void OneFlow_Rotor20Mk1_ShowsTheWarning()
+    {
+        // Arrange and Act: pick Rotor and type 20
+        var page = RenderWith(TestItems.Rotor, "20");
+
+        // Assert: what must come out
+        var warning = page.Find(".belt-warning").TextContent.Trim();
+        Assert.StartsWith("Belt speed is not sufficient. One flow makes ", warning);
+        Assert.EndsWith(" Rotor per minute instead of 20.", warning);
+        Assert.Single(page.FindAll(".flow-tree"));
+        Assert.DoesNotContain("20 Rotor", page.Find(".output-amount").TextContent);
+    }
+//End of One Flow Warning Test
+
+//This test is used to test "Parallel flows" when a line is over: 20 Rotor on Mk.1.
+    // The expected result is more than one tree, side by side in .flow-list inside the scroll box, each with a title,
+    // no warning, and the Output line shows the whole 20 (all flows together make it).
+    [Fact]
+    public void Parallel_Rotor20Mk1_TreesSideBySide()
+    {
+        // Arrange: pick Rotor and type 20
+        var page = RenderWith(TestItems.Rotor, "20");
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        var trees = page.FindAll(".flow-scroll .flow-list .flow-tree");
+        Assert.True(trees.Count > 1, $"{trees.Count} trees");
+        Assert.Equal(trees.Count, page.FindAll(".flow-title").Count);
+        Assert.Equal($"Flow 1 of {trees.Count}", page.Find(".flow-title").TextContent.Trim());
+        Assert.Empty(page.FindAll(".belt-warning"));
+        Assert.Equal("20 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
+    }
+//End of Parallel Trees Test
+
+//This test is used to test that the total cards add all flows together: 120 Iron Ingot on Mk.1, switch on.
+    // The expected result is every machine total is the machines of all FlowSteps of that type added up.
+    [Fact]
+    public void Parallel_IronIngot120Mk1_TotalsAddAllFlows()
+    {
+        // Arrange: pick Iron Ingot and type 120
+        var page = RenderWith(TestItems.IronIngot, "120");
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        var steps = page.FindComponents<FlowStep>().Select(step => step.Instance.Step).ToList();
+        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        Assert.Contains($"{steps.Where(step => step.Machine == Machine.Smelter).Sum(step => step.MachineCount)} Smelter", totals);
+        Assert.Contains($"{steps.Where(step => step.Machine == Machine.Miner).Sum(step => step.MachineCount)} Miner", totals);
+    }
+//End of Parallel Totals Page Test
+
+//This test is used to test that every flow has its own quality dropdown: 120 Iron Ingot on Mk.1, switch on.
+    // The expected result is every flow starts on Normal, and a pick in flow 1 does not change flow 2.
+    [Fact]
+    public void Parallel_IronIngot120Mk1_EachFlowHasItsOwnPick()
+    {
+        // Arrange: 120 Iron Ingot, switch on
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        Assert.True(page.FindAll(".flow-tree").Count > 1);
+        Assert.All(page.FindAll(".node-quality-select"), select => Assert.Equal("Normal", select.GetAttribute("value")));
+
+        // Act: the user picks Pure for the Miner of flow 1
+        SelectsOfFlow(page, 0)[0].Change("Pure");
+
+        // Assert: what must come out
+        Assert.Equal("Pure", SelectsOfFlow(page, 0)[0].GetAttribute("value"));
+        Assert.Equal("Normal", SelectsOfFlow(page, 1)[0].GetAttribute("value"));
+    }
+//End of Own Pick Page Test
+
+//This test is used to test "keep what still fits": a flow that is still there keeps its pick (Spec.md).
+    // 120 Iron Ingot on Mk.1 needs more than one flow, on Mk.6 one flow is enough.
+    // The expected result is flow 1 is still on Pure on Mk.6.
+    [Fact]
+    public void Parallel_FewerFlows_Flow1KeepsItsPick()
+    {
+        // Arrange: 120 Iron Ingot, switch on, Pure for the Miner of flow 1
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        SelectsOfFlow(page, 0)[0].Change("Pure");
+
+        // Act: the user picks Mk.6
+        page.Find("#belt-level").Change("Mk6");
+
+        // Assert: what must come out
+        Assert.Single(page.FindAll(".flow-tree"));
+        Assert.Equal("Pure", page.Find(".node-quality-select").GetAttribute("value"));
+    }
+//End of Fewer Flows Test
+
+//This test is used to test "keep what still fits": a flow that was gone and comes back starts on Normal (Spec.md).
+    // The expected result is flow 2 is on Normal again after Mk.6 and back to Mk.1, flow 1 keeps Pure.
+    [Fact]
+    public void Parallel_FlowComesBack_StartsOnNormal()
+    {
+        // Arrange: 120 Iron Ingot, switch on, Pure for the Miners of flow 1 and flow 2
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        SelectsOfFlow(page, 0)[0].Change("Pure");
+        SelectsOfFlow(page, 1)[0].Change("Pure");
+
+        // Act: the user picks Mk.6 (one flow), then Mk.1 again
+        page.Find("#belt-level").Change("Mk6");
+        page.Find("#belt-level").Change("Mk1");
+
+        // Assert: what must come out
+        Assert.Equal("Pure", SelectsOfFlow(page, 0)[0].GetAttribute("value"));
+        Assert.Equal("Normal", SelectsOfFlow(page, 1)[0].GetAttribute("value"));
+    }
+//End of Flow Comes Back Test
+
+//This test is used to test that a new item resets the picks of all flows (Spec.md).
+    // The expected result is every dropdown of every flow is on Normal again.
+    [Fact]
+    public void Parallel_NewItem_ResetsAllFlows()
+    {
+        // Arrange: 120 Iron Ingot, switch on, Pure for the Miners of flow 1 and flow 2
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        SelectsOfFlow(page, 0)[0].Change("Pure");
+        SelectsOfFlow(page, 1)[0].Change("Pure");
+
+        // Act: the user picks another item, then Iron Ingot again
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
+
+        // Assert: what must come out
+        Assert.All(page.FindAll(".node-quality-select"), select => Assert.Equal("Normal", select.GetAttribute("value")));
+    }
+//End of New Item All Flows Test
 }

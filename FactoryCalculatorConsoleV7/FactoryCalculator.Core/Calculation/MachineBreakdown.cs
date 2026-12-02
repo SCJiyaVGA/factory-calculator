@@ -7,6 +7,8 @@ public static class MachineBreakdown
 {
   // The machine count before rounding up, like 1.5.
   //   Tests: MachineBreakdownTests (Quality_...)
+  // TODO (Jiya): week 7 (#33): one machine makes less when step.SpeedFactor is under 1 (Machine cap in Spec.md).
+  //   Use it here and in ForStep, so the cards show the slower machine. Tests: MachineBreakdownTests (Cap_...)
   public static double ExactMachineCount(Step step, Recipe recipe)
   {
     var multiplier = NodeQualities.MultiplierOrOne(step.Quality);

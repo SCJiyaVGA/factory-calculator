@@ -188,7 +188,8 @@ body {
 }
 
 #item,
-#rate {
+#rate,
+#belt-level {
     display: block;
     width: 100%;
     padding: 11px 14px;
@@ -203,7 +204,8 @@ body {
 }
 
 #item:focus,
-#rate:focus {
+#rate:focus,
+#belt-level:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -228,9 +230,10 @@ body {
    "form-field" is a helper.
    ---------------------------------------------------------------- */
 
+/* week 7 (#33): two more fields, the belt level (its options are long) and the "Parallel flows" switch */
 .form-bar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
     column-gap: 24px;
     align-items: start;
     padding: 20px 24px;
@@ -1059,6 +1062,139 @@ body {
 .node-quality-select:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- Week 7 (#33): belt level, flows switch, warning, flows side by side, belt load ----------
+   HomeTests:     #belt-level, #parallel-flows (role="switch"), .belt-warning, .flow-list, .flow-tree
+   FlowStepTests: .step-belt-load
+   .flow-switch, .flow-switch-track, .flow-switch-text, .flow-title and .output-amount are helpers.
+   ------------------------------------------------------------------------------------------------- */
+
+#belt-level option {
+    color: var(--text);
+    background: var(--card);
+}
+
+/* the iOS-style switch: the real checkbox is invisible on top of the track, so a click and the keyboard still work */
+.flow-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.flow-switch input {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 52px;
+    height: 30px;
+    margin: 0;
+    transform: translateY(-50%);
+    opacity: 0;
+    cursor: pointer;
+}
+
+.flow-switch-track {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 30px;
+    background: var(--bar-track);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* the round knob */
+.flow-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s;
+}
+
+.flow-switch input:checked + .flow-switch-track {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.flow-switch input:checked + .flow-switch-track::after {
+    transform: translateX(22px);
+}
+
+.flow-switch input:focus-visible + .flow-switch-track {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.flow-switch-text {
+    font-size: 0.95rem;
+}
+
+/* "Belt speed is not sufficient. ..." above the Output line */
+.belt-warning {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    color: var(--error);
+    background: var(--error-soft);
+    border: 1px solid var(--error);
+    border-radius: var(--radius-small);
+    font-size: 0.95rem;
+}
+
+/* the flows side by side; .flow-scroll scrolls sideways when they are wider than the screen */
+/* like .flow-boxes: the flows share the width, and are never narrower than their own boxes.
+   One flow uses the whole width, so the page looks like before. */
+.flow-list {
+    display: flex;
+    align-items: stretch;
+    gap: 32px;
+    min-width: min-content;
+}
+
+.flow-tree {
+    flex: 1 1 0;
+    min-width: min-content;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+/* only when there are 2 or more flows */
+.flow-tree:has(> .flow-title) {
+    padding: 12px 16px 16px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.flow-title {
+    align-self: flex-start;
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* the belt load in the item pill, like "45 / 60" */
+.step-belt-load {
+    padding: 1px 8px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
 }
 
 /* ---------- Small screens: stack the panels ---------- */

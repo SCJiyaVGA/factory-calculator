@@ -28,10 +28,22 @@
 \-New items only added in the recipes.json so the web doesn't have to download two separate files.
 \-More information per item will be a new property of the item.
 \-Every item id in a recipe must be in the item list, or loading stops with an error that says the id.
+\-Belts and pipes have levels. The user picks one level for all belts and pipes of one calculation.
+\-Belts and pipes have the same level: level 2 means Mk.2 belts and Mk.2 pipes.
+\-Belt levels are Mk.1(60/min), Mk.2(120/min), Mk.3(270/min), Mk.4(480/min), Mk.5(780/min), Mk.6(1200/min)
+\-Pipe levels are Mk.1(300 m³/min), Mk.2(600 m³/min)
+\-If the level has no pipe level (Mk.3 to Mk.6), pipes use their highest level (Mk.2).
+\-A solid item goes on belts, a fluid goes in pipes. Line speed is the speed of the belt or the pipe of that item.
+\-A machine has only one input port per input item and one output port per output item, so one port is one line.
+\-One line can not carry more than its line speed. More belts on one machine are not possible.
+\-A merger puts several lines into one line. Its output is still one line, so all lines going into a merger together can not be more than the line speed.
+\-A splitter makes several lines from one line. Its input is one line, so all lines coming out of a splitter together can not be more than the line speed.
+\-In one step, a splitter gives the input line to all its machines, and a merger puts the output of all its machines on one line (each by-product too).
+\-The user picks "One flow only" or "Parallel flows". It starts on "One flow only".
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  
- \-Only the machines count are rounded.  
+ \-Only the machines count, the flows count and the lower target are rounded.  
  \-Items needed will be shown as is in 2 decimal.  
  \-If the same items is needed in two places in the chain, each place get it’s own machine
 \-Raw Materials that are the same are added into one total
@@ -53,6 +65,29 @@ A Resource Well Extractor makes 30 m³ Nitrogen Gas per minute (impure node, the
 Machines \= roundUP(wanted / Machine Output)  
 Needed \= wanted \* (Machine input /Machine Output)
 By-product = wanted \* (By-product Output / Machine Output)
+\-Belt rules (only when there is a belt level, the console has none):
+\-Machine cap: one machine can not use more than one line on each port (every input, output and by-product).
+Port amount \= the recipe amount of that port \* the quality multiplier
+Speed factor \= the smallest of 1 and (Line speed / Port amount) for every port of one machine
+Machine Output \= recipe output \* quality multiplier \* Speed factor
+\-Machines then uses this Machine Output. Needed and By-product do not change.
+\-A step is over the line speed when its Output per minute, or one of its by-products per minute, is more than its line speed.
+\-Output per minute is what the whole step makes (the number under the machines).
+\-This is checked for the whole step, not for one machine, because the merger of the step puts all its machines on one line.
+\-The input line of a step is the output line of the step before it, so checking every step output also checks every splitter.
+\-One flow only:
+Lower factor \= the smallest of (Line speed / Output per minute) for every step output and every by-product
+Lower target \= roundDOWN(wanted \* Lower factor) to 2 decimals
+\-When no step is over the line speed, the target does not change.
+\-When a step is over, the whole calculation uses the Lower target instead of wanted.
+\-Parallel flows:
+Flows \= the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product
+Flow wanted \= wanted / Flows
+\-Flows is found with one calculation of the whole wanted amount.
+\-Every flow is its own calculation, from the raw materials to the output, with Flow wanted.
+\-Every flow has its own node qualities, so two flows can have a different number of machines.
+\-The totals (machines, raw materials, by-products) add all flows together.
+\-Flows are never merged, also not at the end: one merger would be over the line speed again. Every flow keeps its own output line.
 **4\. Output**  
 \-Console:
 \-Total Machines needed  
@@ -63,6 +98,7 @@ By-product = wanted \* (By-product Output / Machine Output)
 \-One question for all Miners, Oil Extractors and Resource Well Extractors. Enter alone means Impure. Anything else show an error and ask again.
 \-The user types 1 for Impure, 2 for Normal, and 3 for Pure
 \-If the user picks nothing on the console then Impure is the default.
+\-The console app is not needed any more. It gets no belt level and no flows, so it works like before. Removing it is a new issue.
 \-Web Page:
 \-Dropdown with item list based on which raw materials they are made of
 \-Steel count as it's own base material
@@ -70,6 +106,18 @@ By-product = wanted \* (By-product Output / Machine Output)
 \-In the flow tree, a byproduct goes into a container next to the machine that makes it
 \-Dropdown at each miner, oil extractor or resource well extractor step. Every dropdown starts on Normal. A new item resets all picks to Normal, and a new amount keeps them.
 \-When the flow is wider than the screen, the side scroll bar stays at the bottom of the screen at all times.  
+\-One belt level dropdown at the top of the page, next to Item and How much. It starts on Mk.1.
+\-Each option shows the level and both speeds, for example "Mk.1 · belt 60/min · pipe 300 m³/min".
+\-An iOS-style switch "Parallel flows" next to the belt level. Off is "One flow only", and it starts off.
+\-A new item or a new amount keeps the belt level and the switch.
+\-Every step shows its belt load next to its output: Output per minute / Line speed, for example "45 / 60" or "75 / 300 m³".
+\-One flow only, when the target is lowered: a warning at the top of the flow says
+"Belt speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
+The Output line and the flow use the Lower target.
+\-Parallel flows: every flow is drawn as its own tree, side by side.
+\-Every flow has its own node quality dropdowns.
+\-When the belt level, the switch or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
+\-A new item resets all picks of all flows to Normal.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
@@ -417,3 +465,9 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
    Machines \= 1
 
    60 Iron Ingot per Minute will need 2 smelters and 1 Miner on a normal quality Ore and needs 60 iron ore per Minute.
+
+9. 4 Rotor per Minute on belt level Mk.1, One flow only
+   TODO (Jiya): your hand calculation: find the Lower factor and the Lower target, then the machines with the Lower target.
+
+10. 4 Rotor per Minute on belt level Mk.1, Parallel flows
+   TODO (Jiya): your hand calculation: find Flows and Flow wanted, then one flow, then the totals of all flows.

@@ -306,4 +306,25 @@ public class FlowBranchTests : BunitContext
         Assert.Equal(NodeQuality.Normal, pick.Quality);
     }
 //End of Deep Pick Test
+
+//This test is used to test that the belt level reaches every step of the tree (week 7, #33).
+    // 20 Rotors per minute (Spec example 3): 8 steps in two boxes, some of them 3 branches deep.
+    // Every FlowBranch passes Level on, down to every FlowStep.
+    // The expected result is every FlowStep has Mk.2.
+    [Fact]
+    public void BeltLevel_ReachesEveryStep()
+    {
+        // Arrange and Act: draw the Rotor tree with Mk.2
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, RotorTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.Level, BeltLevel.Mk2));
+
+        // Assert: what must come out
+        var steps = component.FindComponents<FlowStep>();
+        Assert.Equal(8, steps.Count);
+        Assert.All(steps, step => Assert.Equal(BeltLevel.Mk2, step.Instance.Level));
+    }
+//End of Belt Level Tree Test
 }

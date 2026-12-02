@@ -48,6 +48,12 @@
     <div class="step-output @(IsLast ? "step-output--final" : "")">
         <span class="step-item">@DisplayName.For(Step.Item)</span>
         <span class="step-rate">@RateText.For(Step.Item, Step.OutputPerMinute)</span>
+        @* Week 7 (#33, layout by Claude): the belt load of this step, like "45 / 60" (Jiya's BeltText.Load).
+           Only when the page gives a belt level. Tests: FlowStepTests (BeltLoad_...) *@
+        @if (Level is not null)
+        {
+            <span class="step-belt-load" title="Per minute / line speed">@BeltText.Load(Step.Item, Step.OutputPerMinute, Level.Value)</span>
+        }
     </div>
 
     @* Week 6 (#24, layout by Claude): the by-products of this step go into a Container next to the machine cards.
@@ -86,6 +92,9 @@
 
     // Week 6 (#27, by Claude): called when the user picks a node quality in this step's dropdown.
     [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
+
+    // Week 7 (#33, by Claude): the belt level of the page, for the belt load. null = no belt load (like before).
+    [Parameter] public BeltLevel? Level { get; set; }
 
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
     private Task ChangeQuality(ChangeEventArgs args) =>

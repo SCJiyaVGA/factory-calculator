@@ -1,0 +1,248 @@
+// These tests were written by Claude as the "teammate", before the code exists (week 7, #33).
+// Jiya writes FlowPlanner (Core, namespace FactoryCalculator.Core.Calculation) to make them pass.
+// Spec.md (belt rules):
+//   One flow only:  Lower target = roundDOWN(wanted * Lower factor) to 2 decimals, when a line is over.
+//   Parallel flows: Flows = the biggest roundUP(Output per minute / Line speed), Flow wanted = wanted / Flows.
+//   A line is a step output or a by-product. Flows are never merged. Every flow has its own qualities.
+// No hand numbers here: these tests check the rules (see BeltCheck.cs).
+// The tests with your numbers (hand examples 9 and 10, 4 Rotor on Mk.1) come later.
+// Mk.6 carries 1200/min: 30 Iron Ingot is far under it, so "nothing is over" there.
+using FactoryCalculator.Core.Calculation;
+using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
+
+namespace FactoryCalculator.Tests;
+
+public class FlowPlannerTests
+{
+    private static readonly Calculator RealCalculator = new(TestRecipes.Load());
+
+    // No picks for any flow (every Miner is Impure, like Calculate with no picks).
+    private static List<Dictionary<int, NodeQuality>> NoPicks() => [];
+
+//This test is used to test the Lower factor when nothing is over.
+    // The expected result is 1, so the target does not change.
+    [Fact]
+    public void LowerFactor_NothingOver_Is1()
+    {
+        // Arrange: 30 Iron Ingot on Mk.6
+        var result = RealCalculator.Calculate(TestItems.IronIngot, 30, null, BeltLevel.Mk6);
+
+        // Act: get the Lower factor
+        var factor = FlowPlanner.LowerFactor(result, BeltLevel.Mk6);
+
+        // Assert: what must come out
+        Assert.Equal(1.0, factor);
+    }
+//End of Lower Factor Nothing Over Test
+
+//This test is used to test the Lower factor when a line is over: 20 Rotor on Mk.1.
+    // The expected result is above 0 and under 1.
+    [Fact]
+    public void LowerFactor_Rotor20Mk1_Under1()
+    {
+        // Arrange: 20 Rotor on Mk.1
+        var result = RealCalculator.Calculate(TestItems.Rotor, 20, null, BeltLevel.Mk1);
+
+        // Act: get the Lower factor
+        var factor = FlowPlanner.LowerFactor(result, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        Assert.True(factor > 0.0 && factor < 1.0, $"Lower factor {factor}");
+    }
+//End of Lower Factor Over Test
+
+//This test is used to test the number of flows when nothing is over.
+    // The expected result is 1 flow.
+    [Fact]
+    public void FlowCount_NothingOver_Is1()
+    {
+        // Arrange: 30 Iron Ingot on Mk.6
+        var result = RealCalculator.Calculate(TestItems.IronIngot, 30, null, BeltLevel.Mk6);
+
+        // Act: get the number of flows
+        var flows = FlowPlanner.FlowCount(result, BeltLevel.Mk6);
+
+        // Assert: what must come out
+        Assert.Equal(1, flows);
+    }
+//End of Flow Count Nothing Over Test
+
+//This test is used to test the number of flows when a line is over: 20 Rotor on Mk.1.
+    // The expected result is more than 1 flow.
+    [Fact]
+    public void FlowCount_Rotor20Mk1_MoreThan1()
+    {
+        // Arrange: 20 Rotor on Mk.1
+        var result = RealCalculator.Calculate(TestItems.Rotor, 20, null, BeltLevel.Mk1);
+
+        // Act: get the number of flows
+        var flows = FlowPlanner.FlowCount(result, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        Assert.True(flows > 1, $"{flows} flows");
+    }
+//End of Flow Count Over Test
+
+//This test is used to test a plan where nothing is over, with the switch off and on.
+    // The expected result is 1 flow that makes the whole 30, and the target is not lowered.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Plan_NothingOver_OneFlowWithTheWholeTarget(bool parallel)
+    {
+        // Arrange: the planner with the real recipes
+        var planner = new FlowPlanner(RealCalculator);
+
+        // Act: plan 30 Iron Ingot on Mk.6
+        var plan = planner.Plan(TestItems.IronIngot, 30, BeltLevel.Mk6, parallel, NoPicks());
+
+        // Assert: what must come out
+        var flow = Assert.Single(plan.Flows);
+        Assert.Equal(30, plan.FlowWanted);
+        Assert.False(plan.IsLowered);
+        Assert.Equal(30, flow.Steps[0].OutputPerMinute);
+    }
+//End of Nothing Over Plan Test
+
+//This test is used to test "One flow only" when a line is over: 20 Rotor on Mk.1.
+    // The expected result is:
+    //   - 1 flow, the target is lowered, under 20 and above 0, with at most 2 decimals
+    //   - the flow makes the Lower target, and no line of it is over
+    //   - the Lower target is as big as possible: 0.01 more would put a line over (round DOWN)
+    [Fact]
+    public void Plan_OneFlowRotor20Mk1_LowersTheTarget()
+    {
+        // Arrange: the planner with the real recipes
+        var planner = new FlowPlanner(RealCalculator);
+
+        // Act: plan 20 Rotor on Mk.1, switch off
+        var plan = planner.Plan(TestItems.Rotor, 20, BeltLevel.Mk1, false, NoPicks());
+
+        // Assert: what must come out
+        var flow = Assert.Single(plan.Flows);
+        Assert.True(plan.IsLowered);
+        Assert.True(plan.FlowWanted > 0 && plan.FlowWanted < 20, $"Lower target {plan.FlowWanted}");
+        Assert.Equal(Math.Round(plan.FlowWanted, 2), plan.FlowWanted);
+        Assert.Equal(plan.FlowWanted, flow.Steps[0].OutputPerMinute);
+        BeltCheck.NoLineOver(flow, BeltLevel.Mk1);
+        var aBitMore = RealCalculator.Calculate(TestItems.Rotor, plan.FlowWanted + 0.01, null, BeltLevel.Mk1);
+        Assert.True(BeltCheck.SomeLineOver(aBitMore, BeltLevel.Mk1), "0.01 more is still not over: the Lower target is too small");
+    }
+//End of One Flow Lowered Test
+
+//This test is used to test "Parallel flows" when a line is over: 20 Rotor on Mk.1.
+    // The expected result is:
+    //   - more than 1 flow, the target is not lowered, all flows together make 20
+    //   - every flow makes Flow wanted, and no line of any flow is over
+    //   - the number of flows is as small as possible: one flow less would put a line over
+    [Fact]
+    public void Plan_ParallelRotor20Mk1_SplitsTheTarget()
+    {
+        // Arrange: the planner with the real recipes
+        var planner = new FlowPlanner(RealCalculator);
+
+        // Act: plan 20 Rotor on Mk.1, switch on
+        var plan = planner.Plan(TestItems.Rotor, 20, BeltLevel.Mk1, true, NoPicks());
+
+        // Assert: what must come out
+        Assert.True(plan.Flows.Count > 1, $"{plan.Flows.Count} flows");
+        Assert.False(plan.IsLowered);
+        Assert.Equal(20, plan.FlowWanted * plan.Flows.Count, 6);
+        foreach (var flow in plan.Flows)
+        {
+            Assert.Equal(plan.FlowWanted, flow.Steps[0].OutputPerMinute);
+            BeltCheck.NoLineOver(flow, BeltLevel.Mk1);
+        }
+        var oneFlowLess = RealCalculator.Calculate(TestItems.Rotor, 20.0 / (plan.Flows.Count - 1), null, BeltLevel.Mk1);
+        Assert.True(BeltCheck.SomeLineOver(oneFlowLess, BeltLevel.Mk1), "one flow less is still not over: too many flows");
+    }
+//End of Parallel Flows Test
+
+//This test is used to test the totals of parallel flows: 20 Rotor on Mk.1.
+    // The expected result is:
+    //   - Totals has every step of every flow
+    //   - the raw materials of all flows add up to the raw materials of the whole 20 (the level never changes Needed)
+    //   - the machine totals are the machine totals of each flow added up
+    [Fact]
+    public void Plan_ParallelRotor20Mk1_TotalsAddUpAllFlows()
+    {
+        // Arrange: the planner, and the whole 20 Rotor with no level
+        var planner = new FlowPlanner(RealCalculator);
+        var whole = RealCalculator.Calculate(TestItems.Rotor, 20);
+
+        // Act: plan 20 Rotor on Mk.1, switch on
+        var plan = planner.Plan(TestItems.Rotor, 20, BeltLevel.Mk1, true, NoPicks());
+
+        // Assert: what must come out
+        Assert.Equal(plan.Flows.Sum(flow => flow.Steps.Count), plan.Totals.Steps.Count);
+        var rawMaterial = Assert.Single(plan.Totals.RawMaterials);
+        Assert.Equal(TestItems.IronOre, rawMaterial.Item);
+        Assert.Equal(whole.RawMaterials[0].PerMinute, rawMaterial.PerMinute, 6);
+        var totals = MachineTotals.ByType(plan.Totals);
+        foreach (var machine in totals.Keys)
+        {
+            var addedUp = plan.Flows.Sum(flow => flow.Steps.Where(step => step.Machine == machine).Sum(step => step.MachineCount));
+            Assert.Equal(addedUp, totals[machine]);
+        }
+    }
+//End of Parallel Totals Test
+
+//This test is used to test that every flow uses its own node qualities: 120 Iron Ingot on Mk.1, switch on.
+    // Step 1 of an Iron Ingot flow is the Miner. Flow 1 gets Pure, flow 2 gets no pick.
+    // The expected result is more than 1 flow, the Miner of flow 1 is Pure, the Miner of flow 2 is Impure.
+    [Fact]
+    public void Plan_ParallelIronIngot120Mk1_EachFlowUsesItsOwnQualities()
+    {
+        // Arrange: the planner, a Pure pick for the Miner of flow 1 only
+        var planner = new FlowPlanner(RealCalculator);
+        List<Dictionary<int, NodeQuality>> picks = [new() { [1] = NodeQuality.Pure }];
+
+        // Act: plan 120 Iron Ingot on Mk.1, switch on
+        var plan = planner.Plan(TestItems.IronIngot, 120, BeltLevel.Mk1, true, picks);
+
+        // Assert: what must come out
+        Assert.True(plan.Flows.Count > 1, $"{plan.Flows.Count} flows");
+        Assert.Equal(NodeQuality.Pure, plan.Flows[0].Steps[1].Quality);
+        Assert.Equal(NodeQuality.Impure, plan.Flows[1].Steps[1].Quality);
+    }
+//End of Own Qualities Test
+
+//This test is used to test "One flow only" with a pick: the one flow uses the picks of flow 1.
+    // The expected result is the Miner of the flow is Pure.
+    [Fact]
+    public void Plan_OneFlow_UsesThePicksOfFlow1()
+    {
+        // Arrange: the planner, a Pure pick for the Miner of flow 1
+        var planner = new FlowPlanner(RealCalculator);
+        List<Dictionary<int, NodeQuality>> picks = [new() { [1] = NodeQuality.Pure }];
+
+        // Act: plan 30 Iron Ingot on Mk.6, switch off
+        var plan = planner.Plan(TestItems.IronIngot, 30, BeltLevel.Mk6, false, picks);
+
+        // Assert: what must come out
+        Assert.Equal(NodeQuality.Pure, Assert.Single(plan.Flows).Steps[1].Quality);
+    }
+//End of One Flow Picks Test
+
+//This test is used to test Totals with two flows of 50 Plastic (Spec example 7 has a by-product).
+    // The expected result is twice the steps of one flow, one Crude Oil line with twice the Crude Oil,
+    // and one Heavy Oil Residue line with twice the by-product.
+    [Fact]
+    public void Totals_TwoPlastic50Flows_AddsEverythingUp()
+    {
+        // Arrange: one flow of 50 Plastic, two times
+        var oneFlow = RealCalculator.Calculate(TestItems.Plastic, 50);
+
+        // Act: add the two flows together
+        var totals = FlowPlanner.Totals([oneFlow, oneFlow]);
+
+        // Assert: what must come out
+        Assert.Equal(oneFlow.Steps.Count * 2, totals.Steps.Count);
+        var crudeOil = Assert.Single(totals.RawMaterials);
+        Assert.Equal(oneFlow.RawMaterials[0].PerMinute * 2, crudeOil.PerMinute);
+        var heavyOil = Assert.Single(totals.ByProducts);
+        Assert.Equal(oneFlow.ByProducts[0].PerMinute * 2, heavyOil.PerMinute);
+    }
+//End of Totals Test
+}

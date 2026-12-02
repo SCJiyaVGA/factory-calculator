@@ -394,4 +394,54 @@ public class MachineBreakdownTests
         AssertSame.Tiles(expected, result);
     }
 //End of Pure Tile Test
+
+    // Week 7 (#33, tests by Claude, Jiya uses Step.SpeedFactor in MachineBreakdown):
+    // a machine with a Speed factor under 1 runs slower, so its card must show the slower numbers.
+    // No hand numbers here: the steps come from Calculate on Mk.1 (see BeltCheck.cs).
+
+//This test is used to test the machine cards of steps with a Speed factor, on Mk.1.
+    // A Pure Miner (makes 120, the belt carries 60) and 20 Rotor (the Assembler needs a lot of Screws per machine).
+    // The expected result for every step:
+    //   - one card per machine, every Use above 0 and at most 1
+    //   - the exact machine count is more than MachineCount - 1 and at most MachineCount
+    //   - the outputs of all cards add up to the step output
+    //   - no card has an input or an output over its line speed
+    [Theory]
+    [InlineData(nameof(TestItems.IronOre), 120, NodeQuality.Pure)]
+    [InlineData(nameof(TestItems.Rotor), 20, NodeQuality.Impure)]
+    public void Cap_Mk1_CardsMatchTheStep(string itemName, double perMinute, NodeQuality minerQuality)
+    {
+        // Arrange: the steps from Calculate on Mk.1, the first Miner on the given quality
+        var calculator = new Calculator(TestRecipes.Load());
+        var qualities = new Dictionary<int, NodeQuality>();
+        var item = TestItems.Get(itemName);
+        var firstTry = calculator.Calculate(item, perMinute, null, BeltLevel.Mk1);
+        qualities[firstTry.Steps.FindIndex(step => step.Quality is not null)] = minerQuality;
+        var result = calculator.Calculate(item, perMinute, qualities, BeltLevel.Mk1);
+
+        foreach (var step in result.Steps)
+        {
+            // Act: make the cards of this step
+            var recipe = BeltCheck.RecipeFor(step.Item);
+            var tiles = MachineBreakdown.ForStep(step, recipe);
+            var exact = MachineBreakdown.ExactMachineCount(step, recipe);
+
+            // Assert: what must come out
+            Assert.Equal(step.MachineCount, tiles.Count);
+            Assert.All(tiles, tile => Assert.True(tile.Use > 0.0 && tile.Use <= 1.0 + BeltCheck.Tiny, $"{step.Item.Name}: Use {tile.Use}"));
+            Assert.True(exact > step.MachineCount - 1 - BeltCheck.Tiny && exact <= step.MachineCount + BeltCheck.Tiny, $"{step.Item.Name}: exact {exact}");
+            Assert.Equal(step.OutputPerMinute, tiles.Sum(tile => tile.OutputPerMinute), 6);
+            foreach (var tile in tiles)
+            {
+                Assert.True(tile.OutputPerMinute <= BeltSpeeds.LineSpeed(step.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                    $"{step.Item.Name}: one card makes {tile.OutputPerMinute}/min");
+                foreach (var input in tile.Inputs)
+                {
+                    Assert.True(input.PerMinute <= BeltSpeeds.LineSpeed(input.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                        $"{step.Item.Name}: one card needs {input.PerMinute}/min {input.Item.Name}");
+                }
+            }
+        }
+    }
+//End of Capped Cards Test
 }

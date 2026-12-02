@@ -593,4 +593,159 @@ public class CalculatorTests
         Assert.Null(photonicMatter.Steps[0].Quality);
     }
 //End of No Node Test
+
+    // Week 7 (#33, tests by Claude, Jiya writes the Machine cap in Calculate):
+    //   Calculate(item, perMinute, qualities, level). level null = no belt limit (the console).
+    //   Step.SpeedFactor: 1.0, or smaller when one machine has to run slower so no port is over its line speed.
+    //   Machine Output = recipe output * quality multiplier * Speed factor, Needed and By-product do not change.
+    // No hand numbers here: these tests check the rules of Spec.md (see BeltCheck.cs).
+    // The tests with your numbers (hand example 9, 4 Rotor on Mk.1) come later.
+
+//This test is used to test that no belt level changes nothing (the console).
+    // The expected result is every step has Speed factor 1, also a Pure Miner that makes 120.
+    [Fact]
+    public void Cap_NoLevel_EverySpeedFactorIs1()
+    {
+        // Arrange: the real recipes, a Pure Miner for the Iron Ore
+        var calculator = new Calculator(TestRecipes.Load());
+        var pure = new Dictionary<int, NodeQuality> { [0] = NodeQuality.Pure };
+
+        // Act: run both calculations with no level
+        var rotor = calculator.Calculate(TestItems.Rotor, 20);
+        var ironOre = calculator.Calculate(TestItems.IronOre, 120, pure);
+
+        // Assert: what must come out
+        Assert.All(rotor.Steps, step => Assert.Equal(1.0, step.SpeedFactor));
+        Assert.All(ironOre.Steps, step => Assert.Equal(1.0, step.SpeedFactor));
+    }
+//End of No Level Cap Test
+
+//This test is used to test a level where no port is over (Mk.6 is 1200/min, 120 Iron Ingot is far under it).
+    // The expected result is the same steps as with no level, and every Speed factor is 1.
+    [Fact]
+    public void Cap_Mk6IronIngot120_SameStepsAsNoLevel()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: once on Mk.6, once with no level
+        var withLevel = calculator.Calculate(TestItems.IronIngot, 120, null, BeltLevel.Mk6);
+        var withoutLevel = calculator.Calculate(TestItems.IronIngot, 120);
+
+        // Assert: what must come out
+        AssertSame.Steps(withoutLevel.Steps, withLevel.Steps);
+        Assert.All(withLevel.Steps, step => Assert.Equal(1.0, step.SpeedFactor));
+    }
+//End of Nothing Over Test
+
+//This test is used to test that the level only changes the machines (Spec.md).
+    // The expected result is every step has the same item, output, Needed inputs and by-products as with no level,
+    // and the raw materials and by-products of the whole calculation are the same.
+    [Theory]
+    [InlineData(nameof(TestItems.Rotor), 20)]
+    [InlineData(nameof(TestItems.Plastic), 50)]
+    [InlineData(nameof(TestItems.IronIngot), 120)]
+    public void Cap_Mk1_NeededRawMaterialsAndByProductsDoNotChange(string itemName, double perMinute)
+    {
+        // Arrange: the item from its name (an attribute can only hold text)
+        var item = TestItems.Get(itemName);
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: once on Mk.1, once with no level
+        var withLevel = calculator.Calculate(item, perMinute, null, BeltLevel.Mk1);
+        var withoutLevel = calculator.Calculate(item, perMinute);
+
+        // Assert: what must come out
+        Assert.Equal(withoutLevel.Steps.Count, withLevel.Steps.Count);
+        for (int i = 0; i < withoutLevel.Steps.Count; i++)
+        {
+            Assert.Equal(withoutLevel.Steps[i].Item, withLevel.Steps[i].Item);
+            Assert.Equal(withoutLevel.Steps[i].OutputPerMinute, withLevel.Steps[i].OutputPerMinute);
+            Assert.Equal(withoutLevel.Steps[i].Inputs, withLevel.Steps[i].Inputs);
+            Assert.Equal(withoutLevel.Steps[i].ByProducts, withLevel.Steps[i].ByProducts);
+        }
+        Assert.Equal(withoutLevel.RawMaterials, withLevel.RawMaterials);
+        Assert.Equal(withoutLevel.ByProducts, withLevel.ByProducts);
+    }
+//End of Only Machines Change Test
+
+//This test is used to test a Miner that makes more than one belt carries: a Pure Miner on Mk.1.
+    // The expected result is a Speed factor under 1 (the Miner runs slower), and not fewer Miners than with no level.
+    [Fact]
+    public void Cap_PureMinerOnMk1_SpeedFactorUnder1()
+    {
+        // Arrange: the real recipes, a Pure Miner for the Iron Ore
+        var calculator = new Calculator(TestRecipes.Load());
+        var pure = new Dictionary<int, NodeQuality> { [0] = NodeQuality.Pure };
+
+        // Act: once on Mk.1, once with no level
+        var withLevel = calculator.Calculate(TestItems.IronOre, 120, pure, BeltLevel.Mk1);
+        var withoutLevel = calculator.Calculate(TestItems.IronOre, 120, pure);
+
+        // Assert: what must come out
+        Assert.True(withLevel.Steps[0].SpeedFactor < 1.0);
+        Assert.True(withLevel.Steps[0].SpeedFactor > 0.0);
+        Assert.True(withLevel.Steps[0].MachineCount >= withoutLevel.Steps[0].MachineCount);
+    }
+//End of Pure Miner Cap Test
+
+//This test is used to test the Machine cap for every item in the file on Mk.1 (Spec.md, Machine cap).
+    // The expected result for every step:
+    //   - the Speed factor is above 0 and at most 1
+    //   - no port of one machine (input, output, by-product) is over its line speed
+    //   - the Speed factor is not smaller than needed: it is 1, or one port is exactly at its line speed
+    [Fact]
+    public void Cap_EveryItemOnMk1_NoPortOfOneMachineIsOver()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        foreach (var item in TestItems.All)
+        {
+            // Act: run the calculation on Mk.1
+            var result = calculator.Calculate(item, 10, null, BeltLevel.Mk1);
+
+            // Assert: what must come out
+            foreach (var step in result.Steps)
+            {
+                Assert.True(step.SpeedFactor > 0.0 && step.SpeedFactor <= 1.0, $"{step.Item.Name}: Speed factor {step.SpeedFactor}");
+                var ports = BeltCheck.PortsOfOneMachine(step);
+                foreach (var port in ports)
+                {
+                    Assert.True(port.PerMinute <= BeltSpeeds.LineSpeed(port.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                        $"{step.Item.Name}: one machine moves {port.PerMinute}/min {port.Item.Name}");
+                }
+                bool onePortIsFull = ports.Any(port => Math.Abs(port.PerMinute - BeltSpeeds.LineSpeed(port.Item, BeltLevel.Mk1)) < BeltCheck.Tiny);
+                Assert.True(step.SpeedFactor == 1.0 || onePortIsFull, $"{step.Item.Name}: Speed factor {step.SpeedFactor} is smaller than needed");
+            }
+        }
+    }
+//End of Every Item Cap Test
+
+//This test is used to test that the Machines formula uses the capped Machine Output, for every item on Mk.1.
+    // Machines = roundUP(wanted / Machine Output), so the machines are just enough:
+    // The expected result is MachineCount machines make the output, one machine less does not.
+    [Fact]
+    public void Cap_EveryItemOnMk1_MachinesUseTheCappedOutput()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        foreach (var item in TestItems.All)
+        {
+            // Act: run the calculation on Mk.1
+            var result = calculator.Calculate(item, 10, null, BeltLevel.Mk1);
+
+            // Assert: what must come out
+            foreach (var step in result.Steps)
+            {
+                var oneMachine = BeltCheck.CappedMachineOutput(step);
+                Assert.True(step.MachineCount * oneMachine >= step.OutputPerMinute - BeltCheck.Tiny,
+                    $"{step.Item.Name}: {step.MachineCount} machines are not enough");
+                Assert.True((step.MachineCount - 1) * oneMachine < step.OutputPerMinute + BeltCheck.Tiny,
+                    $"{step.Item.Name}: {step.MachineCount} machines are too many");
+            }
+        }
+    }
+//End of Capped Machines Test
 }

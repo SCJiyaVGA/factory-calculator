@@ -386,4 +386,63 @@ public class FlowStepTests : BunitContext
         Assert.Equal(NodeQuality.Pure, pick.Quality);
     }
 //End of Pick Test
+
+    // Week 7 (#33, tests by Claude, Claude writes the layout, Jiya writes BeltText.Load):
+    //   [Parameter] BeltLevel? Level   the belt level of the page, null = no belt load (like before)
+    //   .step-belt-load                inside .step-output, only when Level is not null, text from BeltText.Load
+    // Numbers: the step outputs from the Spec examples and the speeds from Spec.md (no hand calculation).
+
+    // Draws one step in the middle of the flow with a belt level.
+    private IRenderedComponent<FlowStep> RenderStepWithLevel(Step step, BeltLevel? level)
+    {
+        return Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, step)
+            .Add(p => p.Recipe, RecipeFor(step.Item))
+            .Add(p => p.IsFirst, false)
+            .Add(p => p.IsLast, false)
+            .Add(p => p.Level, level));
+    }
+
+//This test is used to test a step with no belt level (the old page, the other tests).
+    // The expected result is no belt load.
+    [Fact]
+    public void BeltLoad_NoLevel_NotShown()
+    {
+        // Arrange and Act: draw the step with no level
+        var component = RenderStepWithLevel(IronPlateStep, null);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".step-belt-load"));
+    }
+//End of No Belt Load Test
+
+//This test is used to test the belt load of a solid step: 30 Iron Plates per minute on Mk.1 (60/min).
+    // The expected result is "30 / 60" inside the step output.
+    [Fact]
+    public void BeltLoad_SolidOnMk1_ShowsOutputAndBeltSpeed()
+    {
+        // Arrange and Act: draw the step on Mk.1
+        var component = RenderStepWithLevel(IronPlateStep, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        var load = component.Find(".step-output .step-belt-load");
+        Assert.Equal("30 / 60", load.TextContent.Trim());
+    }
+//End of Solid Belt Load Test
+
+//This test is used to test the belt load of a fluid step: 75 m³ Crude Oil per minute (Spec example 7) on Mk.1 (300 m³/min).
+    // The expected result is "75 / 300 m³".
+    [Fact]
+    public void BeltLoad_FluidOnMk1_ShowsPipeSpeed()
+    {
+        // Arrange: the Oil Extractor step of Spec example 7
+        var crudeOilStep = new Step(Item: TestItems.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75) { Quality = NodeQuality.Impure };
+
+        // Act: draw the step on Mk.1
+        var component = RenderStepWithLevel(crudeOilStep, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        Assert.Equal("75 / 300 m³", component.Find(".step-belt-load").TextContent.Trim());
+    }
+//End of Fluid Belt Load Test
 }
