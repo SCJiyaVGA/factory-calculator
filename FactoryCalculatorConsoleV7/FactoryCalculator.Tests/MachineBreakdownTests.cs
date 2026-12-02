@@ -433,11 +433,11 @@ public class MachineBreakdownTests
             Assert.Equal(step.OutputPerMinute, tiles.Sum(tile => tile.OutputPerMinute), 6);
             foreach (var tile in tiles)
             {
-                Assert.True(tile.OutputPerMinute <= BeltSpeeds.LineSpeed(step.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                Assert.True(tile.OutputPerMinute <= LineSpeeds.For(step.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
                     $"{step.Item.Name}: one card makes {tile.OutputPerMinute}/min");
                 foreach (var input in tile.Inputs)
                 {
-                    Assert.True(input.PerMinute <= BeltSpeeds.LineSpeed(input.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                    Assert.True(input.PerMinute <= LineSpeeds.For(input.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
                         $"{step.Item.Name}: one card needs {input.PerMinute}/min {input.Item.Name}");
                 }
             }

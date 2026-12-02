@@ -33,6 +33,7 @@
 \-Belt levels are Mk.1(60/min), Mk.2(120/min), Mk.3(270/min), Mk.4(480/min), Mk.5(780/min), Mk.6(1200/min)
 \-Pipe levels are Mk.1(300 m³/min), Mk.2(600 m³/min)
 \-If the level has no pipe level (Mk.3 to Mk.6), pipes use their highest level (Mk.2).
+\-The pipe level comes from the belt level: belt Mk.1 → pipe Mk.1, belt Mk.2 to Mk.6 → pipe Mk.2. There is no pipe dropdown.
 \-A solid item goes on belts, a fluid goes in pipes. Line speed is the speed of the belt or the pipe of that item.
 \-A machine has only one input port per input item and one output port per output item, so one port is one line.
 \-One line can not carry more than its line speed. More belts on one machine are not possible.

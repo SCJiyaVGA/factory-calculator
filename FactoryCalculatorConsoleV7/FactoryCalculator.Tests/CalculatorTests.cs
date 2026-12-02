@@ -712,10 +712,10 @@ public class CalculatorTests
                 var ports = BeltCheck.PortsOfOneMachine(step);
                 foreach (var port in ports)
                 {
-                    Assert.True(port.PerMinute <= BeltSpeeds.LineSpeed(port.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                    Assert.True(port.PerMinute <= LineSpeeds.For(port.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
                         $"{step.Item.Name}: one machine moves {port.PerMinute}/min {port.Item.Name}");
                 }
-                bool onePortIsFull = ports.Any(port => Math.Abs(port.PerMinute - BeltSpeeds.LineSpeed(port.Item, BeltLevel.Mk1)) < BeltCheck.Tiny);
+                bool onePortIsFull = ports.Any(port => Math.Abs(port.PerMinute - LineSpeeds.For(port.Item, BeltLevel.Mk1)) < BeltCheck.Tiny);
                 Assert.True(step.SpeedFactor == 1.0 || onePortIsFull, $"{step.Item.Name}: Speed factor {step.SpeedFactor} is smaller than needed");
             }
         }

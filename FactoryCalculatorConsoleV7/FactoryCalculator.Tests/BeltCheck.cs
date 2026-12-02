@@ -2,7 +2,7 @@
 // Why this file: many belt tests check the same Spec.md rules, with no hand numbers:
 //   - no port of ONE machine is over its line speed (Machine cap)
 //   - no step output and no by-product of a WHOLE step is over its line speed (the merger of the step)
-// The checks use Jiya's BeltSpeeds.LineSpeed and NodeQualities.MultiplierOrOne.
+// The checks use Jiya's LineSpeeds.For and NodeQualities.MultiplierOrOne.
 // Tiny is a small number for the "is it equal?" checks, because a double can be 59.99999999 instead of 60.
 using FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Enums;
@@ -61,12 +61,12 @@ public static class BeltCheck
     {
         foreach (var line in Lines(result))
         {
-            Assert.True(line.PerMinute <= BeltSpeeds.LineSpeed(line.Item, level) + Tiny,
-                $"{line.Item.Name} is {line.PerMinute}/min, more than the line speed {BeltSpeeds.LineSpeed(line.Item, level)} on {level}");
+            Assert.True(line.PerMinute <= LineSpeeds.For(line.Item, level) + Tiny,
+                $"{line.Item.Name} is {line.PerMinute}/min, more than the line speed {LineSpeeds.For(line.Item, level)} on {level}");
         }
     }
 
     // true when at least one line of the calculation is over its line speed.
     public static bool SomeLineOver(CalculationResult result, BeltLevel level) =>
-        Lines(result).Any(line => line.PerMinute > BeltSpeeds.LineSpeed(line.Item, level) + Tiny);
+        Lines(result).Any(line => line.PerMinute > LineSpeeds.For(line.Item, level) + Tiny);
 }
