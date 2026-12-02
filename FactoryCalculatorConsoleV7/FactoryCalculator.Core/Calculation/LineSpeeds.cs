@@ -12,8 +12,5 @@ public static class LineSpeeds
 {
     // The speed of the line this item goes on, on the belt level of the page.
     // TODO (Jiya): the pipe speed for a fluid (with the pipe level of this belt level), the belt speed for a solid.
-    public static double For(Item item, BeltLevel level)
-    {
-        throw new NotImplementedException();
-    }
+    public static double For(Item item, BeltLevel level) => item.IsFluid ? PipeSpeeds.For(PipeSpeeds.LevelFor(level)) : BeltSpeeds.For(level);
 }
