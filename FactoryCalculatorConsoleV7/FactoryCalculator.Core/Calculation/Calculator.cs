@@ -81,7 +81,6 @@ public class Calculator
     // A step with a quality that is not in it (or qualities is null) uses Impure. A key for another step is ignored.
     // Week 7 (#33, parameter added by Claude so the tests compile): the belt level of the page.
     // null means no belt limit (the console), so everything works like before.
-    // TODO (Jiya): with a level, give every step its SpeedFactor (Spec.md, Machine cap) and use it in the Machines formula.
     //   Needed and By-product do not change. Tests: CalculatorTests (Cap_...)
     public CalculationResult Calculate(Item item, double perMinute, Dictionary<int, NodeQuality>? qualities = null, BeltLevel? level = null)
     {

@@ -2,7 +2,6 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Enums;
 
-// Week 7 (#33): Claude made this file with only the stubs and the TODOs. Jiya writes the code.
 // Week 7 (#33, split by Claude on Jiya's ask): only the belts. Pipes are in PipeSpeeds, the item's line in LineSpeeds.
 // Tests: BeltSpeedsTests
 

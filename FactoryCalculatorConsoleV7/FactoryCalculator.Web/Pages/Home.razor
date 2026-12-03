@@ -226,7 +226,6 @@
   // Week 7 (#33, stub by Claude): the whole plan for the page: the flows, the totals and the warning.
   // It replaces GetTree (look at GetTree in git history for the "fill the missing picks with Normal" part).
   // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
-  // TODO (Jiya):
   // 1. Make a FlowPlanner with the calculator (one time is enough, for example in OnInitializedAsync).
   // 2. Plan the picked item and amount with beltLevel, parallelFlows and qualitiesPerFlow.
   // 3. On the page a step with a quality and no pick is on Normal: fill the missing picks of EVERY flow
@@ -267,19 +266,16 @@
   }
 
   // Week 7 (#33, stub by Claude): the number in the Output line.
-  // TODO (Jiya): the Lower target when the plan is lowered (with "0.##" and CultureInfo.InvariantCulture, like RateText),
   // else the amount the user typed (also for parallel flows: all flows together make it).
   private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
 CultureInfo.InvariantCulture) : selectedAmount!;
 
   // Week 7 (#33, stub by Claude): the warning text, only used when the plan is lowered.
   // Spec.md: "Belt speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
-  // TODO (Jiya): build this text. The item is its DisplayName, the numbers like in OutputAmount.
   private string BeltWarning(FlowPlan plan) => $"Belt speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
 
   // Week 7 (#33, stub by Claude): a quality pick from the dropdown of one step in one flow.
   // flow is 0 for flow 1, 1 for flow 2, ... (the layout sends it with the pick).
-  // TODO (Jiya): find the step number of pick.Step in that flow and keep the pick in qualitiesPerFlow[flow].
   // Hint: the steps of a flow are in the last plan (keep it in a field in GetPlan).
   private void ChangeQuality(int flow, QualityPick pick)
   {
@@ -289,7 +285,6 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   }
 
   // Tests: HomeTests (Quality_NewItem_ResetsToNormal)
-  // TODO (Jiya): week 7 (#33): a new item forgets the picks of ALL flows (Spec.md).
   private void ResetQuality() =>
     qualitiesPerFlow.Clear();
 
