@@ -748,4 +748,38 @@ public class CalculatorTests
         }
     }
 //End of Capped Machines Test
+
+//This test is used to test hand example 9 in the Calculator: the Lower target 2.4 Rotor per minute on Mk.1.
+    // From Spec example 9 (Machine cap): one Assembler moves 100 Screws per minute, Mk.1 carries 60,
+    // so its Speed factor is min(1, 60/20, 60/100, 60/4) = 0.6 and one Assembler makes 2.4 Rotor.
+    // The expected result is the steps of example 9: 1 Assembler, 1 + 2 + 1 Constructors, 2 Smelters, 2 Miners, 27 Iron Ore.
+    [Fact]
+    public void Rotor2_4Mk1_AssemblerSpeedFactor0_6AndExample9Steps()
+    {
+        // Arrange: the real recipes
+        var calculator = new Calculator(TestRecipes.Load());
+
+        // Act: run the calculation on Mk.1
+        var result = calculator.Calculate(TestItems.Rotor, 2.4, null, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        List<Step> expectedSteps =
+        [
+            new Step(Item: TestItems.Rotor, Machine: Machine.Assembler, MachineCount: 1, Inputs: [new RecipeInput(TestItems.IronRod, 12), new RecipeInput(TestItems.Screw, 60)], OutputPerMinute: 2.4),
+            // Iron Rod branch
+            new Step(Item: TestItems.IronRod, Machine: Machine.Constructor, MachineCount: 1, Inputs: [new RecipeInput(TestItems.IronIngot, 12)], OutputPerMinute: 12),
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 1, Inputs: [new RecipeInput(TestItems.IronOre, 12)], OutputPerMinute: 12),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 12),
+            // Screw branch
+            new Step(Item: TestItems.Screw, Machine: Machine.Constructor, MachineCount: 2, Inputs: [new RecipeInput(TestItems.IronRod, 15)], OutputPerMinute: 60),
+            new Step(Item: TestItems.IronRod, Machine: Machine.Constructor, MachineCount: 1, Inputs: [new RecipeInput(TestItems.IronIngot, 15)], OutputPerMinute: 15),
+            new Step(Item: TestItems.IronIngot, Machine: Machine.Smelter, MachineCount: 1, Inputs: [new RecipeInput(TestItems.IronOre, 15)], OutputPerMinute: 15),
+            new Step(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 15)
+        ];
+        AssertSame.Steps(expectedSteps, result.Steps);
+        Assert.Equal(0.6, result.Steps[0].SpeedFactor);
+        Assert.All(result.Steps.Skip(1), step => Assert.Equal(1.0, step.SpeedFactor));
+        Assert.Equal([new RawMaterial(TestItems.IronOre, 27)], result.RawMaterials);
+    }
+//End of Hand Example 9 Calculator Test
 }

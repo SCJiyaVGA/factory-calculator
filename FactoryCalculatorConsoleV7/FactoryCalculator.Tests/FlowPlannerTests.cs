@@ -245,4 +245,62 @@ public class FlowPlannerTests
         Assert.Equal(oneFlow.ByProducts[0].PerMinute * 2, heavyOil.PerMinute);
     }
 //End of Totals Test
+
+    // The machine totals of a plan, like "4 Constructor" (the same numbers the page shows).
+    private static Dictionary<Machine, int> TotalsOf(FlowPlan plan) => MachineTotals.ByType(plan.Totals);
+
+//This test is used to test hand example 9: 4 Rotor per minute on Mk.1, One flow only.
+    // From Spec example 9: the Screw line (100) is over 60, Lower factor 0.6, Lower target roundDOWN(4 * 0.6) = 2.4.
+    // The expected result is 1 flow of 2.4 Rotor, lowered, with 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners and 27 Iron Ore.
+    [Fact]
+    public void Plan_Rotor4Mk1OneFlow_HandExample9()
+    {
+        // Arrange: the planner with the real recipes
+        var planner = new FlowPlanner(RealCalculator);
+
+        // Act: plan 4 Rotor on Mk.1, switch off
+        var plan = planner.Plan(TestItems.Rotor, 4, BeltLevel.Mk1, false, NoPicks());
+
+        // Assert: what must come out
+        Assert.Single(plan.Flows);
+        Assert.True(plan.IsLowered);
+        Assert.Equal(2.4, plan.FlowWanted);
+        var totals = TotalsOf(plan);
+        Assert.Equal(4, totals.Count);
+        Assert.Equal(1, totals[Machine.Assembler]);
+        Assert.Equal(4, totals[Machine.Constructor]);
+        Assert.Equal(2, totals[Machine.Smelter]);
+        Assert.Equal(2, totals[Machine.Miner]);
+        Assert.Equal([new RawMaterial(TestItems.IronOre, 27)], plan.Totals.RawMaterials);
+    }
+//End of Hand Example 9 Plan Test
+
+//This test is used to test hand example 10: 4 Rotor per minute on Mk.1, Parallel flows.
+    // From Spec example 10: Flows = RoundUP(100 / 60) = 2 (the Screw line), Flow wanted = 4 / 2 = 2.
+    // One flow: 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners, 22.5 Iron Ore.
+    // The expected result is 2 flows of 2 Rotor, not lowered, and the totals 2 Assemblers, 8 Constructors,
+    // 4 Smelters, 4 Miners and 45 Iron Ore.
+    [Fact]
+    public void Plan_Rotor4Mk1Parallel_HandExample10()
+    {
+        // Arrange: the planner with the real recipes
+        var planner = new FlowPlanner(RealCalculator);
+
+        // Act: plan 4 Rotor on Mk.1, switch on
+        var plan = planner.Plan(TestItems.Rotor, 4, BeltLevel.Mk1, true, NoPicks());
+
+        // Assert: what must come out
+        Assert.Equal(2, plan.Flows.Count);
+        Assert.False(plan.IsLowered);
+        Assert.Equal(2, plan.FlowWanted);
+        Assert.All(plan.Flows, flow => Assert.Equal([new RawMaterial(TestItems.IronOre, 22.5)], flow.RawMaterials));
+        var totals = TotalsOf(plan);
+        Assert.Equal(4, totals.Count);
+        Assert.Equal(2, totals[Machine.Assembler]);
+        Assert.Equal(8, totals[Machine.Constructor]);
+        Assert.Equal(4, totals[Machine.Smelter]);
+        Assert.Equal(4, totals[Machine.Miner]);
+        Assert.Equal([new RawMaterial(TestItems.IronOre, 45)], plan.Totals.RawMaterials);
+    }
+//End of Hand Example 10 Plan Test
 }

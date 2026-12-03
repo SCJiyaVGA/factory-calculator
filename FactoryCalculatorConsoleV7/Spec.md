@@ -467,8 +467,90 @@ Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
 
    60 Iron Ingot per Minute will need 2 smelters and 1 Miner on a normal quality Ore and needs 60 iron ore per Minute.
 
+Examples 9 and 10 were written by Claude as a one-time exception, on Jiya's ask (3 December). Jiya checks them.
+All of them: belt level Mk.1 (belt 60/min), every item is a solid (belts only), every Miner on Impure (30/min).
+Recipes from recipes.json (one machine, per minute):
+Assembler: 20 Iron Rod + 100 Screw → 4 Rotor
+Constructor: 10 Iron Rod → 40 Screw
+Constructor: 15 Iron Ingot → 15 Iron Rod
+Smelter: 30 Iron Ore → 30 Iron Ingot
+Miner (Impure): 30 Iron Ore
+
+**Speed factor of one machine on Mk.1** (the smallest of 1 and Line speed / Port amount):
+   Assembler (Rotor): min(1, 60/20, 60/100, 60/4) = min(1, 3, 0.6, 15) = 0.6
+   Machine Output = 4 \* 0.6 = 2.4 Rotor per Assembler
+   Constructor (Screw): min(1, 60/10, 60/40) = 1, Machine Output = 40
+   Constructor (Iron Rod): min(1, 60/15, 60/15) = 1, Machine Output = 15
+   Smelter: min(1, 60/30, 60/30) = 1, Machine Output = 30
+   Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
+
 9. 4 Rotor per Minute on belt level Mk.1, One flow only
-   TODO (Jiya): your hand calculation: find the Lower factor and the Lower target, then the machines with the Lower target.
+
+   **Lines of the whole 4 Rotor**
+   Rotor 4, Iron Rod 4 \* (20/4) = 20, Screw 4 \* (100/4) = 100
+   Iron Rod branch: Iron Ingot 20, Iron Ore 20
+   Screw branch: Iron Rod 100 \* (10/40) = 25, Iron Ingot 25, Iron Ore 25
+
+   **Lower factor**
+   Lower factor = smallest of (Line speed / Output per minute)
+   Lower factor = min(60/4, 60/20, 60/20, 60/20, 60/100, 60/25, 60/25, 60/25)
+   Lower factor = min(15, 3, 3, 3, 0.6, 2.4, 2.4, 2.4)
+   Lower factor = 0.6 (the Screw line, 100 is more than 60)
+
+   **Lower target**
+   Lower target = roundDOWN(4 \* 0.6) to 2 decimals
+   Lower target = 2.4
+
+   **Assembler(Rotor)**
+   Machines = RoundUP(2.4 / 2.4) = 1
+   Needed(Iron Rod) = 2.4 \* (20/4) = 12
+   Needed(Screw) = 2.4 \* (100/4) = 60
+
+   **Iron Rod branch**
+   Constructor(Iron Rod): Machines = RoundUP(12/15) = RoundUP(0.8) = 1, Needed(Iron Ingot) = 12 \* (15/15) = 12
+   Smelter: Machines = RoundUP(12/30) = RoundUP(0.4) = 1, Needed(Iron Ore) = 12
+   Miner: Machines = RoundUP(12/30) = RoundUP(0.4) = 1
+
+   **Screw branch**
+   Constructor(Screw): Machines = RoundUP(60/40) = RoundUP(1.5) = 2, Needed(Iron Rod) = 60 \* (10/40) = 15
+   Constructor(Iron Rod): Machines = RoundUP(15/15) = 1, Needed(Iron Ingot) = 15
+   Smelter: Machines = RoundUP(15/30) = RoundUP(0.5) = 1, Needed(Iron Ore) = 15
+   Miner: Machines = RoundUP(15/30) = RoundUP(0.5) = 1
+
+   **Belt load (Output per minute / Line speed)**
+   Rotor 2.4 / 60, Iron Rod 12 / 60, Iron Ingot 12 / 60, Iron Ore 12 / 60
+   Screw 60 / 60, Iron Rod 15 / 60, Iron Ingot 15 / 60, Iron Ore 15 / 60
+
+   Warning: "Belt speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4."
+   4 Rotor per Minute on Mk.1, one flow only, makes 2.4 Rotor per minute with 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners and 27 Iron Ore (12 + 15).
 
 10. 4 Rotor per Minute on belt level Mk.1, Parallel flows
-   TODO (Jiya): your hand calculation: find Flows and Flow wanted, then one flow, then the totals of all flows.
+
+   **Flows** (the lines of the whole 4 Rotor are in example 9)
+   Flows = biggest of RoundUP(Output per minute / Line speed)
+   Flows = max(RoundUP(4/60), RoundUP(20/60), RoundUP(100/60), RoundUP(25/60), ...)
+   Flows = max(1, 1, RoundUP(1.67), 1, ...)
+   Flows = 2
+
+   **Flow wanted**
+   Flow wanted = 4 / 2 = 2
+
+   **One flow (2 Rotor)**
+   Assembler(Rotor): Machines = RoundUP(2 / 2.4) = RoundUP(0.83) = 1
+   Needed(Iron Rod) = 2 \* (20/4) = 10, Needed(Screw) = 2 \* (100/4) = 50
+   Iron Rod branch:
+   Constructor(Iron Rod): Machines = RoundUP(10/15) = 1, Needed(Iron Ingot) = 10
+   Smelter: Machines = RoundUP(10/30) = 1, Needed(Iron Ore) = 10
+   Miner: Machines = RoundUP(10/30) = 1
+   Screw branch:
+   Constructor(Screw): Machines = RoundUP(50/40) = RoundUP(1.25) = 2, Needed(Iron Rod) = 50 \* (10/40) = 12.5
+   Constructor(Iron Rod): Machines = RoundUP(12.5/15) = 1, Needed(Iron Ingot) = 12.5
+   Smelter: Machines = RoundUP(12.5/30) = 1, Needed(Iron Ore) = 12.5
+   Miner: Machines = RoundUP(12.5/30) = 1
+   One flow: 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners, 22.5 Iron Ore (10 + 12.5)
+   No line is over: the biggest is Screw 50 / 60.
+
+   **Totals of 2 flows**
+   2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore (2 \* 22.5)
+
+   4 Rotor per Minute on Mk.1 with parallel flows needs 2 flows of 2 Rotor: 2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore.

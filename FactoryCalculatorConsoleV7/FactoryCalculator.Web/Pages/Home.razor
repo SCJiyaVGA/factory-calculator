@@ -6,6 +6,7 @@
 @using FactoryCalculator.Core.RecipeData
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
+@using System.Globalization
 @inject HttpClient Http
 @* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
 @inject IJSRuntime JS
@@ -155,7 +156,7 @@
                 @foreach (var totalOre in plan.Totals.RawMaterials)
                 {
                   <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    totalOre.PerMinute)</span></div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    totalOre.PerMinute)</span></div>
                   }
                 </div>
 
@@ -195,11 +196,16 @@
 
   private Calculator? calculator;
 
+  private FlowPlanner? planner;
+
+  private FlowPlan? lastPlan;
+
   protected override async Task OnInitializedAsync()
   {
     string text = await Http.GetStringAsync("recipes.json");
     book = new Recipes().Parse(text);
     calculator = new Calculator(book.Recipes);
+    planner = new FlowPlanner(calculator);
   }
   private Item? selectedItem => FindSelectedItem();
   private string? selectedAmount = null!;
@@ -221,45 +227,71 @@
   // It replaces GetTree (look at GetTree in git history for the "fill the missing picks with Normal" part).
   // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
   // TODO (Jiya):
-  //   1. Make a FlowPlanner with the calculator (one time is enough, for example in OnInitializedAsync).
-  //   2. Plan the picked item and amount with beltLevel, parallelFlows and qualitiesPerFlow.
-  //   3. On the page a step with a quality and no pick is on Normal: fill the missing picks of EVERY flow
-  //      with Normal (a new flow gets a new Dictionary), then plan again.
-  //   4. Keep what still fits (Spec.md): when there are fewer flows now, forget the picks of the flows that are gone.
+  // 1. Make a FlowPlanner with the calculator (one time is enough, for example in OnInitializedAsync).
+  // 2. Plan the picked item and amount with beltLevel, parallelFlows and qualitiesPerFlow.
+  // 3. On the page a step with a quality and no pick is on Normal: fill the missing picks of EVERY flow
+  // with Normal (a new flow gets a new Dictionary), then plan again.
+  // 4. Keep what still fits (Spec.md): when there are fewer flows now, forget the picks of the flows that are gone.
   private FlowPlan GetPlan()
   {
-    throw new NotImplementedException();
+    var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    lastPlan = planner!.Plan(selectedItem!, amount, beltLevel, parallelFlows, qualitiesPerFlow);
+    if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
+    {
+      var start = lastPlan.Flows.Count;
+      var count = qualitiesPerFlow.Count - lastPlan.Flows.Count;
+      qualitiesPerFlow.RemoveRange(start, count);
+    }
+    var addedPick = false;
+    for (var f = 0; f < lastPlan.Flows.Count; f++)
+    {
+      if (qualitiesPerFlow.Count <= f)
+      {
+        qualitiesPerFlow.Add(new Dictionary<int, NodeQuality>());
+      }
+      for (var i = 0; i < lastPlan.Flows[f].Steps.Count; i++)
+      {
+        var step = lastPlan.Flows[f].Steps[i];
+        if (step.Quality is not null && !qualitiesPerFlow[f].ContainsKey(i))
+        {
+          qualitiesPerFlow[f][i] = NodeQuality.Normal;
+          addedPick = true;
+        }
+      }
+    }
+    if (addedPick)
+    {
+      lastPlan = planner!.Plan(selectedItem!, amount, beltLevel, parallelFlows, qualitiesPerFlow);
+    }
+    return lastPlan;
   }
 
   // Week 7 (#33, stub by Claude): the number in the Output line.
   // TODO (Jiya): the Lower target when the plan is lowered (with "0.##" and CultureInfo.InvariantCulture, like RateText),
-  //   else the amount the user typed (also for parallel flows: all flows together make it).
-  private string OutputAmount(FlowPlan plan)
-  {
-    throw new NotImplementedException();
-  }
+  // else the amount the user typed (also for parallel flows: all flows together make it).
+  private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
+CultureInfo.InvariantCulture) : selectedAmount!;
 
   // Week 7 (#33, stub by Claude): the warning text, only used when the plan is lowered.
   // Spec.md: "Belt speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
   // TODO (Jiya): build this text. The item is its DisplayName, the numbers like in OutputAmount.
-  private string BeltWarning(FlowPlan plan)
-  {
-    throw new NotImplementedException();
-  }
+  private string BeltWarning(FlowPlan plan) => $"Belt speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
 
   // Week 7 (#33, stub by Claude): a quality pick from the dropdown of one step in one flow.
   // flow is 0 for flow 1, 1 for flow 2, ... (the layout sends it with the pick).
   // TODO (Jiya): find the step number of pick.Step in that flow and keep the pick in qualitiesPerFlow[flow].
-  //   Hint: the steps of a flow are in the last plan (keep it in a field in GetPlan).
+  // Hint: the steps of a flow are in the last plan (keep it in a field in GetPlan).
   private void ChangeQuality(int flow, QualityPick pick)
   {
+    var steps = lastPlan!.Flows[flow].Steps;
+    var stepNumber = steps.IndexOf(pick.Step);
+    qualitiesPerFlow[flow][stepNumber] = pick.Quality;
   }
 
   // Tests: HomeTests (Quality_NewItem_ResetsToNormal)
   // TODO (Jiya): week 7 (#33): a new item forgets the picks of ALL flows (Spec.md).
-  private void ResetQuality()
-  {
-  }
+  private void ResetQuality() =>
+    qualitiesPerFlow.Clear();
 
   // Week 6 (sticky bar, written by Claude): the .flow-area element and flow-scroll.js.
   // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar,

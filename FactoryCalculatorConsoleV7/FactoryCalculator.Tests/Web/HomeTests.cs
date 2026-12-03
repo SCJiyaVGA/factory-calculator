@@ -115,6 +115,13 @@ public class HomeTests : BunitContext
         }
     }
 
+    // Week 7 (#33): the page starts on Mk.1 (60/min). The Spec examples 1 to 8 have no belt level, so their page tests
+    // pick Mk.6 (1200/min) first: no line is over there, so the target is not lowered and their old numbers stay.
+    private static void PickBeltLevel(IRenderedComponent<Home> page, BeltLevel level)
+    {
+        page.Find("#belt-level").Change(level.ToString());
+    }
+
 //This test is used to test the dropdown groups.
     // Week 5 (wiki recipes): Sulfur, Steel and MixedInput are new.
     // Week 6 (#24): Oil is new (Crude Oil and Plastic), after SAM.
@@ -267,6 +274,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Cable and type 130
         var page = RenderWith(TestItems.Cable, "130");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".step-header"));
@@ -290,6 +298,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Cable, type 130 and pick Impure for the Miner
         var page = RenderWith(TestItems.Cable, "130");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
         PickImpureEverywhere(page);
 
         // Assert: what must come out
@@ -308,6 +317,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Cable and type 130
         var page = RenderWith(TestItems.Cable, "130");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -551,6 +561,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Rotor and type 20
         var page = RenderWith(TestItems.Rotor, "20");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
         var labels = page.FindAll(".flow-box-label").Select(label => label.TextContent.Trim()).ToList();
@@ -571,6 +582,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Rotor, type 20 and pick Impure for both Miners
         var page = RenderWith(TestItems.Rotor, "20");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
         PickImpureEverywhere(page);
 
         // Assert: what must come out
@@ -590,6 +602,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Rotor and type 20
         var page = RenderWith(TestItems.Rotor, "20");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -1076,4 +1089,59 @@ public class HomeTests : BunitContext
         Assert.All(page.FindAll(".node-quality-select"), select => Assert.Equal("Normal", select.GetAttribute("value")));
     }
 //End of New Item All Flows Test
+
+    // Week 7 (#33): hand examples 9 and 10 on the page, 4 Rotor per minute on Mk.1 (the start level).
+    // The hand examples are on Impure, so the tests pick Impure for every Miner first.
+
+    // The machine totals on the page, like "4 Constructor".
+    private static List<string> MachineTotalTexts(IRenderedComponent<Home> page) =>
+        page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+
+//This test is used to test hand example 9 on the page: 4 Rotor per minute on Mk.1, One flow only.
+    // From Spec example 9: Lower target 2.4 Rotor, 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners, 27 Iron Ore,
+    // and the Screw line is full: 60 / 60.
+    // The expected result is the warning, "2.4 Rotor per minute", those totals, "27/min" Iron Ore and the Screw belt load.
+    [Fact]
+    public void Rotor4Mk1_OneFlow_HandExample9()
+    {
+        // Arrange and Act: pick Rotor, type 4 and pick Impure for every Miner
+        var page = RenderWith(TestItems.Rotor, "4");
+        PickImpureEverywhere(page);
+
+        // Assert: what must come out
+        Assert.Equal("Belt speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4.", page.Find(".belt-warning").TextContent.Trim());
+        Assert.Equal("2.4 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
+        Assert.Equal(["1 Assembler", "2 Miner", "2 Smelter", "4 Constructor"], MachineTotalTexts(page).Order());
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Iron Ore", rawOre);
+        Assert.Contains("27/min", rawOre);
+        var screwLine = page.FindAll(".step-output").Single(line => line.QuerySelector(".step-item")!.TextContent.Trim() == "Screw");
+        Assert.Equal("60 / 60", screwLine.QuerySelector(".step-belt-load")!.TextContent.Trim());
+    }
+//End of Hand Example 9 Page Test
+
+//This test is used to test hand example 10 on the page: 4 Rotor per minute on Mk.1, Parallel flows.
+    // From Spec example 10: 2 flows of 2 Rotor, 2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners, 45 Iron Ore.
+    // The expected result is 2 trees ("Flow 1 of 2"), no warning, "4 Rotor per minute", those totals and "45/min" Iron Ore.
+    [Fact]
+    public void Rotor4Mk1_Parallel_HandExample10()
+    {
+        // Arrange: pick Rotor and type 4
+        var page = RenderWith(TestItems.Rotor, "4");
+
+        // Act: the user switches on "Parallel flows", then picks Impure for every Miner of every flow
+        page.Find("#parallel-flows").Change(true);
+        PickImpureEverywhere(page);
+
+        // Assert: what must come out
+        Assert.Equal(2, page.FindAll(".flow-tree").Count);
+        Assert.Equal("Flow 1 of 2", page.Find(".flow-title").TextContent.Trim());
+        Assert.Empty(page.FindAll(".belt-warning"));
+        Assert.Equal("4 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
+        Assert.Equal(["2 Assembler", "4 Miner", "4 Smelter", "8 Constructor"], MachineTotalTexts(page).Order());
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Iron Ore", rawOre);
+        Assert.Contains("45/min", rawOre);
+    }
+//End of Hand Example 10 Page Test
 }

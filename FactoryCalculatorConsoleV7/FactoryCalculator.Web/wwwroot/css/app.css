@@ -230,10 +230,11 @@ body {
    "form-field" is a helper.
    ---------------------------------------------------------------- */
 
-/* week 7 (#33): two more fields, the belt level (its options are long) and the "Parallel flows" switch */
+/* week 7 (#33): two more fields, the belt level and the "Parallel flows" switch.
+   The belt level column is max-content: as wide as its longest option, so the text is never cut. */
 .form-bar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.6fr) max-content auto;
     column-gap: 24px;
     align-items: start;
     padding: 20px 24px;
