@@ -76,14 +76,6 @@ public class FlowPlanner
         return new CalculationResult(totalSteps, rawMaterials) { ByProducts = byProducts };
     }
 
-    // The whole plan for the page.
-    //   parallel          false = "One flow only", true = "Parallel flows" (the switch)
-    //   qualitiesPerFlow  the node quality picks of each flow: [0] is flow 1, [1] is flow 2, ...
-    //                     A flow with no entry in the list gets null (Calculate then uses Impure).
-    //   1. Calculate the whole wanted amount once, with the level.
-    //   2. One flow only: use LowerFactor. When it is under 1, the Lower target is roundDOWN(wanted * Lower factor) to 2 decimals.
-    //   3. Parallel flows: use FlowCount, then every flow is its own Calculate with wanted / Flows and its own qualities.
-    //   4. Give back a FlowPlan with the flows, FlowWanted, IsLowered and Totals(flows).
     public FlowPlan Plan(Item item, double wanted, BeltLevel level, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow)
     {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);

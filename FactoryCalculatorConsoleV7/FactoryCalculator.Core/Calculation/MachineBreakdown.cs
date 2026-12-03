@@ -5,9 +5,8 @@ using FactoryCalculator.Core.Models;
 // Tests: MachineBreakdownTests
 public static class MachineBreakdown
 {
-  // The machine count before rounding up, like 1.5.
-  //   Tests: MachineBreakdownTests (Quality_...)
-  //   Use it here and in ForStep, so the cards show the slower machine. Tests: MachineBreakdownTests (Cap_...)
+  // The exact machine count, not rounded up. Used to calculate the last tile's usage. 
+  // Tests: MachineBreakdownTests (Cap_...)
   public static double ExactMachineCount(Step step, Recipe recipe)
   {
     var multiplier = NodeQualities.MultiplierOrOne(step.Quality);
