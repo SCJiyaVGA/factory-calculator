@@ -15,12 +15,17 @@ public static class BeltText
     {
         var levelName = level.ToString().Replace("Mk", "Mk.");
         var beltSpeed = BeltSpeeds.For(level);
-        var pipeSpeed = PipeSpeeds.For(PipeSpeeds.LevelFor(level));
-        return $"{levelName} · belt {beltSpeed:F0}/min · pipe {pipeSpeed:F0} m³/min";
+        return $"{levelName} · {beltSpeed:F0}/min";
     }
 
     // The text of one option in the pipe level dropdown, like "Mk.1 · 300 m³/min".
     // TODO (Jiya): write the overload Option(PipeLevel level) here. Tests: BeltTextTests (Option_EachPipeLevel_ShowsPipeSpeed)
+    public static string Option(PipeLevel level)
+    {
+        var levelName = level.ToString().Replace("Mk", "Mk.");
+        var pipeSpeed = PipeSpeeds.For(level);
+        return $"{levelName} · {pipeSpeed:F0} m³/min";
+    }
 
     // The belt load of one step, like "45 / 60" for a solid or "75 / 300 m³" for a fluid.
     public static string Load(Item item, double perMinute, BeltLevel level)
