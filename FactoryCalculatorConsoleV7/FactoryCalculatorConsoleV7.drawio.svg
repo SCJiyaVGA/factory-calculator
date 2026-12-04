@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg width="3084" height="1804" viewBox="0 0 3084 1804" style="background-color: #ffffff;" content="&lt;mxfile host=&quot;ClassDiagramTool&quot;&gt;&lt;diagram id=&quot;class-diagram&quot; name=&quot;Page-1&quot;&gt;&lt;mxGraphModel grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;3084&quot; pageHeight=&quot;1804&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot; /&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;&lt;mxCell id=&quot;type-0&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Program&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Program (FactoryCalculator.Web)&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;529.5&quot; y=&quot;20&quot; width=&quot;237&quot; height=&quot;54&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-1&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Enum&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Machine&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Miner&amp;lt;br&amp;gt;Smelter&amp;lt;br&amp;gt;Constructor&amp;lt;br&amp;gt;Converter&amp;lt;br&amp;gt;ParticleAccelerator&amp;lt;br&amp;gt;Assembler&amp;lt;br&amp;gt;Foundry&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1226.5&quot; y=&quot;20&quot; width=&quot;153&quot; height=&quot;180&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-2&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Enum&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Item&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;None&amp;lt;br&amp;gt;IronOre&amp;lt;br&amp;gt;IronIngot&amp;lt;br&amp;gt;IronPlate&amp;lt;br&amp;gt;CopperOre&amp;lt;br&amp;gt;CopperIngot&amp;lt;br&amp;gt;Wire&amp;lt;br&amp;gt;Cable&amp;lt;br&amp;gt;CateriumOre&amp;lt;br&amp;gt;CateriumIngot&amp;lt;br&amp;gt;Quickwire&amp;lt;br&amp;gt;Limestone&amp;lt;br&amp;gt;Concrete&amp;lt;br&amp;gt;IronRod&amp;lt;br&amp;gt;Screw&amp;lt;br&amp;gt;IronRebar&amp;lt;br&amp;gt;CopperSheet&amp;lt;br&amp;gt;CopperPowder&amp;lt;br&amp;gt;RawQuartz&amp;lt;br&amp;gt;QuartzCrystal&amp;lt;br&amp;gt;Silica&amp;lt;br&amp;gt;Coal&amp;lt;br&amp;gt;Diamonds&amp;lt;br&amp;gt;TimeCrystal&amp;lt;br&amp;gt;Sam&amp;lt;br&amp;gt;ReanimatedSam&amp;lt;br&amp;gt;DarkMatterResidue&amp;lt;br&amp;gt;Rotor&amp;lt;br&amp;gt;Sulfur&amp;lt;br&amp;gt;SteelIngot&amp;lt;br&amp;gt;SteelBeam&amp;lt;br&amp;gt;SteelPipe&amp;lt;br&amp;gt;ReinforcedIronPlate&amp;lt;br&amp;gt;ModularFrame&amp;lt;br&amp;gt;SmartPlating&amp;lt;br&amp;gt;AILimiter&amp;lt;br&amp;gt;BlackPowder&amp;lt;br&amp;gt;EncasedIndustrialBeam&amp;lt;br&amp;gt;Stator&amp;lt;br&amp;gt;Motor&amp;lt;br&amp;gt;AutomatedWiring&amp;lt;br&amp;gt;VersatileFramework&amp;lt;br&amp;gt;ElectromagneticControlRod&amp;lt;br&amp;gt;MagneticFieldGenerator&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1439.5&quot; y=&quot;20&quot; width=&quot;195&quot; height=&quot;846&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-3&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;RecipeInput&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Item : Item&amp;lt;br&amp;gt;PerMinute : double&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1049&quot; y=&quot;956&quot; width=&quot;146&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-4&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Static Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;DisplayName&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ For(item : Item) : string&amp;lt;br&amp;gt;+ For(machine : Machine) : string&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;354.5&quot; y=&quot;1136&quot; width=&quot;251&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-5&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Recipe&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Output : Item&amp;lt;br&amp;gt;Machine : Machine&amp;lt;br&amp;gt;OutputPerMinute : double&amp;lt;br&amp;gt;Inputs : List&amp;amp;lt;RecipeInput&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;665.5&quot; y=&quot;1136&quot; width=&quot;202&quot; height=&quot;126&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-6&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;MachineTile&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Number : int&amp;lt;br&amp;gt;Use : double&amp;lt;br&amp;gt;Inputs : List&amp;amp;lt;RecipeInput&amp;amp;gt;&amp;lt;br&amp;gt;OutputPerMinute : double&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;927.5&quot; y=&quot;1136&quot; width=&quot;202&quot; height=&quot;126&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-7&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Step&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Item : Item&amp;lt;br&amp;gt;Machine : Machine&amp;lt;br&amp;gt;MachineCount : int&amp;lt;br&amp;gt;Inputs : List&amp;amp;lt;RecipeInput&amp;amp;gt;&amp;lt;br&amp;gt;OutputPerMinute : double&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1189.5&quot; y=&quot;1136&quot; width=&quot;202&quot; height=&quot;144&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-8&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;RawMaterial&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Item : Item&amp;lt;br&amp;gt;PerMinute : double&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1451.5&quot; y=&quot;1136&quot; width=&quot;146&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-9&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Static Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;ItemGroups&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;All : Dictionary&amp;amp;lt;string, List&amp;amp;lt;Item&amp;amp;gt;&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1657.5&quot; y=&quot;1136&quot; width=&quot;272&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-10&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Static Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;MachineBreakdown&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ ExactMachineCount(step : Step, recipe : Recipe) : double&amp;lt;br&amp;gt;+ ForStep(step : Step, recipe : Recipe) : List&amp;amp;lt;MachineTile&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;333&quot; y=&quot;1370&quot; width=&quot;433&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-11&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;FlowNode&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Step : Step&amp;lt;br&amp;gt;Inputs : List&amp;amp;lt;FlowNode&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;826&quot; y=&quot;1370&quot; width=&quot;181&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-12&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Record&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;CalculationResult&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;Steps : List&amp;amp;lt;Step&amp;amp;gt;&amp;lt;br&amp;gt;RawMaterials : List&amp;amp;lt;RawMaterial&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1067&quot; y=&quot;1370&quot; width=&quot;244&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-13&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Recipes&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ Parse(json : string) : List&amp;amp;lt;Recipe&amp;amp;gt;&amp;lt;br&amp;gt;+ LoadDefault() : List&amp;amp;lt;Recipe&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;20&quot; y=&quot;1550&quot; width=&quot;279&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-14&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Static Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;FlowTree&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ Build(result : CalculationResult) : FlowNode&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;599&quot; y=&quot;1550&quot; width=&quot;342&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-15&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Calculator&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ Calculate(item : Item, perMinute : double) : CalculationResult&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1481&quot; y=&quot;1550&quot; width=&quot;468&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-16&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Static Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;MachineTotals&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ ByType(result : CalculationResult) : Dictionary&amp;amp;lt;Machine, int&amp;amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;2089&quot; y=&quot;1550&quot; width=&quot;461&quot; height=&quot;72&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-17&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Static Class&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;InputValidator&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;+ ParseAmount(input : string?) : int?&amp;lt;br&amp;gt;+ ParseItemChoice(input : string?, items : List&amp;amp;lt;Item&amp;amp;gt;) : Item?&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;2610&quot; y=&quot;1550&quot; width=&quot;454&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;type-18&quot; value=&quot;&amp;lt;p style=&amp;quot;margin:0px;margin-top:4px;text-align:center;&amp;quot;&amp;gt;&amp;lt;i&amp;gt;&amp;amp;lt;&amp;amp;lt;Program&amp;amp;gt;&amp;amp;gt;&amp;lt;/i&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;Program (FactoryCalculator.Client)&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;hr size=&amp;quot;1&amp;quot; style=&amp;quot;border-style:solid;&amp;quot;&amp;gt;&amp;lt;p style=&amp;quot;margin:0px;margin-left:6px;line-height:1.5;&amp;quot;&amp;gt;&amp;lt;/p&amp;gt;&quot; style=&quot;verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1013&quot; y=&quot;1730&quot; width=&quot;258&quot; height=&quot;54&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-0&quot; value=&quot;itemSelection&amp;lt;br&amp;gt;allItems&amp;lt;br&amp;gt;item&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1406.5&quot; y=&quot;1295&quot; /&gt;&lt;mxPoint x=&quot;1406.5&quot; y=&quot;1121&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-1&quot; value=&quot;recipes&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-13&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-2&quot; value=&quot;calculator&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-15&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-3&quot; value=&quot;ParseItemChoice()&amp;lt;br&amp;gt;ParseAmount()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-17&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-4&quot; value=&quot;recipes&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-5&quot;&gt;&lt;mxGeometry x=&quot;-0.2&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1022&quot; y=&quot;1355&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-5&quot; value=&quot;result&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-12&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-6&quot; value=&quot;step&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1326&quot; y=&quot;1475&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-7&quot; value=&quot;input&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-3&quot;&gt;&lt;mxGeometry x=&quot;-0.2&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1406.5&quot; y=&quot;1295&quot; /&gt;&lt;mxPoint x=&quot;1406.5&quot; y=&quot;1121&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-8&quot; value=&quot;rawMaterial&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-8&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-9&quot; value=&quot;step.Machine&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-18&quot; target=&quot;type-1&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1406.5&quot; y=&quot;1295&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-10&quot; value=&quot;Calculate()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-15&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;-0.2&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-11&quot; value=&quot;Calculate()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-15&quot; target=&quot;type-12&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-12&quot; value=&quot;Calculate()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-15&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-13&quot; value=&quot;Calculate()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-15&quot; target=&quot;type-8&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-14&quot; value=&quot;Build()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-14&quot; target=&quot;type-12&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-15&quot; value=&quot;Build()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-14&quot; target=&quot;type-11&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-16&quot; value=&quot;Build()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-14&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;-0.2&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1052&quot; y=&quot;1475&quot; /&gt;&lt;mxPoint x=&quot;1052&quot; y=&quot;1355&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-17&quot; value=&quot;ExactMachineCount()&amp;lt;br&amp;gt;ForStep()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-10&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1144.5&quot; y=&quot;1277&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-18&quot; value=&quot;ExactMachineCount()&amp;lt;br&amp;gt;ForStep()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-10&quot; target=&quot;type-5&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-19&quot; value=&quot;ForStep()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-10&quot; target=&quot;type-6&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-20&quot; value=&quot;ForStep()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-10&quot; target=&quot;type-3&quot;&gt;&lt;mxGeometry x=&quot;-0.2&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;912.5&quot; y=&quot;1277&quot; /&gt;&lt;mxPoint x=&quot;912.5&quot; y=&quot;1121&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-21&quot; value=&quot;ByType()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-16&quot; target=&quot;type-12&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-22&quot; value=&quot;ByType()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-16&quot; target=&quot;type-1&quot;&gt;&lt;mxGeometry x=&quot;-0.2&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1436.5&quot; y=&quot;1241&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-23&quot; value=&quot;ByType()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-16&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-24&quot; value=&quot;For()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-4&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-25&quot; value=&quot;For()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-4&quot; target=&quot;type-1&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-26&quot; value=&quot;Steps&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-12&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-27&quot; value=&quot;RawMaterials&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-12&quot; target=&quot;type-8&quot;&gt;&lt;mxGeometry x=&quot;-0.6&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-28&quot; value=&quot;Step&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-11&quot; target=&quot;type-7&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-29&quot; value=&quot;Inputs&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-6&quot; target=&quot;type-3&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-30&quot; value=&quot;Item&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-8&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-31&quot; value=&quot;Output&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-5&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-32&quot; value=&quot;Machine&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-5&quot; target=&quot;type-1&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-33&quot; value=&quot;Inputs&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-5&quot; target=&quot;type-3&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-34&quot; value=&quot;Item&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-3&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-35&quot; value=&quot;Item&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-7&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-36&quot; value=&quot;Machine&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-7&quot; target=&quot;type-1&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-37&quot; value=&quot;Inputs&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-7&quot; target=&quot;type-3&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-38&quot; value=&quot;All&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-9&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-39&quot; value=&quot;Parse()&amp;lt;br&amp;gt;LoadDefault()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-13&quot; target=&quot;type-5&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;318&quot; y=&quot;1355&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;arrow-40&quot; value=&quot;ParseItemChoice()&quot; style=&quot;endArrow=open;endSize=10;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;type-17&quot; target=&quot;type-2&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#000000" />
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <g>
+    <rect class="box" x="529.5" y="20" width="237" height="54" fill="#ffffff" stroke="#000000" />
+    <text x="648" y="36" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Program&gt;&gt;</text>
+    <text x="648" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Program (FactoryCalculator.Web)</text>
+    <line x1="529.5" y1="60" x2="766.5" y2="60" stroke="#000000" />
+  </g>
+  <g>
+    <rect class="box" x="1226.5" y="20" width="153" height="180" fill="#ffffff" stroke="#000000" />
+    <text x="1303" y="36" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Enum&gt;&gt;</text>
+    <text x="1303" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Machine</text>
+    <line x1="1226.5" y1="60" x2="1379.5" y2="60" stroke="#000000" />
+    <text x="1232.5" y="76" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Miner</text>
+    <text x="1232.5" y="94" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Smelter</text>
+    <text x="1232.5" y="112" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Constructor</text>
+    <text x="1232.5" y="130" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Converter</text>
+    <text x="1232.5" y="148" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">ParticleAccelerator</text>
+    <text x="1232.5" y="166" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Assembler</text>
+    <text x="1232.5" y="184" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Foundry</text>
+  </g>
+  <g>
+    <rect class="box" x="1439.5" y="20" width="195" height="846" fill="#ffffff" stroke="#000000" />
+    <text x="1537" y="36" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Enum&gt;&gt;</text>
+    <text x="1537" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Item</text>
+    <line x1="1439.5" y1="60" x2="1634.5" y2="60" stroke="#000000" />
+    <text x="1445.5" y="76" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">None</text>
+    <text x="1445.5" y="94" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">IronOre</text>
+    <text x="1445.5" y="112" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">IronIngot</text>
+    <text x="1445.5" y="130" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">IronPlate</text>
+    <text x="1445.5" y="148" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">CopperOre</text>
+    <text x="1445.5" y="166" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">CopperIngot</text>
+    <text x="1445.5" y="184" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Wire</text>
+    <text x="1445.5" y="202" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Cable</text>
+    <text x="1445.5" y="220" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">CateriumOre</text>
+    <text x="1445.5" y="238" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">CateriumIngot</text>
+    <text x="1445.5" y="256" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Quickwire</text>
+    <text x="1445.5" y="274" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Limestone</text>
+    <text x="1445.5" y="292" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Concrete</text>
+    <text x="1445.5" y="310" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">IronRod</text>
+    <text x="1445.5" y="328" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Screw</text>
+    <text x="1445.5" y="346" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">IronRebar</text>
+    <text x="1445.5" y="364" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">CopperSheet</text>
+    <text x="1445.5" y="382" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">CopperPowder</text>
+    <text x="1445.5" y="400" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">RawQuartz</text>
+    <text x="1445.5" y="418" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">QuartzCrystal</text>
+    <text x="1445.5" y="436" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Silica</text>
+    <text x="1445.5" y="454" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Coal</text>
+    <text x="1445.5" y="472" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Diamonds</text>
+    <text x="1445.5" y="490" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">TimeCrystal</text>
+    <text x="1445.5" y="508" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Sam</text>
+    <text x="1445.5" y="526" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">ReanimatedSam</text>
+    <text x="1445.5" y="544" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">DarkMatterResidue</text>
+    <text x="1445.5" y="562" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Rotor</text>
+    <text x="1445.5" y="580" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Sulfur</text>
+    <text x="1445.5" y="598" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">SteelIngot</text>
+    <text x="1445.5" y="616" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">SteelBeam</text>
+    <text x="1445.5" y="634" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">SteelPipe</text>
+    <text x="1445.5" y="652" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">ReinforcedIronPlate</text>
+    <text x="1445.5" y="670" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">ModularFrame</text>
+    <text x="1445.5" y="688" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">SmartPlating</text>
+    <text x="1445.5" y="706" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">AILimiter</text>
+    <text x="1445.5" y="724" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">BlackPowder</text>
+    <text x="1445.5" y="742" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">EncasedIndustrialBeam</text>
+    <text x="1445.5" y="760" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Stator</text>
+    <text x="1445.5" y="778" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Motor</text>
+    <text x="1445.5" y="796" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">AutomatedWiring</text>
+    <text x="1445.5" y="814" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">VersatileFramework</text>
+    <text x="1445.5" y="832" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">ElectromagneticControlRod</text>
+    <text x="1445.5" y="850" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">MagneticFieldGenerator</text>
+  </g>
+  <g>
+    <rect class="box" x="1049" y="956" width="146" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="1122" y="972" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="1122" y="988" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">RecipeInput</text>
+    <line x1="1049" y1="996" x2="1195" y2="996" stroke="#000000" />
+    <text x="1055" y="1012" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Item : Item</text>
+    <text x="1055" y="1030" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">PerMinute : double</text>
+  </g>
+  <g>
+    <rect class="box" x="354.5" y="1136" width="251" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="480" y="1152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Static Class&gt;&gt;</text>
+    <text x="480" y="1168" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">DisplayName</text>
+    <line x1="354.5" y1="1176" x2="605.5" y2="1176" stroke="#000000" />
+    <text x="360.5" y="1192" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ For(item : Item) : string</text>
+    <text x="360.5" y="1210" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ For(machine : Machine) : string</text>
+  </g>
+  <g>
+    <rect class="box" x="665.5" y="1136" width="202" height="126" fill="#ffffff" stroke="#000000" />
+    <text x="766.5" y="1152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="766.5" y="1168" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Recipe</text>
+    <line x1="665.5" y1="1176" x2="867.5" y2="1176" stroke="#000000" />
+    <text x="671.5" y="1192" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Output : Item</text>
+    <text x="671.5" y="1210" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Machine : Machine</text>
+    <text x="671.5" y="1228" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">OutputPerMinute : double</text>
+    <text x="671.5" y="1246" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Inputs : List&lt;RecipeInput&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="927.5" y="1136" width="202" height="126" fill="#ffffff" stroke="#000000" />
+    <text x="1028.5" y="1152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="1028.5" y="1168" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">MachineTile</text>
+    <line x1="927.5" y1="1176" x2="1129.5" y2="1176" stroke="#000000" />
+    <text x="933.5" y="1192" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Number : int</text>
+    <text x="933.5" y="1210" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Use : double</text>
+    <text x="933.5" y="1228" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Inputs : List&lt;RecipeInput&gt;</text>
+    <text x="933.5" y="1246" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">OutputPerMinute : double</text>
+  </g>
+  <g>
+    <rect class="box" x="1189.5" y="1136" width="202" height="144" fill="#ffffff" stroke="#000000" />
+    <text x="1290.5" y="1152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="1290.5" y="1168" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Step</text>
+    <line x1="1189.5" y1="1176" x2="1391.5" y2="1176" stroke="#000000" />
+    <text x="1195.5" y="1192" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Item : Item</text>
+    <text x="1195.5" y="1210" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Machine : Machine</text>
+    <text x="1195.5" y="1228" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">MachineCount : int</text>
+    <text x="1195.5" y="1246" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Inputs : List&lt;RecipeInput&gt;</text>
+    <text x="1195.5" y="1264" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">OutputPerMinute : double</text>
+  </g>
+  <g>
+    <rect class="box" x="1451.5" y="1136" width="146" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="1524.5" y="1152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="1524.5" y="1168" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">RawMaterial</text>
+    <line x1="1451.5" y1="1176" x2="1597.5" y2="1176" stroke="#000000" />
+    <text x="1457.5" y="1192" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Item : Item</text>
+    <text x="1457.5" y="1210" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">PerMinute : double</text>
+  </g>
+  <g>
+    <rect class="box" x="1657.5" y="1136" width="272" height="72" fill="#ffffff" stroke="#000000" />
+    <text x="1793.5" y="1152" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Static Class&gt;&gt;</text>
+    <text x="1793.5" y="1168" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">ItemGroups</text>
+    <line x1="1657.5" y1="1176" x2="1929.5" y2="1176" stroke="#000000" />
+    <text x="1663.5" y="1192" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">All : Dictionary&lt;string, List&lt;Item&gt;&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="333" y="1370" width="433" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="549.5" y="1386" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Static Class&gt;&gt;</text>
+    <text x="549.5" y="1402" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">MachineBreakdown</text>
+    <line x1="333" y1="1410" x2="766" y2="1410" stroke="#000000" />
+    <text x="339" y="1426" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ ExactMachineCount(step : Step, recipe : Recipe) : double</text>
+    <text x="339" y="1444" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ ForStep(step : Step, recipe : Recipe) : List&lt;MachineTile&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="826" y="1370" width="181" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="916.5" y="1386" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="916.5" y="1402" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">FlowNode</text>
+    <line x1="826" y1="1410" x2="1007" y2="1410" stroke="#000000" />
+    <text x="832" y="1426" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Step : Step</text>
+    <text x="832" y="1444" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Inputs : List&lt;FlowNode&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="1067" y="1370" width="244" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="1189" y="1386" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Record&gt;&gt;</text>
+    <text x="1189" y="1402" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">CalculationResult</text>
+    <line x1="1067" y1="1410" x2="1311" y2="1410" stroke="#000000" />
+    <text x="1073" y="1426" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">Steps : List&lt;Step&gt;</text>
+    <text x="1073" y="1444" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">RawMaterials : List&lt;RawMaterial&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="20" y="1550" width="279" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="159.5" y="1566" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Class&gt;&gt;</text>
+    <text x="159.5" y="1582" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Recipes</text>
+    <line x1="20" y1="1590" x2="299" y2="1590" stroke="#000000" />
+    <text x="26" y="1606" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ Parse(json : string) : List&lt;Recipe&gt;</text>
+    <text x="26" y="1624" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ LoadDefault() : List&lt;Recipe&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="599" y="1550" width="342" height="72" fill="#ffffff" stroke="#000000" />
+    <text x="770" y="1566" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Static Class&gt;&gt;</text>
+    <text x="770" y="1582" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">FlowTree</text>
+    <line x1="599" y1="1590" x2="941" y2="1590" stroke="#000000" />
+    <text x="605" y="1606" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ Build(result : CalculationResult) : FlowNode</text>
+  </g>
+  <g>
+    <rect class="box" x="1481" y="1550" width="468" height="72" fill="#ffffff" stroke="#000000" />
+    <text x="1715" y="1566" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Class&gt;&gt;</text>
+    <text x="1715" y="1582" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Calculator</text>
+    <line x1="1481" y1="1590" x2="1949" y2="1590" stroke="#000000" />
+    <text x="1487" y="1606" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ Calculate(item : Item, perMinute : double) : CalculationResult</text>
+  </g>
+  <g>
+    <rect class="box" x="2089" y="1550" width="461" height="72" fill="#ffffff" stroke="#000000" />
+    <text x="2319.5" y="1566" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Static Class&gt;&gt;</text>
+    <text x="2319.5" y="1582" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">MachineTotals</text>
+    <line x1="2089" y1="1590" x2="2550" y2="1590" stroke="#000000" />
+    <text x="2095" y="1606" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ ByType(result : CalculationResult) : Dictionary&lt;Machine, int&gt;</text>
+  </g>
+  <g>
+    <rect class="box" x="2610" y="1550" width="454" height="90" fill="#ffffff" stroke="#000000" />
+    <text x="2837" y="1566" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Static Class&gt;&gt;</text>
+    <text x="2837" y="1582" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">InputValidator</text>
+    <line x1="2610" y1="1590" x2="3064" y2="1590" stroke="#000000" />
+    <text x="2616" y="1606" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ ParseAmount(input : string?) : int?</text>
+    <text x="2616" y="1624" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000">+ ParseItemChoice(input : string?, items : List&lt;Item&gt;) : Item?</text>
+  </g>
+  <g>
+    <rect class="box" x="1013" y="1730" width="258" height="54" fill="#ffffff" stroke="#000000" />
+    <text x="1142" y="1746" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">&lt;&lt;Program&gt;&gt;</text>
+    <text x="1142" y="1762" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Program (FactoryCalculator.Client)</text>
+    <line x1="1013" y1="1770" x2="1271" y2="1770" stroke="#000000" />
+  </g>
+  <g>
+    <polyline class="arrow" points="1157.5,1730 1406.5,1295 1406.5,1121 1455.6,866" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1344.5" y="1302.3" width="90.5" height="44" fill="#ffffff" />
+    <text x="1389.7" y="1313.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">itemSelection</text>
+    <text x="1389.7" y="1327.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">allItems</text>
+    <text x="1389.7" y="1341.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">item</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1013,1735.7 299,1618" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="630.2" y="1668.9" width="51.5" height="16" fill="#ffffff" />
+    <text x="656" y="1679.9" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">recipes</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1232.5,1730 1594.4,1622" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1377.9" y="1668" width="71" height="16" fill="#ffffff" />
+    <text x="1413.4" y="1679" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">calculator</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1271,1744.7 2610,1616.7" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1882.2" y="1665.7" width="116.5" height="30" fill="#ffffff" />
+    <text x="1940.5" y="1676.7" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ParseItemChoice()</text>
+    <text x="1940.5" y="1690.7" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ParseAmount()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1133.9,1730 1022,1355 867.5,1260.7" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1042.7" y="1502.6" width="51.5" height="16" fill="#ffffff" />
+    <text x="1068.5" y="1513.6" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">recipes</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1145.7,1730 1182.8,1460" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1141.8" y="1587" width="45" height="16" fill="#ffffff" />
+    <text x="1164.3" y="1598" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">result</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1159.6,1730 1326,1475 1300.1,1280" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1280.6" y="1512.1" width="32" height="16" fill="#ffffff" />
+    <text x="1296.6" y="1523.1" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">step</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1157.5,1730 1406.5,1295 1406.5,1121 1195,1031.8" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1318" y="1407.9" width="38.5" height="16" fill="#ffffff" />
+    <text x="1337.3" y="1418.9" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">input</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1159.9,1730 1494.6,1226" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1288.5" y="1470" width="77.5" height="16" fill="#ffffff" />
+    <text x="1327.3" y="1481" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">rawMaterial</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1157.5,1730 1406.5,1295 1310.9,200" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1338.5" y="989.2" width="84" height="16" fill="#ffffff" />
+    <text x="1380.5" y="1000.2" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">step.Machine</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1709.4,1550 1602.9,866" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1628" y="1268.4" width="77.5" height="16" fill="#ffffff" />
+    <text x="1666.8" y="1279.4" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Calculate()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1604.3,1550 1311,1454.7" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1418.9" y="1494.3" width="77.5" height="16" fill="#ffffff" />
+    <text x="1457.6" y="1505.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Calculate()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1674.6,1550 1371.4,1280" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1484.2" y="1407" width="77.5" height="16" fill="#ffffff" />
+    <text x="1523" y="1418" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Calculate()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1698.1,1550 1545.7,1226" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1583.1" y="1380" width="77.5" height="16" fill="#ffffff" />
+    <text x="1621.9" y="1391" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Calculate()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="858.2,1550 1078.7,1460" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="942.7" y="1497" width="51.5" height="16" fill="#ffffff" />
+    <text x="968.5" y="1508" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Build()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="800.8,1550 877.9,1460" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="813.6" y="1497" width="51.5" height="16" fill="#ffffff" />
+    <text x="839.4" y="1508" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Build()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="861.5,1550 1052,1475 1052,1355 1189.5,1270.3" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1016.7" y="1470.8" width="51.5" height="16" fill="#ffffff" />
+    <text x="1042.5" y="1481.8" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Build()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="743.5,1370 1144.5,1277 1189.5,1255.7" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="903.5" y="1302.9" width="129.5" height="30" fill="#ffffff" />
+    <text x="968.3" y="1313.9" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ExactMachineCount()</text>
+    <text x="968.3" y="1327.9" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ForStep()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="594.7,1370 703.2,1262" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="584.2" y="1301" width="129.5" height="30" fill="#ffffff" />
+    <text x="649" y="1312" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ExactMachineCount()</text>
+    <text x="649" y="1326" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ForStep()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="649.3,1370 927.5,1244.5" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="756.1" y="1299.3" width="64.5" height="16" fill="#ffffff" />
+    <text x="788.4" y="1310.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ForStep()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="667.9,1370 912.5,1277 912.5,1121 1049,1042.8" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="850.6" y="1280.3" width="64.5" height="16" fill="#ffffff" />
+    <text x="882.9" y="1291.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ForStep()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="2089,1551.1 1311,1433.5" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1671" y="1484.3" width="58" height="16" fill="#ffffff" />
+    <text x="1700" y="1495.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ByType()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="2227.4,1550 1436.5,1241 1313.6,200" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1491.5" y="1265.8" width="58" height="16" fill="#ffffff" />
+    <text x="1520.5" y="1276.8" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ByType()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="2221.5,1550 1391.5,1245.1" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1777.5" y="1389.6" width="58" height="16" fill="#ffffff" />
+    <text x="1806.5" y="1400.6" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ByType()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="544.5,1136 1439.5,511.1" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="972.7" y="815.5" width="38.5" height="16" fill="#ffffff" />
+    <text x="992" y="826.5" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">For()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="514.6,1136 1233.8,200" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="855" y="660" width="38.5" height="16" fill="#ffffff" />
+    <text x="874.2" y="671" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">For()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1211.1,1370 1255.2,1280" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1213.9" y="1317" width="38.5" height="16" fill="#ffffff" />
+    <text x="1233.1" y="1328" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Steps</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1253.5,1370 1460,1226" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1252.8" y="1333.2" width="84" height="16" fill="#ffffff" />
+    <text x="1294.8" y="1344.2" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">RawMaterials</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="997.8,1370 1189.5,1263.9" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1077.7" y="1309" width="32" height="16" fill="#ffffff" />
+    <text x="1093.7" y="1320" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Step</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1058.2,1136 1100.8,1046" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1057" y="1083" width="45" height="16" fill="#ffffff" />
+    <text x="1079.5" y="1094" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Inputs</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1525.3,1136 1529.8,866" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1511.5" y="993" width="32" height="16" fill="#ffffff" />
+    <text x="1527.5" y="1004" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Item</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="830.7,1136 1439.5,538.7" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1112.6" y="829.3" width="45" height="16" fill="#ffffff" />
+    <text x="1135.1" y="840.3" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Output</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="797.5,1136 1258.7,200" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1002.3" y="660" width="51.5" height="16" fill="#ffffff" />
+    <text x="1028.1" y="671" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Machine</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="867.5,1142.7 1049,1041.7" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="935.8" y="1084.2" width="45" height="16" fill="#ffffff" />
+    <text x="958.2" y="1095.2" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Inputs</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1155.5,956 1439.5,574.1" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1281.5" y="757" width="32" height="16" fill="#ffffff" />
+    <text x="1297.5" y="768" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Item</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1313.7,1136 1439.5,745.6" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1360.6" y="932.8" width="32" height="16" fill="#ffffff" />
+    <text x="1376.6" y="943.8" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Item</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1291.3,1136 1302,200" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1270.9" y="660" width="51.5" height="16" fill="#ffffff" />
+    <text x="1296.6" y="671" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Machine</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1231.9,1136 1158.6,1046" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1172.8" y="1083" width="45" height="16" fill="#ffffff" />
+    <text x="1195.3" y="1094" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Inputs</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="1780.8,1136 1634.5,720.1" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="1694.9" y="920.1" width="25.5" height="16" fill="#ffffff" />
+    <text x="1707.7" y="931.1" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">All</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="189.2,1550 318,1355 665.5,1234.1" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="336.1" y="1318" width="90.5" height="30" fill="#ffffff" />
+    <text x="381.4" y="1329" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">Parse()</text>
+    <text x="381.4" y="1343" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">LoadDefault()</text>
+  </g>
+  <g>
+    <polyline class="arrow" points="2786.2,1550 1634.5,529.4" fill="none" stroke="#000000" marker-end="url(#arrowhead)" />
+    <rect class="label" x="2152.1" y="1031.7" width="116.5" height="16" fill="#ffffff" />
+    <text x="2210.4" y="1042.7" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000">ParseItemChoice()</text>
+  </g>
+</svg>

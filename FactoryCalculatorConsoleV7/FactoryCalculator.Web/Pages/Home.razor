@@ -1,0 +1,323 @@
+@page "/"
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.RecipeData
+@using FactoryCalculator.Core.Validation
+@using FactoryCalculator.Web.Components
+@using System.Globalization
+@inject HttpClient Http
+@* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Factory Calculator</PageTitle>
+
+@* Layout wrappers and labels added by Claude for the styling (no logic).
+   "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
+<div class="app @(isDark ? "theme-dark" : "theme-light")">
+  <header class="app-header">
+    <ThemeToggle @bind-IsDark="isDark"></ThemeToggle>
+    <h1>Factory Calculator</h1>
+    <p class="app-subtitle">Pick an item and a rate. See every steps, machine and ore you need.</p>
+  </header>
+
+  <main class="app-main">
+    @* Week 6 (#26, layout by Claude): while recipes.json is still downloading, only "Loading recipes..." is shown.
+       Jiya: the logic (@inject HttpClient, the _recipes field that starts as null, OnInitializedAsync) is yours. *@
+    @* Week 7 (#32, layout by Claude): book is the whole recipes.json (items and recipes), see the stub in @code. *@
+    @if (book is null)
+    {
+      <section class="panel loading-panel">
+        <p class="loading">Loading recipes...</p>
+      </section>
+    }
+    else
+    {
+      @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
+      <section class="panel form-bar">
+        <h2 class="panel-title">What do you want to make?</h2>
+
+        <div class="form-field">
+          <label class="field-label" for="item">Item</label>
+          @* Week 7 (#32, layout by Claude): a select can only hold text, so it binds to the id as text (selectedItemId).
+             The first option is "Please select an item" with an empty value (it was Item.None in the "" group).
+             The groups come from the items in the file. Tests: HomeTests (Dropdown_...) *@
+          <select id="item" @bind="selectedItemId" @bind:after="ResetQuality">
+            <option value="">Please select an item</option>
+            @foreach (var group in ItemGroups.From(book.Items))
+            {
+              <optgroup label="@group.Key">
+                @foreach (var item in group.Value)
+                {
+                  <option value="@item.Id">@DisplayName.For(item)</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="rate">How much (items per minute)</label>
+          <input type="text" id="rate" @bind="selectedAmount" @bind:event="oninput" />
+
+          @if (selectedAmount != null && InputValidator.ParseAmount(selectedAmount) == null)
+          {
+            <p class="rate-error">Please type a whole number above 0.</p>
+          }
+        </div>
+
+        @* Week 7 (#33, layout by Claude): one belt level for all belts and pipes (Spec.md). It starts on Mk.1.
+           The option text comes from Jiya's BeltText.Option. Tests: HomeTests (BeltLevel_...) *@
+        <div class="form-field">
+          <label class="field-label" for="belt-level">Belt level (belts and pipes)</label>
+          <select id="belt-level" @bind="beltLevel">
+            @foreach (var level in Enum.GetValues<BeltLevel>())
+            {
+              <option value="@level">@BeltText.Option(level)</option>
+            }
+          </select>
+        </div>
+
+        @* Week 7 (#33, layout by Claude): the iOS-style switch. Off = "One flow only" (the start), on = "Parallel flows".
+           It is a checkbox with role="switch"; app.css draws it as a switch. Tests: HomeTests (ParallelSwitch_...) *@
+        <div class="form-field">
+          <span class="field-label">Flows</span>
+          <label class="flow-switch">
+            <input type="checkbox" id="parallel-flows" role="switch" @bind="parallelFlows" />
+            <span class="flow-switch-track" aria-hidden="true"></span>
+            <span class="flow-switch-text">Parallel flows</span>
+          </label>
+        </div>
+
+        <p class="panel-hint">The result updates when you change the item or the amount.</p>
+      </section>
+
+      <section class="panel flow-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Production flow</h2>
+        </div>
+
+        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
+        {
+          @* Week 7 (#33, layout by Claude): the page asks Jiya's GetPlan for the flows once per draw. *@
+          var plan = GetPlan();
+          <div class="output">
+            <h2>Output</h2>
+            @* Week 7 (#33, layout by Claude): only for "One flow only" when the target was lowered.
+               The text comes from Jiya's BeltWarning. Tests: HomeTests (OneFlow_...) *@
+            @if (plan.IsLowered)
+            {
+              <p class="belt-warning" role="alert">@BeltWarning(plan)</p>
+            }
+            <p class="output-amount">@OutputAmount(plan) @DisplayName.For(selectedItem) per minute</p>
+
+            @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
+               (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
+            @* Week 6 (scroll box and sticky bar, layout by Claude): only the tree is in .flow-scroll, it scrolls left/right.
+               Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
+               at all times. flow-scroll.js keeps the bar and the tree together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...) *@
+            @* Week 7 (#33, layout by Claude): every flow is its own tree, side by side in .flow-list (Spec.md).
+               The flow number goes with each quality pick, so Home knows which flow it is for.
+               Each FlowStep shows its belt load (Level). Tests: HomeTests (Parallel_...) *@
+            <div class="flow-area" @ref="flowArea">
+              <div class="flow-scroll">
+                <div class="flow-list">
+                  @for (int i = 0; i < plan.Flows.Count; i++)
+                  {
+                    var flowNumber = i;
+                    <div class="flow-tree">
+                      @if (plan.Flows.Count > 1)
+                      {
+                        <h3 class="flow-title">Flow @(flowNumber + 1) of @plan.Flows.Count</h3>
+                      }
+                      <FlowBranch Node="FlowTree.Build(plan.Flows[flowNumber])" Recipes="book.Recipes" IsLast="true"
+                                  Level="beltLevel" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))" />
+                    </div>
+                  }
+                </div>
+              </div>
+              <div class="flow-scrollbar" aria-hidden="true">
+                <div class="flow-scrollbar-track"></div>
+              </div>
+            </div>
+            <div class="output-summary">
+              <div class="summary-card">
+                <span class="summary-label">Total machines</span>
+                @foreach (var total in MachineTotals.ByType(plan.Totals))
+                {
+                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                }
+              </div>
+
+              <div class="summary-card">
+                <span class="summary-label">Raw ores needed</span>
+                @foreach (var totalOre in plan.Totals.RawMaterials)
+                {
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span></div>
+                  }
+                </div>
+
+                @if (plan.Totals.ByProducts.Count > 0)
+                {
+                  <div class="summary-card byproducts-card">
+                    <span class="summary-label">By-products</span>
+                    @foreach (var byProduct in plan.Totals.ByProducts)
+                    {
+                      <div class="byproduct">@DisplayName.For(byProduct.Item)<span
+                        class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span></div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+        }
+      </main>
+    </div>
+
+
+@code {
+  // Week 7 (#32, stub by Claude for the layout): the whole recipes.json. The layout uses book.Items (the dropdown)
+  // and book.Recipes (FlowBranch). null while the file is still downloading ("Loading recipes...").
+  /// Tests: HomeTests
+  private RecipeBook? book;
+
+  // Week 7 (#32, stub by Claude for the layout): the dropdown writes the picked option's value here: the item's id as
+  // text,
+  // or "" for "Please select an item" (null at the start).
+  // Tests: HomeTests (Dropdown_..., PleaseSelectAgain_HidesTheOutput, ChangeItem_UpdatesOutputLive)
+  private string? selectedItemId;
+
+  private Calculator? calculator;
+
+  private FlowPlanner? planner;
+
+  private FlowPlan? lastPlan;
+
+  protected override async Task OnInitializedAsync()
+  {
+    string text = await Http.GetStringAsync("recipes.json");
+    book = new Recipes().Parse(text);
+    calculator = new Calculator(book.Recipes);
+    planner = new FlowPlanner(calculator);
+  }
+  private Item? selectedItem => FindSelectedItem();
+  private string? selectedAmount = null!;
+  private bool isDark = true;
+
+  
+  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Tests: HomeTests (BeltLevel_...)
+  private BeltLevel beltLevel = BeltLevel.Mk1;
+
+  
+  // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
+  private bool parallelFlows = false;
+
+  
+  // [0] is flow 1, [1] is flow 2, ... Each Dictionary is step number → quality, like before.
+  private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
+
+ 
+  // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
+  private FlowPlan GetPlan()
+  {
+    var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    lastPlan = planner!.Plan(selectedItem!, amount, beltLevel, parallelFlows, qualitiesPerFlow);
+    if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
+    {
+      var start = lastPlan.Flows.Count;
+      var count = qualitiesPerFlow.Count - lastPlan.Flows.Count;
+      qualitiesPerFlow.RemoveRange(start, count);
+    }
+    var addedPick = false;
+    for (var f = 0; f < lastPlan.Flows.Count; f++)
+    {
+      if (qualitiesPerFlow.Count <= f)
+      {
+        qualitiesPerFlow.Add(new Dictionary<int, NodeQuality>());
+      }
+      for (var i = 0; i < lastPlan.Flows[f].Steps.Count; i++)
+      {
+        var step = lastPlan.Flows[f].Steps[i];
+        if (step.Quality is not null && !qualitiesPerFlow[f].ContainsKey(i))
+        {
+          qualitiesPerFlow[f][i] = NodeQuality.Normal;
+          addedPick = true;
+        }
+      }
+    }
+    if (addedPick)
+    {
+      lastPlan = planner!.Plan(selectedItem!, amount, beltLevel, parallelFlows, qualitiesPerFlow);
+    }
+    return lastPlan;
+  }
+
+    private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
+CultureInfo.InvariantCulture) : selectedAmount!;
+
+   private string BeltWarning(FlowPlan plan) => $"Belt speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
+
+  
+  private void ChangeQuality(int flow, QualityPick pick)
+  {
+    var steps = lastPlan!.Flows[flow].Steps;
+    var stepNumber = steps.IndexOf(pick.Step);
+    qualitiesPerFlow[flow][stepNumber] = pick.Quality;
+  }
+
+  // Tests: HomeTests (Quality_NewItem_ResetsToNormal)
+  private void ResetQuality() =>
+    qualitiesPerFlow.Clear();
+
+  
+  // StickyBar_ImportsTheJavaScriptOnce)
+  private ElementReference flowArea;
+  private IJSObjectReference? flowScroll;
+
+  // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
+  private bool ShowsFlow => book is not null && selectedItem != null && InputValidator.ParseAmount(selectedAmount) !=
+null;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      flowScroll = await JS.InvokeAsync<IJSObjectReference>("import", "./js/flow-scroll.js");
+    }
+    if (flowScroll is not null && ShowsFlow)
+    {
+      await flowScroll.InvokeVoidAsync("link", flowArea);
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (flowScroll is not null)
+    {
+      await flowScroll.InvokeVoidAsync("unlink");
+      await flowScroll.DisposeAsync();
+    }
+  }
+
+  private Item? FindSelectedItem()
+  {
+    if (book is null)
+    {
+      return null;
+    }
+    
+    foreach (var item in book.Items)
+    {
+      if (item.Id.ToString() == selectedItemId)
+      {
+        return item;
+      }
+    }
+    return null;
+  }
+}
+}

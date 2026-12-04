@@ -1,0 +1,57 @@
+@* Written by Claude (week 5, page layout, on Jiya's request). Tests: FlowBranchTests
+   One branch of the production tree: first the inputs on top, then this step under them.
+   It calls itself for every input, so a tree of any depth works.
+   - 2 or more inputs: one group box per input, side by side, then the join belt into this machine.
+   - 1 input: the input branch goes straight on top, no box (looks like the old page).
+   - 0 inputs: an ore, only the step (it is the first step: no splitter belt). *@
+
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+<div class="flow-branch">
+    @if (Node.Inputs.Count > 1)
+    {
+        <div class="flow-boxes">
+            @foreach (var input in Node.Inputs)
+            {
+                <fieldset class="flow-box">
+                    @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
+                    <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
+                                        input.Step.OutputPerMinute)</legend>
+                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" Level="Level" OnQualityChanged="OnQualityChanged" />
+                    </fieldset>
+                }
+            </div>
+            <div class="belt-join"></div>
+        }
+    else if (Node.Inputs.Count == 1)
+        {
+            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" Level="Level" OnQualityChanged="OnQualityChanged" />
+        }
+
+        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" Level="Level" OnQualityChanged="OnQualityChanged" />
+    </div>
+
+@code {
+    // One step + the steps that feed it (from FlowTree.Build).
+    [Parameter] public FlowNode Node { get; set; } = default!;
+
+    // All recipes, so each FlowStep gets the recipe of its item.
+    [Parameter] public List<Recipe> Recipes { get; set; } = default!;
+
+    // true only for the item the user asked for (the root of the tree).
+    [Parameter] public bool IsLast { get; set; }
+
+    // Week 6 (#27, by Claude): a node quality pick from any FlowStep in this branch.
+    // Every FlowBranch passes it on, so a pick from a Miner deep in the tree reaches Home.
+    [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
+
+    // Week 7 (#33, by Claude): the belt level of the page, passed on to every FlowStep (the belt load).
+    // null = no belt load (like before).
+    [Parameter] public BeltLevel? Level { get; set; }
+
+    // The recipe that makes this step's item (FlowStep needs it for the machine cards).
+    // Week 6 (#24): the item is in the recipe's outputs (a recipe has no main output any more).
+    private Recipe RecipeForStep() => Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == Node.Step.Item));
+}
