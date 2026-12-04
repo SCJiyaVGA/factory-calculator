@@ -133,7 +133,8 @@
                at all times. flow-scroll.js keeps the bar and the tree together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...) *@
             @* Week 7 (#33, layout by Claude): every flow is its own tree, side by side in .flow-list (Spec.md).
                The flow number goes with each quality pick, so Home knows which flow it is for.
-               Each FlowStep shows its belt load (Level). Tests: HomeTests (Parallel_...) *@
+               Each FlowStep shows its belt load (Levels). Tests: HomeTests (Parallel_...)
+               Week 8 (belt and pipe split, by Claude): Levels gets Jiya's levels property (belt and pipe, Step 4f). *@
             <div class="flow-area" @ref="flowArea">
               <div class="flow-scroll">
                 <div class="flow-list">
@@ -146,7 +147,7 @@
                         <h3 class="flow-title">Flow @(flowNumber + 1) of @plan.Flows.Count</h3>
                       }
                       <FlowBranch Node="FlowTree.Build(plan.Flows[flowNumber])" Recipes="book.Recipes" IsLast="true"
-                                  Level="beltLevel" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))" />
+                                  Levels="levels" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))" />
                     </div>
                   }
                 </div>
@@ -168,7 +169,8 @@
                 <span class="summary-label">Raw ores needed</span>
                 @foreach (var totalOre in plan.Totals.RawMaterials)
                 {
-                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span></div>
+                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
+                                                                                                totalOre.PerMinute)</span></div>
                   }
                 </div>
 
@@ -229,7 +231,9 @@
   // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya uses it in Step 4 (LineLevels).
   // Tests: HomeTests (PipeLevel_..., LevelsAndSwitch_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
-
+  // TODO (Jiya) 4f: under this line, a property "levels" that makes new LineLevels(beltLevel, pipeLevel). The FlowBranch
+  //above uses it.Tests: HomeTests(PipeLevel_..., BeltLevel_...)
+  private LineLevels levels => new(beltLevel, pipeLevel);
   
   // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
   private bool parallelFlows = false;
@@ -240,10 +244,11 @@
 
  
   // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
+  // TODO (Jiya) 4f: give both planner!.Plan calls "levels" instead of "beltLevel".
   private FlowPlan GetPlan()
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
-    lastPlan = planner!.Plan(selectedItem!, amount, beltLevel, parallelFlows, qualitiesPerFlow);
+    lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow);
     if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
     {
       var start = lastPlan.Flows.Count;
@@ -269,15 +274,15 @@
     }
     if (addedPick)
     {
-      lastPlan = planner!.Plan(selectedItem!, amount, beltLevel, parallelFlows, qualitiesPerFlow);
+      lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow);
     }
     return lastPlan;
   }
 
-    private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
+  private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
 CultureInfo.InvariantCulture) : selectedAmount!;
 
-   private string BeltWarning(FlowPlan plan) => $"Belt speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
+  private string BeltWarning(FlowPlan plan) => $"Belt speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
 
   
   private void ChangeQuality(int flow, QualityPick pick)

@@ -307,24 +307,25 @@ public class FlowBranchTests : BunitContext
     }
 //End of Deep Pick Test
 
-//This test is used to test that the belt level reaches every step of the tree (week 7, #33).
+//This test is used to test that the levels reach every step of the tree (week 7, #33; week 8: belt and pipe).
     // 20 Rotors per minute (Spec example 3): 8 steps in two boxes, some of them 3 branches deep.
-    // Every FlowBranch passes Level on, down to every FlowStep.
-    // The expected result is every FlowStep has Mk.2.
+    // Every FlowBranch passes Levels on, down to every FlowStep.
+    // The expected result is every FlowStep has belt Mk.2 and pipe Mk.2.
+    // Assert.Equal works on a record: two LineLevels with the same Belt and Pipe are equal (value equality).
     [Fact]
-    public void BeltLevel_ReachesEveryStep()
+    public void Levels_ReachEveryStep()
     {
-        // Arrange and Act: draw the Rotor tree with Mk.2
+        // Arrange and Act: draw the Rotor tree with belt Mk.2 and pipe Mk.2
         var component = Render<FlowBranch>(parameters => parameters
             .Add(p => p.Node, RotorTree)
             .Add(p => p.Recipes, AllRecipes)
             .Add(p => p.IsLast, true)
-            .Add(p => p.Level, BeltLevel.Mk2));
+            .Add(p => p.Levels, TestLevels.BeltMk2PipeMk2));
 
         // Assert: what must come out
         var steps = component.FindComponents<FlowStep>();
         Assert.Equal(8, steps.Count);
-        Assert.All(steps, step => Assert.Equal(BeltLevel.Mk2, step.Instance.Level));
+        Assert.All(steps, step => Assert.Equal(TestLevels.BeltMk2PipeMk2, step.Instance.Levels));
     }
-//End of Belt Level Tree Test
+//End of Levels Tree Test
 }

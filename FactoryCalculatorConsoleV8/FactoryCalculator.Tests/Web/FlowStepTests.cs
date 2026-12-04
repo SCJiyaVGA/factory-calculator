@@ -388,19 +388,19 @@ public class FlowStepTests : BunitContext
 //End of Pick Test
 
     // Week 7 (#33, tests by Claude, Claude writes the layout, Jiya writes BeltText.Load):
-    //   [Parameter] BeltLevel? Level   the belt level of the page, null = no belt load (like before)
-    //   .step-belt-load                inside .step-output, only when Level is not null, text from BeltText.Load
+    //   [Parameter] LineLevels? Levels  the belt and pipe level of the page (Week 8), null = no belt load (like before)
+    //   .step-belt-load                 inside .step-output, only when Levels is not null, text from BeltText.Load
     // Numbers: the step outputs from the Spec examples and the speeds from Spec.md (no hand calculation).
 
-    // Draws one step in the middle of the flow with a belt level.
-    private IRenderedComponent<FlowStep> RenderStepWithLevel(Step step, BeltLevel? level)
+    // Draws one step in the middle of the flow with a belt level and a pipe level.
+    private IRenderedComponent<FlowStep> RenderStepWithLevels(Step step, LineLevels? levels)
     {
         return Render<FlowStep>(parameters => parameters
             .Add(p => p.Step, step)
             .Add(p => p.Recipe, RecipeFor(step.Item))
             .Add(p => p.IsFirst, false)
             .Add(p => p.IsLast, false)
-            .Add(p => p.Level, level));
+            .Add(p => p.Levels, levels));
     }
 
 //This test is used to test a step with no belt level (the old page, the other tests).
@@ -409,7 +409,7 @@ public class FlowStepTests : BunitContext
     public void BeltLoad_NoLevel_NotShown()
     {
         // Arrange and Act: draw the step with no level
-        var component = RenderStepWithLevel(IronPlateStep, null);
+        var component = RenderStepWithLevels(IronPlateStep, null);
 
         // Assert: what must come out
         Assert.Empty(component.FindAll(".step-belt-load"));
@@ -422,7 +422,7 @@ public class FlowStepTests : BunitContext
     public void BeltLoad_SolidOnMk1_ShowsOutputAndBeltSpeed()
     {
         // Arrange and Act: draw the step on Mk.1
-        var component = RenderStepWithLevel(IronPlateStep, BeltLevel.Mk1);
+        var component = RenderStepWithLevels(IronPlateStep, TestLevels.BeltMk1PipeMk1);
 
         // Assert: what must come out
         var load = component.Find(".step-output .step-belt-load");
@@ -439,10 +439,28 @@ public class FlowStepTests : BunitContext
         var crudeOilStep = new Step(Item: TestItems.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75) { Quality = NodeQuality.Impure };
 
         // Act: draw the step on Mk.1
-        var component = RenderStepWithLevel(crudeOilStep, BeltLevel.Mk1);
+        var component = RenderStepWithLevels(crudeOilStep, TestLevels.BeltMk1PipeMk1);
 
         // Assert: what must come out
         Assert.Equal("75 / 300 m³", component.Find(".step-belt-load").TextContent.Trim());
     }
 //End of Fluid Belt Load Test
+
+//This test is used to test that a fluid step uses the pipe level, not the belt level (Week 8, belt and pipe split).
+    // 75 m³ Crude Oil per minute (Spec example 7) on belt Mk.1 with pipe Mk.2 (600 m³/min).
+    // The expected result is "75 / 600 m³".
+    [Fact]
+    public void BeltLoad_FluidOnPipeMk2_ShowsPipeMk2Speed()
+    {
+        // Arrange: the Oil Extractor step of Spec example 7, belt Mk.1 and pipe Mk.2
+        var crudeOilStep = new Step(Item: TestItems.CrudeOil, Machine: Machine.OilExtractor, MachineCount: 2, Inputs: [], OutputPerMinute: 75) { Quality = NodeQuality.Impure };
+        var levels = new LineLevels(BeltLevel.Mk1, PipeLevel.Mk2);
+
+        // Act: draw the step
+        var component = RenderStepWithLevels(crudeOilStep, levels);
+
+        // Assert: what must come out
+        Assert.Equal("75 / 600 m³", component.Find(".step-belt-load").TextContent.Trim());
+    }
+//End of Fluid Pipe Level Load Test
 }

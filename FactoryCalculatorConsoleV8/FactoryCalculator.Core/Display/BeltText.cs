@@ -28,9 +28,10 @@ public static class BeltText
     }
 
     // The belt load of one step, like "45 / 60" for a solid or "75 / 300 m³" for a fluid.
-    public static string Load(Item item, double perMinute, BeltLevel level)
+    // TODO (Jiya) 4b: take "LineLevels levels" and pass levels to LineSpeeds.For. Tests: BeltTextTests (Load_...), FlowStepTests (BeltLoad_...)
+    public static string Load(Item item, double perMinute, LineLevels levels)
     {
-        var lineSpeed = LineSpeeds.For(item, level);
+        var lineSpeed = LineSpeeds.For(item, levels);
         var unit = item.IsFluid ? " m³" : "";
         var loadText = $"{perMinute.ToString("0.##", CultureInfo.InvariantCulture)} / {lineSpeed.ToString("0.##", CultureInfo.InvariantCulture)}{unit}";
         return loadText;

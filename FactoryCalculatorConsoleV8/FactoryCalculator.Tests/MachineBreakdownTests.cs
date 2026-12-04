@@ -415,9 +415,9 @@ public class MachineBreakdownTests
         var calculator = new Calculator(TestRecipes.Load());
         var qualities = new Dictionary<int, NodeQuality>();
         var item = TestItems.Get(itemName);
-        var firstTry = calculator.Calculate(item, perMinute, null, BeltLevel.Mk1);
+        var firstTry = calculator.Calculate(item, perMinute, null, TestLevels.BeltMk1PipeMk1);
         qualities[firstTry.Steps.FindIndex(step => step.Quality is not null)] = minerQuality;
-        var result = calculator.Calculate(item, perMinute, qualities, BeltLevel.Mk1);
+        var result = calculator.Calculate(item, perMinute, qualities, TestLevels.BeltMk1PipeMk1);
 
         foreach (var step in result.Steps)
         {
@@ -433,11 +433,11 @@ public class MachineBreakdownTests
             Assert.Equal(step.OutputPerMinute, tiles.Sum(tile => tile.OutputPerMinute), 6);
             foreach (var tile in tiles)
             {
-                Assert.True(tile.OutputPerMinute <= LineSpeeds.For(step.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                Assert.True(tile.OutputPerMinute <= LineSpeeds.For(step.Item, TestLevels.BeltMk1PipeMk1) + BeltCheck.Tiny,
                     $"{step.Item.Name}: one card makes {tile.OutputPerMinute}/min");
                 foreach (var input in tile.Inputs)
                 {
-                    Assert.True(input.PerMinute <= LineSpeeds.For(input.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                    Assert.True(input.PerMinute <= LineSpeeds.For(input.Item, TestLevels.BeltMk1PipeMk1) + BeltCheck.Tiny,
                         $"{step.Item.Name}: one card needs {input.PerMinute}/min {input.Item.Name}");
                 }
             }

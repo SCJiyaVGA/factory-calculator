@@ -50,11 +50,13 @@
         <span class="step-item">@DisplayName.For(Step.Item)</span>
         <span class="step-rate">@RateText.For(Step.Item, Step.OutputPerMinute)</span>
         @* Week 7 (#33, layout by Claude): the belt load of this step, like "45 / 60" (Jiya's BeltText.Load).
-           Only when the page gives a belt level. Tests: FlowStepTests (BeltLoad_...) *@
-        @if (Level is not null)
+           Only when the page gives the levels. Tests: FlowStepTests (BeltLoad_...)
+           Week 8 (belt and pipe split, by Claude): Levels is a record (a class), so there is no .Value:
+           after "is not null" C# knows it is there and it goes in as it is. *@
+        @if (Levels is not null)
         {
             <span class="step-belt-load" title="Per minute / line speed">@BeltText.Load(Step.Item, Step.OutputPerMinute,
-                                            Level.Value)</span>
+                                            Levels)</span>
             }
         </div>
 
@@ -95,8 +97,9 @@
     // Week 6 (#27, by Claude): called when the user picks a node quality in this step's dropdown.
     [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
 
-    // Week 7 (#33, by Claude): the belt level of the page, for the belt load. null = no belt load (like before).
-    [Parameter] public BeltLevel? Level { get; set; }
+    // Week 7 (#33, by Claude): the levels of the page, for the belt load. null = no belt load (like before).
+    // Week 8 (belt and pipe split, by Claude): it was BeltLevel? Level, now both levels in one LineLevels.
+    [Parameter] public LineLevels? Levels { get; set; }
 
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
     private Task ChangeQuality(ChangeEventArgs args) =>

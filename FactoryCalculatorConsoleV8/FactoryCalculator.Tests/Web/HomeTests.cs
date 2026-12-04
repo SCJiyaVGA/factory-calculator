@@ -972,6 +972,40 @@ public class HomeTests : BunitContext
     }
 //End of Final Belt Load Test
 
+//This test is used to test that the pipe dropdown changes the pipe speed of a fluid (Week 8, belt and pipe split).
+    // 30 m³ Crude Oil per minute, the belt stays on Mk.1, the user picks pipe Mk.2 (600 m³/min).
+    // The expected result is "30 / 600 m³" in the final step output.
+    [Fact]
+    public void PipeLevel_Mk2_FluidLoadShowsPipeMk2Speed()
+    {
+        // Arrange: pick Crude Oil and type 30 (the page starts on belt Mk.1 and pipe Mk.1)
+        var page = RenderWith(TestItems.CrudeOil, "30");
+
+        // Act: the user picks pipe Mk.2
+        page.Find("#pipe-level").Change("Mk2");
+
+        // Assert: what must come out
+        Assert.Equal("30 / 600 m³", page.Find(".step-output--final .step-belt-load").TextContent.Trim());
+    }
+//End of Pipe Level Load Test
+
+//This test is used to test that the belt dropdown does not change the pipe speed (Week 8, belt and pipe split).
+    // 30 m³ Crude Oil per minute, the pipe stays on Mk.1, the user picks belt Mk.6.
+    // The expected result is still "30 / 300 m³" (before Week 8, belt Mk.6 gave pipe Mk.2 and 600).
+    [Fact]
+    public void BeltLevel_Mk6_FluidLoadStaysOnPipeMk1()
+    {
+        // Arrange: pick Crude Oil and type 30 (the page starts on belt Mk.1 and pipe Mk.1)
+        var page = RenderWith(TestItems.CrudeOil, "30");
+
+        // Act: the user picks belt Mk.6
+        PickBeltLevel(page, BeltLevel.Mk6);
+
+        // Assert: what must come out
+        Assert.Equal("30 / 300 m³", page.Find(".step-output--final .step-belt-load").TextContent.Trim());
+    }
+//End of Belt Level Fluid Load Test
+
 //This test is used to test "One flow only" when nothing is over: 30 Iron Ingot on Mk.1.
     // The expected result is no warning, one tree with no title, and the Output line shows the typed 30.
     [Fact]

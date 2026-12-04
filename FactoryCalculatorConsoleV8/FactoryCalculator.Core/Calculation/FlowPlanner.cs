@@ -17,7 +17,8 @@ public class FlowPlanner
     }
 
     // Spec.md: Lower factor = the smallest of (Line speed / Output per minute) for every step output and every by-product.
-    public static double LowerFactor(CalculationResult result, BeltLevel level)
+    // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to both LineSpeeds.For calls. Tests: FlowPlannerTests (LowerFactor_...)
+    public static double LowerFactor(CalculationResult result, LineLevels level)
     {
         var factor = 1.0;
         foreach (var step in result.Steps)
@@ -35,7 +36,8 @@ public class FlowPlanner
     }
 
     // Spec.md: Flows = the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product.
-    public static int FlowCount(CalculationResult result, BeltLevel level)
+    // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to both LineSpeeds.For calls. Tests: FlowPlannerTests (FlowCount_...)
+    public static int FlowCount(CalculationResult result, LineLevels level)
     {
         var flows = 1;
         foreach (var step in result.Steps)
@@ -76,20 +78,21 @@ public class FlowPlanner
         return new CalculationResult(totalSteps, rawMaterials) { ByProducts = byProducts };
     }
 
-    public FlowPlan Plan(Item item, double wanted, BeltLevel level, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow)
+    // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to every Calculate, LowerFactor and FlowCount call. Tests: FlowPlannerTests (Plan_...)
+    public FlowPlan Plan(Item item, double wanted, LineLevels levels, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow)
     {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);
-        var whole = calculator.Calculate(item, wanted, qualities, level);
+        var whole = calculator.Calculate(item, wanted, qualities, levels);
         var flows = new List<CalculationResult>();
         var flowWanted = wanted;
         var isLowered = false;
         if (!parallel)
         {
-            var factor = LowerFactor(whole, level);
+            var factor = LowerFactor(whole, levels);
             if (factor < 1.0)
             {
                 var lowerWanted = Math.Round(wanted * factor + 1e-9, 2, MidpointRounding.ToZero);
-                var lower = calculator.Calculate(item, lowerWanted, qualities, level);
+                var lower = calculator.Calculate(item, lowerWanted, qualities, levels);
                 flows.Add(lower);
                 flowWanted = lowerWanted;
                 isLowered = true;
@@ -101,12 +104,12 @@ public class FlowPlanner
         }
         else
         {
-            var count = FlowCount(whole, level);
+            var count = FlowCount(whole, levels);
             flowWanted = wanted / count;
             for (int i = 0; i < count; i++)
             {
                 var flowQualities = qualitiesPerFlow.ElementAtOrDefault(i);
-                var flow = calculator.Calculate(item, flowWanted, flowQualities, level);
+                var flow = calculator.Calculate(item, flowWanted, flowQualities, levels);
                 flows.Add(flow);
             }
         }

@@ -19,7 +19,7 @@
                     @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
                     <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
                                         input.Step.OutputPerMinute)</legend>
-                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" Level="Level" OnQualityChanged="OnQualityChanged" />
+                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" />
                     </fieldset>
                 }
             </div>
@@ -27,10 +27,10 @@
         }
     else if (Node.Inputs.Count == 1)
         {
-            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" Level="Level" OnQualityChanged="OnQualityChanged" />
+            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" />
         }
 
-        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" Level="Level" OnQualityChanged="OnQualityChanged" />
+        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" Levels="Levels" OnQualityChanged="OnQualityChanged" />
     </div>
 
 @code {
@@ -47,9 +47,10 @@
     // Every FlowBranch passes it on, so a pick from a Miner deep in the tree reaches Home.
     [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
 
-    // Week 7 (#33, by Claude): the belt level of the page, passed on to every FlowStep (the belt load).
+    // Week 7 (#33, by Claude): the levels of the page, passed on to every FlowStep (the belt load).
     // null = no belt load (like before).
-    [Parameter] public BeltLevel? Level { get; set; }
+    // Week 8 (belt and pipe split, by Claude): it was BeltLevel? Level, now both levels in one LineLevels.
+    [Parameter] public LineLevels? Levels { get; set; }
 
     // The recipe that makes this step's item (FlowStep needs it for the machine cards).
     // Week 6 (#24): the item is in the recipe's outputs (a recipe has no main output any more).

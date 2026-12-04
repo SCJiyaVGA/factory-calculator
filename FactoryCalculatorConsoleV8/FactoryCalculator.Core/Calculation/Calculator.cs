@@ -46,7 +46,8 @@ public class Calculator
         return (machineCount, neededInputs, neededByProducts);
     }
 
-    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities, BeltLevel? level)
+    // TODO (Jiya) 4c: take "LineLevels? levels" and pass levels on (SpeedFactor and the CalculateBox call at the end). Tests: CalculatorTests (Cap_...)
+    private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities, LineLevels? levels)
     {
         var recipe = FindRecipe(item);
         var stepNumber = steps.Count;
@@ -64,7 +65,7 @@ public class Calculator
             quality = NodeQuality.Impure;
         }
         double multiplier = NodeQualities.MultiplierOrOne(quality);
-        double factor = SpeedFactor(recipe, multiplier, level);
+        double factor = SpeedFactor(recipe, multiplier, levels);
         var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
         steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality, SpeedFactor = factor });
         if (neededInputs.Count == 0)
@@ -73,11 +74,12 @@ public class Calculator
         }
         foreach (var input in neededInputs)
         {
-            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials, qualities, level);
+            CalculateBox(input.Item, input.PerMinute, steps, rawMaterials, qualities, levels);
         }
     }
     // Tests: CalculatorTests (Cap_...)
-    public CalculationResult Calculate(Item item, double perMinute, Dictionary<int, NodeQuality>? qualities = null, BeltLevel? level = null)
+    // TODO (Jiya) 4c: take "LineLevels? levels = null" and pass levels to CalculateBox.
+    public CalculationResult Calculate(Item item, double perMinute, Dictionary<int, NodeQuality>? qualities = null, LineLevels? levels = null)
     {
         if (perMinute <= 0)
         {
@@ -86,7 +88,7 @@ public class Calculator
         var resultSteps = new List<Step>();
         var resultRawMaterials = new List<RawMaterial>();
         var resultByProducts = new List<RecipeOutput>();
-        CalculateBox(item, perMinute, resultSteps, resultRawMaterials, qualities, level);
+        CalculateBox(item, perMinute, resultSteps, resultRawMaterials, qualities, levels);
         foreach (var step in resultSteps)
         {
             resultByProducts.AddRange(step.ByProducts);
@@ -138,9 +140,10 @@ public class Calculator
         return totalOre;
     }
 
-    private static double SpeedFactor(Recipe recipe, double multiplier, BeltLevel? level)
+    // TODO (Jiya) 4c: take "LineLevels? levels", check "levels is null", and call LineSpeeds.For(..., levels) with no .Value. Tests: CalculatorTests (Cap_...)
+    private static double SpeedFactor(Recipe recipe, double multiplier, LineLevels? levels)
     {
-        if (level is null)
+        if (levels is null)
         {
             return 1.0;
         }
@@ -148,13 +151,13 @@ public class Calculator
         foreach (var input in recipe.Inputs)
         {
             var portAmount = input.PerMinute * multiplier;
-            var lineSpeed = LineSpeeds.For(input.Item, level.Value);
+            var lineSpeed = LineSpeeds.For(input.Item, levels);
             factor = Math.Min(factor, lineSpeed / portAmount);
         }
         foreach (var output in recipe.Outputs)
         {
             var portAmount = output.PerMinute * multiplier;
-            var lineSpeed = LineSpeeds.For(output.Item, level.Value);
+            var lineSpeed = LineSpeeds.For(output.Item, levels);
             factor = Math.Min(factor, lineSpeed / portAmount);
         }
         return factor;

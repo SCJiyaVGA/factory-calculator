@@ -57,16 +57,18 @@ public static class BeltCheck
     }
 
     // Fails the test when one line of the calculation is over its line speed.
-    public static void NoLineOver(CalculationResult result, BeltLevel level)
+    // Week 8 (belt and pipe split): levels has the belt level and the pipe level. A record writes itself as text
+    // like "LineLevels { Belt = Mk1, Pipe = Mk1 }", so the message shows both.
+    public static void NoLineOver(CalculationResult result, LineLevels levels)
     {
         foreach (var line in Lines(result))
         {
-            Assert.True(line.PerMinute <= LineSpeeds.For(line.Item, level) + Tiny,
-                $"{line.Item.Name} is {line.PerMinute}/min, more than the line speed {LineSpeeds.For(line.Item, level)} on {level}");
+            Assert.True(line.PerMinute <= LineSpeeds.For(line.Item, levels) + Tiny,
+                $"{line.Item.Name} is {line.PerMinute}/min, more than the line speed {LineSpeeds.For(line.Item, levels)} on {levels}");
         }
     }
 
     // true when at least one line of the calculation is over its line speed.
-    public static bool SomeLineOver(CalculationResult result, BeltLevel level) =>
-        Lines(result).Any(line => line.PerMinute > LineSpeeds.For(line.Item, level) + Tiny);
+    public static bool SomeLineOver(CalculationResult result, LineLevels levels) =>
+        Lines(result).Any(line => line.PerMinute > LineSpeeds.For(line.Item, levels) + Tiny);
 }

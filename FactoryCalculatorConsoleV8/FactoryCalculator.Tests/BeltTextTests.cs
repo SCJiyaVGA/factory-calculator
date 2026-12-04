@@ -8,6 +8,7 @@
 using System.Globalization;
 using FactoryCalculator.Core.Display;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.Models;
 
 namespace FactoryCalculator.Tests;
 
@@ -48,17 +49,19 @@ public class BeltTextTests
 
 //This test is used to test the belt load of a solid item.
     // The expected result is the number, " / " and the belt speed, with no unit.
+    // Week 8 (belt and pipe split): Load gets both levels (LineLevels), a solid uses the belt level.
     [Theory]
-    [InlineData(nameof(TestItems.IronIngot), 45, BeltLevel.Mk1, "45 / 60")]
-    [InlineData(nameof(TestItems.IronIngot), 37.5, BeltLevel.Mk1, "37.5 / 60")]
-    [InlineData(nameof(TestItems.Screw), 100, BeltLevel.Mk3, "100 / 270")]
-    public void Load_Solid_ShowsBeltSpeed(string itemName, double perMinute, BeltLevel level, string expected)
+    [InlineData(nameof(TestItems.IronIngot), 45, BeltLevel.Mk1, PipeLevel.Mk1, "45 / 60")]
+    [InlineData(nameof(TestItems.IronIngot), 37.5, BeltLevel.Mk1, PipeLevel.Mk1, "37.5 / 60")]
+    [InlineData(nameof(TestItems.Screw), 100, BeltLevel.Mk3, PipeLevel.Mk2, "100 / 270")]
+    public void Load_Solid_ShowsBeltSpeed(string itemName, double perMinute, BeltLevel belt, PipeLevel pipe, string expected)
     {
-        // Arrange: the item from its name (an attribute can only hold text)
+        // Arrange: the item from its name (an attribute can only hold text) and both levels
         var item = TestItems.Get(itemName);
+        var levels = new LineLevels(belt, pipe);
 
         // Act: write the belt load as text
-        var result = BeltText.Load(item, perMinute, level);
+        var result = BeltText.Load(item, perMinute, levels);
 
         // Assert: what must come out
         Assert.Equal(expected, result);
@@ -66,17 +69,20 @@ public class BeltTextTests
 //End of Solid Load Test
 
 //This test is used to test the belt load of a fluid item.
-    // The expected result is the number, " / ", the pipe speed and " m³". Mk.4 has no pipe, so it is Mk.2.
+    // The expected result is the number, " / ", the speed of the pipe level and " m³", whatever the belt level is.
+    // Week 8 (belt and pipe split): Crude Oil on belt Mk.6 with pipe Mk.1 shows 300, not 600.
     [Theory]
-    [InlineData(nameof(TestItems.CrudeOil), 75, BeltLevel.Mk1, "75 / 300 m³")]
-    [InlineData(nameof(TestItems.Water), 120, BeltLevel.Mk4, "120 / 600 m³")]
-    public void Load_Fluid_ShowsPipeSpeedInCubicMeters(string itemName, double perMinute, BeltLevel level, string expected)
+    [InlineData(nameof(TestItems.CrudeOil), 75, BeltLevel.Mk1, PipeLevel.Mk1, "75 / 300 m³")]
+    [InlineData(nameof(TestItems.Water), 120, BeltLevel.Mk4, PipeLevel.Mk2, "120 / 600 m³")]
+    [InlineData(nameof(TestItems.CrudeOil), 75, BeltLevel.Mk6, PipeLevel.Mk1, "75 / 300 m³")]
+    public void Load_Fluid_ShowsPipeSpeedInCubicMeters(string itemName, double perMinute, BeltLevel belt, PipeLevel pipe, string expected)
     {
-        // Arrange: the item from its name (an attribute can only hold text)
+        // Arrange: the item from its name (an attribute can only hold text) and both levels
         var item = TestItems.Get(itemName);
+        var levels = new LineLevels(belt, pipe);
 
         // Act: write the belt load as text
-        var result = BeltText.Load(item, perMinute, level);
+        var result = BeltText.Load(item, perMinute, levels);
 
         // Assert: what must come out
         Assert.Equal(expected, result);
@@ -94,7 +100,7 @@ public class BeltTextTests
         try
         {
             // Act: write the belt load as text
-            var result = BeltText.Load(TestItems.IronIngot, 37.5, BeltLevel.Mk1);
+            var result = BeltText.Load(TestItems.IronIngot, 37.5, TestLevels.BeltMk1PipeMk1);
 
             // Assert: what must come out
             Assert.Equal("37.5 / 60", result);

@@ -1,6 +1,5 @@
 namespace FactoryCalculator.Core.Calculation;
 
-using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
 // Spec.md: a solid goes on belts, a fluid goes in pipes. Line speed is the speed of the belt or the pipe of that item.
@@ -10,5 +9,6 @@ using FactoryCalculator.Core.Models;
 public static class LineSpeeds
 {
     // The speed of the line this item goes on, on the belt level of the page.
-    public static double For(Item item, BeltLevel level) => item.IsFluid ? PipeSpeeds.For(PipeSpeeds.LevelFor(level)) : BeltSpeeds.For(level);
+    // TODO (Jiya) 4a: take "LineLevels levels"; a fluid uses PipeSpeeds.For(levels.Pipe), a solid uses BeltSpeeds.For(levels.Belt). Tests: LineSpeedsTests
+    public static double For(Item item, LineLevels levels) => item.IsFluid ? PipeSpeeds.For(levels.Pipe) : BeltSpeeds.For(levels.Belt);
 }

@@ -595,7 +595,8 @@ public class CalculatorTests
 //End of No Node Test
 
     // Week 7 (#33, tests by Claude, Jiya writes the Machine cap in Calculate):
-    //   Calculate(item, perMinute, qualities, level). level null = no belt limit (the console).
+    //   Calculate(item, perMinute, qualities, levels). levels null = no belt limit (the console).
+    //   Week 8 (belt and pipe split): levels is a LineLevels (belt and pipe), see TestLevels.cs.
     //   Step.SpeedFactor: 1.0, or smaller when one machine has to run slower so no port is over its line speed.
     //   Machine Output = recipe output * quality multiplier * Speed factor, Needed and By-product do not change.
     // No hand numbers here: these tests check the rules of Spec.md (see BeltCheck.cs).
@@ -629,7 +630,7 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: once on Mk.6, once with no level
-        var withLevel = calculator.Calculate(TestItems.IronIngot, 120, null, BeltLevel.Mk6);
+        var withLevel = calculator.Calculate(TestItems.IronIngot, 120, null, TestLevels.BeltMk6PipeMk2);
         var withoutLevel = calculator.Calculate(TestItems.IronIngot, 120);
 
         // Assert: what must come out
@@ -652,7 +653,7 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: once on Mk.1, once with no level
-        var withLevel = calculator.Calculate(item, perMinute, null, BeltLevel.Mk1);
+        var withLevel = calculator.Calculate(item, perMinute, null, TestLevels.BeltMk1PipeMk1);
         var withoutLevel = calculator.Calculate(item, perMinute);
 
         // Assert: what must come out
@@ -679,7 +680,7 @@ public class CalculatorTests
         var pure = new Dictionary<int, NodeQuality> { [0] = NodeQuality.Pure };
 
         // Act: once on Mk.1, once with no level
-        var withLevel = calculator.Calculate(TestItems.IronOre, 120, pure, BeltLevel.Mk1);
+        var withLevel = calculator.Calculate(TestItems.IronOre, 120, pure, TestLevels.BeltMk1PipeMk1);
         var withoutLevel = calculator.Calculate(TestItems.IronOre, 120, pure);
 
         // Assert: what must come out
@@ -703,7 +704,7 @@ public class CalculatorTests
         foreach (var item in TestItems.All)
         {
             // Act: run the calculation on Mk.1
-            var result = calculator.Calculate(item, 10, null, BeltLevel.Mk1);
+            var result = calculator.Calculate(item, 10, null, TestLevels.BeltMk1PipeMk1);
 
             // Assert: what must come out
             foreach (var step in result.Steps)
@@ -712,10 +713,10 @@ public class CalculatorTests
                 var ports = BeltCheck.PortsOfOneMachine(step);
                 foreach (var port in ports)
                 {
-                    Assert.True(port.PerMinute <= LineSpeeds.For(port.Item, BeltLevel.Mk1) + BeltCheck.Tiny,
+                    Assert.True(port.PerMinute <= LineSpeeds.For(port.Item, TestLevels.BeltMk1PipeMk1) + BeltCheck.Tiny,
                         $"{step.Item.Name}: one machine moves {port.PerMinute}/min {port.Item.Name}");
                 }
-                bool onePortIsFull = ports.Any(port => Math.Abs(port.PerMinute - LineSpeeds.For(port.Item, BeltLevel.Mk1)) < BeltCheck.Tiny);
+                bool onePortIsFull = ports.Any(port => Math.Abs(port.PerMinute - LineSpeeds.For(port.Item, TestLevels.BeltMk1PipeMk1)) < BeltCheck.Tiny);
                 Assert.True(step.SpeedFactor == 1.0 || onePortIsFull, $"{step.Item.Name}: Speed factor {step.SpeedFactor} is smaller than needed");
             }
         }
@@ -734,7 +735,7 @@ public class CalculatorTests
         foreach (var item in TestItems.All)
         {
             // Act: run the calculation on Mk.1
-            var result = calculator.Calculate(item, 10, null, BeltLevel.Mk1);
+            var result = calculator.Calculate(item, 10, null, TestLevels.BeltMk1PipeMk1);
 
             // Assert: what must come out
             foreach (var step in result.Steps)
@@ -760,7 +761,7 @@ public class CalculatorTests
         var calculator = new Calculator(TestRecipes.Load());
 
         // Act: run the calculation on Mk.1
-        var result = calculator.Calculate(TestItems.Rotor, 2.4, null, BeltLevel.Mk1);
+        var result = calculator.Calculate(TestItems.Rotor, 2.4, null, TestLevels.BeltMk1PipeMk1);
 
         // Assert: what must come out
         List<Step> expectedSteps =
