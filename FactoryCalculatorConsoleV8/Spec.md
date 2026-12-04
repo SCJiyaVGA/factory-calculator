@@ -28,12 +28,10 @@
 \-New items only added in the recipes.json so the web doesn't have to download two separate files.
 \-More information per item will be a new property of the item.
 \-Every item id in a recipe must be in the item list, or loading stops with an error that says the id.
-\-Belts and pipes have levels. The user picks one level for all belts and pipes of one calculation.
-\-Belts and pipes have the same level: level 2 means Mk.2 belts and Mk.2 pipes.
+\-Belts and pipes have levels. The user picks one belt level for all belts and one pipe level for all pipes of one calculation.
+\-The belt level and the pipe level are picked apart, for example Mk.3 belts with Mk.1 pipes.
 \-Belt levels are Mk.1(60/min), Mk.2(120/min), Mk.3(270/min), Mk.4(480/min), Mk.5(780/min), Mk.6(1200/min)
 \-Pipe levels are Mk.1(300 m³/min), Mk.2(600 m³/min)
-\-If the level has no pipe level (Mk.3 to Mk.6), pipes use their highest level (Mk.2).
-\-The pipe level comes from the belt level: belt Mk.1 → pipe Mk.1, belt Mk.2 to Mk.6 → pipe Mk.2. There is no pipe dropdown.
 \-A solid item goes on belts, a fluid goes in pipes. Line speed is the speed of the belt or the pipe of that item.
 \-A machine has only one input port per input item and one output port per output item, so one port is one line.
 \-One line can not carry more than its line speed. More belts on one machine are not possible.
@@ -66,7 +64,7 @@ A Resource Well Extractor makes 30 m³ Nitrogen Gas per minute (impure node, the
 Machines \= roundUP(wanted / Machine Output)  
 Needed \= wanted \* (Machine input /Machine Output)
 By-product = wanted \* (By-product Output / Machine Output)
-\-Belt rules (only when there is a belt level, the console has none):
+\-Belt rules (only when there is a belt level and a pipe level, the console has none):
 \-Machine cap: one machine can not use more than one line on each port (every input, output and by-product).
 Port amount \= the recipe amount of that port \* the quality multiplier
 Speed factor \= the smallest of 1 and (Line speed / Port amount) for every port of one machine
@@ -107,17 +105,18 @@ Flow wanted \= wanted / Flows
 \-In the flow tree, a byproduct goes into a container next to the machine that makes it
 \-Dropdown at each miner, oil extractor or resource well extractor step. Every dropdown starts on Normal. A new item resets all picks to Normal, and a new amount keeps them.
 \-When the flow is wider than the screen, the side scroll bar stays at the bottom of the screen at all times.  
-\-One belt level dropdown at the top of the page, next to Item and How much. It starts on Mk.1.
-\-Each option shows the level and both speeds, for example "Mk.1 · belt 60/min · pipe 300 m³/min".
-\-An iOS-style switch "Parallel flows" next to the belt level. Off is "One flow only", and it starts off.
-\-A new item or a new amount keeps the belt level and the switch.
+\-Two dropdowns at the top of the page, next to Item and How much: "Belt level" (Mk.1 to Mk.6) and "Pipe level" (Mk.1 and Mk.2). Both start on Mk.1, and both are always shown.
+\-Each belt option shows the level and the belt speed, for example "Mk.1 · 60/min".
+\-Each pipe option shows the level and the pipe speed, for example "Mk.1 · 300 m³/min".
+\-An iOS-style switch "Parallel flows" next to the pipe level. Off is "One flow only", and it starts off.
+\-A new item or a new amount keeps the belt level, the pipe level and the switch.
 \-Every step shows its belt load next to its output: Output per minute / Line speed, for example "45 / 60" or "75 / 300 m³".
 \-One flow only, when the target is lowered: a warning at the top of the flow says
-"Belt speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
+"Belt or pipe speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
 The Output line and the flow use the Lower target.
 \-Parallel flows: every flow is drawn as its own tree, side by side.
 \-Every flow has its own node quality dropdowns.
-\-When the belt level, the switch or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
+\-When the belt level, the pipe level, the switch or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
 \-A new item resets all picks of all flows to Normal.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  

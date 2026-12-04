@@ -2,7 +2,7 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Enums;
 
-// The pipe rules from Spec.md: pipes only have Mk.1 and Mk.2, and the pipe level comes from the belt level.
+// The pipe rules from Spec.md: pipes only have Mk.1 and Mk.2, and the user picks the pipe level on the page.
 // Tests: PipeSpeedsTests
 
 public static class PipeSpeeds

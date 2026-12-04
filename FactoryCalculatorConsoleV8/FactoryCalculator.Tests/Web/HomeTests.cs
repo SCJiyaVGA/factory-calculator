@@ -864,7 +864,7 @@ public class HomeTests : BunitContext
         var select = page.Find("#belt-level");
         var values = select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")).ToList();
         Assert.Equal(["Mk1", "Mk2", "Mk3", "Mk4", "Mk5", "Mk6"], values);
-        Assert.Equal("Mk.1 · belt 60/min · pipe 300 m³/min", select.QuerySelector("option")!.TextContent.Trim());
+        Assert.Equal("Mk.1 · 60/min", select.QuerySelector("option")!.TextContent.Trim());
         Assert.Equal("Mk1", select.GetAttribute("value"));
     }
 //End of Belt Level Dropdown Test

@@ -1,6 +1,7 @@
 // These tests were written by Claude as the "teammate", before the code exists (week 7, #33).
 // Jiya writes BeltText.Option and BeltText.Load (Core, namespace FactoryCalculator.Core.Display) to make them pass.
-// Spec.md: each option shows the level and both speeds, like "Mk.1 · belt 60/min · pipe 300 m³/min".
+// Spec.md (Week 8, belt and pipe split): a belt option shows the level and the belt speed, like "Mk.1 · 60/min",
+// a pipe option shows the level and the pipe speed, like "Mk.1 · 300 m³/min".
 // Every step shows its belt load: Output per minute / Line speed, like "45 / 60" or "75 / 300 m³".
 // Numbers use "0.##" with CultureInfo.InvariantCulture (like RateText).
 // Numbers: the speeds from Spec.md and the examples written in Spec.md (no hand calculation).
@@ -13,14 +14,13 @@ namespace FactoryCalculator.Tests;
 public class BeltTextTests
 {
 //This test is used to test the text of an option in the belt level dropdown.
-    // The expected result is the level with a dot, the belt speed and the pipe speed.
-    // Mk.3 has no pipe, so its pipe is Mk.2 (600 m³/min).
+    // The expected result is the level with a dot and the belt speed, no pipe (the pipe has its own dropdown).
     [Theory]
-    [InlineData(BeltLevel.Mk1, "Mk.1 · belt 60/min · pipe 300 m³/min")]
-    [InlineData(BeltLevel.Mk2, "Mk.2 · belt 120/min · pipe 600 m³/min")]
-    [InlineData(BeltLevel.Mk3, "Mk.3 · belt 270/min · pipe 600 m³/min")]
-    [InlineData(BeltLevel.Mk6, "Mk.6 · belt 1200/min · pipe 600 m³/min")]
-    public void Option_EachLevel_ShowsBothSpeeds(BeltLevel level, string expected)
+    [InlineData(BeltLevel.Mk1, "Mk.1 · 60/min")]
+    [InlineData(BeltLevel.Mk2, "Mk.2 · 120/min")]
+    [InlineData(BeltLevel.Mk3, "Mk.3 · 270/min")]
+    [InlineData(BeltLevel.Mk6, "Mk.6 · 1200/min")]
+    public void Option_EachBeltLevel_ShowsBeltSpeed(BeltLevel level, string expected)
     {
         // Act: write the option as text
         var result = BeltText.Option(level);
@@ -28,7 +28,23 @@ public class BeltTextTests
         // Assert: what must come out
         Assert.Equal(expected, result);
     }
-//End of Option Test
+//End of Belt Option Test
+
+//This test is used to test the text of an option in the pipe level dropdown.
+    // The expected result is the level with a dot and the pipe speed with " m³/min".
+    // Option has two versions now (an overload): C# picks this one because level is a PipeLevel.
+    [Theory]
+    [InlineData(PipeLevel.Mk1, "Mk.1 · 300 m³/min")]
+    [InlineData(PipeLevel.Mk2, "Mk.2 · 600 m³/min")]
+    public void Option_EachPipeLevel_ShowsPipeSpeed(PipeLevel level, string expected)
+    {
+        // Act: write the option as text
+        var result = BeltText.Option(level);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+//End of Pipe Option Test
 
 //This test is used to test the belt load of a solid item.
     // The expected result is the number, " / " and the belt speed, with no unit.
