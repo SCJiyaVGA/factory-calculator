@@ -52,6 +52,10 @@
 //   .step-belt-load            in every .step-output (FlowStep), like "30 / 60"
 //   The level and the switch stay when the item or the amount changes. Picks: every flow that is still there keeps them,
 //   a new flow starts on Normal, a new item resets all flows (Spec.md).
+// Week 8 (Parking lot: belt and pipe split, Claude writes the layout):
+//   <label for="belt-level">   text "Belt level"
+//   <select id="pipe-level">   in .form-bar after #belt-level, one option per PipeLevel (value "Mk1", "Mk2",
+//                              text BeltText.Option), starts on Mk1, label "Pipe level"; it stays like the belt level
 //
 // Numbers: all from the Spec examples.
 using System.Globalization;
@@ -869,10 +873,41 @@ public class HomeTests : BunitContext
     }
 //End of Belt Level Dropdown Test
 
-//This test is used to test that the belt level and the switch are at the top of the page.
-    // The expected result is #belt-level and #parallel-flows are inside .form-bar.
+//This test is used to test the pipe level dropdown (Week 8, belt and pipe split).
+    // The expected result is 2 options Mk1 and Mk2 in order, the first text from Spec.md, and Mk1 picked at the start.
     [Fact]
-    public void FormBar_HoldsBeltLevelAndSwitch()
+    public void PipeLevel_TwoLevelsInOrder_StartsOnMk1()
+    {
+        // Arrange and Act: open the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var select = page.Find("#pipe-level");
+        var values = select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")).ToList();
+        Assert.Equal(["Mk1", "Mk2"], values);
+        Assert.Equal("Mk.1 · 300 m³/min", select.QuerySelector("option")!.TextContent.Trim());
+        Assert.Equal("Mk1", select.GetAttribute("value"));
+    }
+//End of Pipe Level Dropdown Test
+
+//This test is used to test the labels of the two level dropdowns (Week 8, Spec.md).
+    // The expected result is "Belt level" for #belt-level and "Pipe level" for #pipe-level.
+    [Fact]
+    public void LevelLabels_SayBeltLevelAndPipeLevel()
+    {
+        // Arrange and Act: open the page
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        Assert.Equal("Belt level", page.Find("label[for='belt-level']").TextContent.Trim());
+        Assert.Equal("Pipe level", page.Find("label[for='pipe-level']").TextContent.Trim());
+    }
+//End of Level Labels Test
+
+//This test is used to test that the two levels and the switch are at the top of the page.
+    // The expected result is #belt-level, #pipe-level and #parallel-flows are inside .form-bar.
+    [Fact]
+    public void FormBar_HoldsBothLevelsAndSwitch()
     {
         // Arrange and Act: open the page
         var page = RenderLoaded();
@@ -880,9 +915,10 @@ public class HomeTests : BunitContext
         // Assert: what must come out
         var formBar = page.Find(".form-bar");
         Assert.NotNull(formBar.QuerySelector("#belt-level"));
+        Assert.NotNull(formBar.QuerySelector("#pipe-level"));
         Assert.NotNull(formBar.QuerySelector("#parallel-flows"));
     }
-//End of Form Bar Belt Test
+//End of Form Bar Levels Test
 
 //This test is used to test the "Parallel flows" switch at the start.
     // The expected result is a checkbox with role="switch" that is not checked ("One flow only").
@@ -900,14 +936,15 @@ public class HomeTests : BunitContext
     }
 //End of Switch Start Test
 
-//This test is used to test that a new item and a new amount keep the belt level and the switch (Spec.md).
-    // The expected result is still Mk3 and still on.
+//This test is used to test that a new item and a new amount keep both levels and the switch (Spec.md).
+    // The expected result is still belt Mk3, still pipe Mk2 and still on.
     [Fact]
-    public void BeltLevelAndSwitch_NewItemAndAmount_AreKept()
+    public void LevelsAndSwitch_NewItemAndAmount_AreKept()
     {
-        // Arrange: Mk.3 and the switch on
+        // Arrange: belt Mk.3, pipe Mk.2 and the switch on
         var page = RenderLoaded();
         page.Find("#belt-level").Change("Mk3");
+        page.Find("#pipe-level").Change("Mk2");
         page.Find("#parallel-flows").Change(true);
 
         // Act: the user picks an item, types an amount, then picks another item
@@ -917,6 +954,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         Assert.Equal("Mk3", page.Find("#belt-level").GetAttribute("value"));
+        Assert.Equal("Mk2", page.Find("#pipe-level").GetAttribute("value"));
         Assert.True(page.Find("#parallel-flows").HasAttribute("checked"));
     }
 //End of Keep Level Test

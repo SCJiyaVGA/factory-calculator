@@ -68,12 +68,25 @@
           }
         </div>
 
-        @* Week 7 (#33, layout by Claude): one belt level for all belts and pipes (Spec.md). It starts on Mk.1.
-           The option text comes from Jiya's BeltText.Option. Tests: HomeTests (BeltLevel_...) *@
+        @* Week 7 (#33, layout by Claude): the belt level for all belts (Spec.md). It starts on Mk.1.
+           The option text comes from Jiya's BeltText.Option. Tests: HomeTests (BeltLevel_..., LevelLabels_...) *@
         <div class="form-field">
-          <label class="field-label" for="belt-level">Belt level (belts and pipes)</label>
+          <label class="field-label" for="belt-level">Belt level</label>
           <select id="belt-level" @bind="beltLevel">
             @foreach (var level in Enum.GetValues<BeltLevel>())
+            {
+              <option value="@level">@BeltText.Option(level)</option>
+            }
+          </select>
+        </div>
+
+        @* Week 8 (Parking lot: belt and pipe split, layout by Claude): the pipe level for all pipes (Spec.md).
+           It starts on Mk.1. Here level is a PipeLevel, so C# picks Jiya's Option(PipeLevel) overload.
+           Tests: HomeTests (PipeLevel_..., LevelLabels_..., LevelsAndSwitch_...) *@
+        <div class="form-field">
+          <label class="field-label" for="pipe-level">Pipe level</label>
+          <select id="pipe-level" @bind="pipeLevel">
+            @foreach (var level in Enum.GetValues<PipeLevel>())
             {
               <option value="@level">@BeltText.Option(level)</option>
             }
@@ -211,6 +224,11 @@
   
   // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Tests: HomeTests (BeltLevel_...)
   private BeltLevel beltLevel = BeltLevel.Mk1;
+
+  // Week 8 (Parking lot: belt and pipe split, stub by Claude for the layout): the pipe level dropdown writes here.
+  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya uses it in Step 4 (LineLevels).
+  // Tests: HomeTests (PipeLevel_..., LevelsAndSwitch_...)
+  private PipeLevel pipeLevel = PipeLevel.Mk1;
 
   
   // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
