@@ -18,16 +18,16 @@ public class FlowPlanner
 
     // Spec.md: Lower factor = the smallest of (Line speed / Output per minute) for every step output and every by-product.
     // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to both LineSpeeds.For calls. Tests: FlowPlannerTests (LowerFactor_...)
-    public static double LowerFactor(CalculationResult result, LineLevels level)
+    public static double LowerFactor(CalculationResult result, LineLevels levels)
     {
         var factor = 1.0;
         foreach (var step in result.Steps)
         {
-            var lineSpeed = LineSpeeds.For(step.Item, level);
+            var lineSpeed = LineSpeeds.For(step.Item, levels);
             factor = Math.Min(factor, lineSpeed / step.OutputPerMinute);
             foreach (var byProduct in step.ByProducts)
             {
-                var byProductSpeed = LineSpeeds.For(byProduct.Item, level);
+                var byProductSpeed = LineSpeeds.For(byProduct.Item, levels);
                 factor = Math.Min(factor, byProductSpeed / byProduct.PerMinute);
             }
         }
@@ -37,17 +37,17 @@ public class FlowPlanner
 
     // Spec.md: Flows = the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product.
     // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to both LineSpeeds.For calls. Tests: FlowPlannerTests (FlowCount_...)
-    public static int FlowCount(CalculationResult result, LineLevels level)
+    public static int FlowCount(CalculationResult result, LineLevels levels)
     {
         var flows = 1;
         foreach (var step in result.Steps)
         {
-            var lineSpeed = LineSpeeds.For(step.Item, level);
+            var lineSpeed = LineSpeeds.For(step.Item, levels);
             var stepFlows = (int)Math.Ceiling(step.OutputPerMinute / lineSpeed);
             flows = Math.Max(flows, stepFlows);
             foreach (var byProduct in step.ByProducts)
             {
-                var byProductSpeed = LineSpeeds.For(byProduct.Item, level);
+                var byProductSpeed = LineSpeeds.For(byProduct.Item, levels);
                 var byProductFlows = (int)Math.Ceiling(byProduct.PerMinute / byProductSpeed);
                 flows = Math.Max(flows, byProductFlows);
             }

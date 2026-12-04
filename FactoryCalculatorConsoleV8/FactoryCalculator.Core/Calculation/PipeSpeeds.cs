@@ -14,6 +14,4 @@ public static class PipeSpeeds
         PipeLevel.Mk2 => 600.0,
         _ => throw new ArgumentOutOfRangeException(nameof(level))
     };
-    // The pipe level that goes with the belt level of the page (there is no pipe dropdown).
-    // TODO (Jiya) 4e: delete LevelFor (this comment, the method and the empty lines above it). Nobody uses it after 4a.
 }
