@@ -167,31 +167,37 @@
 
               <div class="summary-card">
                 <span class="summary-label">Raw ores needed</span>
+                @* Week 8 (layout by Claude): the name and the rate on their own lines, so Format does not move them.
+                   .raw-ore is a flex row, so the line breaks do not show on the page. *@
                 @foreach (var totalOre in plan.Totals.RawMaterials)
                 {
-                  <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
-                                                                                                                                                            totalOre.PerMinute)</span></div>
-                  }
-                </div>
+                  <div class="raw-ore">
+                    @DisplayName.For(totalOre.Item)
+                    <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span>
+                  </div>
+                }
+              </div>
 
-                @if (plan.Totals.ByProducts.Count > 0)
-                {
-                  <div class="summary-card byproducts-card">
-                    <span class="summary-label">By-products</span>
-                    @foreach (var byProduct in plan.Totals.ByProducts)
-                    {
-                      <div class="byproduct">@DisplayName.For(byProduct.Item)<span
-                        class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span></div>
-                      }
+              @if (plan.Totals.ByProducts.Count > 0)
+              {
+                <div class="summary-card byproducts-card">
+                  <span class="summary-label">By-products</span>
+                  @foreach (var byProduct in plan.Totals.ByProducts)
+                  {
+                    <div class="byproduct">
+                      @DisplayName.For(byProduct.Item)
+                      <span class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
                     </div>
                   }
                 </div>
-              </div>
-            }
-          </section>
+              }
+            </div>
+          </div>
         }
-      </main>
-    </div>
+      </section>
+    }
+  </main>
+</div>
 
 
 @code {
@@ -228,11 +234,9 @@
   private BeltLevel beltLevel = BeltLevel.Mk1;
 
   // Week 8 (Parking lot: belt and pipe split, stub by Claude for the layout): the pipe level dropdown writes here.
-  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya uses it in Step 4 (LineLevels).
-  // Tests: HomeTests (PipeLevel_..., LevelsAndSwitch_...)
+  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya's levels property puts it together
+  // with beltLevel. Tests: HomeTests (PipeLevel_..., LevelsAndSwitch_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
-  // TODO (Jiya) 4f: under this line, a property "levels" that makes new LineLevels(beltLevel, pipeLevel). The FlowBranch
-  //above uses it.Tests: HomeTests(PipeLevel_..., BeltLevel_...)
   private LineLevels levels => new(beltLevel, pipeLevel);
   
   // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
@@ -244,7 +248,6 @@
 
  
   // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
-  // TODO (Jiya) 4f: give both planner!.Plan calls "levels" instead of "beltLevel".
   private FlowPlan GetPlan()
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
@@ -282,8 +285,6 @@
   private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
 CultureInfo.InvariantCulture) : selectedAmount!;
 
-  // TODO (Jiya) 5: the text starts with "Belt or pipe speed is not sufficient." now. Tests: HomeTests
-  //(OneFlow_Rotor20Mk1_ShowsTheWarning, Rotor4Mk1_OneFlow_HandExample9)
   private string BeltWarning(FlowPlan plan) => $"Belt or pipe speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
 
   

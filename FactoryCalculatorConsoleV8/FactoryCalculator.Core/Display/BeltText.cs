@@ -10,7 +10,6 @@ using System.Globalization;
 public static class BeltText
 {
     // The text of one option in the belt level dropdown, like "Mk.1 · 60/min".
-    // TODO (Jiya): only the belt speed now: delete the pipeSpeed line and change the return. Tests: BeltTextTests (Option_EachBeltLevel_ShowsBeltSpeed), HomeTests (BeltLevel_SixLevelsInOrder_StartsOnMk1)
     public static string Option(BeltLevel level)
     {
         var levelName = level.ToString().Replace("Mk", "Mk.");
@@ -19,7 +18,6 @@ public static class BeltText
     }
 
     // The text of one option in the pipe level dropdown, like "Mk.1 · 300 m³/min".
-    // TODO (Jiya): write the overload Option(PipeLevel level) here. Tests: BeltTextTests (Option_EachPipeLevel_ShowsPipeSpeed)
     public static string Option(PipeLevel level)
     {
         var levelName = level.ToString().Replace("Mk", "Mk.");
@@ -28,7 +26,6 @@ public static class BeltText
     }
 
     // The belt load of one step, like "45 / 60" for a solid or "75 / 300 m³" for a fluid.
-    // TODO (Jiya) 4b: take "LineLevels levels" and pass levels to LineSpeeds.For. Tests: BeltTextTests (Load_...), FlowStepTests (BeltLoad_...)
     public static string Load(Item item, double perMinute, LineLevels levels)
     {
         var lineSpeed = LineSpeeds.For(item, levels);

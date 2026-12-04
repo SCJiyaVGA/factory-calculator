@@ -17,7 +17,6 @@ public class FlowPlanner
     }
 
     // Spec.md: Lower factor = the smallest of (Line speed / Output per minute) for every step output and every by-product.
-    // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to both LineSpeeds.For calls. Tests: FlowPlannerTests (LowerFactor_...)
     public static double LowerFactor(CalculationResult result, LineLevels levels)
     {
         var factor = 1.0;
@@ -36,7 +35,6 @@ public class FlowPlanner
     }
 
     // Spec.md: Flows = the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product.
-    // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to both LineSpeeds.For calls. Tests: FlowPlannerTests (FlowCount_...)
     public static int FlowCount(CalculationResult result, LineLevels levels)
     {
         var flows = 1;
@@ -78,7 +76,6 @@ public class FlowPlanner
         return new CalculationResult(totalSteps, rawMaterials) { ByProducts = byProducts };
     }
 
-    // TODO (Jiya) 4d: take "LineLevels levels" and pass levels to every Calculate, LowerFactor and FlowCount call. Tests: FlowPlannerTests (Plan_...)
     public FlowPlan Plan(Item item, double wanted, LineLevels levels, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow)
     {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);
