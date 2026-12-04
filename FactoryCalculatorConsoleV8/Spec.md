@@ -513,7 +513,7 @@ Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
    Rotor 2.4 / 60, Iron Rod 12 / 60, Iron Ingot 12 / 60, Iron Ore 12 / 60
    Screw 60 / 60, Iron Rod 15 / 60, Iron Ingot 15 / 60, Iron Ore 15 / 60
 
-   Warning: "Belt speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4."
+   Warning: "Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4."
    4 Rotor per Minute on Mk.1, one flow only, makes 2.4 Rotor per minute with 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners and 27 Iron Ore (12 + 15).
 
 10. 4 Rotor per Minute on belt level Mk.1, Parallel flows
@@ -563,7 +563,7 @@ Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
 The Lower target is 2.4, the same as example 9, so the rest is the same as example 9:
 Iron Rod box: Iron Rod 12/min, Screw box: Screw 60/min
 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners and 27 Iron Ore.
-Warning: "Belt speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 20."
+Warning: "Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 20."
 
 12. 130 Cable per Minute on belt level Mk.1, One flow only (for the page tests GoodAmount\_...)
 
@@ -591,5 +591,5 @@ Warning: "Belt speed is not sufficient. One flow makes 2.4 Rotor per minute inst
     **Belt load**
     Cable 30 / 60, Wire 60 / 60, Copper Ingot 30 / 60, Copper Ore 30 / 60
 
-Warning: "Belt speed is not sufficient. One flow makes 30 Cable per minute instead of 130."
+Warning: "Belt or pipe speed is not sufficient. One flow makes 30 Cable per minute instead of 130."
 130 Cable per Minute on Mk.1, one flow only, makes 30 Cable per minute with 3 Constructors, 1 Smelter, 1 Miner and 30 Copper Ore.

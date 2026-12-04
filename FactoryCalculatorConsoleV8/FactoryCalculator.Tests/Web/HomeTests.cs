@@ -44,7 +44,8 @@
 // Week 7 (#33, Claude writes the layout, Jiya writes the logic in @code: GetPlan, OutputAmount, BeltWarning, ChangeQuality):
 //   <select id="belt-level">   in .form-bar, one option per BeltLevel (value "Mk1"…"Mk6", text BeltText.Option), starts on Mk1
 //   #parallel-flows            in .form-bar, a checkbox with role="switch", off at the start (= "One flow only")
-//   .belt-warning              only when "One flow only" lowered the target: "Belt speed is not sufficient. One flow makes ..."
+//   .belt-warning              only when "One flow only" lowered the target: "Belt or pipe speed is not sufficient. One flow makes ..."
+//                              (Week 8, belt and pipe split: "or pipe" is new, a pipe can be the slow line too)
 //   .output-amount             the Output line: the Lower target when lowered, else the typed amount
 //   .flow-list                 inside .flow-scroll, the flows side by side
 //     .flow-tree               one per flow, each with its own FlowBranch (and its own quality dropdowns)
@@ -1033,7 +1034,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         var warning = page.Find(".belt-warning").TextContent.Trim();
-        Assert.StartsWith("Belt speed is not sufficient. One flow makes ", warning);
+        Assert.StartsWith("Belt or pipe speed is not sufficient. One flow makes ", warning);
         Assert.EndsWith(" Rotor per minute instead of 20.", warning);
         Assert.Single(page.FindAll(".flow-tree"));
         Assert.DoesNotContain("20 Rotor", page.Find(".output-amount").TextContent);
@@ -1181,7 +1182,7 @@ public class HomeTests : BunitContext
         PickImpureEverywhere(page);
 
         // Assert: what must come out
-        Assert.Equal("Belt speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4.", page.Find(".belt-warning").TextContent.Trim());
+        Assert.Equal("Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4.", page.Find(".belt-warning").TextContent.Trim());
         Assert.Equal("2.4 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
         Assert.Equal(["1 Assembler", "2 Miner", "2 Smelter", "4 Constructor"], MachineTotalTexts(page).Order());
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;

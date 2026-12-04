@@ -1145,7 +1145,7 @@ body {
     font-size: 0.95rem;
 }
 
-/* "Belt speed is not sufficient. ..." above the Output line */
+/* "Belt or pipe speed is not sufficient. ..." above the Output line */
 .belt-warning {
     margin: 0 0 12px;
     padding: 10px 14px;

@@ -170,7 +170,7 @@
                 @foreach (var totalOre in plan.Totals.RawMaterials)
                 {
                   <div class="raw-ore">@DisplayName.For(totalOre.Item) <span class="raw-ore-rate">@RateText.For(totalOre.Item,
-                                                                                                totalOre.PerMinute)</span></div>
+                                                                                                                                                            totalOre.PerMinute)</span></div>
                   }
                 </div>
 
@@ -282,7 +282,9 @@
   private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
 CultureInfo.InvariantCulture) : selectedAmount!;
 
-  private string BeltWarning(FlowPlan plan) => $"Belt speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
+  // TODO (Jiya) 5: the text starts with "Belt or pipe speed is not sufficient." now. Tests: HomeTests
+  //(OneFlow_Rotor20Mk1_ShowsTheWarning, Rotor4Mk1_OneFlow_HandExample9)
+  private string BeltWarning(FlowPlan plan) => $"Belt or pipe speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
 
   
   private void ChangeQuality(int flow, QualityPick pick)
