@@ -12,7 +12,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - Never work on main
 - Ask me if you ever need to add a package.
 - In FactoryCalculator.Core, FactoryCalculator.Client and FactoryCalculator.Web I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
-- Do not commit or push
+- Do not commit or push. Only exception: when you set up a new week (new branch and new V folder), commit the setup yourself, but do not push.
 - Do not do my hand calculations.
 - V1, V2, V3, V4, V5, V6 and V7 are done so never touch them unless I specifically ask for it.
 - Spec stay in V8 for now, may change in the future so remind me to update this.
