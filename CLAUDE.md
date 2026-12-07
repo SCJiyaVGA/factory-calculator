@@ -11,7 +11,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 ## Rule:
 - Never work on main
 - Ask me if you ever need to add a package.
-- In FactoryCalculator.Core, FactoryCalculator.Client and FactoryCalculator.Web I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
+- In FactoryCalculator.Core and FactoryCalculator.Web I write the code myself: guide me, explain and give me hints, but never write any code there unless I specifically ask for one small part.
 - Do not commit or push. Only exception: when you set up a new week (new branch and new V folder), commit the setup yourself, but do not push.
 - Do not do my hand calculations.
 - V1, V2, V3, V4, V5, V6 and V7 are done so never touch them unless I specifically ask for it.
@@ -20,7 +20,7 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 - Private fields are written in camelCase without `_` in front, for example `recipes`. In a constructor use `this.recipes = recipes`.
 
 ## Project:
-- The FactoryCalculatorConsoleV8 has the Solution, Core, Tests, Client, and Web (Blazor WebAssembly) in it.
+- The FactoryCalculatorConsoleV8 has the Solution, Core, Tests, and Web (Blazor WebAssembly) in it.
 - The app takes the user input of what item they want and how many of that item they want per minute, then it will output the steps to make that input, how many machines needed, how many items needed, and how many ores it needs. 
 - Recipe came from JSON File
 - V8 uses .NET11.
