@@ -1194,7 +1194,10 @@ public class HomeTests : BunitContext
 //End of Hand Example 9 Page Test
 
 //This test is used to test hand example 10 on the page: 4 Rotor per minute on Mk.1, Parallel flows.
-    // From Spec example 10: 2 flows of 2 Rotor, 2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners, 45 Iron Ore.
+    // From Spec example 10: 2 flows of 2 Rotor, 2 Assemblers, 8 Constructors, 4 Smelters, 45 Iron Ore.
+    // Week 8 (#38): example 10 is from before the manifold. Now the 4 Iron Ore inputs share 1 main belt (load 45),
+    // and its Miners start on Normal: 60 is at least 45, so 1 Miner, not 4 (see FlowPlannerTests, same name).
+    // The Impure picks below are for the Miner steps of the flows; the main belt has its own picks.
     // The expected result is 2 trees ("Flow 1 of 2"), no warning, "4 Rotor per minute", those totals and "45/min" Iron Ore.
     [Fact]
     public void Rotor4Mk1_Parallel_HandExample10()
@@ -1211,7 +1214,7 @@ public class HomeTests : BunitContext
         Assert.Equal("Flow 1 of 2", page.Find(".flow-title").TextContent.Trim());
         Assert.Empty(page.FindAll(".belt-warning"));
         Assert.Equal("4 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
-        Assert.Equal(["2 Assembler", "4 Miner", "4 Smelter", "8 Constructor"], MachineTotalTexts(page).Order());
+        Assert.Equal(["1 Miner", "2 Assembler", "4 Smelter", "8 Constructor"], MachineTotalTexts(page).Order());
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
         Assert.Contains("Iron Ore", rawOre);
         Assert.Contains("45/min", rawOre);

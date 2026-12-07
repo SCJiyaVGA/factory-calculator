@@ -6,4 +6,11 @@ namespace FactoryCalculator.Core.Models;
 //   IsLowered   true only for "One flow only" when a line was over and the target was lowered.
 //   Totals      all flows together: every step of every flow, the raw materials and the by-products added up.
 // Tests: FlowPlannerTests
-public record FlowPlan(List<CalculationResult> Flows, double FlowWanted, bool IsLowered, CalculationResult Totals);
+public record FlowPlan(List<CalculationResult> Flows, double FlowWanted, bool IsLowered, CalculationResult Totals)
+{
+    // Week 8 (#38, shape added by Claude so the tests compile): the main belts of "Parallel flows" (Spec.md, Manifold),
+    // from Manifold.Build. Empty with "One flow only", and empty when no flow needs a Miner (fluids only).
+    // Jiya fills it in Plan, like Step's ByProducts: new FlowPlan(...) { MainBelts = ... }
+    // Tests: FlowPlannerTests (Plan_Screw100Mk1Parallel_HandExample13, Plan_OneFlowOnly_HasNoMainBelts, Plan_Parallel_UsesTheMinerPicks)
+    public List<MainBelt> MainBelts { get; init; } = [];
+}

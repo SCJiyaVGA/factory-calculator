@@ -223,7 +223,7 @@
     string text = await Http.GetStringAsync("recipes.json");
     book = new Recipes().Parse(text);
     calculator = new Calculator(book.Recipes);
-    planner = new FlowPlanner(calculator);
+    planner = new FlowPlanner(calculator, new Manifold(book.Recipes));
   }
   private Item? selectedItem => FindSelectedItem();
   private string? selectedAmount = null!;
@@ -246,12 +246,16 @@
   // [0] is flow 1, [1] is flow 2, ... Each Dictionary is step number → quality, like before.
   private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
 
+  // Week 8 (#38, stub by Claude so the page builds): the Miner picks of the main belts, key (ore, number) like in
+  // Manifold.Build. It stays empty for now (every main belt Miner is Normal); Jiya fills it in step 6.
+  private Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks = new();
+
  
   // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
   private FlowPlan GetPlan()
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
-    lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow);
+    lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
     {
       var start = lastPlan.Flows.Count;
@@ -277,7 +281,7 @@
     }
     if (addedPick)
     {
-      lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow);
+      lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     }
     return lastPlan;
   }

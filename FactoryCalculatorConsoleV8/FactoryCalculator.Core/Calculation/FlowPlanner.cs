@@ -11,7 +11,10 @@ public class FlowPlanner
 {
     private readonly Calculator calculator;
 
-    public FlowPlanner(Calculator calculator)
+    // Week 8 (#38, parameter added by Claude so the tests compile): the planner gets the Manifold too (Spec.md, Manifold).
+    // TODO (Jiya): keep it like calculator: a field "private readonly Manifold manifold;" under the calculator field,
+    // and "this.manifold = manifold;" here. Tests: FlowPlannerTests (Plan_Screw100Mk1Parallel_HandExample13, Plan_Parallel_UsesTheMinerPicks)
+    public FlowPlanner(Calculator calculator, Manifold manifold)
     {
         this.calculator = calculator;
     }
@@ -76,7 +79,23 @@ public class FlowPlanner
         return new CalculationResult(totalSteps, rawMaterials) { ByProducts = byProducts };
     }
 
-    public FlowPlan Plan(Item item, double wanted, LineLevels levels, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow)
+    // Week 8 (#38, stub by Claude): all flows together, with the Miners counted once, from the main belts (Spec.md, Manifold).
+    // TODO (Jiya): like Totals(flows), but a step that a main belt feeds (Manifold.BeltFor is not null) is not added.
+    // Instead, every main belt adds one Miner step: Machine.Miner, MachineCount = its number of Miners, its Ore and PerMinute.
+    // Raw materials and by-products do not change. With no main belts it gives the same as Totals(flows).
+    // Tests: FlowPlannerTests (Totals_...)
+    public static CalculationResult Totals(List<CalculationResult> flows, List<MainBelt> mainBelts)
+    {
+        throw new NotImplementedException();
+    }
+
+    // Week 8 (#38, parameter added by Claude so the tests compile): minerPicks are the Miner picks of the main belts,
+    // under the key (ore, number), like in Manifold.Build. The page keeps them; the tests often give an empty one.
+    // TODO (Jiya): with "Parallel flows", make the main belts with manifold.Build(flows, levels, minerPicks), put them in
+    // the plan with { MainBelts = ... }, and use Totals(flows, mainBelts) for the totals. "One flow only" does not change.
+    // Tests: FlowPlannerTests (Plan_Screw100Mk1Parallel_HandExample13, Plan_Rotor4Mk1Parallel_HandExample10,
+    // Plan_ParallelRotor20Mk1_TotalsAddUpAllFlows, Plan_Parallel_UsesTheMinerPicks), HomeTests (Rotor4Mk1_Parallel_HandExample10)
+    public FlowPlan Plan(Item item, double wanted, LineLevels levels, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
     {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);
         var whole = calculator.Calculate(item, wanted, qualities, levels);
