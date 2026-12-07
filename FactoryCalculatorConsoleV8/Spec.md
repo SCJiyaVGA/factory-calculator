@@ -83,9 +83,33 @@ Flows \= the biggest of roundUP(Output per minute / Line speed) for every step o
 Flow wanted \= wanted / Flows
 \-Flows is found with one calculation of the whole wanted amount.
 \-Every flow is its own calculation, from the raw materials to the output, with Flow wanted.
-\-Every flow has its own node qualities, so two flows can have a different number of machines.
+\-Every flow has its own node qualities, so two flows can have a different number of machines (the Miners: see Manifold).
 \-The totals (machines, raw materials, by-products) add all flows together.
 \-Flows are never merged, also not at the end: one merger would be over the line speed again. Every flow keeps its own output line.
+\-Manifold (only with "Parallel flows", #38). In Jiya's words: a manifold is a line of output going into a bunch of splitters, one for each input.
+\-In these rules "ore" is everything a Miner makes, also limestone and coal. An input is one Miner step of one flow: one place where a flow needs that ore.
+\-The Miners of an ore stand at the start, on a main belt for that ore. Every ore has its own main belt: two ores never share one.
+\-Every flow still has its Miner steps (they say how much ore each input needs), but their Miners are not drawn and not counted: the main belts have the Miners.
+\-A main belt has one splitter for each input it feeds. The splitter takes the ore of that input off the belt, and the rest goes on to the next splitter. The last input takes the end of the main belt, so it needs no splitter.
+\-When one flow needs the same ore in two places (for example Rotor: Iron Rod and Screw), that is two inputs, so two splitters.
+\-The inputs go on the main belts in order: flow 1 first, then flow 2, and so on. Inside one flow, in step order (the order of the steps from Calculate).
+Main belt load \= the sum of the ore of all its inputs (what the inputs need, not what the Miners can make)
+\-One main belt can not carry more than its line speed. When the next input does not fit (Main belt load \+ input is more than the line speed), a new main belt for that ore starts (main belt 2, 3, ...) with its own Miners.
+\-Every input takes all its ore from one main belt. One input always fits on an empty main belt, because Flows already makes every step output fit on one line.
+\-The splitter rule is kept by itself: the lines out of one splitter together are the line that goes in, and the main belt is never over its line speed.
+\-Every Miner on a main belt has its own node quality. The Machine cap stays:
+Miner Output \= recipe output \* quality multiplier \* Speed factor (for example a Pure Miner on Mk.1 makes 60, not 120)
+\-Miners of one main belt: go through the picked Miners in order and add up their Miner Output until it is at least the Main belt load.
+\-Picked Miners that are not needed any more are not used (they go away from the end).
+\-When the picked Miners are not enough, add Normal Miners until it is enough.
+\-Every Miner is used 100 % except the last one:
+Use of the last Miner \= (Main belt load \- Miner Output of all other Miners) / its Miner Output
+\-Everything after the Miners stays as it is: every flow keeps its own steps from its first machine on.
+\-Fluids do not change: Oil Extractors, Resource Well Extractors and Water Extractors stay in their flows, with the node quality of their flow.
+\-With "Parallel flows" there are always main belts, also when there is only 1 flow.
+\-The totals count the Miners once, from the main belts (not from the Miner steps of the flows). Raw materials and by-products do not change.
+\-Splitters are not machines, so they are not in the totals.
+\-With "One flow only" nothing changes: there are no main belts.
 **4\. Output**  
 \-The page is the only program. The console app was removed in week 8 (#35).
 \-Total Machines needed  
@@ -107,9 +131,14 @@ Flow wanted \= wanted / Flows
 "Belt or pipe speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
 The Output line and the flow use the Lower target.
 \-Parallel flows: every flow is drawn as its own tree, side by side.
-\-Every flow has its own node quality dropdowns.
+\-Every flow has its own node quality dropdowns (with the manifold only at the Oil Extractor and the Resource Well Extractor: the Miners are on the main belts).
 \-When the belt level, the pipe level, the switch or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
 \-A new item resets all picks of all flows to Normal.
+\-Manifold (Parallel flows, #38): a "Main belts" row above the flows, with one card per main belt.
+\-The number in the name of a main belt counts only the main belts of that ore: Iron Ore main belt 1, Iron Ore main belt 2, Coal main belt 1.
+\-A main belt card shows its name, its belt load (for example "90 / 120"), one machine card per Miner with its own node dropdown, and its splitters, for example "Splitter 1 → Flow 1 · 45/min" and "End of belt → Flow 2 · 45/min".
+\-In a flow, an input from a main belt has no Miner cards and no dropdown. It shows a small box instead, for example "From Iron Ore main belt 1 · Splitter 1 · 45/min".
+\-A new Miner on a main belt starts on Normal. When the amount, the belt level, the pipe level or the switch changes, every Miner that is still there keeps its pick. A new item resets all Miner picks to Normal.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
@@ -538,6 +567,7 @@ Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
     2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore (2 \* 22.5)
 
 4 Rotor per Minute on Mk.1 with parallel flows needs 2 flows of 2 Rotor: 2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore.
+Note (#38): this example is from before the manifold. With "Parallel flows" the Miners are now on main belts, so the Miner part of this example is not right any more. Everything else stays.
 
 11. 20 Rotor per Minute on belt level Mk.1, One flow only (for the page tests Rotor20\_...)
 
@@ -585,3 +615,7 @@ Warning: "Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per min
 
 Warning: "Belt or pipe speed is not sufficient. One flow makes 30 Cable per minute instead of 130."
 130 Cable per Minute on Mk.1, one flow only, makes 30 Cable per minute with 3 Constructors, 1 Smelter, 1 Miner and 30 Copper Ore.
+
+13. [amount] Screw per Minute on belt level [Mk.?], Parallel flows (the manifold, #38)
+
+    (Jiya's hand example: Jiya picks the amount, the belt level and the Miner qualities, and does the calculation.)
