@@ -539,6 +539,8 @@ Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
 
 10. 4 Rotor per Minute on belt level Mk.1, Parallel flows
 
+    Note: example 10 was added before the manifold (#38) was made. With "Parallel flows" the Miners are now on main belts, so the Miner part of this example is not right any more. Everything else stays.
+
     **Flows** (the lines of the whole 4 Rotor are in example 9)
     Flows = biggest of RoundUP(Output per minute / Line speed)
     Flows = max(RoundUP(4/60), RoundUP(20/60), RoundUP(100/60), RoundUP(25/60), ...)
@@ -567,7 +569,6 @@ Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
     2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore (2 \* 22.5)
 
 4 Rotor per Minute on Mk.1 with parallel flows needs 2 flows of 2 Rotor: 2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore.
-Note (#38): this example is from before the manifold. With "Parallel flows" the Miners are now on main belts, so the Miner part of this example is not right any more. Everything else stays.
 
 11. 20 Rotor per Minute on belt level Mk.1, One flow only (for the page tests Rotor20\_...)
 
