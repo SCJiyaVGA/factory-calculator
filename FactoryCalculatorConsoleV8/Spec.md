@@ -6,9 +6,7 @@
  \-Item Number must be a whole number.  
  \-If the input is raw resources then show Miners.  
  \-If the input isn’t a whole number OR a 0, negative, or letter show error message then ask the user again.  
- \-Number must be in the list (Console).  
  \-Recipe comes from a JSON file in the web that the page download for the page.
-\-Recipe comes from a JSON file that the console read in the program's own folder
 \-JSON file is the numbers from Satisfactory Wiki.  
  \-The table number is deprecated from this point on.
 \-Fluid are treated as an item and shown with m³.
@@ -60,11 +58,12 @@ A Resource Well Extractor makes 30 m³ Nitrogen Gas per minute (impure node, the
 \-Pure Quality are 4 x the JSON rate
 \-Only the Miners, the Oil Extractor and the Resource Well Extractor changes other machines keep their number.
 \-Each Miner, each Oil Extractor and each Resource Well Extractor step has it's own quality
+\-When a step gets no quality, the Calculator uses Impure. The page always gives one (it starts on Normal).
 \-The formula used will be:  
 Machines \= roundUP(wanted / Machine Output)  
 Needed \= wanted \* (Machine input /Machine Output)
 By-product = wanted \* (By-product Output / Machine Output)
-\-Belt rules (only when there is a belt level and a pipe level, the console has none):
+\-Belt rules (only when there is a belt level and a pipe level, the page always has both):
 \-Machine cap: one machine can not use more than one line on each port (every input, output and by-product).
 Port amount \= the recipe amount of that port \* the quality multiplier
 Speed factor \= the smallest of 1 and (Line speed / Port amount) for every port of one machine
@@ -88,16 +87,9 @@ Flow wanted \= wanted / Flows
 \-The totals (machines, raw materials, by-products) add all flows together.
 \-Flows are never merged, also not at the end: one merger would be over the line speed again. Every flow keeps its own output line.
 **4\. Output**  
-\-Console:
+\-The page is the only program. The console app was removed in week 8 (#35).
 \-Total Machines needed  
- \-Steps list all inputs joined with +  
  \-Total Item needed
-\-Console should print one line and stop when the file is missing or the recipe is empty.
-\-Miner says "needs nothing"
-\-One question for all Miners, Oil Extractors and Resource Well Extractors. Enter alone means Impure. Anything else show an error and ask again.
-\-The user types 1 for Impure, 2 for Normal, and 3 for Pure
-\-If the user picks nothing on the console then Impure is the default.
-\-The console app is not needed any more. It gets no belt level and no flows, so it works like before. Removing it is a new issue.
 \-Web Page:
 \-Dropdown with item list based on which raw materials they are made of
 \-Steel count as it's own base material
