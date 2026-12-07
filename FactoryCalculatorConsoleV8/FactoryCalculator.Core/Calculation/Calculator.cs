@@ -138,7 +138,7 @@ public class Calculator
         return totalOre;
     }
 
-    private static double SpeedFactor(Recipe recipe, double multiplier, LineLevels? levels)
+    public static double SpeedFactor(Recipe recipe, double multiplier, LineLevels? levels)
     {
         if (levels is null)
         {

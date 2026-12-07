@@ -11,10 +11,13 @@ using FactoryCalculator.Core.Models;
 
 public class Manifold
 {
+    private readonly List<Recipe> recipes;
+
     // TODO (Jiya): keep the recipes, like the constructor of Calculator: a field "private readonly List<Recipe> recipes;"
     // above the constructor, and "this.recipes = recipes;" in it. Tests: all ManifoldTests
     public Manifold(List<Recipe> recipes)
     {
+        this.recipes = recipes;
     }
 
     // TODO (Jiya): the Miners of one main belt (Spec.md, Manifold: "Miners of one main belt").
@@ -41,6 +44,16 @@ public class Manifold
     // (for example a Smelter step, or a fluid). Tests: ManifoldTests (BeltFor_...)
     public static MainBelt? BeltFor(List<MainBelt> belts, int flow, int stepNumber)
     {
-        throw new NotImplementedException();
+        foreach (var belt in belts)
+        {
+            foreach (var feed in belt.Feeds)
+            {
+                if (feed.Flow == flow && feed.StepNumber == stepNumber)
+                {
+                    return belt;
+                }
+            }
+        }
+        return null;
     }
 }
