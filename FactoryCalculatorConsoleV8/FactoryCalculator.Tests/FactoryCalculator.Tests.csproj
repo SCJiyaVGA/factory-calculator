@@ -20,8 +20,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FactoryCalculator.Core\FactoryCalculator.Core.csproj" />
-    <ProjectReference Include="..\FactoryCalculator.Client\FactoryCalculator.Client.csproj" />
     <ProjectReference Include="..\FactoryCalculator.Web\FactoryCalculator.Web.csproj" />
+  </ItemGroup>
+
+  <!-- Week 8 (#35): the build copies recipes.json next to the test program. The tests read it there (TestRecipes.cs). -->
+  <ItemGroup>
+    <None Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="recipes.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

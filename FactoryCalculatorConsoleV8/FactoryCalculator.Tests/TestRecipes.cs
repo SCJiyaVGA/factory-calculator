@@ -1,7 +1,7 @@
 // Written by Claude for the tests (week 6, #26: recipes from a file next to the program).
 // Why this file: LoadDefault (the recipes inside the DLL) goes away in #26.
-// The build copies recipes.json next to the test program (the tests reference the Client project),
-// so the tests read it from there and give the text to Jiya's Parse, like the console will.
+// The build copies recipes.json next to the test program (week 8, #35: the copy line is in FactoryCalculator.Tests.csproj),
+// so the tests read it from there and give the text to Jiya's Parse.
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.RecipeData;
 

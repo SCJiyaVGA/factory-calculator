@@ -576,7 +576,7 @@ public class RecipesTests
 //End of Fluid Count Test
 
 //This test is used to test that the build puts recipes.json next to the program (new in week 6, #26).
-    // The expected result is that the file is in the program's own folder, like the console will read it.
+    // The expected result is that the file is in the test program's own folder (FactoryCalculator.Tests.csproj copies it).
     [Fact]
     public void RecipeFile_IsNextToTheProgram()
     {
