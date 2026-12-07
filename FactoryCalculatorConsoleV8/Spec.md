@@ -496,6 +496,7 @@ Constructor (Cable): min(1, 60/60, 60/30) = 1, Machine Output = 30
 Constructor (Wire): min(1, 60/15, 60/30) = 1, Machine Output = 30
 Smelter: min(1, 60/30, 60/30) = 1, Machine Output = 30
 Miner (Impure): min(1, 60/30) = 1, Machine Output = 30
+Miner (Normal): min(1, 60/60) = 1, Machine Output = 60
 
 9. 4 Rotor per Minute on belt level Mk.1, One flow only
 
@@ -617,6 +618,92 @@ Warning: "Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per min
 Warning: "Belt or pipe speed is not sufficient. One flow makes 30 Cable per minute instead of 130."
 130 Cable per Minute on Mk.1, one flow only, makes 30 Cable per minute with 3 Constructors, 1 Smelter, 1 Miner and 30 Copper Ore.
 
-13. [amount] Screw per Minute on belt level [Mk.?], Parallel flows (the manifold, #38)
+13. 100 Screw per Minute on belt level Mk.1, Parallel flows (the manifold, #38)
 
-    (Jiya's hand example: Jiya picks the amount, the belt level and the Miner qualities, and does the calculation.)
+    Recipe (from the wiki): Constructor: 10 Iron Rod → 40 Screw
+
+    **Lines of the whole 100 Screw**
+    Screw 100, Iron Rod 100 \* (10/40) = 25, Iron Ingot 25 \* (15/15) = 25, Iron Ore 25
+
+    Quality: Normal
+    Machines needed:
+    \-Constructor
+    \-Smelter
+    \-Miner
+
+    **Flows**
+    Flows = biggest of RoundUP(Output per minute / Line speed)
+    Flows = biggest of RoundUP(100 / 60), RoundUP(25 / 60), RoundUP(25 / 60), RoundUP(25 / 60)
+    Flows = biggest of 2, 1, 1, 1
+    Flows = 2
+    Flow wanted = Wanted / Flows
+    Flow wanted = 100 / 2
+    Flow wanted = 50
+    The steps below are one flow. All 2 flows are the same.
+
+    **Constructor(Screw)**
+    Machines = RoundUP(Wanted / Machine Output)
+    Machines = RoundUP(50 / 40)
+    Machines = RoundUP(1.25)
+    Machines = 2
+
+    **Needed(Iron Rod)**
+    Needed = Wanted \* (Machine Input / Machine Output)
+    Needed = 50 \* (10 / 40)
+    Needed = 50 \* 0.25
+    Needed = 12.5
+
+    **Constructor(Iron Rod)**
+    Machines = RoundUP(12.5 / 15)
+    Machines = RoundUP(0.83)
+    Machines = 1
+
+    **Needed(Iron Ingot)**
+    Needed = 12.5 \* (15 / 15)
+    Needed = 12.5 \* 1
+    Needed = 12.5
+
+    **Smelter(Iron Ingot)**
+    Machines = RoundUP(12.5 / 30)
+    Machines = RoundUP(0.42)
+    Machines = 1
+
+    **Needed(Iron Ore)**
+    Needed = 12.5 \* (30 / 30)
+    Needed = 12.5 \* 1
+    Needed = 12.5
+
+    **Main belt (Iron Ore)**
+    Main belt load = input of flow 1 + input of flow 2
+    Main belt load = 12.5 + 12.5
+    Main belt load = 25
+    Line speed (Mk.1) = 60, the load is 25/60, so the ore fits on 1 main belt: Iron Ore main belt 1
+    Splitter 1 → flow 1 · 12.5/min
+    End of belt → flow 2 · 12.5/min
+
+    **Miners of Iron Ore main belt 1**
+    Miner Output = recipe output \* quality multiplier \* Speed factor
+    Miner 1 (Normal): Miner Output = 30 \* 2 \* 1 = 60
+    Miner Output of all Miners = 60, it is at least the Main belt load (25), so 1 Miner
+    Use of the last Miner = (Main belt load - Miner Output of all other Miners) / its Miner Output
+    Use of Miner 1 = (25 - 0) / 60
+    Use of Miner 1 = 0.42
+
+One flow: 50 Screw per Minute will need 3 Constructors, 1 Smelter, and 12.5 Iron Ore.
+All 2 flows: 100 Screw per Minute will need 6 Constructors, 2 Smelters, 1 Miner, and 25 Iron Ore.
+
+The picture of example 13 (only the numbers from above):
+
+```mermaid
+flowchart LR
+  MinerOne["Miner 1 · node: Normal · 60/min · use 0.42"] --> IronBelt["Iron Ore main belt 1 · 25 / 60"]
+  IronBelt --> SplitterOne["Splitter 1"]
+  SplitterOne -->|"12.5/min"| SmelterOne["Flow 1 · 1 Smelter"]
+  SplitterOne -->|"End of belt · 12.5/min"| SmelterTwo["Flow 2 · 1 Smelter"]
+  SmelterOne -->|"12.5 Iron Ingot/min"| RodOne["Flow 1 · 1 Constructor (Iron Rod)"]
+  SmelterTwo -->|"12.5 Iron Ingot/min"| RodTwo["Flow 2 · 1 Constructor (Iron Rod)"]
+  RodOne -->|"12.5 Iron Rod/min"| ScrewOne["Flow 1 · 2 Constructors (Screw)"]
+  RodTwo -->|"12.5 Iron Rod/min"| ScrewTwo["Flow 2 · 2 Constructors (Screw)"]
+  ScrewOne --> OutOne["50 Screw/min"]
+  ScrewTwo --> OutTwo["50 Screw/min"]
+```
