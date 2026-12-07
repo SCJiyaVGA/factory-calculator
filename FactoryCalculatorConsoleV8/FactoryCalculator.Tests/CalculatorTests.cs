@@ -595,14 +595,14 @@ public class CalculatorTests
 //End of No Node Test
 
     // Week 7 (#33, tests by Claude, Jiya writes the Machine cap in Calculate):
-    //   Calculate(item, perMinute, qualities, levels). levels null = no belt limit (the console).
+    //   Calculate(item, perMinute, qualities, levels). levels null = no belt limit.
     //   Week 8 (belt and pipe split): levels is a LineLevels (belt and pipe), see TestLevels.cs.
     //   Step.SpeedFactor: 1.0, or smaller when one machine has to run slower so no port is over its line speed.
     //   Machine Output = recipe output * quality multiplier * Speed factor, Needed and By-product do not change.
     // No hand numbers here: these tests check the rules of Spec.md (see BeltCheck.cs).
     // The tests with your numbers (hand example 9, 4 Rotor on Mk.1) come later.
 
-//This test is used to test that no belt level changes nothing (the console).
+//This test is used to test that no belt level changes nothing (levels null = no belt limit).
     // The expected result is every step has Speed factor 1, also a Pure Miner that makes 120.
     [Fact]
     public void Cap_NoLevel_EverySpeedFactorIs1()

@@ -371,7 +371,7 @@ public class RecipesTests
 //End of One Item Test
 
 //This test is used to test that the items come out in the same order as in the text (new in week 7, #32).
-    // The dropdown and the console show the items in this order.
+    // The dropdown shows the items in this order.
     // The expected result is Copper Ore, Iron Ore, Copper Ingot, in this order (not sorted by group or name).
     [Fact]
     public void Parse_ThreeItems_KeepsTheOrder()

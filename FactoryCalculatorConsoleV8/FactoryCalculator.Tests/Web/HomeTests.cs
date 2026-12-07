@@ -736,7 +736,7 @@ public class HomeTests : BunitContext
     //   ChangeQuality(QualityPick) in Home keeps the picks (step number → quality) and gives them to Calculate.
     //   A new item forgets the picks (all Impure again), a new amount keeps them (Spec.md).
     // Week 6 (#27, Jiya's choice 2026-11-27): on the web page a step with no pick is on Normal, not Impure.
-    //   Home fills the picks: every step with a quality and no pick gets Normal. The console and the Calculator keep Impure.
+    //   Home fills the picks: every step with a quality and no pick gets Normal. The Calculator keeps Impure (Spec.md).
     //   A new item forgets the picks, so all Miners are on Normal again.
 
 //This test is used to test the dropdown of 60 Iron Ingot per minute before the user picks anything.
