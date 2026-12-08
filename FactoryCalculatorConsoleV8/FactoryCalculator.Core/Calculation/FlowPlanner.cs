@@ -10,13 +10,14 @@ using FactoryCalculator.Core.Models;
 public class FlowPlanner
 {
     private readonly Calculator calculator;
-
+    private readonly Manifold manifold;
     // Week 8 (#38, parameter added by Claude so the tests compile): the planner gets the Manifold too (Spec.md, Manifold).
     // TODO (Jiya): keep it like calculator: a field "private readonly Manifold manifold;" under the calculator field,
     // and "this.manifold = manifold;" here. Tests: FlowPlannerTests (Plan_Screw100Mk1Parallel_HandExample13, Plan_Parallel_UsesTheMinerPicks)
     public FlowPlanner(Calculator calculator, Manifold manifold)
     {
         this.calculator = calculator;
+        this.manifold = manifold;
     }
 
     // Spec.md: Lower factor = the smallest of (Line speed / Output per minute) for every step output and every by-product.
@@ -86,7 +87,24 @@ public class FlowPlanner
     // Tests: FlowPlannerTests (Totals_...)
     public static CalculationResult Totals(List<CalculationResult> flows, List<MainBelt> mainBelts)
     {
-        throw new NotImplementedException();
+        var totals = Totals(flows);
+        var totalSteps = new List<Step>();
+        for (var f = 0; f < flows.Count; f++)
+        {
+            for (var i = 0; i < flows[f].Steps.Count; i++)
+            {
+                var step = flows[f].Steps[i];
+                if (Manifold.BeltFor(mainBelts, f, i) == null)
+                {
+                    totalSteps.Add(step);
+                }
+            }
+        }
+        foreach (var belt in mainBelts)
+        {
+            totalSteps.Add(new Step(belt.Ore, Machine.Miner, belt.Miners.Count, [], belt.PerMinute));
+        }
+        return totals with { Steps = totalSteps };
     }
 
     // Week 8 (#38, parameter added by Claude so the tests compile): minerPicks are the Miner picks of the main belts,
