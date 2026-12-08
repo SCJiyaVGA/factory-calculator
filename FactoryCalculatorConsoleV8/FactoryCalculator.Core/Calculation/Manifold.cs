@@ -26,7 +26,21 @@ public class Manifold
     // every Miner is 1.0 except the last one. Tests: ManifoldTests (Miners_...)
     public List<BeltMiner> Miners(Item ore, double load, LineLevels levels, List<NodeQuality> picks)
     {
-        throw new NotImplementedException();
+        var minerRecipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == ore));
+        var miners = new List<BeltMiner>();
+        var made = 0.0;
+        var number = 1;
+        while (made < load)
+        {
+            var quality = number <= picks.Count ? picks[number - 1] : NodeQuality.Normal;
+            var multiplier = NodeQualities.Multiplier(quality);
+            var minerOutput = minerRecipe.PerMinuteOf(ore) * multiplier * Calculator.SpeedFactor(minerRecipe, multiplier, levels);
+            var use = Math.Min(1.0, (load - made) / minerOutput);
+            miners.Add(new BeltMiner(quality, new MachineTile(number, use, [], minerOutput * use)));
+            made += minerOutput;
+            number++;
+        }
+        return miners;
     }
 
     // TODO (Jiya): all main belts of all flows (Spec.md, Manifold). An input is a step with Machine.Miner.
