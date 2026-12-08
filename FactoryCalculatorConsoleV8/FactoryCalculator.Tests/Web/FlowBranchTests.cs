@@ -328,4 +328,46 @@ public class FlowBranchTests : BunitContext
         Assert.All(steps, step => Assert.Equal(TestLevels.BeltMk2PipeMk2, step.Instance.Levels));
     }
 //End of Levels Tree Test
+
+    // Week 8 (#38, tests by Claude): [Parameter] Func<Step, string?>? FromBelt asks the page "which main belt feeds
+    // this step?" for every step. FlowBranch passes it on and gives every FlowStep its own answer (FlowStep.FromBelt).
+    // Here the answer is made up by the test: every Miner step is fed, every other step is not.
+
+    // The made-up answer: a text for a Miner step, null for every other step.
+    private static string? EveryMinerIsFed(Step step) => step.Machine == Machine.Miner ? $"From Iron Ore main belt 1 · {step.OutputPerMinute}" : null;
+
+//This test is used to test that the answer reaches the Miners deep in the tree: 20 Rotors (Spec example 3).
+    // The two Miners are 3 and 4 branches deep, in the two boxes.
+    // The expected result is 2 boxes, and every FlowStep has the answer for its own step.
+    [Fact]
+    public void FromBelt_ReachesEveryStep()
+    {
+        // Arrange and Act: draw the Rotor tree, every Miner is fed
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, RotorTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.FromBelt, EveryMinerIsFed));
+
+        // Assert: what must come out
+        Assert.Equal(2, component.FindAll(".from-belt").Count);
+        var steps = component.FindComponents<FlowStep>();
+        Assert.Equal(8, steps.Count);
+        Assert.All(steps, step => Assert.Equal(EveryMinerIsFed(step.Instance.Step), step.Instance.FromBelt));
+    }
+//End of From Belt Tree Test
+
+//This test is used to test a tree with no FromBelt (One flow only, or the old tests).
+    // The expected result is no box at all, and every FlowStep has FromBelt null.
+    [Fact]
+    public void FromBelt_NotGiven_NoBoxes()
+    {
+        // Arrange and Act: draw the Rotor tree without FromBelt
+        var component = DrawTree(RotorTree);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".from-belt"));
+        Assert.All(component.FindComponents<FlowStep>(), step => Assert.Null(step.Instance.FromBelt));
+    }
+//End of No From Belt Tree Test
 }

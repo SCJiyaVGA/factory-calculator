@@ -111,4 +111,110 @@ public class BeltTextTests
         }
     }
 //End of Dot Test
+
+    // Week 8 (#38, tests by Claude, Jiya writes BeltText.MainBeltName and BeltText.Splitter):
+    // Spec.md (Web Page, Manifold): a main belt is called like "Iron Ore main belt 1", the number counts only the
+    // main belts of that ore. Every input has "Splitter 1", "Splitter 2", ..., the last input has "End of belt".
+    // The belts here are made by hand (only Ore, Number and Feeds matter for the texts).
+
+    // A main belt with these feeds and no Miners.
+    private static MainBelt Belt(Item ore, int number, params BeltFeed[] feeds) => new(ore, number, feeds.Sum(feed => feed.PerMinute), [], [.. feeds]);
+
+//This test is used to test the name of a main belt.
+    // The expected result is the ore with spaces, " main belt " and the number.
+    [Fact]
+    public void MainBeltName_IronOreBelt1_IsIronOreMainBelt1()
+    {
+        // Arrange: Iron Ore main belt 1 of hand example 13
+        var belt = Belt(TestItems.IronOre, 1, new BeltFeed(0, 3, 12.5), new BeltFeed(1, 3, 12.5));
+
+        // Act: write the name
+        var result = BeltText.MainBeltName(belt);
+
+        // Assert: what must come out
+        Assert.Equal("Iron Ore main belt 1", result);
+    }
+//End of Main Belt Name Test
+
+//This test is used to test the name of a second main belt of another ore.
+    // The expected result is "Coal main belt 2": the number is the belt's own number.
+    [Fact]
+    public void MainBeltName_CoalBelt2_IsCoalMainBelt2()
+    {
+        // Arrange: Coal main belt 2
+        var belt = Belt(TestItems.Coal, 2, new BeltFeed(1, 2, 30));
+
+        // Act: write the name
+        var result = BeltText.MainBeltName(belt);
+
+        // Assert: what must come out
+        Assert.Equal("Coal main belt 2", result);
+    }
+//End of Second Main Belt Name Test
+
+//This test is used to test the splitters of hand example 13: 2 inputs on one main belt.
+    // From Spec example 13: Splitter 1 → flow 1, End of belt → flow 2.
+    [Fact]
+    public void Splitter_HandExample13_Splitter1ThenEndOfBelt()
+    {
+        // Arrange: Iron Ore main belt 1 of hand example 13
+        var belt = Belt(TestItems.IronOre, 1, new BeltFeed(0, 3, 12.5), new BeltFeed(1, 3, 12.5));
+
+        // Act: write the splitter of every feed
+        var result = belt.Feeds.Select(feed => BeltText.Splitter(belt, feed)).ToList();
+
+        // Assert: what must come out
+        Assert.Equal(["Splitter 1", "End of belt"], result);
+    }
+//End of Example 13 Splitter Test
+
+//This test is used to test 4 inputs on one main belt (Spec example 10 with the manifold, see ManifoldTests).
+    // The expected result is 3 splitters and the end of the belt.
+    [Fact]
+    public void Splitter_FourInputs_ThreeSplittersThenEndOfBelt()
+    {
+        // Arrange: the Iron Ore main belt of 2 flows of 2 Rotor (2 inputs per flow)
+        var belt = Belt(TestItems.IronOre, 1, new BeltFeed(0, 3, 10), new BeltFeed(0, 7, 12.5), new BeltFeed(1, 3, 10), new BeltFeed(1, 7, 12.5));
+
+        // Act: write the splitter of every feed
+        var result = belt.Feeds.Select(feed => BeltText.Splitter(belt, feed)).ToList();
+
+        // Assert: what must come out
+        Assert.Equal(["Splitter 1", "Splitter 2", "Splitter 3", "End of belt"], result);
+    }
+//End of Four Inputs Splitter Test
+
+//This test is used to test a main belt with only one input ("Parallel flows" with 1 flow).
+    // The only input is also the last one, so it takes the end of the belt: no splitter at all.
+    [Fact]
+    public void Splitter_OnlyOneInput_IsEndOfBelt()
+    {
+        // Arrange: 50 Screw on Mk.1 is 1 flow with 1 input
+        var belt = Belt(TestItems.IronOre, 1, new BeltFeed(0, 3, 12.5));
+
+        // Act: write the splitter of the only feed
+        var result = BeltText.Splitter(belt, belt.Feeds[0]);
+
+        // Assert: what must come out
+        Assert.Equal("End of belt", result);
+    }
+//End of One Input Splitter Test
+
+//This test is used to test that the feed is found by its values, not by "the same object".
+    // A record compares by value: new BeltFeed(1, 3, 12.5) is equal to the one inside the belt.
+    // The expected result is "End of belt" for the second feed of hand example 13.
+    [Fact]
+    public void Splitter_FeedWithTheSameValues_IsFound()
+    {
+        // Arrange: Iron Ore main belt 1 of hand example 13, and a new feed with the values of the second one
+        var belt = Belt(TestItems.IronOre, 1, new BeltFeed(0, 3, 12.5), new BeltFeed(1, 3, 12.5));
+        var sameValues = new BeltFeed(1, 3, 12.5);
+
+        // Act: write the splitter of the new feed
+        var result = BeltText.Splitter(belt, sameValues);
+
+        // Assert: what must come out
+        Assert.Equal("End of belt", result);
+    }
+//End of Same Values Splitter Test
 }

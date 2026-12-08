@@ -19,7 +19,7 @@
                     @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
                     <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
                                         input.Step.OutputPerMinute)</legend>
-                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" />
+                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" FromBelt="FromBelt" />
                     </fieldset>
                 }
             </div>
@@ -27,10 +27,11 @@
         }
     else if (Node.Inputs.Count == 1)
         {
-            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" />
+            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" FromBelt="FromBelt" />
         }
 
-        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" Levels="Levels" OnQualityChanged="OnQualityChanged" />
+        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" Levels="Levels" OnQualityChanged="OnQualityChanged"
+                  FromBelt="@FromBelt?.Invoke(Node.Step)" />
     </div>
 
 @code {
@@ -51,6 +52,12 @@
     // null = no belt load (like before).
     // Week 8 (belt and pipe split, by Claude): it was BeltLevel? Level, now both levels in one LineLevels.
     [Parameter] public LineLevels? Levels { get; set; }
+
+    // Week 8 (#38, by Claude): asks the page "which main belt feeds this step?" for every step of the tree.
+    // It gives the text for FlowStep.FromBelt, like "From Iron Ore main belt 1 · Splitter 1", or null (not fed).
+    // A function and not one text, because every step of the tree has its own answer. null = no main belts at all.
+    // Every FlowBranch passes it on, like Levels. Tests: FlowBranchTests (FromBelt_...)
+    [Parameter] public Func<Step, string?>? FromBelt { get; set; }
 
     // The recipe that makes this step's item (FlowStep needs it for the machine cards).
     // Week 6 (#24): the item is in the recipe's outputs (a recipe has no main output any more).

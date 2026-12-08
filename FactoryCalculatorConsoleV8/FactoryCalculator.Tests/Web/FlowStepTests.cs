@@ -463,4 +463,85 @@ public class FlowStepTests : BunitContext
         Assert.Equal("75 / 600 m³", component.Find(".step-belt-load").TextContent.Trim());
     }
 //End of Fluid Pipe Level Load Test
+
+    // Week 8 (#38, tests by Claude, Claude writes the layout):
+    //   [Parameter] string? FromBelt   the text of the main belt that feeds this step, null = not fed (like before)
+    //   .from-belt                     the small box instead of the dropdown and the machine cards,
+    //                                  like "From Iron Ore main belt 1 · Splitter 1 · 12.5/min" (the rate with RateText)
+    // Numbers: hand example 13 (Jiya's): one input of a Screw flow takes 12.5 Iron Ore per minute.
+
+    // The Miner step of one flow of hand example 13: 12.5 Iron Ore per minute, on Normal.
+    private static readonly Step FedMinerStep = new(Item: TestItems.IronOre, Machine: Machine.Miner, MachineCount: 1, Inputs: [], OutputPerMinute: 12.5) { Quality = NodeQuality.Normal };
+
+    // Draws a Miner step at the top of its branch with the text of the main belt that feeds it, and belt Mk.1.
+    private IRenderedComponent<FlowStep> RenderFedStep(string? fromBelt)
+    {
+        return Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, FedMinerStep)
+            .Add(p => p.Recipe, RecipeFor(TestItems.IronOre))
+            .Add(p => p.IsFirst, true)
+            .Add(p => p.IsLast, false)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.FromBelt, fromBelt));
+    }
+
+//This test is used to test a Miner step that a main belt feeds (Spec.md, Web Page, Manifold).
+    // The expected result is the box "From Iron Ore main belt 1 · Splitter 1 · 12.5/min".
+    [Fact]
+    public void FromBelt_FedMinerStep_ShowsTheBox()
+    {
+        // Arrange and Act: draw the Miner step of flow 1 of hand example 13
+        var component = RenderFedStep("From Iron Ore main belt 1 · Splitter 1");
+
+        // Assert: what must come out
+        var box = component.Find(".from-belt").TextContent;
+        Assert.Equal("From Iron Ore main belt 1 · Splitter 1 · 12.5/min", string.Join(" ", box.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+    }
+//End of From Belt Box Test
+
+//This test is used to test that a fed Miner step has no dropdown and no machine cards: its Miners are on the main belt.
+    // The expected result is: box, merger, output (no node-quality and no step-tiles).
+    [Fact]
+    public void FromBelt_FedMinerStep_BoxInsteadOfDropdownAndCards()
+    {
+        // Arrange and Act: draw the Miner step of flow 1 of hand example 13
+        var component = RenderFedStep("From Iron Ore main belt 1 · Splitter 1");
+
+        // Assert: what must come out
+        var parts = component.Find(".flow-step").Children.Select(part => part.ClassList[0]).ToList();
+        Assert.Equal(["from-belt", "belt-merge", "step-output"], parts);
+        Assert.Empty(component.FindComponents<MachineTileCard>());
+    }
+//End of Box Instead Of Cards Test
+
+//This test is used to test that a fed Miner step still shows its output and its belt load (12.5 on Mk.1).
+    // The expected result is "Iron Ore", "12.5/min" and "12.5 / 60" in the output.
+    [Fact]
+    public void FromBelt_FedMinerStep_KeepsOutputAndBeltLoad()
+    {
+        // Arrange and Act: draw the Miner step of flow 1 of hand example 13
+        var component = RenderFedStep("From Iron Ore main belt 1 · Splitter 1");
+
+        // Assert: what must come out
+        var output = component.Find(".step-output").TextContent;
+        Assert.Contains("Iron Ore", output);
+        Assert.Contains("12.5/min", output);
+        Assert.Equal("12.5 / 60", component.Find(".step-belt-load").TextContent.Trim());
+    }
+//End of Box Output Test
+
+//This test is used to test that FromBelt null changes nothing: the Miner step looks like before.
+    // The expected result is no box, but the dropdown and the machine cards.
+    [Fact]
+    public void FromBelt_Null_StepLooksLikeBefore()
+    {
+        // Arrange and Act: draw the same Miner step with no main belt
+        var component = RenderFedStep(null);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".from-belt"));
+        Assert.Single(component.FindAll(".node-quality-select"));
+        Assert.Single(component.FindComponents<MachineTileCard>());
+    }
+//End of No Box Test
 }

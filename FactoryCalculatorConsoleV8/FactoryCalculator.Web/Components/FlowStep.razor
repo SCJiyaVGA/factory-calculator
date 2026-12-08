@@ -7,39 +7,55 @@
 
 @* Week 6 (belt fix, layout by Claude): the step gets the number of card columns (Jiya's TileGrid.Columns, max 4),
    so the card grid and the belts above and below it all line up. Tests: FlowStepTests (Tiles_...) *@
+@* Week 8 (#38, layout by Claude): a step that a main belt feeds has no cards of its own, so one column. *@
 @{
     var tiles = MachineBreakdown.ForStep(Step, Recipe);
+    var columns = FromBelt is null ? TileGrid.Columns(tiles.Count) : 1;
 }
 
-<div class="flow-step" style="--columns: @TileGrid.Columns(tiles.Count)">
+<div class="flow-step" style="--columns: @columns">
     @if (!IsFirst)
     {
         <div class="belt-split"></div>
     }
 
-    @* Week 6 (#27, layout by Claude): the node quality dropdown, only on a step that has a quality
-       (Miner, Oil Extractor, Resource Well Extractor). It sits above the machine cards.
-       A pick goes up to Home with OnQualityChanged. Tests: FlowStepTests (Quality_...) *@
-    @if (Step.Quality is not null)
+    @* Week 8 (#38, layout by Claude): a Miner step that a main belt feeds (Spec.md, Web Page, Manifold).
+       Its Miners stand on the main belt, so here is only a small box, like "From Iron Ore main belt 1 · Splitter 1 · 12.5/min",
+       and no dropdown and no machine cards. FromBelt is the text from Home (Jiya's page logic), the rate is added here.
+       Tests: FlowStepTests (FromBelt_...) *@
+    @if (FromBelt is not null)
     {
-        <label class="node-quality">
-            <span class="node-quality-label">Node</span>
-            <select class="node-quality-select" value="@Step.Quality" @onchange="ChangeQuality">
-                @foreach (var quality in Enum.GetValues<NodeQuality>())
-                {
-                    <option value="@quality">@quality</option>
-                }
-            </select>
-        </label>
+        <div class="from-belt">
+            <span class="from-belt-text">@FromBelt</span>
+            <span class="from-belt-rate">· @RateText.For(Step.Item, Step.OutputPerMinute)</span>
+        </div>
     }
-
-    <div class="step-tiles">
-        @foreach (var tile in tiles)
+    else
+    {
+        @* Week 6 (#27, layout by Claude): the node quality dropdown, only on a step that has a quality
+           (Miner, Oil Extractor, Resource Well Extractor). It sits above the machine cards.
+           A pick goes up to Home with OnQualityChanged. Tests: FlowStepTests (Quality_...) *@
+        @if (Step.Quality is not null)
         {
-            @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
-            <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
+            <label class="node-quality">
+                <span class="node-quality-label">Node</span>
+                <select class="node-quality-select" value="@Step.Quality" @onchange="ChangeQuality">
+                    @foreach (var quality in Enum.GetValues<NodeQuality>())
+                    {
+                        <option value="@quality">@quality</option>
+                    }
+                </select>
+            </label>
         }
-    </div>
+
+        <div class="step-tiles">
+            @foreach (var tile in tiles)
+            {
+                @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
+                <MachineTileCard Tile="tile" Machine="Step.Machine" Output="Step.Item" />
+            }
+        </div>
+    }
 
     @if (!IsLast)
     {
@@ -100,6 +116,10 @@
     // Week 7 (#33, by Claude): the levels of the page, for the belt load. null = no belt load (like before).
     // Week 8 (belt and pipe split, by Claude): it was BeltLevel? Level, now both levels in one LineLevels.
     [Parameter] public LineLevels? Levels { get; set; }
+
+    // Week 8 (#38, by Claude): the text of the main belt that feeds this step, like "From Iron Ore main belt 1 · Splitter 1".
+    // null = no main belt feeds it (every other step, and every step with "One flow only"): the step looks like before.
+    [Parameter] public string? FromBelt { get; set; }
 
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
     private Task ChangeQuality(ChangeEventArgs args) =>

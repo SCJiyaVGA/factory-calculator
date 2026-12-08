@@ -1202,6 +1202,168 @@ body {
     font-size: 0.8rem;
 }
 
+/* ---------- Week 8 (#38): the manifold (main belts) ----------
+   MainBeltCardTests: .main-belt-card, .main-belt-name, .main-belt-load, .belt-miner, .belt-miner-quality, .splitter
+   FlowStepTests:     .from-belt
+   HomeTests:         .main-belts (the row of cards above the flows)
+   Suggested markup of one card (MainBeltCard.razor):
+
+   <section class="main-belt-card">
+     <header class="main-belt-head"> name · belt load </header>
+     <div class="main-belt-miners">
+       <div class="belt-miner"> <label class="belt-miner-node">Node <select class="belt-miner-quality"/></label> MachineTileCard </div>
+     </div>
+     <ol class="splitter-list"> <li class="splitter">Splitter 1 → Flow 1 · 12.5/min</li> ... </ol>
+   </section>
+   ------------------------------------------------------------------------------------------------- */
+
+/* the row of main belt cards, above the flows; it wraps on a small screen */
+.main-belts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 0 20px;
+}
+
+.main-belt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 16px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+.main-belt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.main-belt-name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* the belt load, like "25 / 60": the same pill as the belt load of a step */
+.main-belt-load {
+    padding: 1px 8px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+/* the Miners side by side, each with its node dropdown above its card */
+.main-belt-miners {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.belt-miner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+/* the same pill as the node dropdown in a step (.node-quality) */
+.belt-miner-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 14px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.belt-miner-node-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.belt-miner-quality {
+    padding: 5px 10px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.belt-miner-quality:hover {
+    border-color: var(--border-strong);
+}
+
+.belt-miner-quality:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* the splitters: one line per input, the belt runs down the left side */
+.splitter-list {
+    margin: 0;
+    padding: 0 0 0 14px;
+    list-style: none;
+    border-left: 2px solid var(--line);
+}
+
+.splitter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 0.9rem;
+}
+
+.splitter-name {
+    font-weight: 600;
+}
+
+.splitter-flow,
+.splitter-rate {
+    color: var(--muted);
+}
+
+.splitter-rate {
+    font-family: var(--font-mono);
+}
+
+/* in a flow: the Miner step that a main belt feeds, a small box instead of the Miner cards */
+.from-belt {
+    align-self: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-small);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.from-belt-rate {
+    color: var(--muted);
+    font-family: var(--font-mono);
+}
+
 /* ---------- Small screens: stack the panels ---------- */
 
 @media (max-width: 800px) {
