@@ -131,12 +131,12 @@
                A Miner pick goes to Jiya's ChangeMinerQuality. Tests: HomeTests (MainBelts_...) *@
             @if (plan.MainBelts.Count > 0)
             {
-                <div class="main-belts">
-                    @foreach (var belt in plan.MainBelts)
-                    {
-                        <MainBeltCard Belt="belt" Levels="levels" OnMinerQualityChanged="ChangeMinerQuality" />
-                    }
-                </div>
+              <div class="main-belts">
+                @foreach (var belt in plan.MainBelts)
+                {
+                  <MainBeltCard Belt="belt" Levels="levels" OnMinerQualityChanged="ChangeMinerQuality" />
+                }
+              </div>
             }
 
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
@@ -245,7 +245,7 @@
   private string? selectedAmount = null!;
   private bool isDark = true;
 
-  
+
   // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Tests: HomeTests (BeltLevel_...)
   private BeltLevel beltLevel = BeltLevel.Mk1;
 
@@ -254,11 +254,11 @@
   // with beltLevel. Tests: HomeTests (PipeLevel_..., LevelsAndSwitch_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
   private LineLevels levels => new(beltLevel, pipeLevel);
-  
+
   // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
   private bool parallelFlows = false;
 
-  
+
   // [0] is flow 1, [1] is flow 2, ... Each Dictionary is step number → quality, like before.
   private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
 
@@ -266,12 +266,13 @@
   // Manifold.Build: one list per main belt, one pick per Miner ([0] is Miner 1). Jiya fills it in GetPlan (step 6b).
   private Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks = new();
 
- 
+
   // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
   private FlowPlan GetPlan()
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
     lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
+    var newPicks = new Dictionary<(Item Ore, int Number), List<NodeQuality>>();
     if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
     {
       var start = lastPlan.Flows.Count;
@@ -299,6 +300,16 @@
     {
       lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     }
+    foreach (var belt in lastPlan.MainBelts)
+    {
+      var qualities = new List<NodeQuality>();
+      foreach (var miner in belt.Miners)
+      {
+        qualities.Add(miner.Quality);
+      }
+      newPicks[(belt.Ore, belt.Number)] = qualities;
+    }
+    minerPicks = newPicks;
     // TODO (Jiya): keep the Miner picks of the main belts here, before the return (Spec.md, Web Page, Manifold):
     // remove the keys of main belts that are not in lastPlan.MainBelts any more; for every main belt, its list has one
     // pick per Miner: a Miner that is still there keeps its pick, a new Miner gets Normal, picks of Miners that are gone
@@ -312,7 +323,7 @@ CultureInfo.InvariantCulture) : selectedAmount!;
 
   private string BeltWarning(FlowPlan plan) => $"Belt or pipe speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
 
-  
+
   private void ChangeQuality(int flow, QualityPick pick)
   {
     var steps = lastPlan!.Flows[flow].Steps;
@@ -325,6 +336,7 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   // at the place of pick.MinerNumber (Miner 1 is [0]). Tests: HomeTests (MainBelt_...)
   private void ChangeMinerQuality(MinerPick pick)
   {
+    minerPicks[(pick.Ore, pick.Number)][pick.MinerNumber - 1] = pick.Quality;
   }
 
   // Week 8 (#38, stub by Claude for the layout): the text of the main belt that feeds this step of this flow,
@@ -332,13 +344,26 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   // TODO (Jiya): find the step's number in plan.Flows[flow].Steps, then the belt with Manifold.BeltFor; null when there
   // is none; else "From " + BeltText.MainBeltName(belt) + " · " + BeltText.Splitter(belt, its feed).
   // Tests: HomeTests (FromBelt_...)
-  private string? FromBeltText(FlowPlan plan, int flow, Step step) => null;
+  private string? FromBeltText(FlowPlan plan, int flow, Step step)
+  {
+    var stepNumber = plan.Flows[flow].Steps.IndexOf(step);
+    var belt = Manifold.BeltFor(plan.MainBelts, flow, stepNumber);
+    if (belt is null)
+    {
+      return null;
+    }
+    var feed = new BeltFeed(flow, stepNumber, step.OutputPerMinute);
+    return $"From {BeltText.MainBeltName(belt)} · {BeltText.Splitter(belt, feed)}";
+  }
 
   // Tests: HomeTests (Quality_NewItem_ResetsToNormal)
   // Week 8 (#38): TODO (Jiya): a new item also resets the Miner picks of all main belts (minerPicks).
   // Tests: HomeTests (MainBelt_NewItem_ResetsThePicks)
-  private void ResetQuality() =>
+  private void ResetQuality()
+  {
     qualitiesPerFlow.Clear();
+    minerPicks.Clear();
+  }
 
   
   // StickyBar_ImportsTheJavaScriptOnce)
