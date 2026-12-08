@@ -366,6 +366,11 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   private ElementReference flowArea;
   private IJSObjectReference? flowScroll;
 
+  // Week 8 (#38, step 8c, by Claude): belt-lines.js draws the belt lines from the main belt cards into the flows.
+  // Loaded one time like flow-scroll.js; draw is called after every render with a flow (it draws nothing without
+  // main belts). Tests: HomeTests (BeltLines_...)
+  private IJSObjectReference? beltLines;
+
   // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
   private bool ShowsFlow => book is not null && selectedItem != null && InputValidator.ParseAmount(selectedAmount) !=
 null;
@@ -375,10 +380,15 @@ null;
     if (firstRender)
     {
       flowScroll = await JS.InvokeAsync<IJSObjectReference>("import", "./js/flow-scroll.js");
+      beltLines = await JS.InvokeAsync<IJSObjectReference>("import", "./js/belt-lines.js");
     }
     if (flowScroll is not null && ShowsFlow)
     {
       await flowScroll.InvokeVoidAsync("link", flowArea);
+    }
+    if (beltLines is not null && ShowsFlow)
+    {
+      await beltLines.InvokeVoidAsync("draw", flowArea);
     }
   }
 
@@ -388,6 +398,11 @@ null;
     {
       await flowScroll.InvokeVoidAsync("unlink");
       await flowScroll.DisposeAsync();
+    }
+    if (beltLines is not null)
+    {
+      await beltLines.InvokeVoidAsync("stop");
+      await beltLines.DisposeAsync();
     }
   }
 

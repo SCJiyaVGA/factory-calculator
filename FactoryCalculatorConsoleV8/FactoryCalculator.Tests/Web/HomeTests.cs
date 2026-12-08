@@ -541,6 +541,7 @@ public class HomeTests : BunitContext
 //End of No Flow No Sticky Bar Test
 
 //This test is used to test that flow-scroll.js is loaded only one time, also when the user changes the amount.
+    // Week 8 (#38, step 8c): the page also imports belt-lines.js now, so only the imports of flow-scroll.js are counted.
     // The expected result is one import of "./js/flow-scroll.js".
     [Fact]
     public void StickyBar_ImportsTheJavaScriptOnce()
@@ -554,7 +555,7 @@ public class HomeTests : BunitContext
         page.Find("#rate").Input("60");
 
         // Assert: what must come out
-        Assert.Single(JSInterop.Invocations["import"]);
+        Assert.Single(JSInterop.Invocations["import"], import => Equals(import.Arguments[0], "./js/flow-scroll.js"));
     }
 //End of Import Once Test
 
@@ -1375,6 +1376,67 @@ public class HomeTests : BunitContext
         Assert.Single(page.FindAll(".flow-scroll > .flow-content > .flow-list"));
     }
 //End of One Flow No Lines Test
+
+    // Week 8 (#38, step 8c): wwwroot/js/belt-lines.js draws the lines. The page imports it one time and calls
+    // draw(.flow-area) after every render that has a flow, like flow-scroll.js. The drawing itself is checked in the browser.
+
+//This test is used to test that the page asks belt-lines.js to draw when there is a flow: hand example 13.
+    // The expected result is that draw is called, with the .flow-area element.
+    [Fact]
+    public void BeltLines_FlowWithMainBelts_CallsDraw()
+    {
+        // Arrange: a fake belt-lines.js
+        var module = JSInterop.SetupModule("./js/belt-lines.js");
+        module.SetupVoid("draw", _ => true).SetVoidResult();
+
+        // Act: 100 Screw, switch on
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        var draws = module.Invocations["draw"];
+        Assert.NotEmpty(draws);
+        Assert.IsType<ElementReference>(draws[^1].Arguments[0]);
+    }
+//End of Belt Lines Draw Test
+
+//This test is used to test that the page does not ask for a drawing when there is no flow (first open).
+    // The expected result is no call to draw.
+    [Fact]
+    public void BeltLines_FirstOpen_DoesNotDraw()
+    {
+        // Arrange: a fake belt-lines.js
+        var module = JSInterop.SetupModule("./js/belt-lines.js");
+        module.SetupVoid("draw", _ => true).SetVoidResult();
+
+        // Act: draw the page, no item and no amount
+        RenderLoaded();
+
+        // Assert: what must come out
+        Assert.Empty(module.Invocations["draw"]);
+    }
+//End of No Flow No Draw Test
+
+//This test is used to test that belt-lines.js is loaded only one time, also when the user picks a Miner quality.
+    // The expected result is one import of "./js/belt-lines.js", and draw again after the pick.
+    [Fact]
+    public void BeltLines_ImportsTheJavaScriptOnce()
+    {
+        // Arrange: a fake belt-lines.js, 100 Screw, switch on
+        var module = JSInterop.SetupModule("./js/belt-lines.js");
+        module.SetupVoid("draw", _ => true).SetVoidResult();
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#parallel-flows").Change(true);
+        var drawsBefore = module.Invocations["draw"].Count;
+
+        // Act: the user picks Pure for the Miner of the main belt
+        BeltMinerSelects(page, 0)[0].Change("Pure");
+
+        // Assert: what must come out
+        Assert.Single(JSInterop.Invocations["import"], import => Equals(import.Arguments[0], "./js/belt-lines.js"));
+        Assert.True(module.Invocations["draw"].Count > drawsBefore, "no new drawing after the pick");
+    }
+//End of Belt Lines Import Once Test
 
 //This test is used to test that fluids have no main belt: 120 Plastic on Mk.1, switch on (Oil Extractors only).
     // The expected result is no .main-belts row.

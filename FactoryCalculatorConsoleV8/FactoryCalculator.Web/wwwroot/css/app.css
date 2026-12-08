@@ -1248,6 +1248,33 @@ body {
     pointer-events: none;
 }
 
+/* Step 8c: what belt-lines.js draws in the layer. The belt is the accent color, like the left border of a belt card. */
+.belt-lines .belt-path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.belt-lines .belt-arrow-head {
+    fill: var(--accent);
+}
+
+/* a "Splitter n" box on the lane */
+.belt-lines .belt-splitter rect {
+    fill: var(--card-raised);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
+
+.belt-lines .belt-splitter text {
+    fill: var(--text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .main-belt-card {
     display: flex;
     flex-direction: column;
@@ -1371,7 +1398,7 @@ body {
 .from-belt {
     align-self: center;
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;   /* step 8c: one line, also in a narrow branch (the step gets as wide as the box) */
     justify-content: center;
     gap: 6px;
     padding: 8px 14px;
