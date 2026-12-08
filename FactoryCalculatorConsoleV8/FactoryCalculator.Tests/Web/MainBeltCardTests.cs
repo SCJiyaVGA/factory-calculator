@@ -200,4 +200,21 @@ public class MainBeltCardTests : BunitContext
         Assert.Equal("End of belt → Flow 1 · 12.5/min", Squeeze(line.TextContent));
     }
 //End of One Input Card Test
+
+    // Week 8 (#38, step 8, belt lines): every .splitter has data-from, the same text as the "From ..." box of its input
+    // in a flow (Jiya's FromBeltText in Home), so belt-lines.js can find the pair and draw the line.
+
+//This test is used to test the data-from tags of the splitters of hand example 13.
+    // The expected result is "From Iron Ore main belt 1 · Splitter 1" and "From Iron Ore main belt 1 · End of belt".
+    [Fact]
+    public void Splitters_DataFrom_IsTheTextOfTheFromBox()
+    {
+        // Arrange and Act: draw the belt of hand example 13 on Mk.1
+        var component = RenderCard(HandExample13Belt, TestLevels.BeltMk1PipeMk1);
+
+        // Assert: what must come out
+        var tags = component.FindAll(".splitter").Select(line => line.GetAttribute("data-from")).ToList();
+        Assert.Equal(["From Iron Ore main belt 1 · Splitter 1", "From Iron Ore main belt 1 · End of belt"], tags);
+    }
+//End of Splitter Data From Test
 }

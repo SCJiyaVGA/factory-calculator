@@ -126,19 +126,6 @@
             }
             <p class="output-amount">@OutputAmount(plan) @DisplayName.For(selectedItem) per minute</p>
 
-            @* Week 8 (#38, layout by Claude): the main belts of "Parallel flows", one card per main belt, above the flows
-               (Spec.md, Web Page, Manifold). Only when the plan has main belts ("One flow only" and fluids have none).
-               A Miner pick goes to Jiya's ChangeMinerQuality. Tests: HomeTests (MainBelts_...) *@
-            @if (plan.MainBelts.Count > 0)
-            {
-              <div class="main-belts">
-                @foreach (var belt in plan.MainBelts)
-                {
-                  <MainBeltCard Belt="belt" Levels="levels" OnMinerQualityChanged="ChangeMinerQuality" />
-                }
-              </div>
-            }
-
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
                (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
             @* Week 6 (scroll box and sticky bar, layout by Claude): only the tree is in .flow-scroll, it scrolls left/right.
@@ -150,22 +137,40 @@
                Week 8 (belt and pipe split, by Claude): Levels gets Jiya's levels property (belt and pipe, Step 4f).
                Week 8 (#38, by Claude): FromBelt asks Jiya's FromBeltText for every step of this flow, so a Miner step
                that a main belt feeds shows the "From ... main belt" box instead of its Miners. *@
+            @* Week 8 (#38, step 8, layout by Claude): .flow-content holds the main belts, their lanes, the line layer
+               and the flows, so they all scroll together and belt-lines.js can draw from a card into the flows (Spec.md,
+               Web Page, belt lines). Only "Parallel flows" with main belts has the first three ("One flow only" and
+               fluids have none). One lane per main belt (--lanes). A Miner pick goes to Jiya's ChangeMinerQuality.
+               Tests: HomeTests (MainBelts_..., BeltLanes_..., BeltLines_...) *@
             <div class="flow-area" @ref="flowArea">
               <div class="flow-scroll">
-                <div class="flow-list">
-                  @for (int i = 0; i < plan.Flows.Count; i++)
+                <div class="flow-content">
+                  @if (plan.MainBelts.Count > 0)
                   {
-                    var flowNumber = i;
-                    <div class="flow-tree">
-                      @if (plan.Flows.Count > 1)
+                    <div class="main-belts">
+                      @foreach (var belt in plan.MainBelts)
                       {
-                        <h3 class="flow-title">Flow @(flowNumber + 1) of @plan.Flows.Count</h3>
+                        <MainBeltCard Belt="belt" Levels="levels" OnMinerQualityChanged="ChangeMinerQuality" />
                       }
-                      <FlowBranch Node="FlowTree.Build(plan.Flows[flowNumber])" Recipes="book.Recipes" IsLast="true"
-                                  Levels="levels" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))"
-                                  FromBelt="@(step => FromBeltText(plan, flowNumber, step))" />
                     </div>
+                    <div class="belt-lanes" style="--lanes: @plan.MainBelts.Count" aria-hidden="true"></div>
+                    <svg class="belt-lines" aria-hidden="true"></svg>
                   }
+                  <div class="flow-list">
+                    @for (int i = 0; i < plan.Flows.Count; i++)
+                    {
+                      var flowNumber = i;
+                      <div class="flow-tree">
+                        @if (plan.Flows.Count > 1)
+                        {
+                          <h3 class="flow-title">Flow @(flowNumber + 1) of @plan.Flows.Count</h3>
+                        }
+                        <FlowBranch Node="FlowTree.Build(plan.Flows[flowNumber])" Recipes="book.Recipes" IsLast="true"
+                                    Levels="levels" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))"
+                                    FromBelt="@(step => FromBeltText(plan, flowNumber, step))" />
+                      </div>
+                    }
+                  </div>
                 </div>
               </div>
               <div class="flow-scrollbar" aria-hidden="true">

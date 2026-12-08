@@ -544,4 +544,18 @@ public class FlowStepTests : BunitContext
         Assert.Single(component.FindComponents<MachineTileCard>());
     }
 //End of No Box Test
+
+//This test is used to test the data-from tag of the box (week 8, #38, step 8, belt lines).
+    // belt-lines.js finds the splitter line of the main belt card with the same data-from and draws a line to this box.
+    // The expected result is data-from = the FromBelt text (without the rate).
+    [Fact]
+    public void FromBelt_BoxHasDataFrom()
+    {
+        // Arrange and Act: draw the Miner step of flow 1 of hand example 13
+        var component = RenderFedStep("From Iron Ore main belt 1 · Splitter 1");
+
+        // Assert: what must come out
+        Assert.Equal("From Iron Ore main belt 1 · Splitter 1", component.Find(".from-belt").GetAttribute("data-from"));
+    }
+//End of Box Data From Test
 }

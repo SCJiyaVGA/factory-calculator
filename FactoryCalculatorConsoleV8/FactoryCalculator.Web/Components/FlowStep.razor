@@ -23,9 +23,11 @@
        Its Miners stand on the main belt, so here is only a small box, like "From Iron Ore main belt 1 · Splitter 1 · 12.5/min",
        and no dropdown and no machine cards. FromBelt is the text from Home (Jiya's page logic), the rate is added here.
        Tests: FlowStepTests (FromBelt_...) *@
+    @* Week 8 (#38, step 8): data-from is the same text as the splitter line of the main belt card, so belt-lines.js
+       can draw the line from that splitter into this box. Tests: FlowStepTests (FromBelt_...DataFrom) *@
     @if (FromBelt is not null)
     {
-        <div class="from-belt">
+        <div class="from-belt" data-from="@FromBelt">
             <span class="from-belt-text">@FromBelt</span>
             <span class="from-belt-rate">· @RateText.For(Step.Item, Step.OutputPerMinute)</span>
         </div>

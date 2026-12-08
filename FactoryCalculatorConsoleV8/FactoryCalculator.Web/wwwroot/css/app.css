@@ -1217,12 +1217,35 @@ body {
    </section>
    ------------------------------------------------------------------------------------------------- */
 
-/* the row of main belt cards, above the flows; it wraps on a small screen */
+/* Step 8 (belt lines): everything that scrolls sideways together: the main belts, their lanes, the line layer
+   and the flows. It is as wide as its widest part, so the line layer covers the whole scroll width. */
+.flow-content {
+    position: relative;
+    min-width: min-content;
+}
+
+/* the row of main belt cards, above the lanes; it wraps on a small screen */
 .main-belts {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
     gap: 16px;
-    margin: 0 0 20px;
+}
+
+/* the empty room between the cards and the flows: one lane per main belt (--lanes from the page).
+   belt-lines.js draws each belt's line at the height of its own lane (36px per lane). */
+.belt-lanes {
+    height: calc(var(--lanes, 1) * 36px + 12px);
+}
+
+/* the line layer: lies on top of .flow-content and never takes a click, so the dropdowns still work */
+.belt-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
 }
 
 .main-belt-card {

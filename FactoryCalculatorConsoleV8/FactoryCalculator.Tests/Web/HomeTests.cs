@@ -1290,10 +1290,12 @@ public class HomeTests : BunitContext
     }
 //End of Hand Example 13 Page Test
 
-//This test is used to test where the main belts are: in .output, above the flows (before .flow-area).
-    // The expected result is the .main-belts row comes before .flow-area.
+//This test is used to test where the main belts are: above the flows, in the same scroll box (step 8, belt lines).
+    // Spec.md: the main belts, their lines and the flows are in the same scroll box, so they move together.
+    // The expected result is .flow-content in .flow-scroll with 4 parts in order: the main belts, the lanes,
+    // the line layer (an <svg>) and the flows.
     [Fact]
-    public void MainBelts_AreAboveTheFlows()
+    public void MainBelts_AreAboveTheFlowsInTheScrollBox()
     {
         // Arrange: 100 Screw
         var page = RenderWith(TestItems.Screw, "100");
@@ -1302,11 +1304,77 @@ public class HomeTests : BunitContext
         page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
-        var parts = page.Find(".output").Children.Select(part => part.ClassName).ToList();
-        Assert.True(parts.IndexOf("main-belts") >= 0, "no .main-belts row");
-        Assert.True(parts.IndexOf("main-belts") < parts.IndexOf("flow-area"), "the main belts are not above the flows");
+        var parts = page.Find(".flow-scroll > .flow-content").Children.Select(part => part.GetAttribute("class")).ToList();
+        Assert.Equal(["main-belts", "belt-lanes", "belt-lines", "flow-list"], parts);
+        Assert.Equal("svg", page.Find(".belt-lines").LocalName);
     }
 //End of Main Belts Place Test
+
+    // Week 8 (#38, step 8, tests by Claude, Claude writes the layout and belt-lines.js): Spec.md (Web Page, belt lines)
+    //   .flow-content      in .flow-scroll: .main-belts, .belt-lanes, the <svg class="belt-lines"> and .flow-list
+    //   .belt-lanes        one lane per main belt: style "--lanes: N"
+    //   data-from          on every .splitter of a card and on every .from-belt box in a flow, the same text for one input:
+    //                      belt-lines.js draws a line between the two (the drawing itself is checked in the browser)
+
+//This test is used to test the lanes: one lane per main belt.
+    // 100 Screw on Mk.1 has 1 main belt (hand example 13), 120 Iron Ingot on Mk.1 has 2 (see ManifoldTests).
+    // The expected result is "--lanes: 1" and "--lanes: 2".
+    [Theory]
+    [InlineData(nameof(TestItems.Screw), "100", 1)]
+    [InlineData(nameof(TestItems.IronIngot), "120", 2)]
+    public void BeltLanes_OneLanePerMainBelt(string itemName, string amount, int lanes)
+    {
+        // Arrange: pick the item and type the amount
+        var page = RenderWith(TestItems.Get(itemName), amount);
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        Assert.Equal(lanes, page.FindAll(".main-belt-card").Count);
+        Assert.Equal($"--lanes: {lanes}", page.Find(".belt-lanes").GetAttribute("style"));
+    }
+//End of Lanes Test
+
+//This test is used to test that every splitter of every card has exactly one "From ..." box in the flows, and back.
+    // 4 Rotor: 1 belt with 4 inputs, 2 in each flow. 120 Iron Ingot: 2 belts. 90 Steel Ingot: 2 flows of 45, so
+    // 2 Iron Ore belts and 2 Coal belts (45 + 45 is more than 60). belt-lines.js needs every pair to draw a line.
+    // The expected result is: the same number of splitters and boxes, and every data-from is on exactly one box.
+    [Theory]
+    [InlineData(nameof(TestItems.Rotor), "4", 4)]
+    [InlineData(nameof(TestItems.IronIngot), "120", 2)]
+    [InlineData(nameof(TestItems.SteelIngot), "90", 4)]
+    public void BeltLines_EverySplitterHasExactlyOneBox(string itemName, string amount, int inputs)
+    {
+        // Arrange: pick the item and type the amount
+        var page = RenderWith(TestItems.Get(itemName), amount);
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        var splitters = page.FindAll(".main-belt-card .splitter").Select(line => line.GetAttribute("data-from")).ToList();
+        var boxes = page.FindAll(".flow-tree .from-belt").Select(box => box.GetAttribute("data-from")).ToList();
+        Assert.Equal(inputs, splitters.Count);
+        Assert.Equal(inputs, boxes.Count);
+        Assert.All(splitters, tag => Assert.Single(boxes, box => box == tag));
+    }
+//End of Splitter Box Pairs Test
+
+//This test is used to test that "One flow only" has no lanes and no line layer.
+    // The expected result is no .belt-lanes and no .belt-lines, and the flows are still in .flow-content.
+    [Fact]
+    public void BeltLines_OneFlowOnly_NoLanesAndNoLayer()
+    {
+        // Arrange and Act: 100 Screw, the switch stays off
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".belt-lanes"));
+        Assert.Empty(page.FindAll(".belt-lines"));
+        Assert.Single(page.FindAll(".flow-scroll > .flow-content > .flow-list"));
+    }
+//End of One Flow No Lines Test
 
 //This test is used to test that fluids have no main belt: 120 Plastic on Mk.1, switch on (Oil Extractors only).
     // The expected result is no .main-belts row.

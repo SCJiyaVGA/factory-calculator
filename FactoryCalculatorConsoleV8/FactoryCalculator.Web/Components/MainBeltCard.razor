@@ -38,10 +38,13 @@
         }
     </div>
 
+    @* Week 8 (#38, step 8): every splitter line has data-from, the same text as the "From ..." box of its input in a flow
+       (Jiya's FromBeltText). belt-lines.js finds each pair by this text and draws the line between them.
+       The list stays as a legend (Spec.md, belt lines). Tests: MainBeltCardTests (Splitters_DataFrom...) *@
     <ol class="splitter-list">
         @foreach (var feed in Belt.Feeds)
         {
-            <li class="splitter">
+            <li class="splitter" data-from="@($"From {BeltText.MainBeltName(Belt)} · {BeltText.Splitter(Belt, feed)}")">
                 <span class="splitter-name">@BeltText.Splitter(Belt, feed)</span>
                 <span class="splitter-flow">→ Flow @(feed.Flow + 1)</span>
                 <span class="splitter-rate">· @RateText.For(Belt.Ore, feed.PerMinute)</span>
