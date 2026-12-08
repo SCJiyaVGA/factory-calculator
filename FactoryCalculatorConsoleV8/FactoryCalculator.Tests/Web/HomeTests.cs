@@ -1064,7 +1064,9 @@ public class HomeTests : BunitContext
 //End of Parallel Trees Test
 
 //This test is used to test that the total cards add all flows together: 120 Iron Ingot on Mk.1, switch on.
-    // The expected result is every machine total is the machines of all FlowSteps of that type added up.
+    // Week 8 (#38): the Miners are not in the flows any more but on the main belts (Spec.md, Manifold), so the
+    // Miner total is the Miners of all main belt cards (.belt-miner), and the Smelters are the Smelters of all flows.
+    // The expected result is the Smelter total and the Miner total of the page match the flows and the main belts.
     [Fact]
     public void Parallel_IronIngot120Mk1_TotalsAddAllFlows()
     {
@@ -1078,22 +1080,25 @@ public class HomeTests : BunitContext
         var steps = page.FindComponents<FlowStep>().Select(step => step.Instance.Step).ToList();
         var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
         Assert.Contains($"{steps.Where(step => step.Machine == Machine.Smelter).Sum(step => step.MachineCount)} Smelter", totals);
-        Assert.Contains($"{steps.Where(step => step.Machine == Machine.Miner).Sum(step => step.MachineCount)} Miner", totals);
+        Assert.Contains($"{page.FindAll(".belt-miner").Count} Miner", totals);
     }
 //End of Parallel Totals Page Test
 
-//This test is used to test that every flow has its own quality dropdown: 120 Iron Ingot on Mk.1, switch on.
+//This test is used to test that every flow has its own quality dropdown: 120 Plastic on Mk.1, switch on.
+    // Week 8 (#38): the Miners of the flows are on main belts now, so the dropdowns that stay in the flows are the
+    // Oil Extractor and the Resource Well Extractor (fluids do not change). 120 Plastic on Mk.1 is 2 flows (the Plastic
+    // line, 120 is over 60), each with its own Oil Extractor dropdown. It was 120 Iron Ingot before the manifold.
     // The expected result is every flow starts on Normal, and a pick in flow 1 does not change flow 2.
     [Fact]
-    public void Parallel_IronIngot120Mk1_EachFlowHasItsOwnPick()
+    public void Parallel_Plastic120Mk1_EachFlowHasItsOwnPick()
     {
-        // Arrange: 120 Iron Ingot, switch on
-        var page = RenderWith(TestItems.IronIngot, "120");
+        // Arrange: 120 Plastic, switch on
+        var page = RenderWith(TestItems.Plastic, "120");
         page.Find("#parallel-flows").Change(true);
         Assert.True(page.FindAll(".flow-tree").Count > 1);
         Assert.All(page.FindAll(".node-quality-select"), select => Assert.Equal("Normal", select.GetAttribute("value")));
 
-        // Act: the user picks Pure for the Miner of flow 1
+        // Act: the user picks Pure for the Oil Extractor of flow 1
         SelectsOfFlow(page, 0)[0].Change("Pure");
 
         // Assert: what must come out
@@ -1103,13 +1108,14 @@ public class HomeTests : BunitContext
 //End of Own Pick Page Test
 
 //This test is used to test "keep what still fits": a flow that is still there keeps its pick (Spec.md).
-    // 120 Iron Ingot on Mk.1 needs more than one flow, on Mk.6 one flow is enough.
+    // 120 Plastic on Mk.1 needs more than one flow, on Mk.6 one flow is enough.
+    // Week 8 (#38): Plastic (an Oil Extractor in every flow), because the Miners of the flows are on main belts now.
     // The expected result is flow 1 is still on Pure on Mk.6.
     [Fact]
     public void Parallel_FewerFlows_Flow1KeepsItsPick()
     {
-        // Arrange: 120 Iron Ingot, switch on, Pure for the Miner of flow 1
-        var page = RenderWith(TestItems.IronIngot, "120");
+        // Arrange: 120 Plastic, switch on, Pure for the Oil Extractor of flow 1
+        var page = RenderWith(TestItems.Plastic, "120");
         page.Find("#parallel-flows").Change(true);
         SelectsOfFlow(page, 0)[0].Change("Pure");
 
@@ -1123,12 +1129,13 @@ public class HomeTests : BunitContext
 //End of Fewer Flows Test
 
 //This test is used to test "keep what still fits": a flow that was gone and comes back starts on Normal (Spec.md).
+    // Week 8 (#38): Plastic (an Oil Extractor in every flow), because the Miners of the flows are on main belts now.
     // The expected result is flow 2 is on Normal again after Mk.6 and back to Mk.1, flow 1 keeps Pure.
     [Fact]
     public void Parallel_FlowComesBack_StartsOnNormal()
     {
-        // Arrange: 120 Iron Ingot, switch on, Pure for the Miners of flow 1 and flow 2
-        var page = RenderWith(TestItems.IronIngot, "120");
+        // Arrange: 120 Plastic, switch on, Pure for the Oil Extractors of flow 1 and flow 2
+        var page = RenderWith(TestItems.Plastic, "120");
         page.Find("#parallel-flows").Change(true);
         SelectsOfFlow(page, 0)[0].Change("Pure");
         SelectsOfFlow(page, 1)[0].Change("Pure");
@@ -1144,21 +1151,23 @@ public class HomeTests : BunitContext
 //End of Flow Comes Back Test
 
 //This test is used to test that a new item resets the picks of all flows (Spec.md).
+    // Week 8 (#38): Plastic (an Oil Extractor in every flow), because the Miners of the flows are on main belts now.
     // The expected result is every dropdown of every flow is on Normal again.
     [Fact]
     public void Parallel_NewItem_ResetsAllFlows()
     {
-        // Arrange: 120 Iron Ingot, switch on, Pure for the Miners of flow 1 and flow 2
-        var page = RenderWith(TestItems.IronIngot, "120");
+        // Arrange: 120 Plastic, switch on, Pure for the Oil Extractors of flow 1 and flow 2
+        var page = RenderWith(TestItems.Plastic, "120");
         page.Find("#parallel-flows").Change(true);
         SelectsOfFlow(page, 0)[0].Change("Pure");
         SelectsOfFlow(page, 1)[0].Change("Pure");
 
-        // Act: the user picks another item, then Iron Ingot again
+        // Act: the user picks another item, then Plastic again
         page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
-        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
+        page.Find("#item").Change(TestItems.Plastic.Id.ToString());
 
         // Assert: what must come out
+        Assert.Equal(2, page.FindAll(".node-quality-select").Count);
         Assert.All(page.FindAll(".node-quality-select"), select => Assert.Equal("Normal", select.GetAttribute("value")));
     }
 //End of New Item All Flows Test
@@ -1197,7 +1206,8 @@ public class HomeTests : BunitContext
     // From Spec example 10: 2 flows of 2 Rotor, 2 Assemblers, 8 Constructors, 4 Smelters, 45 Iron Ore.
     // Week 8 (#38): example 10 is from before the manifold. Now the 4 Iron Ore inputs share 1 main belt (load 45),
     // and its Miners start on Normal: 60 is at least 45, so 1 Miner, not 4 (see FlowPlannerTests, same name).
-    // The Impure picks below are for the Miner steps of the flows; the main belt has its own picks.
+    // The Impure picks below only reach dropdowns in the flows (.node-quality-select). With the manifold a fed Miner
+    // step has no dropdown, so they pick nothing here; the main belt Miners have their own dropdowns (.belt-miner-quality).
     // The expected result is 2 trees ("Flow 1 of 2"), no warning, "4 Rotor per minute", those totals and "45/min" Iron Ore.
     [Fact]
     public void Rotor4Mk1_Parallel_HandExample10()
@@ -1220,4 +1230,258 @@ public class HomeTests : BunitContext
         Assert.Contains("45/min", rawOre);
     }
 //End of Hand Example 10 Page Test
+
+    // Week 8 (#38, tests by Claude, Claude writes the layout, Jiya writes the logic in @code: GetPlan (the Miner picks),
+    // ChangeMinerQuality, FromBeltText and ResetQuality). Spec.md (Web Page, Manifold):
+    //   .main-belts      a row above the flows (before .flow-area), one MainBeltCard per main belt, only with main belts
+    //   .from-belt       in a flow, a Miner step that a main belt feeds shows "From Iron Ore main belt 1 · Splitter 1 · 12.5/min"
+    //   A new Miner on a main belt starts on Normal. A Miner that is still there keeps its pick when the amount or the
+    //   belt level changes. A Miner or a main belt that was gone and comes back starts on Normal. A new item resets all.
+    // The tests marked "(step 6b)" are red until Jiya's page logic is there.
+    // Numbers: hand example 13 (Jiya's), and 120 Iron Ingot on Mk.1 (2 Iron Ore main belts of 60, see ManifoldTests).
+
+    // The node dropdowns of the Miners of one main belt card (card 0 is the first). FindAll again after each pick.
+    private static IReadOnlyList<AngleSharp.Dom.IElement> BeltMinerSelects(IRenderedComponent<Home> page, int card) =>
+        page.FindAll(".main-belt-card")[card].QuerySelectorAll(".belt-miner-quality").ToList();
+
+    // The text of one element with all spaces and line breaks squeezed to one space.
+    private static string Squeeze(string text) => string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+//This test is used to test that "One flow only" has no main belts: 100 Screw on Mk.1, switch off.
+    // The expected result is no .main-belts row and no main belt card.
+    [Fact]
+    public void MainBelts_OneFlowOnly_NoMainBelts()
+    {
+        // Arrange and Act: pick Screw and type 100, the switch stays off
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".main-belts"));
+        Assert.Empty(page.FindAll(".main-belt-card"));
+    }
+//End of One Flow No Main Belts Page Test
+
+//This test is used to test hand example 13 on the page: 100 Screw per minute on Mk.1, Parallel flows.
+    // From Spec example 13: 2 flows of 50 Screw, Iron Ore main belt 1 with load 25 / 60 and 1 Normal Miner,
+    // Splitter 1 → flow 1 · 12.5/min, End of belt → flow 2 · 12.5/min.
+    // All 2 flows: 6 Constructors, 2 Smelters, 1 Miner and 25 Iron Ore.
+    [Fact]
+    public void MainBelts_Screw100Mk1_HandExample13()
+    {
+        // Arrange: pick Screw and type 100
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        Assert.Equal(2, page.FindAll(".flow-tree").Count);
+        var card = Assert.Single(page.FindAll(".main-belt-card"));
+        Assert.Equal("Iron Ore main belt 1", card.QuerySelector(".main-belt-name")!.TextContent.Trim());
+        Assert.Equal("25 / 60", card.QuerySelector(".main-belt-load")!.TextContent.Trim());
+        var minerSelect = Assert.Single(BeltMinerSelects(page, 0));
+        Assert.Equal("Normal", minerSelect.GetAttribute("value"));
+        var splitters = card.QuerySelectorAll(".splitter").Select(line => Squeeze(line.TextContent)).ToList();
+        Assert.Equal(["Splitter 1 → Flow 1 · 12.5/min", "End of belt → Flow 2 · 12.5/min"], splitters);
+        Assert.Equal(["1 Miner", "2 Smelter", "6 Constructor"], MachineTotalTexts(page).Order());
+        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
+        Assert.Contains("Iron Ore", rawOre);
+        Assert.Contains("25/min", rawOre);
+    }
+//End of Hand Example 13 Page Test
+
+//This test is used to test where the main belts are: in .output, above the flows (before .flow-area).
+    // The expected result is the .main-belts row comes before .flow-area.
+    [Fact]
+    public void MainBelts_AreAboveTheFlows()
+    {
+        // Arrange: 100 Screw
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        var parts = page.Find(".output").Children.Select(part => part.ClassName).ToList();
+        Assert.True(parts.IndexOf("main-belts") >= 0, "no .main-belts row");
+        Assert.True(parts.IndexOf("main-belts") < parts.IndexOf("flow-area"), "the main belts are not above the flows");
+    }
+//End of Main Belts Place Test
+
+//This test is used to test that fluids have no main belt: 120 Plastic on Mk.1, switch on (Oil Extractors only).
+    // The expected result is no .main-belts row.
+    [Fact]
+    public void MainBelts_Plastic120Mk1_NoMainBelt()
+    {
+        // Arrange: 120 Plastic
+        var page = RenderWith(TestItems.Plastic, "120");
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        Assert.True(page.FindAll(".flow-tree").Count > 1);
+        Assert.Empty(page.FindAll(".main-belts"));
+    }
+//End of Fluids No Main Belt Page Test
+
+//This test is used to test the "From ... main belt" box in every flow of hand example 13 (step 6b, FromBeltText).
+    // From Spec example 13: flow 1 takes Splitter 1, flow 2 takes the end of the belt, 12.5 Iron Ore each.
+    // The expected result is one box per flow, and no Miner dropdown in the flows (the Miner is on the main belt).
+    [Fact]
+    public void FromBelt_HandExample13_EveryFlowShowsItsBox()
+    {
+        // Arrange: 100 Screw
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        var trees = page.FindAll(".flow-tree");
+        Assert.Equal("From Iron Ore main belt 1 · Splitter 1 · 12.5/min", Squeeze(trees[0].QuerySelector(".from-belt")!.TextContent));
+        Assert.Equal("From Iron Ore main belt 1 · End of belt · 12.5/min", Squeeze(trees[1].QuerySelector(".from-belt")!.TextContent));
+        Assert.Empty(page.FindAll(".flow-tree .node-quality-select"));
+    }
+//End of From Belt Page Test
+
+//This test is used to test that "One flow only" has no boxes: the Miner step looks like before.
+    // The expected result is no .from-belt, and the Miner dropdown is in the flow.
+    [Fact]
+    public void FromBelt_OneFlowOnly_NoBoxes()
+    {
+        // Arrange and Act: 100 Screw, the switch stays off
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindAll(".from-belt"));
+        Assert.Single(page.FindAll(".flow-tree .node-quality-select"));
+    }
+//End of One Flow No Boxes Page Test
+
+//This test is used to test a pick on a main belt Miner (step 6b, ChangeMinerQuality and GetPlan).
+    // Hand example 13: the user picks Pure for the only Miner. Pure on Mk.1 makes 60 (the cap), 60 is at least 25.
+    // The expected result is the dropdown stays on Pure, and there is still 1 Miner.
+    [Fact]
+    public void MainBelt_PickPure_StaysPure()
+    {
+        // Arrange: 100 Screw, switch on
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#parallel-flows").Change(true);
+
+        // Act: the user picks Pure for Miner 1 of Iron Ore main belt 1
+        BeltMinerSelects(page, 0)[0].Change("Pure");
+
+        // Assert: what must come out
+        Assert.Equal("Pure", Assert.Single(BeltMinerSelects(page, 0)).GetAttribute("value"));
+        Assert.Contains("1 Miner", MachineTotalTexts(page));
+    }
+//End of Belt Pick Pure Test
+
+//This test is used to test that a weaker pick adds a Miner on Normal (step 6b): 120 Iron Ingot on Mk.1, switch on.
+    // 2 Iron Ore main belts of 60 (see ManifoldTests). The user picks Impure for Miner 1 of main belt 1:
+    // Impure 30 is less than 60, so a Normal Miner is added: 30 + 60 = 90 is at least 60.
+    // The expected result is main belt 1 has 2 Miners (Impure, Normal), and the Miner total is 2 + 1 = 3.
+    [Fact]
+    public void MainBelt_PickImpure_AddsANormalMiner()
+    {
+        // Arrange: 120 Iron Ingot, switch on
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        Assert.Equal(2, page.FindAll(".main-belt-card").Count);
+
+        // Act: the user picks Impure for Miner 1 of Iron Ore main belt 1
+        BeltMinerSelects(page, 0)[0].Change("Impure");
+
+        // Assert: what must come out
+        Assert.Equal(["Impure", "Normal"], BeltMinerSelects(page, 0).Select(select => select.GetAttribute("value")));
+        Assert.Contains("3 Miner", MachineTotalTexts(page));
+    }
+//End of Belt Pick Impure Test
+
+//This test is used to test that a Miner that is still there keeps its pick when the amount changes (step 6b).
+    // 100 Screw → 110 Screw on Mk.1: still 2 flows and 1 Iron Ore main belt (load 27.5), still 1 Miner.
+    // The expected result is the Miner is still on Pure.
+    [Fact]
+    public void MainBelt_NewAmount_KeepsThePick()
+    {
+        // Arrange: 100 Screw, switch on, Pure for the only Miner
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#parallel-flows").Change(true);
+        BeltMinerSelects(page, 0)[0].Change("Pure");
+
+        // Act: the user types 110
+        page.Find("#rate").Input("110");
+
+        // Assert: what must come out
+        Assert.Equal("Pure", Assert.Single(BeltMinerSelects(page, 0)).GetAttribute("value"));
+    }
+//End of Belt New Amount Test
+
+//This test is used to test that a Miner that was gone and comes back starts on Normal (step 6b).
+    // 120 Iron Ingot on Mk.1, Iron Ore main belt 1 (load 60):
+    //   Miner 1 Impure      → 30 is less than 60, a Normal Miner 2 is added    → Miners: Impure, Normal
+    //   Miner 2 Pure        → 30 + 60 (Pure on Mk.1, the cap) = 90 is enough → Miners: Impure, Pure
+    //   Miner 1 Normal      → 60 is already enough, Miner 2 goes away          → Miners: Normal
+    //   Miner 1 Impure      → Miner 2 comes back                               → Miners: Impure, Normal (not Pure)
+    [Fact]
+    public void MainBelt_MinerComesBack_StartsOnNormal()
+    {
+        // Arrange: 120 Iron Ingot, switch on, Miner 1 Impure, then Miner 2 Pure
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        BeltMinerSelects(page, 0)[0].Change("Impure");
+        BeltMinerSelects(page, 0)[1].Change("Pure");
+
+        // Act: Miner 1 Normal (Miner 2 goes away), then Miner 1 Impure again (Miner 2 comes back)
+        BeltMinerSelects(page, 0)[0].Change("Normal");
+        Assert.Single(BeltMinerSelects(page, 0));
+        BeltMinerSelects(page, 0)[0].Change("Impure");
+
+        // Assert: what must come out
+        Assert.Equal(["Impure", "Normal"], BeltMinerSelects(page, 0).Select(select => select.GetAttribute("value")));
+    }
+//End of Miner Comes Back Test
+
+//This test is used to test that a main belt that was gone and comes back starts on Normal (step 6b).
+    // 120 Iron Ingot: 2 main belts on Mk.1, but only 1 on Mk.6 (1 flow). Iron Ore main belt 2 gets Pure first.
+    // The expected result is main belt 2 is on Normal again after Mk.6 and back to Mk.1.
+    [Fact]
+    public void MainBelt_BeltComesBack_StartsOnNormal()
+    {
+        // Arrange: 120 Iron Ingot, switch on, Pure for the Miner of Iron Ore main belt 2
+        var page = RenderWith(TestItems.IronIngot, "120");
+        page.Find("#parallel-flows").Change(true);
+        BeltMinerSelects(page, 1)[0].Change("Pure");
+        Assert.Equal("Pure", BeltMinerSelects(page, 1)[0].GetAttribute("value"));
+
+        // Act: the user picks Mk.6 (1 main belt), then Mk.1 again (2 main belts)
+        PickBeltLevel(page, BeltLevel.Mk6);
+        Assert.Single(page.FindAll(".main-belt-card"));
+        PickBeltLevel(page, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        Assert.Equal("Normal", BeltMinerSelects(page, 1)[0].GetAttribute("value"));
+    }
+//End of Belt Comes Back Test
+
+//This test is used to test that a new item resets the Miner picks of all main belts (step 6b, ResetQuality).
+    // The expected result is the Miner is on Normal again after Iron Plate and back to Screw.
+    [Fact]
+    public void MainBelt_NewItem_ResetsThePicks()
+    {
+        // Arrange: 100 Screw, switch on, Pure for the only Miner
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#parallel-flows").Change(true);
+        BeltMinerSelects(page, 0)[0].Change("Pure");
+        Assert.Equal("Pure", BeltMinerSelects(page, 0)[0].GetAttribute("value"));
+
+        // Act: the user picks another item, then Screw again
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+        page.Find("#item").Change(TestItems.Screw.Id.ToString());
+
+        // Assert: what must come out
+        Assert.Equal("Normal", Assert.Single(BeltMinerSelects(page, 0)).GetAttribute("value"));
+    }
+//End of Belt New Item Test
 }

@@ -126,6 +126,19 @@
             }
             <p class="output-amount">@OutputAmount(plan) @DisplayName.For(selectedItem) per minute</p>
 
+            @* Week 8 (#38, layout by Claude): the main belts of "Parallel flows", one card per main belt, above the flows
+               (Spec.md, Web Page, Manifold). Only when the plan has main belts ("One flow only" and fluids have none).
+               A Miner pick goes to Jiya's ChangeMinerQuality. Tests: HomeTests (MainBelts_...) *@
+            @if (plan.MainBelts.Count > 0)
+            {
+                <div class="main-belts">
+                    @foreach (var belt in plan.MainBelts)
+                    {
+                        <MainBeltCard Belt="belt" Levels="levels" OnMinerQualityChanged="ChangeMinerQuality" />
+                    }
+                </div>
+            }
+
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
                (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
             @* Week 6 (scroll box and sticky bar, layout by Claude): only the tree is in .flow-scroll, it scrolls left/right.
@@ -134,7 +147,9 @@
             @* Week 7 (#33, layout by Claude): every flow is its own tree, side by side in .flow-list (Spec.md).
                The flow number goes with each quality pick, so Home knows which flow it is for.
                Each FlowStep shows its belt load (Levels). Tests: HomeTests (Parallel_...)
-               Week 8 (belt and pipe split, by Claude): Levels gets Jiya's levels property (belt and pipe, Step 4f). *@
+               Week 8 (belt and pipe split, by Claude): Levels gets Jiya's levels property (belt and pipe, Step 4f).
+               Week 8 (#38, by Claude): FromBelt asks Jiya's FromBeltText for every step of this flow, so a Miner step
+               that a main belt feeds shows the "From ... main belt" box instead of its Miners. *@
             <div class="flow-area" @ref="flowArea">
               <div class="flow-scroll">
                 <div class="flow-list">
@@ -147,7 +162,8 @@
                         <h3 class="flow-title">Flow @(flowNumber + 1) of @plan.Flows.Count</h3>
                       }
                       <FlowBranch Node="FlowTree.Build(plan.Flows[flowNumber])" Recipes="book.Recipes" IsLast="true"
-                                  Levels="levels" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))" />
+                                  Levels="levels" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))"
+                                  FromBelt="@(step => FromBeltText(plan, flowNumber, step))" />
                     </div>
                   }
                 </div>
@@ -247,7 +263,7 @@
   private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
 
   // Week 8 (#38, stub by Claude so the page builds): the Miner picks of the main belts, key (ore, number) like in
-  // Manifold.Build. It stays empty for now (every main belt Miner is Normal); Jiya fills it in step 6.
+  // Manifold.Build: one list per main belt, one pick per Miner ([0] is Miner 1). Jiya fills it in GetPlan (step 6b).
   private Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks = new();
 
  
@@ -283,6 +299,11 @@
     {
       lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     }
+    // TODO (Jiya): keep the Miner picks of the main belts here, before the return (Spec.md, Web Page, Manifold):
+    // remove the keys of main belts that are not in lastPlan.MainBelts any more; for every main belt, its list has one
+    // pick per Miner: a Miner that is still there keeps its pick, a new Miner gets Normal, picks of Miners that are gone
+    // are removed from the end. No second Plan is needed: Miners already uses Normal for a Miner with no pick.
+    // Tests: HomeTests (MainBelt_...)
     return lastPlan;
   }
 
@@ -299,7 +320,23 @@ CultureInfo.InvariantCulture) : selectedAmount!;
     qualitiesPerFlow[flow][stepNumber] = pick.Quality;
   }
 
+  // Week 8 (#38, stub by Claude for the layout): a Miner pick on a main belt card (MainBeltCard sends it).
+  // TODO (Jiya): write pick.Quality into minerPicks, in the list of the key (pick.Ore, pick.Number),
+  // at the place of pick.MinerNumber (Miner 1 is [0]). Tests: HomeTests (MainBelt_...)
+  private void ChangeMinerQuality(MinerPick pick)
+  {
+  }
+
+  // Week 8 (#38, stub by Claude for the layout): the text of the main belt that feeds this step of this flow,
+  // like "From Iron Ore main belt 1 · Splitter 1", or null when no main belt feeds it (FlowStep then looks like before).
+  // TODO (Jiya): find the step's number in plan.Flows[flow].Steps, then the belt with Manifold.BeltFor; null when there
+  // is none; else "From " + BeltText.MainBeltName(belt) + " · " + BeltText.Splitter(belt, its feed).
+  // Tests: HomeTests (FromBelt_...)
+  private string? FromBeltText(FlowPlan plan, int flow, Step step) => null;
+
   // Tests: HomeTests (Quality_NewItem_ResetsToNormal)
+  // Week 8 (#38): TODO (Jiya): a new item also resets the Miner picks of all main belts (minerPicks).
+  // Tests: HomeTests (MainBelt_NewItem_ResetsThePicks)
   private void ResetQuality() =>
     qualitiesPerFlow.Clear();
 
