@@ -120,6 +120,7 @@ public class FlowPlanner
         var flows = new List<CalculationResult>();
         var flowWanted = wanted;
         var isLowered = false;
+        var mainBelts = new List<MainBelt>();
         if (!parallel)
         {
             var factor = LowerFactor(whole, levels);
@@ -146,7 +147,8 @@ public class FlowPlanner
                 var flow = calculator.Calculate(item, flowWanted, flowQualities, levels);
                 flows.Add(flow);
             }
+            mainBelts = manifold.Build(flows, levels, minerPicks);
         }
-        return new FlowPlan(flows, flowWanted, isLowered, Totals(flows));
+        return new FlowPlan(flows, flowWanted, isLowered, Totals(flows, mainBelts)) { MainBelts = mainBelts };
     }
 }
