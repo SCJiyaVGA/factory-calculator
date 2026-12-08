@@ -37,11 +37,7 @@ public static class BeltText
     // Week 8 (#38, stub by Claude): the name of a main belt, like "Iron Ore main belt 1" (Spec.md, Web Page, Manifold).
     // The number counts only the main belts of that ore: Iron Ore main belt 2, Coal main belt 1.
     // TODO (Jiya): the ore with DisplayName.For, then " main belt ", then the belt's Number. Tests: BeltTextTests (MainBeltName_...)
-    public static string MainBeltName(MainBelt belt)
-    {
-        throw new NotImplementedException();
-    }
-
+    public static string MainBeltName(MainBelt belt) => $"{DisplayName.For(belt.Ore)} main belt {belt.Number}";
     // Week 8 (#38, stub by Claude): the splitter of one input on its main belt (Spec.md, Manifold):
     // "Splitter 1" for the first feed, "Splitter 2" for the second, ..., but "End of belt" for the last feed,
     // because the last input takes the end of the main belt and needs no splitter.
@@ -49,7 +45,8 @@ public static class BeltText
     // every other place gives "Splitter " and the place + 1. Tests: BeltTextTests (Splitter_...)
     public static string Splitter(MainBelt belt, BeltFeed feed)
     {
-        throw new NotImplementedException();
+        var place = belt.Feeds.IndexOf(feed);
+        return place == belt.Feeds.Count - 1 ? "End of belt" : $"Splitter {place + 1}";
     }
 }
 
