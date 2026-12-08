@@ -262,8 +262,8 @@
   // [0] is flow 1, [1] is flow 2, ... Each Dictionary is step number → quality, like before.
   private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
 
-  // Week 8 (#38, stub by Claude so the page builds): the Miner picks of the main belts, key (ore, number) like in
-  // Manifold.Build: one list per main belt, one pick per Miner ([0] is Miner 1). Jiya fills it in GetPlan (step 6b).
+  // Week 8 (#38): the Miner picks of the main belts, key (ore, number) like in Manifold.Build:
+  // one list per main belt, one pick per Miner ([0] is Miner 1). GetPlan fills it after every Plan.
   private Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks = new();
 
 
@@ -300,6 +300,8 @@
     {
       lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     }
+    // Week 8 (#38): remember the Miner picks the plan used (Manifold.Miners already kept, added and removed them).
+    // Tests: HomeTests (MainBelt_...)
     foreach (var belt in lastPlan.MainBelts)
     {
       var qualities = new List<NodeQuality>();
@@ -310,11 +312,6 @@
       newPicks[(belt.Ore, belt.Number)] = qualities;
     }
     minerPicks = newPicks;
-    // TODO (Jiya): keep the Miner picks of the main belts here, before the return (Spec.md, Web Page, Manifold):
-    // remove the keys of main belts that are not in lastPlan.MainBelts any more; for every main belt, its list has one
-    // pick per Miner: a Miner that is still there keeps its pick, a new Miner gets Normal, picks of Miners that are gone
-    // are removed from the end. No second Plan is needed: Miners already uses Normal for a Miner with no pick.
-    // Tests: HomeTests (MainBelt_...)
     return lastPlan;
   }
 
@@ -331,19 +328,14 @@ CultureInfo.InvariantCulture) : selectedAmount!;
     qualitiesPerFlow[flow][stepNumber] = pick.Quality;
   }
 
-  // Week 8 (#38, stub by Claude for the layout): a Miner pick on a main belt card (MainBeltCard sends it).
-  // TODO (Jiya): write pick.Quality into minerPicks, in the list of the key (pick.Ore, pick.Number),
-  // at the place of pick.MinerNumber (Miner 1 is [0]). Tests: HomeTests (MainBelt_...)
+  // Week 8 (#38): a Miner pick on a main belt card (MainBeltCard sends it). Tests: HomeTests (MainBelt_...)
   private void ChangeMinerQuality(MinerPick pick)
   {
     minerPicks[(pick.Ore, pick.Number)][pick.MinerNumber - 1] = pick.Quality;
   }
 
-  // Week 8 (#38, stub by Claude for the layout): the text of the main belt that feeds this step of this flow,
-  // like "From Iron Ore main belt 1 · Splitter 1", or null when no main belt feeds it (FlowStep then looks like before).
-  // TODO (Jiya): find the step's number in plan.Flows[flow].Steps, then the belt with Manifold.BeltFor; null when there
-  // is none; else "From " + BeltText.MainBeltName(belt) + " · " + BeltText.Splitter(belt, its feed).
-  // Tests: HomeTests (FromBelt_...)
+  // Week 8 (#38): the text of the main belt that feeds this step of this flow, like "From Iron Ore main belt 1 · Splitter 1",
+  // or null when no main belt feeds it (FlowStep then looks like before). Tests: HomeTests (FromBelt_...)
   private string? FromBeltText(FlowPlan plan, int flow, Step step)
   {
     var stepNumber = plan.Flows[flow].Steps.IndexOf(step);
@@ -356,9 +348,8 @@ CultureInfo.InvariantCulture) : selectedAmount!;
     return $"From {BeltText.MainBeltName(belt)} · {BeltText.Splitter(belt, feed)}";
   }
 
-  // Tests: HomeTests (Quality_NewItem_ResetsToNormal)
-  // Week 8 (#38): TODO (Jiya): a new item also resets the Miner picks of all main belts (minerPicks).
-  // Tests: HomeTests (MainBelt_NewItem_ResetsThePicks)
+  // A new item resets the picks of all flows and (week 8, #38) of all main belts.
+  // Tests: HomeTests (Quality_NewItem_ResetsToNormal, MainBelt_NewItem_ResetsThePicks)
   private void ResetQuality()
   {
     qualitiesPerFlow.Clear();
