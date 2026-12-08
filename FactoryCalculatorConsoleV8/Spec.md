@@ -139,6 +139,13 @@ The Output line and the flow use the Lower target.
 \-A main belt card shows its name, its belt load (for example "90 / 120"), one machine card per Miner with its own node dropdown, and its splitters, for example "Splitter 1 → Flow 1 · 45/min" and "End of belt → Flow 2 · 45/min".
 \-In a flow, an input from a main belt has no Miner cards and no dropdown. It shows a small box instead, for example "From Iron Ore main belt 1 · Splitter 1 · 45/min".
 \-A new Miner on a main belt starts on Normal. When the amount, the belt level, the pipe level or the switch changes, every Miner that is still there keeps its pick. A new item resets all Miner picks to Normal.
+\-The belt lines (step 8 of #38): the main belts, their lines and the flows are in the same scroll box, so they move together.
+\-Every main belt has its own lane between the main belt cards and the flows, one lane under the other, in the order of the cards.
+\-The line of a main belt starts under its Miners, goes down to its lane, and runs along the lane from its first input to its last input.
+\-A "Splitter 1", "Splitter 2", ... box sits on the lane right above the input it feeds. From each splitter a line with an arrow goes down into its "From ..." box in the flow, also when one flow has two inputs (for example Rotor: the Iron Rod box and the Screw box).
+\-The last input has no splitter: the lane itself turns down at the end of the belt into its "From ..." box.
+\-The line of an upper lane may cross a lower lane on its way down. The splitter list in the card stays, as a legend.
+\-The lines are drawn after the page is drawn, and again when the window changes size. "One flow only" and fluids have no lines.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
