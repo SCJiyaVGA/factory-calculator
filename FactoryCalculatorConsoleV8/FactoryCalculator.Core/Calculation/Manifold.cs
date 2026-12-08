@@ -51,7 +51,50 @@ public class Manifold
     // A main belt with no key in minerPicks has no picks (Miners adds Normal ones). Tests: ManifoldTests (Build_...)
     public List<MainBelt> Build(List<CalculationResult> flows, LineLevels levels, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
     {
-        throw new NotImplementedException();
+        var belts = new List<MainBelt>();
+        var inputsPerOre = new Dictionary<Item, List<BeltFeed>>();
+
+        for (var f = 0; f < flows.Count; f++)
+        {
+            for (var i = 0; i < flows[f].Steps.Count; i++)
+            {
+                var step = flows[f].Steps[i];
+                if (step.Machine == Machine.Miner)
+                {
+                    inputsPerOre.TryAdd(step.Item, new List<BeltFeed>());
+                    inputsPerOre[step.Item].Add(new BeltFeed(f, i, step.OutputPerMinute));
+                }
+            }
+        }
+        foreach (var pair in inputsPerOre)
+        {
+            var load = 0.0;
+            var number = 1;
+            var feeds = new List<BeltFeed>();
+            var lineSpeed = LineSpeeds.For(pair.Key, levels);
+            foreach (var input in pair.Value)
+            {
+                if (load + input.PerMinute > lineSpeed)
+                {
+                    belts.Add(NewBelt(pair.Key, number, load, feeds, levels, minerPicks));
+                    number++;
+                    load = 0.0;
+                    feeds = new List<BeltFeed>();
+                }
+                feeds.Add(input);
+                load += input.PerMinute;
+            }
+            belts.Add(NewBelt(pair.Key, number, load, feeds, levels, minerPicks));
+        }
+        return belts;
+    }
+
+
+    private MainBelt NewBelt(Item ore, int number, double load, List<BeltFeed> feeds, LineLevels levels, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
+    {
+        var picks = minerPicks.TryGetValue((ore, number), out var p) ? p : new List<NodeQuality>();
+        var miners = Miners(ore, load, levels, picks);
+        return new MainBelt(ore, number, load, miners, feeds);
     }
 
     // TODO (Jiya): the main belt that has a feed for step stepNumber of flow flow, or null when no main belt feeds it
