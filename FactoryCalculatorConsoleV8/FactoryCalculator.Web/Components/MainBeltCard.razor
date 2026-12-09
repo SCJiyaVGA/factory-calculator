@@ -77,7 +77,7 @@
 
     // Week 8 (#39, by Claude): asks the page "which colour has the splitter of this feed?" (Spec.md, Colours).
     // It gives a palette number from 1 to 8, or 0 = no colour. A function and not one number, because every feed
-    // of the belt has its own colour. null = no colours at all (like the old tests). The dot is drawn in step 4b.
+    // of the belt has its own colour. null = no colours at all (like the old tests).
     [Parameter] public Func<BeltFeed, int>? SplitterColor { get; set; }
 
     // Week 8 (#39, by Claude): called when the user picks a colour in the palette of one splitter.

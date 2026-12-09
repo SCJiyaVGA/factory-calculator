@@ -1622,10 +1622,10 @@ public class HomeTests : BunitContext
     //   A new one gets the least used colour (Palette.LeastUsed); the splitters first (cards in order, each in belt order),
     //   then the outputs (flow 1, flow 2, ...). A splitter's colour belongs to the input it feeds (flow, step number).
     //   Every colour that is still there stays after a change; a gone one is forgotten; a new item starts again.
-    // These tests do not look at the dot or the CSS (Claude draws them in step 4b). They read the colour the page
+    // These tests do not look at the dot or the CSS (ColorDotTests and the card tests do). They read the colour the page
     // gives to every card, "From ..." box and output (the component parameters), and they pick a colour the same way
     // a click in the palette does: by calling the card's or the output's callback.
-    // All Color_ tests are red until Jiya's page logic is there (step 5).
+    // Jiya's page logic (step 5) makes all Color_ tests green.
     // Numbers: the inputs and flows come from the page itself (100 Screw is 2 flows on Mk.1 and 1 flow on Mk.2,
     // 4 Rotor is 2 flows with 4 inputs, 10 Rotor is 5 flows with 10 inputs on 2 main belts); no hand calculation.
 

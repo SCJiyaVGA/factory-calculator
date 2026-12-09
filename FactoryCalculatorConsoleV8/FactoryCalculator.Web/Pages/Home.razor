@@ -338,15 +338,11 @@
       newPicks[(belt.Ore, belt.Number)] = qualities;
     }
     minerPicks = newPicks;
-    // Week 8 (#39, TODO by Claude): the colours of the splitters and the outputs (Spec.md, Colours).
-    // TODO (Jiya): keep the colours, like the Miner picks above. After GetPlan this must be true:
-    //   - every splitter (every feed of every belt in lastPlan.MainBelts) and every flow output has a colour,
-    //   - one that had a colour keeps it (picked or not), one that is gone is not in the fields any more,
-    //   - a new one gets the least used colour; the splitters get theirs first (cards in order, each in belt order),
-    //     then the outputs (flow 1, flow 2, ...), and a new one never counts the colours of the ones that are gone.
-    //   Useful: belt.Feeds, feed.Flow and feed.StepNumber, TryGetValue (gives the colour of a key if it is there),
-    //   Palette.LeastUsed, .Values (all colours of a Dictionary), Concat (two lists one after the other).
-    //   Tests: HomeTests (Color_...);
+    // Week 8 (#39): the colours of the splitters and the outputs (Spec.md, Colours), kept like the Miner picks above.
+    // Round 1 copies the colours of the splitters and outputs that are still there (a gone one is not copied, so it
+    // is forgotten). Round 2 gives every new one the least used colour of all colours given so far, the splitters
+    // first (cards in order, each in belt order), then the outputs. Two rounds, so a new one also counts the colours
+    // that are kept. Tests: HomeTests (Color_...)
     var newSplitterColors = new Dictionary<(int Flow, int StepNumber), int>();
     var newOutputColors = new Dictionary<int, int>();
     foreach(var belt in lastPlan.MainBelts)
@@ -426,47 +422,42 @@ CultureInfo.InvariantCulture) : selectedAmount!;
     return $"From {BeltText.MainBeltName(belt)} · {BeltText.Splitter(belt, feed)}";
   }
 
-  // Week 8 (#39, stub by Claude): the colour of the splitter that feeds step stepNumber of this flow (Spec.md, Colours).
+  // Week 8 (#39): the colour of the splitter that feeds step stepNumber of this flow (Spec.md, Colours).
   // The card line of the splitter and the "From ..." box of the input both ask for it. 0 = no colour (most steps
-  // have no splitter).
-  // TODO (Jiya): read the colour from splitterColors. Useful: GetValueOrDefault (gives 0 when the key is not there).
-  // Tests: HomeTests (Color_...)
+  // have no splitter). Tests: HomeTests (Color_...)
   private int SplitterColor(int flow, int stepNumber)
   {
     return splitterColors.GetValueOrDefault((flow, stepNumber));
   }
 
-  // Week 8 (#39, stub by Claude): the colour of the output of this flow. 0 = no colour.
-  // TODO (Jiya): read the colour from outputColors. Tests: HomeTests (Color_...)
+  // Week 8 (#39): the colour of the output of this flow. 0 = no colour. Tests: HomeTests (Color_...)
   private int OutputColor(int flow)
   {
     return outputColors.GetValueOrDefault(flow);
   }
 
-  // Week 8 (#39, stub by Claude): a pick in the palette of one splitter (MainBeltCard sends it up).
-  // TODO (Jiya): the splitter of the input in the pick now has pick.Color in splitterColors.
+  // Week 8 (#39): a pick in the palette of one splitter (MainBeltCard sends it up), kept for the input it feeds.
   // Tests: HomeTests (Color_PickSplitter...)
   private void ChangeSplitterColor(SplitterColorPick pick)
   {
     splitterColors[(pick.Flow, pick.StepNumber)] = pick.Color;
   }
 
-  // Week 8 (#39, stub by Claude): a pick in the palette of the output of this flow (FlowBranch sends it up).
-  // TODO (Jiya): the output of this flow now has this color in outputColors. Tests: HomeTests (Color_PickOutput...)
+  // Week 8 (#39): a pick in the palette of the output of this flow (FlowBranch sends it up).
+  // Tests: HomeTests (Color_PickOutput...)
   private void ChangeOutputColor(int flow, int color)
   {
     outputColors[(flow)] = color;
   }
 
-  // A new item resets the picks of all flows and (week 8, #38) of all main belts.
-  // Tests: HomeTests (Quality_NewItem_ResetsToNormal, MainBelt_NewItem_ResetsThePicks)
+  // A new item resets the picks of all flows, (week 8, #38) of all main belts and (week 8, #39) all colours.
+  // Tests: HomeTests (Quality_NewItem_ResetsToNormal, MainBelt_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
   private void ResetQuality()
   {
     qualitiesPerFlow.Clear();
     minerPicks.Clear();
     splitterColors.Clear();
     outputColors.Clear();
-    // TODO (Jiya): a new item also starts the colours again (Spec.md, Colours). Tests: HomeTests (Color_NewItem_...)
   }
 
   
