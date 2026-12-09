@@ -123,6 +123,16 @@
     // null = no main belt feeds it (every other step, and every step with "One flow only"): the step looks like before.
     [Parameter] public string? FromBelt { get; set; }
 
+    // Week 8 (#39, by Claude): the colour of the splitter that feeds this step, for the "From ..." box (Spec.md, Colours).
+    // A palette number from 1 to 8, or 0 = no colour (not fed, or no colours). Drawn in step 4b.
+    [Parameter] public int FromBeltColor { get; set; }
+
+    // Week 8 (#39, by Claude): the colour of this flow's output. Only the last step (IsLast) uses it. 0 = no colour.
+    [Parameter] public int OutputColor { get; set; }
+
+    // Week 8 (#39, by Claude): called with the new colour when the user picks one in the palette of the output.
+    [Parameter] public EventCallback<int> OnOutputColorChanged { get; set; }
+
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
     private Task ChangeQuality(ChangeEventArgs args) =>
         OnQualityChanged.InvokeAsync(new QualityPick(Step, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));

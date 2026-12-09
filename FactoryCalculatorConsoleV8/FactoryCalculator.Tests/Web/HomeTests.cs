@@ -63,6 +63,7 @@ using System.Globalization;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using FactoryCalculator.Core.Display;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Web.Components;
@@ -1614,4 +1615,400 @@ public class HomeTests : BunitContext
         Assert.Equal("Normal", Assert.Single(BeltMinerSelects(page, 0)).GetAttribute("value"));
     }
 //End of Belt New Item Test
+
+    // Week 8 (#39, tests by Claude, Claude writes the layout, Jiya writes the logic in @code: GetPlan (the colours),
+    // SplitterColor, OutputColor, ChangeSplitterColor, ChangeOutputColor and ResetQuality). Spec.md (Web Page, Colours):
+    //   Every splitter and every flow output has a colour, a palette number from 1 to 8.
+    //   A new one gets the least used colour (Palette.LeastUsed); the splitters first (cards in order, each in belt order),
+    //   then the outputs (flow 1, flow 2, ...). A splitter's colour belongs to the input it feeds (flow, step number).
+    //   Every colour that is still there stays after a change; a gone one is forgotten; a new item starts again.
+    // These tests do not look at the dot or the CSS (Claude draws them in step 4b). They read the colour the page
+    // gives to every card, "From ..." box and output (the component parameters), and they pick a colour the same way
+    // a click in the palette does: by calling the card's or the output's callback.
+    // All Color_ tests are red until Jiya's page logic is there (step 5).
+    // Numbers: the inputs and flows come from the page itself (100 Screw is 2 flows on Mk.1 and 1 flow on Mk.2,
+    // 4 Rotor is 2 flows with 4 inputs, 10 Rotor is 5 flows with 10 inputs on 2 main belts); no hand calculation.
+
+    // The colour of every splitter, all cards in order, each card in belt order (the order of the Spec).
+    private static List<int> SplitterColors(IRenderedComponent<Home> page) =>
+        page.FindComponents<MainBeltCard>()
+            .SelectMany(card => card.Instance.Belt.Feeds.Select(feed => card.Instance.SplitterColor!(feed)))
+            .ToList();
+
+    // The colour of the output of every flow, flow 1 first (the last FlowStep of every flow tree).
+    private static List<int> OutputColors(IRenderedComponent<Home> page) =>
+        page.FindComponents<FlowStep>().Where(step => step.Instance.IsLast).Select(step => step.Instance.OutputColor).ToList();
+
+    // The colour of every "From ..." box, flow 1 first.
+    private static List<int> FromBoxColors(IRenderedComponent<Home> page) =>
+        page.FindComponents<FlowStep>().Where(step => step.Instance.FromBelt is not null).Select(step => step.Instance.FromBeltColor).ToList();
+
+    // The colour of the splitter that feeds this input, on whichever card it is now.
+    private static int ColorOfInput(IRenderedComponent<Home> page, int flow, int stepNumber)
+    {
+        var card = page.FindComponents<MainBeltCard>()
+            .Single(card => card.Instance.Belt.Feeds.Any(feed => feed.Flow == flow && feed.StepNumber == stepNumber));
+        var feed = card.Instance.Belt.Feeds.Single(feed => feed.Flow == flow && feed.StepNumber == stepNumber);
+        return card.Instance.SplitterColor!(feed);
+    }
+
+    // Picks a colour for one splitter, like a click in its palette: the card sends a SplitterColorPick up to the page.
+    // splitter counts like SplitterColors: all cards in order, each card in belt order (0 is the first).
+    private static async Task PickSplitterColor(IRenderedComponent<Home> page, int splitter, int color)
+    {
+        var splitters = page.FindComponents<MainBeltCard>()
+            .SelectMany(card => card.Instance.Belt.Feeds.Select(feed => (Card: card, Feed: feed)))
+            .ToList();
+        var (card, feed) = splitters[splitter];
+        await card.InvokeAsync(() => card.Instance.OnSplitterColorChanged.InvokeAsync(new SplitterColorPick(feed.Flow, feed.StepNumber, color)));
+    }
+
+    // Picks a colour for the output of one flow (0 is flow 1), like a click in its palette.
+    private static async Task PickOutputColor(IRenderedComponent<Home> page, int flow, int color)
+    {
+        var output = page.FindComponents<FlowStep>().Where(step => step.Instance.IsLast).ElementAt(flow);
+        await output.InvokeAsync(() => output.Instance.OnOutputColorChanged.InvokeAsync(color));
+    }
+
+    // Draws the page, switches on "Parallel flows" FIRST, then picks the item and types the amount.
+    // The switch comes first on purpose: with the switch off, the output of flow 1 would already get colour 1 under
+    // "One flow only" and keep it after the switch (see Color_SwitchOn_OutputKeepsItsColor). Switched on first, the
+    // new item starts the colours like the Spec example.
+    private IRenderedComponent<Home> RenderParallel(Item item, string amount)
+    {
+        var page = RenderLoaded();
+        page.Find("#parallel-flows").Change(true);
+        page.Find("#item").Change(item.Id.ToString());
+        page.Find("#rate").Input(amount);
+        return page;
+    }
+
+//This test is used to test the Spec example: 100 Screw, Mk.1, Parallel flows (step 5).
+    // From Spec.md (Colours): Splitter 1 = colour 1, End of belt = colour 2, output of flow 1 = 3, output of flow 2 = 4.
+    // The "From ..." box of flow 1 takes Splitter 1, the box of flow 2 takes the End of belt.
+    // The expected result is splitters 1, 2, outputs 3, 4, and boxes 1, 2.
+    [Fact]
+    public void Color_Screw100_SpecExample()
+    {
+        // Arrange and Act: 100 Screw, switch on
+        var page = RenderParallel(TestItems.Screw, "100");
+
+        // Assert: what must come out
+        Assert.Equal([1, 2], SplitterColors(page));
+        Assert.Equal([3, 4], OutputColors(page));
+        Assert.Equal([1, 2], FromBoxColors(page));
+    }
+//End of Color Spec Example Test
+
+//This test is used to test the start order with more items (step 5): the splitters first, then the outputs.
+    // At the start the least used colour is always the next one: 1, 2, ... 8, and then 1 again.
+    // 10 Rotor has 10 splitters and 5 outputs, so 15 colours: 1 to 8, then 1 to 7.
+    // The expected result is splitter 1 to S, then output 1 to F, get colour 1, 2, ... 8, 1, 2, ... one after the other.
+    [Theory]
+    [InlineData(nameof(TestItems.Screw), "100", 2, 2)]
+    [InlineData(nameof(TestItems.Rotor), "4", 4, 2)]
+    [InlineData(nameof(TestItems.SteelIngot), "90", 4, 2)]
+    [InlineData(nameof(TestItems.IronIngot), "120", 2, 2)]
+    [InlineData(nameof(TestItems.Rotor), "10", 10, 5)]
+    public void Color_Start_SplittersFirstThenOutputs(string itemName, string amount, int splitters, int flows)
+    {
+        // Arrange and Act: the item and the amount, switch on
+        var page = RenderParallel(TestItems.Get(itemName), amount);
+        Assert.Equal(splitters, page.FindComponents<MainBeltCard>().Sum(card => card.Instance.Belt.Feeds.Count));
+        Assert.Equal(flows, page.FindAll(".flow-tree").Count);
+
+        // Assert: what must come out
+        var expected = Enumerable.Range(0, splitters + flows).Select(place => place % Palette.Count + 1).ToList();
+        Assert.Equal(expected, [.. SplitterColors(page), .. OutputColors(page)]);
+    }
+//End of Color Start Order Test
+
+//This test is used to test that every "From ..." box has the colour of its splitter (step 5).
+    // The pair is found by the text: the box shows "From Iron Ore main belt 1 · Splitter 2", and the card makes the
+    // same text for its feed (BeltText.MainBeltName and BeltText.Splitter, like data-from).
+    // The expected result is every box has the colour of the splitter with the same text.
+    [Theory]
+    [InlineData(nameof(TestItems.Rotor), "4")]
+    [InlineData(nameof(TestItems.SteelIngot), "90")]
+    [InlineData(nameof(TestItems.Rotor), "10")]
+    public void Color_FromBox_HasTheColorOfItsSplitter(string itemName, string amount)
+    {
+        // Arrange and Act: the item and the amount, switch on
+        var page = RenderParallel(TestItems.Get(itemName), amount);
+
+        // Assert: what must come out
+        var splitterColor = new Dictionary<string, int>();
+        foreach (var card in page.FindComponents<MainBeltCard>())
+        {
+            var belt = card.Instance.Belt;
+            foreach (var feed in belt.Feeds)
+            {
+                splitterColor[$"From {BeltText.MainBeltName(belt)} · {BeltText.Splitter(belt, feed)}"] = card.Instance.SplitterColor!(feed);
+            }
+        }
+        var boxes = page.FindComponents<FlowStep>().Where(step => step.Instance.FromBelt is not null).ToList();
+        Assert.Equal(splitterColor.Count, boxes.Count);
+        Assert.All(boxes, box => Assert.Equal(splitterColor[box.Instance.FromBelt!], box.Instance.FromBeltColor));
+        Assert.DoesNotContain(0, splitterColor.Values);
+    }
+//End of Color From Box Test
+
+//This test is used to test "One flow only" (step 5): no main belts, but the output still has a colour.
+    // The expected result is no card and output colour 1.
+    [Fact]
+    public void Color_OneFlowOnly_OutputHasColor1()
+    {
+        // Arrange and Act: 100 Screw, the switch stays off
+        var page = RenderWith(TestItems.Screw, "100");
+
+        // Assert: what must come out
+        Assert.Empty(page.FindComponents<MainBeltCard>());
+        Assert.Equal([1], OutputColors(page));
+    }
+//End of Color One Flow Test
+
+//This test is used to test a pick for one splitter (step 5, ChangeSplitterColor): 100 Screw, colour 6 for the End of belt.
+    // The expected result is the End of belt and its "From ..." box (flow 2) are colour 6; nothing else changes.
+    [Fact]
+    public async Task Color_PickSplitterColor_ChangesOnlyThatSplitterAndItsBox()
+    {
+        // Arrange: 100 Screw, switch on
+        var page = RenderParallel(TestItems.Screw, "100");
+
+        // Act: the user picks colour 6 for the End of belt (the second splitter)
+        await PickSplitterColor(page, 1, 6);
+
+        // Assert: what must come out
+        Assert.Equal([1, 6], SplitterColors(page));
+        Assert.Equal([1, 6], FromBoxColors(page));
+        Assert.Equal([3, 4], OutputColors(page));
+    }
+//End of Color Pick Splitter Test
+
+//This test is used to test a pick for one output (step 5, ChangeOutputColor): 100 Screw, colour 7 for flow 2.
+    // The expected result is the output of flow 2 is colour 7; nothing else changes.
+    [Fact]
+    public async Task Color_PickOutputColor_ChangesOnlyThatOutput()
+    {
+        // Arrange: 100 Screw, switch on
+        var page = RenderParallel(TestItems.Screw, "100");
+
+        // Act: the user picks colour 7 for the output of flow 2
+        await PickOutputColor(page, 1, 7);
+
+        // Assert: what must come out
+        Assert.Equal([3, 7], OutputColors(page));
+        Assert.Equal([1, 2], SplitterColors(page));
+    }
+//End of Color Pick Output Test
+
+//This test is used to test a pick of a colour that another one already has (step 5, Spec.md: it is allowed).
+    // The user picks colour 1 (the colour of Splitter 1) for the output of flow 1.
+    // The expected result is the output of flow 1 is colour 1, and Splitter 1 stays colour 1.
+    [Fact]
+    public async Task Color_PickTheColorOfAnother_IsAllowed()
+    {
+        // Arrange: 100 Screw, switch on
+        var page = RenderParallel(TestItems.Screw, "100");
+
+        // Act: the user picks colour 1 for the output of flow 1
+        await PickOutputColor(page, 0, 1);
+
+        // Assert: what must come out
+        Assert.Equal([1, 4], OutputColors(page));
+        Assert.Equal([1, 2], SplitterColors(page));
+    }
+//End of Color Same Color Test
+
+//This test is used to test that a new amount keeps every colour (step 5, GetPlan): 100 Screw → 110 Screw on Mk.1.
+    // Still 2 flows and the same 2 inputs. The End of belt was picked 6, the output of flow 1 was picked 8.
+    // The expected result is the picks stay, and the colours that were not picked stay too.
+    [Fact]
+    public async Task Color_NewAmount_KeepsEveryColor()
+    {
+        // Arrange: 100 Screw, switch on, two picks
+        var page = RenderParallel(TestItems.Screw, "100");
+        await PickSplitterColor(page, 1, 6);
+        await PickOutputColor(page, 0, 8);
+
+        // Act: the user types 110
+        page.Find("#rate").Input("110");
+
+        // Assert: what must come out
+        Assert.Equal(2, page.FindAll(".flow-tree").Count);
+        Assert.Equal([1, 6], SplitterColors(page));
+        Assert.Equal([8, 4], OutputColors(page));
+    }
+//End of Color New Amount Test
+
+//This test is used to test that a new pipe level keeps every colour (step 5): 100 Screw has no fluid, nothing moves.
+    // The expected result is the output of flow 2 stays on the picked colour 7.
+    [Fact]
+    public async Task Color_PipeLevel_KeepsEveryColor()
+    {
+        // Arrange: 100 Screw, switch on, colour 7 for the output of flow 2
+        var page = RenderParallel(TestItems.Screw, "100");
+        await PickOutputColor(page, 1, 7);
+
+        // Act: the user picks pipe level Mk.2
+        page.Find("#pipe-level").Change(PipeLevel.Mk2.ToString());
+
+        // Assert: what must come out
+        Assert.Equal([1, 2], SplitterColors(page));
+        Assert.Equal([3, 7], OutputColors(page));
+    }
+//End of Color Pipe Level Test
+
+//This test is used to test that a Miner pick keeps every colour (step 5): 100 Screw, the only Miner on Pure.
+    // The expected result is Splitter 1 stays on the picked colour 5.
+    [Fact]
+    public async Task Color_MinerPick_KeepsEveryColor()
+    {
+        // Arrange: 100 Screw, switch on, colour 5 for Splitter 1
+        var page = RenderParallel(TestItems.Screw, "100");
+        await PickSplitterColor(page, 0, 5);
+
+        // Act: the user picks Pure for the Miner of Iron Ore main belt 1
+        BeltMinerSelects(page, 0)[0].Change("Pure");
+
+        // Assert: what must come out
+        Assert.Equal([5, 2], SplitterColors(page));
+        Assert.Equal([3, 4], OutputColors(page));
+    }
+//End of Color Miner Pick Test
+
+//This test is used to test that a colour belongs to the input, not to the splitter's name (step 5).
+    // 100 Screw on Mk.1 is 2 flows: flow 1 takes "Splitter 1". On Mk.2 it is 1 flow: flow 1 takes the "End of belt".
+    // The expected result is the input of flow 1 keeps colour 1 with its new name, its box too, and its output keeps 3.
+    [Fact]
+    public void Color_SplitterGetsANewName_KeepsItsColor()
+    {
+        // Arrange: 100 Screw, switch on (Mk.1)
+        var page = RenderParallel(TestItems.Screw, "100");
+
+        // Act: the user picks belt level Mk.2
+        PickBeltLevel(page, BeltLevel.Mk2);
+
+        // Assert: what must come out
+        Assert.Single(page.FindAll(".flow-tree"));
+        Assert.Equal("From Iron Ore main belt 1 · End of belt", Assert.Single(page.FindAll(".from-belt")).GetAttribute("data-from"));
+        Assert.Equal([1], SplitterColors(page));
+        Assert.Equal([1], FromBoxColors(page));
+        Assert.Equal([3], OutputColors(page));
+    }
+//End of Color New Name Test
+
+//This test is used to test that an input that moves to another main belt keeps its colour (step 5).
+    // 10 Rotor on Mk.1: the input of step 3 of flow 3 is "Splitter 5" on Iron Ore main belt 1.
+    // 12 Rotor on Mk.1: the same input is "Splitter 1" on Iron Ore main belt 2 (3 main belts now).
+    // The user picked colour 8 for it before.
+    // The expected result is it is still colour 8 on its new belt.
+    [Fact]
+    public async Task Color_InputMovesToAnotherBelt_KeepsItsColor()
+    {
+        // Arrange: 10 Rotor, switch on, colour 8 for the 5th splitter (flow 3, step 3)
+        var page = RenderParallel(TestItems.Rotor, "10");
+        Assert.Equal(2, page.FindComponents<MainBeltCard>().Count);
+        await PickSplitterColor(page, 4, 8);
+        Assert.Equal(8, ColorOfInput(page, 2, 3));
+
+        // Act: the user types 12
+        page.Find("#rate").Input("12");
+
+        // Assert: what must come out
+        Assert.Equal(3, page.FindComponents<MainBeltCard>().Count);
+        Assert.Equal(8, ColorOfInput(page, 2, 3));
+    }
+//End of Color Moves Belt Test
+
+//This test is used to test that the colours of a gone flow are forgotten (step 5).
+    // 100 Screw: Mk.1 is 2 flows, Mk.2 is 1 flow (flow 2 is gone), Mk.1 again is 2 flows (flow 2 comes back).
+    // Flow 2's End of belt was picked 8 and its output 7. When it comes back it gets the least used colours again:
+    // the kept ones are flow 1's splitter (1) and output (3), so its splitter gets 2 and its output 4.
+    // The expected result is splitters 1, 2 and outputs 3, 4 (not 8 and 7).
+    [Fact]
+    public async Task Color_FlowGone_ItsColorsAreForgotten()
+    {
+        // Arrange: 100 Screw, switch on, picks for flow 2
+        var page = RenderParallel(TestItems.Screw, "100");
+        await PickSplitterColor(page, 1, 8);
+        await PickOutputColor(page, 1, 7);
+
+        // Act: Mk.2 (flow 2 is gone), then Mk.1 again (flow 2 comes back)
+        PickBeltLevel(page, BeltLevel.Mk2);
+        Assert.Equal([1], SplitterColors(page));
+        Assert.Equal([3], OutputColors(page));
+        PickBeltLevel(page, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        Assert.Equal([1, 2], SplitterColors(page));
+        Assert.Equal([3, 4], OutputColors(page));
+    }
+//End of Color Flow Gone Test
+
+//This test is used to test that switching on keeps the output colour of "One flow only" (step 5).
+    // Switch off: 1 flow, its output is colour 1. Switch on: 2 flows. The output of flow 1 is still there, so it keeps 1.
+    // The new ones count it: Splitter 1 gets 2, the End of belt 3, the output of flow 2 gets 4.
+    // The expected result is splitters 2, 3 and outputs 1, 4.
+    [Fact]
+    public void Color_SwitchOn_OutputKeepsItsColor()
+    {
+        // Arrange: 100 Screw, the switch is off
+        var page = RenderWith(TestItems.Screw, "100");
+        Assert.Equal([1], OutputColors(page));
+
+        // Act: the user switches on "Parallel flows"
+        page.Find("#parallel-flows").Change(true);
+
+        // Assert: what must come out
+        Assert.Equal([2, 3], SplitterColors(page));
+        Assert.Equal([1, 4], OutputColors(page));
+    }
+//End of Color Switch On Test
+
+//This test is used to test that a new one after a pick takes the least used colour (step 5, Palette.LeastUsed).
+    // 100 Screw on Mk.2, switch on: 1 flow; the output keeps colour 1 from "One flow only", the splitter gets 2.
+    // The user picks colour 1 for the splitter too, so colour 1 is used 2 times and 2 is free.
+    // Mk.1: flow 2 comes: its splitter gets 2 (used 0 times), then its output gets 3 (1 and 2 are used now).
+    // The expected result is splitters 1, 2 and outputs 1, 3.
+    [Fact]
+    public async Task Color_NewOneAfterAPick_TakesTheLeastUsed()
+    {
+        // Arrange: 100 Screw on Mk.2, switch on, colour 1 for the only splitter
+        var page = RenderWith(TestItems.Screw, "100");
+        PickBeltLevel(page, BeltLevel.Mk2);
+        page.Find("#parallel-flows").Change(true);
+        Assert.Equal([2], SplitterColors(page));
+        Assert.Equal([1], OutputColors(page));
+        await PickSplitterColor(page, 0, 1);
+
+        // Act: the user picks belt level Mk.1 (2 flows)
+        PickBeltLevel(page, BeltLevel.Mk1);
+
+        // Assert: what must come out
+        Assert.Equal([1, 2], SplitterColors(page));
+        Assert.Equal([1, 3], OutputColors(page));
+    }
+//End of Color Least Used After Pick Test
+
+//This test is used to test that a new item starts the colours again (step 5, ResetQuality).
+    // 100 Screw with two picks, then Iron Plate, then Screw again.
+    // The expected result is the colours of the Spec example again: splitters 1, 2 and outputs 3, 4.
+    [Fact]
+    public async Task Color_NewItem_StartsAgain()
+    {
+        // Arrange: 100 Screw, switch on, two picks
+        var page = RenderParallel(TestItems.Screw, "100");
+        await PickSplitterColor(page, 1, 6);
+        await PickOutputColor(page, 0, 8);
+
+        // Act: the user picks another item, then Screw again
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+        page.Find("#item").Change(TestItems.Screw.Id.ToString());
+
+        // Assert: what must come out
+        Assert.Equal([1, 2], SplitterColors(page));
+        Assert.Equal([3, 4], OutputColors(page));
+    }
+//End of Color New Item Test
 }

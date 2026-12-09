@@ -63,6 +63,15 @@
     // Called when the user picks a node quality for one Miner of this belt.
     [Parameter] public EventCallback<MinerPick> OnMinerQualityChanged { get; set; }
 
+    // Week 8 (#39, by Claude): asks the page "which colour has the splitter of this feed?" (Spec.md, Colours).
+    // It gives a palette number from 1 to 8, or 0 = no colour. A function and not one number, because every feed
+    // of the belt has its own colour. null = no colours at all (like the old tests). The dot is drawn in step 4b.
+    [Parameter] public Func<BeltFeed, int>? SplitterColor { get; set; }
+
+    // Week 8 (#39, by Claude): called when the user picks a colour in the palette of one splitter.
+    // The pick says which input the splitter feeds (flow, step number) and the new colour.
+    [Parameter] public EventCallback<SplitterColorPick> OnSplitterColorChanged { get; set; }
+
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality, like FlowStep does.
     private Task ChangeQuality(BeltMiner miner, ChangeEventArgs args) =>
         OnMinerQualityChanged.InvokeAsync(new MinerPick(Belt.Ore, Belt.Number, miner.Tile.Number, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
