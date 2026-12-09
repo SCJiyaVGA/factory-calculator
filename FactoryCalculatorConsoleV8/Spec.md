@@ -146,6 +146,19 @@ The Output line and the flow use the Lower target.
 \-The last input has no splitter: the lane itself turns down at the end of the belt into its "From ..." box.
 \-The line of an upper lane may cross a lower lane on its way down. The splitter list in the card stays, as a legend.
 \-The lines are drawn after the page is drawn, and again when the window changes size. "One flow only" and fluids have no lines.
+\-Colours : every splitter and every flow output has its own colour, so a line is easy to follow from its splitter to the input it feeds.
+\-A splitter's colour is on its box on the lane, its line down, its arrow and its "From ..." box. The End of belt has no box, but its line, its arrow and its "From ..." box get their own colour too, like a splitter.
+\-The line of the main belt itself (from under the card down to its lane, and along the lane) has no splitter colour: it is grey.
+\-The output of every flow (the item you asked for, at the bottom of the flow) has its own colour, also with "One flow only".
+\-The colours come from a fixed palette of 8 colours. Every colour has a version for light mode and one for dark mode, so it is easy to read in both.
+\-A new splitter or output gets the least used palette colour: the colour that the fewest splitters and outputs have right now. On a tie it gets the first one. Splitters and outputs count together.
+\-At the start the splitters get their colours first (the cards from left to right, each in its belt order), then the outputs (flow 1, flow 2, ...). So they get colour 1, 2, 3, ... 8, and then 1 again.
+Example: 100 Screw, Mk.1, Parallel flows: Splitter 1 = colour 1, End of belt = colour 2, output of flow 1 = colour 3, output of flow 2 = colour 4.
+\-A splitter's colour belongs to the input it feeds (its flow and its step), not to the splitter's name. When that input moves to another main belt or gets another splitter name, it keeps its colour. An output's colour belongs to its flow.
+\-A small colour dot on every line of the splitter list in the main belt card, and on every flow output, opens the palette. The current colour is marked. A click on a colour changes the colour of that splitter or output, and the palette closes.
+\-You may pick a colour that another splitter or output already has. Only the one you clicked changes.
+\-When the amount, the belt level, the pipe level, the switch or a Miner pick changes, every splitter and output that is still there keeps its colour, picked or not. The colour of an input or a flow that is gone is forgotten; when it comes back, it gets the least used colour again.
+\-A new item, or a reload of the page, starts again with the palette colours. Nothing is saved in the browser.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
