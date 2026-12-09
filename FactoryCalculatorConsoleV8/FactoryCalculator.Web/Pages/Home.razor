@@ -1,4 +1,7 @@
 @page "/"
+@using System.Drawing
+@using System.Globalization
+@using System.Reflection.Metadata.Ecma335
 @using FactoryCalculator.Core.Calculation
 @using FactoryCalculator.Core.Display
 @using FactoryCalculator.Core.Enums
@@ -6,7 +9,6 @@
 @using FactoryCalculator.Core.RecipeData
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
-@using System.Globalization
 @inject HttpClient Http
 @* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
 @inject IJSRuntime JS
@@ -344,7 +346,50 @@
     //     then the outputs (flow 1, flow 2, ...), and a new one never counts the colours of the ones that are gone.
     //   Useful: belt.Feeds, feed.Flow and feed.StepNumber, TryGetValue (gives the colour of a key if it is there),
     //   Palette.LeastUsed, .Values (all colours of a Dictionary), Concat (two lists one after the other).
-    //   Tests: HomeTests (Color_...)
+    //   Tests: HomeTests (Color_...);
+    var newSplitterColors = new Dictionary<(int Flow, int StepNumber), int>();
+    var newOutputColors = new Dictionary<int, int>();
+    foreach(var belt in lastPlan.MainBelts)
+    {
+      foreach(var feed in belt.Feeds)
+      {
+        var key = (feed.Flow, feed.StepNumber);
+        if(splitterColors.TryGetValue(key, out var splitterColor))
+        {
+
+          newSplitterColors[key] = splitterColor;
+        }
+      }
+    }
+    for(var i =0; i<lastPlan.Flows.Count; i++)
+    {
+      if(outputColors.TryGetValue(i, out var oldOutputColor))
+      {
+        newOutputColors[i] = oldOutputColor;
+      }
+    }
+
+     foreach(var belt in lastPlan.MainBelts)
+    {
+      foreach(var feed in belt.Feeds)
+      {
+        var key = (feed.Flow, feed.StepNumber);
+        if(!newSplitterColors.ContainsKey(key))
+        {
+          newSplitterColors[key] = Palette.LeastUsed(newSplitterColors.Values.Concat(newOutputColors.Values));
+
+        }
+      }
+    }
+    for(var i =0; i<lastPlan.Flows.Count; i++)
+    {
+      if(!newOutputColors.ContainsKey(i))
+      {
+        newOutputColors[i] = Palette.LeastUsed(newOutputColors.Values.Concat(newSplitterColors.Values));
+      }
+    }
+     splitterColors = newSplitterColors;
+     outputColors = newOutputColors;
     return lastPlan;
   }
 
@@ -388,14 +433,14 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   // Tests: HomeTests (Color_...)
   private int SplitterColor(int flow, int stepNumber)
   {
-    return 0;
+    return splitterColors.GetValueOrDefault((flow, stepNumber));
   }
 
   // Week 8 (#39, stub by Claude): the colour of the output of this flow. 0 = no colour.
   // TODO (Jiya): read the colour from outputColors. Tests: HomeTests (Color_...)
   private int OutputColor(int flow)
   {
-    return 0;
+    return outputColors.GetValueOrDefault(flow);
   }
 
   // Week 8 (#39, stub by Claude): a pick in the palette of one splitter (MainBeltCard sends it up).
@@ -403,12 +448,14 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   // Tests: HomeTests (Color_PickSplitter...)
   private void ChangeSplitterColor(SplitterColorPick pick)
   {
+    splitterColors[(pick.Flow, pick.StepNumber)] = pick.Color;
   }
 
   // Week 8 (#39, stub by Claude): a pick in the palette of the output of this flow (FlowBranch sends it up).
   // TODO (Jiya): the output of this flow now has this color in outputColors. Tests: HomeTests (Color_PickOutput...)
   private void ChangeOutputColor(int flow, int color)
   {
+    outputColors[(flow)] = color;
   }
 
   // A new item resets the picks of all flows and (week 8, #38) of all main belts.
@@ -417,6 +464,8 @@ CultureInfo.InvariantCulture) : selectedAmount!;
   {
     qualitiesPerFlow.Clear();
     minerPicks.Clear();
+    splitterColors.Clear();
+    outputColors.Clear();
     // TODO (Jiya): a new item also starts the colours again (Spec.md, Colours). Tests: HomeTests (Color_NewItem_...)
   }
 
