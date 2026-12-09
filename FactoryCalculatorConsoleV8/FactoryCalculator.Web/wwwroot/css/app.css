@@ -24,6 +24,16 @@
     --line: #6a6a6a;
     --error: #ff7a6b;
     --error-soft: rgba(255, 122, 107, 0.12);
+    /* Week 8 (#39): the palette of the splitters and the outputs (Spec.md, Colours), light enough for a dark page
+       (5:1 or more against the panels) */
+    --palette-1: #5aa9ff;   /* blue */
+    --palette-2: #4fcf8e;   /* green */
+    --palette-3: #b794ff;   /* violet */
+    --palette-4: #ff85bd;   /* pink */
+    --palette-5: #3fd0e0;   /* cyan */
+    --palette-6: #f2d14c;   /* yellow */
+    --palette-7: #ff6f61;   /* red */
+    --palette-8: #ffa64d;   /* orange */
     color-scheme: dark;
 }
 
@@ -42,6 +52,15 @@
     --line: #a39d92;
     --error: #c2382a;
     --error-soft: rgba(194, 56, 42, 0.08);
+    /* Week 8 (#39): the same 8 colours, darker for a light page (3.6:1 or more against the panels) */
+    --palette-1: #1f6fd1;
+    --palette-2: #1e8a52;
+    --palette-3: #7a4fd6;
+    --palette-4: #c93a7e;
+    --palette-5: #0e8a9a;
+    --palette-6: #9a7400;
+    --palette-7: #d23b2f;
+    --palette-8: #c25e00;
     color-scheme: light;
 }
 
@@ -414,10 +433,12 @@ body {
     white-space: nowrap;
 }
 
-/* the final item the user asked for */
+/* the final item the user asked for.
+   Week 8 (#39): with a colour (class palette-N, see "Colours") the border takes the output's colour; without one
+   (--pick is not set) it stays the accent, like before. */
 .step-output--final {
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    border: 2px solid var(--pick, var(--accent));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--pick, var(--accent)) 16%, transparent);
 }
 
 /* the last step has no merger belt: draw a short belt from the cards to the item.
@@ -1248,24 +1269,36 @@ body {
     pointer-events: none;
 }
 
-/* Step 8c: what belt-lines.js draws in the layer. The belt is the accent color, like the left border of a belt card. */
+/* Step 8c: what belt-lines.js draws in the layer.
+   Week 8 (#39): the belt itself (.belt-trunk: card to lane, and along the lane) is grey (Spec.md, Colours).
+   Every input is a .belt-feed with the class palette-N: its line down, its arrow and its splitter box take the colour
+   of its splitter (--pick). Without a colour they are grey too. */
 .belt-lines .belt-path {
     fill: none;
-    stroke: var(--accent);
+    stroke: var(--pick, var(--line));
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
-.belt-lines .belt-arrow-head {
-    fill: var(--accent);
+.belt-lines .belt-trunk {
+    stroke: var(--line);
+    stroke-width: 3;
 }
 
-/* a "Splitter n" box on the lane */
+.belt-lines .belt-drop {
+    stroke-width: 2.5;
+}
+
+.belt-lines .belt-arrow-head {
+    fill: var(--pick, var(--line));
+}
+
+/* a "Splitter n" box on the lane, with the colour of its splitter */
 .belt-lines .belt-splitter rect {
     fill: var(--card-raised);
-    stroke: var(--accent);
-    stroke-width: 1.5;
+    stroke: var(--pick, var(--line));
+    stroke-width: 2;
 }
 
 .belt-lines .belt-splitter text {
@@ -1376,6 +1409,7 @@ body {
 .splitter {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;   /* week 8 (#39): the colour dot sits in the middle of the line */
     gap: 6px;
     padding: 3px 0;
     font-size: 0.9rem;
@@ -1412,6 +1446,113 @@ body {
 .from-belt-rate {
     color: var(--muted);
     font-family: var(--font-mono);
+}
+
+/* Week 8 (#39): a "From ..." box with the colour of its splitter (class palette-N): a solid border and a light tint */
+.from-belt[class*="palette-"] {
+    background: color-mix(in srgb, var(--pick) 14%, transparent);
+    border: 2px solid var(--pick);
+    padding: 7px 13px;   /* 1px less than before, so the bigger border does not make the box bigger */
+}
+
+/* ---------- Week 8 (#39): Colours (Spec.md, Web Page, Colours) ----------
+   ColorDotTests:     .color-dot-wrap, .color-dot, .color-cover, .color-palette, .color-swatch (.is-current)
+   MainBeltCardTests: .splitter with palette-N and data-color   FlowStepTests: .from-belt and .step-output--final with palette-N
+   A colour is a class palette-1 ... palette-8. It sets --pick to its palette colour (light or dark, see the top of
+   this file), and everything inside uses var(--pick). belt-lines.js uses the same classes in the line layer.
+   ------------------------------------------------------------------------- */
+
+.palette-1 { --pick: var(--palette-1); }
+.palette-2 { --pick: var(--palette-2); }
+.palette-3 { --pick: var(--palette-3); }
+.palette-4 { --pick: var(--palette-4); }
+.palette-5 { --pick: var(--palette-5); }
+.palette-6 { --pick: var(--palette-6); }
+.palette-7 { --pick: var(--palette-7); }
+.palette-8 { --pick: var(--palette-8); }
+
+/* the dot and its palette; the palette opens inside this box */
+.color-dot-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    align-self: center;   /* the item pill lines up on the text baseline; the dot stays in the middle */
+}
+
+.color-dot {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--pick, var(--line));
+    border: 2px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--border-strong);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.color-dot:hover {
+    transform: scale(1.25);
+}
+
+.color-dot-wrap.is-open .color-dot {
+    box-shadow: 0 0 0 2px var(--text);
+}
+
+.color-dot:focus-visible,
+.color-swatch:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* the see-through cover under the open palette: a click next to the palette lands here and closes it */
+.color-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    cursor: default;
+}
+
+/* the palette: 2 rows of 4, under the dot, starting at the dot (so it never sticks out on the left of the scroll box) */
+.color-palette {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -8px;
+    z-index: 21;
+    display: grid;
+    grid-template-columns: repeat(4, 22px);
+    gap: 8px;
+    padding: 10px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* an output is at the bottom of the scroll box, which cuts off what hangs below it: there the palette opens upwards */
+.step-output .color-palette {
+    top: auto;
+    bottom: calc(100% + 8px);
+}
+
+.color-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--pick);
+    cursor: pointer;
+    transition: transform 0.12s;
+}
+
+.color-swatch:hover {
+    transform: scale(1.15);
+}
+
+/* the colour it has now: a ring around it */
+.color-swatch.is-current {
+    box-shadow: 0 0 0 2px var(--card-raised), 0 0 0 4px var(--text);
 }
 
 /* ---------- Small screens: stack the panels ---------- */

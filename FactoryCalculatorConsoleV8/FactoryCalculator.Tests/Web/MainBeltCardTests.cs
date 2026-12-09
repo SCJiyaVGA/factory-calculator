@@ -217,4 +217,104 @@ public class MainBeltCardTests : BunitContext
         Assert.Equal(["From Iron Ore main belt 1 · Splitter 1", "From Iron Ore main belt 1 · End of belt"], tags);
     }
 //End of Splitter Data From Test
+
+    // Week 8 (#39, tests by Claude, Claude writes the layout): Spec.md (Web Page, Colours).
+    //   [Parameter] Func<BeltFeed, int>? SplitterColor             the colour of the splitter of every feed (1 to 8, 0 = none)
+    //   [Parameter] EventCallback<SplitterColorPick> OnSplitterColorChanged   a pick in the palette of one splitter
+    //   .splitter     with a colour: starts with a ColorDot, has the class palette-N and data-color="N"
+    //                 (belt-lines.js draws the box, the line and the arrow of this splitter in that colour)
+    // Here the colours are made up by the test: flow 1's input gets colour 3, flow 2's input colour 4.
+
+    // The made-up colours: the flow number + 3.
+    private static int ColorByFlow(BeltFeed feed) => feed.Flow + 3;
+
+    // Draws the belt of hand example 13 with the made-up colours, and keeps every colour pick it sends.
+    private IRenderedComponent<MainBeltCard> RenderColoredCard(List<SplitterColorPick> picks)
+    {
+        return Render<MainBeltCard>(parameters => parameters
+            .Add(p => p.Belt, HandExample13Belt)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.SplitterColor, ColorByFlow)
+            .Add(p => p.OnSplitterColorChanged, (SplitterColorPick pick) => picks.Add(pick)));
+    }
+
+//This test is used to test that every splitter line has a dot in its own colour.
+    // The expected result is 2 dots: colour 3 for Splitter 1, colour 4 for the End of belt.
+    [Fact]
+    public void Color_EverySplitterHasADotInItsColor()
+    {
+        // Arrange and Act: draw the belt of hand example 13 with colours
+        var component = RenderColoredCard([]);
+
+        // Assert: what must come out
+        var dots = component.FindComponents<ColorDot>();
+        Assert.Equal([3, 4], dots.Select(dot => dot.Instance.Color));
+        Assert.Equal(["Colour of Splitter 1", "Colour of End of belt"], dots.Select(dot => dot.Instance.Label));
+    }
+//End of Splitter Dots Test
+
+//This test is used to test that the dot is the first part of its splitter line, and the text stays the same.
+    // The expected result is the line starts with the dot, then the name; the text is still "Splitter 1 → Flow 1 · 12.5/min".
+    [Fact]
+    public void Color_DotIsFirstOnTheLine_TextStays()
+    {
+        // Arrange and Act: draw the belt of hand example 13 with colours
+        var component = RenderColoredCard([]);
+
+        // Assert: what must come out
+        var lines = component.FindAll(".splitter");
+        Assert.All(lines, line => Assert.Equal(["color-dot-wrap", "splitter-name"], line.Children.Take(2).Select(part => part.ClassList[0])));
+        Assert.Equal(["Splitter 1 → Flow 1 · 12.5/min", "End of belt → Flow 2 · 12.5/min"], lines.Select(line => Squeeze(line.TextContent)));
+    }
+//End of Dot First Test
+
+//This test is used to test the colour tags of the splitter lines for belt-lines.js.
+    // The expected result is class palette-3 and data-color "3" on Splitter 1, palette-4 and "4" on the End of belt.
+    [Fact]
+    public void Color_SplitterLinesHaveTheirColorTags()
+    {
+        // Arrange and Act: draw the belt of hand example 13 with colours
+        var component = RenderColoredCard([]);
+
+        // Assert: what must come out
+        var lines = component.FindAll(".splitter");
+        Assert.Equal(["3", "4"], lines.Select(line => line.GetAttribute("data-color")));
+        Assert.True(lines[0].ClassList.Contains("palette-3"));
+        Assert.True(lines[1].ClassList.Contains("palette-4"));
+    }
+//End of Color Tags Test
+
+//This test is used to test a card with no colours (like the old tests, or before the page gives any).
+    // The expected result is no dot and no data-color: the lines look like before.
+    [Fact]
+    public void Color_NoSplitterColor_NoDotsAndNoTags()
+    {
+        // Arrange and Act: draw the belt of hand example 13 without colours
+        var component = RenderCard(HandExample13Belt, TestLevels.BeltMk1PipeMk1);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindComponents<ColorDot>());
+        Assert.All(component.FindAll(".splitter"), line => Assert.Null(line.GetAttribute("data-color")));
+    }
+//End of No Colors Test
+
+//This test is used to test a pick: the user picks colour 7 in the palette of the End of belt.
+    // The End of belt feeds step 3 of flow 2 (flow number 1).
+    // The expected result is one SplitterColorPick: flow 1, step 3, colour 7.
+    [Fact]
+    public void Color_PickColor7ForEndOfBelt_SendsItsInputAndTheColor()
+    {
+        // Arrange: draw the belt of hand example 13 with colours
+        var picks = new List<SplitterColorPick>();
+        var component = RenderColoredCard(picks);
+
+        // Act: the user opens the palette of the End of belt and clicks colour 7
+        component.FindAll(".splitter")[1].QuerySelector(".color-dot")!.Click();
+        component.FindAll(".splitter")[1].QuerySelectorAll(".color-swatch")[6].Click();
+
+        // Assert: what must come out
+        var pick = Assert.Single(picks);
+        Assert.Equal(new SplitterColorPick(1, 3, 7), pick);
+    }
+//End of Splitter Color Pick Test
 }

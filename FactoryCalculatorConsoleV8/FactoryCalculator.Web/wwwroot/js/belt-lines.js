@@ -8,8 +8,15 @@
 // Everything is drawn in <svg class="belt-lines">, which lies on top of .flow-content (app.css), so the lines scroll
 // with the flows. Home.razor imports this file one time, then calls draw(.flow-area) after every render that has a flow.
 // With "One flow only" (or only fluids) there is no <svg>, so nothing is drawn.
+// Week 8 (#39, Claude): colours (Spec.md, Web Page, Colours). The belt itself (card to lane, and along the lane) is grey.
+// Every input gets its own group <g class="belt-feed palette-N"> with its line down, its arrow and its splitter box,
+// so they all take the colour of its splitter: N comes from data-color on the splitter line of the card.
+// An arrow head (an SVG marker) can not take the colour of its line, so there is one arrow head per palette colour.
 
 const SVG = "http://www.w3.org/2000/svg";
+
+// The number of palette colours: the same as Palette.Count in Core (and --palette-1 ... --palette-8 in app.css).
+const PALETTE = 8;
 
 // The height of one lane, the same as .belt-lanes in app.css (36px per lane, plus 12px room at the top).
 const LANE = 36;
@@ -64,7 +71,7 @@ function paint(area) {
     if (svg === null || lanes === null) {
         return;
     }
-    svg.replaceChildren(arrowHead());
+    svg.replaceChildren(arrowHeads());
 
     // All places are measured from the top left corner of .flow-content (the layer lies exactly on it).
     const origin = svg.parentElement.getBoundingClientRect();
@@ -88,7 +95,9 @@ function paint(area) {
             inputs.push({
                 x: place.left + place.width / 2 - origin.left,
                 y: place.top - origin.top,
-                name: line.querySelector(".splitter-name")?.textContent.trim() ?? ""
+                name: line.querySelector(".splitter-name")?.textContent.trim() ?? "",
+                // Week 8 (#39): the palette number of this splitter, or "" when the page gave no colour
+                color: line.dataset.color ?? ""
             });
         }
         if (inputs.length === 0) {
@@ -98,20 +107,23 @@ function paint(area) {
         const group = element("g", { class: "belt-line" });
         svg.appendChild(group);
 
-        // From under the card down to the lane, then along the lane.
+        // From under the card down to the lane, then along the lane: the belt itself, grey (belt-trunk).
         const xs = [startX, ...inputs.map(input => input.x)];
-        group.appendChild(element("path", { class: "belt-path", d: `M ${startX} ${startY} V ${laneY}` }));
-        group.appendChild(element("path", { class: "belt-path", d: `M ${Math.min(...xs)} ${laneY} H ${Math.max(...xs)}` }));
+        group.appendChild(element("path", { class: "belt-path belt-trunk", d: `M ${startX} ${startY} V ${laneY}` }));
+        group.appendChild(element("path", { class: "belt-path belt-trunk", d: `M ${Math.min(...xs)} ${laneY} H ${Math.max(...xs)}` }));
 
         // Down into every input; a splitter box on the lane above every input but the last one.
+        // Week 8 (#39): each input in its own group with its colour, drawn after the belt so it lies on top of it.
         inputs.forEach((input, index) => {
-            group.appendChild(element("path", {
+            const feed = element("g", { class: input.color === "" ? "belt-feed" : `belt-feed palette-${input.color}` });
+            group.appendChild(feed);
+            feed.appendChild(element("path", {
                 class: "belt-path belt-drop",
                 d: `M ${input.x} ${laneY} V ${input.y - 3}`,
-                "marker-end": "url(#belt-arrow)"
+                "marker-end": `url(#${arrowId(input.color)})`
             }));
             if (index < inputs.length - 1) {
-                splitterBox(group, input.x, laneY, input.name);
+                splitterBox(feed, input.x, laneY, input.name);
             }
         });
     });
@@ -130,16 +142,28 @@ function splitterBox(group, x, y, name) {
     box.insertBefore(rect, text);
 }
 
-// The arrow head at the end of every line into an input box.
-function arrowHead() {
+// The arrow heads at the end of the lines into the input boxes (week 8, #39): "belt-arrow" for a line with no colour,
+// and "belt-arrow-1" ... "belt-arrow-8", one per palette colour (each head has the class palette-N for its colour).
+function arrowHeads() {
     const defs = element("defs", {});
-    const marker = element("marker", {
-        id: "belt-arrow", viewBox: "0 0 10 10", refX: "8", refY: "5",
-        markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse"
-    });
-    marker.appendChild(element("path", { class: "belt-arrow-head", d: "M 0 0 L 10 5 L 0 10 z" }));
-    defs.appendChild(marker);
+    for (let number = 0; number <= PALETTE; number++) {
+        const color = number === 0 ? "" : String(number);
+        const marker = element("marker", {
+            id: arrowId(color), viewBox: "0 0 10 10", refX: "8", refY: "5",
+            markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse"
+        });
+        marker.appendChild(element("path", {
+            class: color === "" ? "belt-arrow-head" : `belt-arrow-head palette-${color}`,
+            d: "M 0 0 L 10 5 L 0 10 z"
+        }));
+        defs.appendChild(marker);
+    }
     return defs;
+}
+
+// The id of the arrow head for this palette number ("" = no colour).
+function arrowId(color) {
+    return color === "" ? "belt-arrow" : `belt-arrow-${color}`;
 }
 
 // A new SVG element with these attributes.

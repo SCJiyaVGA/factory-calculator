@@ -25,9 +25,11 @@
        Tests: FlowStepTests (FromBelt_...) *@
     @* Week 8 (#38, step 8): data-from is the same text as the splitter line of the main belt card, so belt-lines.js
        can draw the line from that splitter into this box. Tests: FlowStepTests (FromBelt_...DataFrom) *@
+    @* Week 8 (#39, layout by Claude): with a colour the box gets the class palette-N: its border and background take the
+       colour of its splitter (app.css). Tests: FlowStepTests (FromBeltColor_...) *@
     @if (FromBelt is not null)
     {
-        <div class="from-belt" data-from="@FromBelt">
+        <div class="from-belt @(FromBeltColor > 0 ? $"palette-{FromBeltColor}" : "")" data-from="@FromBelt">
             <span class="from-belt-text">@FromBelt</span>
             <span class="from-belt-rate">· @RateText.For(Step.Item, Step.OutputPerMinute)</span>
         </div>
@@ -64,7 +66,17 @@
         <div class="belt-merge"></div>
     }
 
-    <div class="step-output @(IsLast ? "step-output--final" : "")">
+    @* Week 8 (#39, layout by Claude): the output of the flow (IsLast) with a colour starts with its ColorDot and gets the
+       class palette-N: its border takes the colour (app.css). A pick goes up with OnOutputColorChanged.
+       Tests: FlowStepTests (OutputColor_...) *@
+    @{
+        var outputColor = IsLast ? OutputColor : 0;
+    }
+    <div class="step-output @(IsLast ? "step-output--final" : "") @(outputColor > 0 ? $"palette-{outputColor}" : "")">
+        @if (outputColor > 0)
+        {
+            <ColorDot Color="outputColor" Label="Colour of the output" OnColorChanged="OnOutputColorChanged" />
+        }
         <span class="step-item">@DisplayName.For(Step.Item)</span>
         <span class="step-rate">@RateText.For(Step.Item, Step.OutputPerMinute)</span>
         @* Week 7 (#33, layout by Claude): the belt load of this step, like "45 / 60" (Jiya's BeltText.Load).

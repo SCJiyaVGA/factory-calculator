@@ -1,0 +1,61 @@
+@* Week 8 (#39, layout by Claude): the small colour dot of a splitter or a flow output (Spec.md, Web Page, Colours).
+   The dot shows the colour. A click on it opens the palette: one button per palette colour (Palette.Count), the
+   current one marked. A click on a colour sends it up with OnColorChanged and closes the palette.
+   A click next to the palette (on the see-through cover under it) or the Escape key closes it without a pick.
+   A colour is only a number here (1 to 8): the class palette-N gets the real colour from app.css (light and dark).
+   The palette opens inside the dot's own box (app.css), so the sideways scroll box of the flows can not cut it off.
+   Tests: ColorDotTests *@
+
+@using FactoryCalculator.Core.Display
+
+<span class="color-dot-wrap @(isOpen ? "is-open" : "")" @onkeydown="CloseOnEscape">
+    <button type="button" class="color-dot palette-@Color" aria-label="@Label" aria-haspopup="true"
+            aria-expanded="@(isOpen ? "true" : "false")" @onclick="Toggle"></button>
+    @if (isOpen)
+    {
+        <span class="color-cover" @onclick="Close"></span>
+        <span class="color-palette" role="group" aria-label="@Label">
+            @for (var number = 1; number <= Palette.Count; number++)
+            {
+                // A copy for the click: the loop's own number has gone on to Count + 1 when the user clicks.
+                var color = number;
+                <button type="button" class="color-swatch palette-@color @(color == Color ? "is-current" : "")"
+                        aria-label="Colour @color" aria-pressed="@(color == Color ? "true" : "false")"
+                        @onclick="() => Pick(color)"></button>
+            }
+        </span>
+    }
+</span>
+
+@code {
+    // The colour the dot shows now, a palette number from 1 to Palette.Count (0 = no colour yet: a grey dot).
+    [Parameter] public int Color { get; set; }
+
+    // Called with the new colour when the user clicks one in the palette.
+    [Parameter] public EventCallback<int> OnColorChanged { get; set; }
+
+    // What the dot is for, read by a screen reader, like "Colour of Splitter 1".
+    [Parameter] public string Label { get; set; } = "Colour";
+
+    // Only the dot knows if its palette is open; the page does not need to.
+    private bool isOpen;
+
+    private void Toggle() => isOpen = !isOpen;
+
+    private void Close() => isOpen = false;
+
+    private void CloseOnEscape(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+        {
+            isOpen = false;
+        }
+    }
+
+    // Closes first, then tells the page: the page draws again with the new colour.
+    private async Task Pick(int color)
+    {
+        isOpen = false;
+        await OnColorChanged.InvokeAsync(color);
+    }
+}

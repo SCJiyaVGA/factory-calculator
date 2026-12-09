@@ -370,4 +370,76 @@ public class FlowBranchTests : BunitContext
         Assert.All(component.FindComponents<FlowStep>(), step => Assert.Null(step.Instance.FromBelt));
     }
 //End of No From Belt Tree Test
+
+    // Week 8 (#39, tests by Claude): Spec.md (Web Page, Colours).
+    //   [Parameter] Func<Step, int>? FromBeltColor   asks the page for the colour of every step's splitter, like FromBelt
+    //   [Parameter] int OutputColor                  the colour of the flow's output: only the top step gets it
+    //   [Parameter] EventCallback<int> OnOutputColorChanged   a pick in the palette of the output, up to the page
+    // Here the From colours are made up by the test: a Miner step gets colour 2 (on the Iron Rod side 3), others 0.
+
+    // The made-up colours: 2 for the Miner with 100 Iron Ore, 3 for the Miner with 125, 0 for every other step.
+    private static int MinerColor(Step step) => step.Machine == Machine.Miner ? (step.OutputPerMinute == 100 ? 2 : 3) : 0;
+
+//This test is used to test that the From colour reaches every step of the tree: 20 Rotors (Spec example 3).
+    // The expected result is every FlowStep has the colour for its own step: the two Miners 2 and 3, all others 0.
+    [Fact]
+    public void FromBeltColor_ReachesEveryStep()
+    {
+        // Arrange and Act: draw the Rotor tree, every Miner is fed and has a colour
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, RotorTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.FromBelt, EveryMinerIsFed)
+            .Add(p => p.FromBeltColor, MinerColor));
+
+        // Assert: what must come out
+        var steps = component.FindComponents<FlowStep>();
+        Assert.Equal(8, steps.Count);
+        Assert.All(steps, step => Assert.Equal(MinerColor(step.Instance.Step), step.Instance.FromBeltColor));
+        Assert.Equal(2, component.FindAll(".from-belt[class*='palette-']").Count);
+    }
+//End of From Color Tree Test
+
+//This test is used to test that only the item the user asked for gets the output colour: 20 Rotors, colour 5.
+    // The expected result is the Rotor step has 5, the 7 steps above it have 0, and there is only one dot.
+    [Fact]
+    public void OutputColor_OnlyTheTopStep()
+    {
+        // Arrange and Act: draw the Rotor tree with output colour 5
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, RotorTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.OutputColor, 5));
+
+        // Assert: what must come out
+        var steps = component.FindComponents<FlowStep>();
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 5], steps.Select(step => step.Instance.OutputColor));
+        Assert.Equal(5, Assert.Single(component.FindComponents<ColorDot>()).Instance.Color);
+    }
+//End of Output Color Top Test
+
+//This test is used to test that a pick in the palette of the output reaches the page: 20 Rotors, colour 5, pick 8.
+    // The expected result is one pick with 8.
+    [Fact]
+    public void OutputColor_PickReachesTheTop()
+    {
+        // Arrange: draw the Rotor tree with output colour 5, keep every pick
+        var picks = new List<int>();
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, RotorTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.OutputColor, 5)
+            .Add(p => p.OnOutputColorChanged, (int pick) => picks.Add(pick)));
+
+        // Act: the user opens the palette of the output and clicks colour 8
+        component.Find(".step-output--final .color-dot").Click();
+        component.FindAll(".step-output--final .color-swatch")[7].Click();
+
+        // Assert: what must come out
+        Assert.Equal([8], picks);
+    }
+//End of Output Pick Top Test
 }

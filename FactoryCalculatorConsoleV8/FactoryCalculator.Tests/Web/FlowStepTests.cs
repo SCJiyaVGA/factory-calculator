@@ -558,4 +558,126 @@ public class FlowStepTests : BunitContext
         Assert.Equal("From Iron Ore main belt 1 · Splitter 1", component.Find(".from-belt").GetAttribute("data-from"));
     }
 //End of Box Data From Test
+
+    // Week 8 (#39, tests by Claude, Claude writes the layout): Spec.md (Web Page, Colours).
+    //   [Parameter] int FromBeltColor                    the colour of the splitter that feeds this step (1 to 8, 0 = none)
+    //   [Parameter] int OutputColor                      the colour of the flow's output, only used when IsLast (0 = none)
+    //   [Parameter] EventCallback<int> OnOutputColorChanged   a pick in the palette of the output
+    //   .from-belt                with a colour: the class palette-N (its border and background take the colour)
+    //   .step-output--final       with a colour: the class palette-N and a ColorDot before the item name
+
+    // Draws the Miner step of hand example 13 as a fed step with this From colour.
+    private IRenderedComponent<FlowStep> RenderFedStepWithColor(int color)
+    {
+        return Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, FedMinerStep)
+            .Add(p => p.Recipe, RecipeFor(TestItems.IronOre))
+            .Add(p => p.IsFirst, true)
+            .Add(p => p.IsLast, false)
+            .Add(p => p.FromBelt, "From Iron Ore main belt 1 · Splitter 1")
+            .Add(p => p.FromBeltColor, color));
+    }
+
+    // Draws the Iron Plate step with this output colour, and keeps every colour pick it sends.
+    private IRenderedComponent<FlowStep> RenderOutputWithColor(bool isLast, int color, List<int> picks)
+    {
+        return Render<FlowStep>(parameters => parameters
+            .Add(p => p.Step, IronPlateStep)
+            .Add(p => p.Recipe, RecipeFor(IronPlateStep.Item))
+            .Add(p => p.IsFirst, false)
+            .Add(p => p.IsLast, isLast)
+            .Add(p => p.OutputColor, color)
+            .Add(p => p.OnOutputColorChanged, (int pick) => picks.Add(pick)));
+    }
+
+//This test is used to test the colour of the "From ..." box: the colour of its splitter, here 2.
+    // The expected result is the box has the class palette-2, and its text stays the same.
+    [Fact]
+    public void FromBeltColor_BoxHasTheColorOfItsSplitter()
+    {
+        // Arrange and Act: the fed Miner step with colour 2
+        var component = RenderFedStepWithColor(2);
+
+        // Assert: what must come out
+        var box = component.Find(".from-belt");
+        Assert.True(box.ClassList.Contains("palette-2"));
+        Assert.Equal("From Iron Ore main belt 1 · Splitter 1 · 12.5/min", string.Join(" ", box.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+    }
+//End of From Box Color Test
+
+//This test is used to test a "From ..." box with no colour (0).
+    // The expected result is no palette class on the box (it looks like before).
+    [Fact]
+    public void FromBeltColor_Zero_NoColorClass()
+    {
+        // Arrange and Act: the fed Miner step with no colour
+        var component = RenderFedStepWithColor(0);
+
+        // Assert: what must come out
+        Assert.DoesNotContain(component.Find(".from-belt").ClassList, name => name.StartsWith("palette-"));
+    }
+//End of From Box No Color Test
+
+//This test is used to test the output of a flow with colour 4: the last step.
+    // The expected result is the final output has the class palette-4, and a dot with colour 4 before the item name.
+    [Fact]
+    public void OutputColor_LastStep_HasTheColorAndADot()
+    {
+        // Arrange and Act: the Iron Plate step as the last step, colour 4
+        var component = RenderOutputWithColor(isLast: true, 4, []);
+
+        // Assert: what must come out
+        var output = component.Find(".step-output--final");
+        Assert.True(output.ClassList.Contains("palette-4"));
+        Assert.Equal(["color-dot-wrap", "step-item"], output.Children.Take(2).Select(part => part.ClassList[0]));
+        Assert.Equal(4, component.FindComponent<ColorDot>().Instance.Color);
+    }
+//End of Output Color Test
+
+//This test is used to test that a step in the middle has no output colour, also when one is given.
+    // Only the item the user asked for has an output colour (Spec.md, Colours).
+    // The expected result is no dot and no palette class.
+    [Fact]
+    public void OutputColor_NotTheLastStep_NoDot()
+    {
+        // Arrange and Act: the Iron Plate step in the middle, colour 4
+        var component = RenderOutputWithColor(isLast: false, 4, []);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindComponents<ColorDot>());
+        Assert.DoesNotContain(component.Find(".step-output").ClassList, name => name.StartsWith("palette-"));
+    }
+//End of Middle Step No Color Test
+
+//This test is used to test the last step with no colour (0), like the old tests.
+    // The expected result is no dot, and the final output looks like before.
+    [Fact]
+    public void OutputColor_Zero_NoDot()
+    {
+        // Arrange and Act: the Iron Plate step as the last step, no colour
+        var component = RenderOutputWithColor(isLast: true, 0, []);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindComponents<ColorDot>());
+        Assert.True(component.Find(".step-output").ClassList.Contains("step-output--final"));
+    }
+//End of Last Step No Color Test
+
+//This test is used to test a pick in the palette of the output: the user clicks colour 7.
+    // The expected result is one pick with 7.
+    [Fact]
+    public void OutputColor_PickColor7_SendsIt()
+    {
+        // Arrange: the Iron Plate step as the last step, colour 4
+        var picks = new List<int>();
+        var component = RenderOutputWithColor(isLast: true, 4, picks);
+
+        // Act: the user opens the palette and clicks colour 7
+        component.Find(".color-dot").Click();
+        component.FindAll(".color-swatch")[6].Click();
+
+        // Assert: what must come out
+        Assert.Equal([7], picks);
+    }
+//End of Output Pick Test
 }

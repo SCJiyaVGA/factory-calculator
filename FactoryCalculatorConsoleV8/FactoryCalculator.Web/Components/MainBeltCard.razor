@@ -41,11 +41,23 @@
     @* Week 8 (#38, step 8): every splitter line has data-from, the same text as the "From ..." box of its input in a flow
        (Jiya's FromBeltText). belt-lines.js finds each pair by this text and draws the line between them.
        The list stays as a legend (Spec.md, belt lines). Tests: MainBeltCardTests (Splitters_DataFrom...) *@
+    @* Week 8 (#39, layout by Claude): with a colour (1 to 8) a splitter line starts with its ColorDot, gets the class
+       palette-N and data-color="N". belt-lines.js reads data-color and draws this splitter's box, line and arrow in
+       that colour (Spec.md, Colours). Without a colour (0, or no SplitterColor) the line looks like before.
+       Tests: MainBeltCardTests (Color_...) *@
     <ol class="splitter-list">
         @foreach (var feed in Belt.Feeds)
         {
-            <li class="splitter" data-from="@($"From {BeltText.MainBeltName(Belt)} · {BeltText.Splitter(Belt, feed)}")">
-                <span class="splitter-name">@BeltText.Splitter(Belt, feed)</span>
+            var color = SplitterColor?.Invoke(feed) ?? 0;
+            int? dataColor = color > 0 ? color : null;
+            var name = BeltText.Splitter(Belt, feed);
+            <li class="splitter @(color > 0 ? $"palette-{color}" : "")" data-from="@($"From {BeltText.MainBeltName(Belt)} · {name}")"
+                data-color="@dataColor">
+                @if (color > 0)
+                {
+                    <ColorDot Color="color" Label="@($"Colour of {name}")" OnColorChanged="@((int picked) => ChangeColor(feed, picked))" />
+                }
+                <span class="splitter-name">@name</span>
                 <span class="splitter-flow">→ Flow @(feed.Flow + 1)</span>
                 <span class="splitter-rate">· @RateText.For(Belt.Ore, feed.PerMinute)</span>
             </li>
@@ -75,4 +87,8 @@
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality, like FlowStep does.
     private Task ChangeQuality(BeltMiner miner, ChangeEventArgs args) =>
         OnMinerQualityChanged.InvokeAsync(new MinerPick(Belt.Ore, Belt.Number, miner.Tile.Number, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
+
+    // Week 8 (#39, by Claude): a colour picked in the palette of one splitter goes up with the input it feeds.
+    private Task ChangeColor(BeltFeed feed, int color) =>
+        OnSplitterColorChanged.InvokeAsync(new SplitterColorPick(feed.Flow, feed.StepNumber, color));
 }
