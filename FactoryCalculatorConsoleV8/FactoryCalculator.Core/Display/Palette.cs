@@ -18,6 +18,6 @@ public static class Palette
     // (MinBy keeps the first one on a tie). Tests: PaletteTests (LeastUsed_...)
     public static int LeastUsed(IEnumerable<int> usedColors)
     {
-        throw new NotImplementedException();
+        return Enumerable.Range(1, Count).MinBy(color => usedColors.Count(used => used == color));
     }
 }
