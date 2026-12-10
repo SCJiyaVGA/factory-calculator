@@ -206,12 +206,15 @@ body {
     margin-bottom: 18px;
 }
 
+/* week 8 (#41): a fixed height, because a text box and a dropdown are not the same height on their own
+   (in Firefox the How much box was about 2px taller than the dropdowns) */
 #item,
 #rate,
 #belt-level,
 #pipe-level {
     display: block;
     width: 100%;
+    height: 3rem;
     padding: 11px 14px;
     background: var(--card);
     color: var(--text);
@@ -253,24 +256,38 @@ body {
 
 /* week 7 (#33): one more field, the belt level. (The "Parallel flows" switch from week 7 was removed in #40.)
    The belt level column is max-content: as wide as its longest option, so the text is never cut.
-   week 8 (belt and pipe split): one more max-content column for the pipe level, after the belt level. */
+   week 8 (belt and pipe split): one more max-content column for the pipe level, after the belt level.
+   week 8 (#41, the top bar on one line): a label never wraps, and no column is narrower than its label and its box
+   (minmax(max-content, ...)), so all labels are on one line and all boxes are on one line. The Item column and the
+   How much column share the free room (1fr and 0.6fr). When the window is too narrow, the bar changes (the media
+   queries right under these rules): first the title goes above the fields, then the fields go 2 x 2, on a phone one
+   under the other. */
 .form-bar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.6fr) max-content max-content;
+    grid-template-columns: auto minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content;
     column-gap: 24px;
     align-items: start;
     padding: 20px 24px;
 }
 
+/* week 8 (#41): the title sits in the middle of the boxes. It starts under the height of a label (one line of
+   .field-label: 0.9rem x line height 1.45, plus its 8px margin) and is as high as a box (3rem), with its text in the middle. */
 .form-bar .panel-title {
+    display: flex;
+    align-items: center;
     max-width: 9em;
-    margin: 0;
-    padding-top: 22px;
+    min-height: 3rem;
+    margin: calc(0.9rem * 1.45 + 8px) 0 0;
     line-height: 1.25;
 }
 
 .form-field {
     min-width: 0;
+}
+
+/* week 8 (#41): a label is always on one line */
+.form-bar .field-label {
+    white-space: nowrap;
 }
 
 .form-bar .field-label + select,
@@ -281,6 +298,36 @@ body {
 .form-bar .panel-hint {
     grid-column: 1 / -1;
     margin: 12px 0 0;
+}
+
+/* week 8 (#41): a medium window (under 1200px) has no room for the title and the 4 fields in one row,
+   so the title goes on its own line above the fields */
+@media (width < 1200px) {
+    .form-bar {
+        grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content;
+        row-gap: 12px;
+    }
+
+    .form-bar .panel-title {
+        grid-column: 1 / -1;
+        max-width: none;
+        min-height: 0;
+        margin: 0;
+    }
+}
+
+/* week 8 (#41): a narrow window (under 1000px) has no room for the 4 fields in one row, so they go 2 x 2 */
+@media (width < 1000px) {
+    .form-bar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+/* week 8 (#41): on a phone (under 520px) the fields go one under the other, so every label still fits on one line */
+@media (width < 520px) {
+    .form-bar {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* week 6 (scroll box and sticky bar, Jiya's choice): the flow can be wider than the screen (two flows side by side).
@@ -1495,19 +1542,9 @@ body {
         font-size: 1.8rem;
     }
 
+    /* week 8 (#41): the form bar rules for a small window moved up, under the form bar */
     .panel {
         padding: 18px;
-    }
-
-    .form-bar {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        row-gap: 12px;
-    }
-
-    .form-bar .panel-title {
-        grid-column: 1 / -1;
-        max-width: none;
-        padding-top: 0;
     }
 
     /* the flows stay side by side on a phone (your choice); the flow panel scrolls sideways if needed */
