@@ -383,7 +383,7 @@ public class ManifoldTests
 //This test is used to test BeltFor when no main belt feeds the step: it gives back null.
     // Step 0 of flow 1 is not fed (for example the Steel Ingot step itself).
     // Step 2 of flow 2 is not fed either: the Coal belt only feeds step 2 of flow 1, so the flow must match too.
-    // With no main belts at all (One flow only), nothing is fed.
+    // With no main belts at all (only fluids), nothing is fed.
     [Fact]
     public void BeltFor_StepNotFed_ReturnsNull()
     {

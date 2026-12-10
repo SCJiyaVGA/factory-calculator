@@ -7,7 +7,7 @@
 // A splitter line of a card and the "From ..." box of its input have the same data-from text: that is how a pair is found.
 // Everything is drawn in <svg class="belt-lines">, which lies on top of .flow-content (app.css), so the lines scroll
 // with the flows. Home.razor imports this file one time, then calls draw(.flow-area) after every render that has a flow.
-// With "One flow only" (or only fluids) there is no <svg>, so nothing is drawn.
+// With only fluids there is no <svg>, so nothing is drawn.
 // Week 8 (#39, Claude): colours (Spec.md, Web Page, Colours). The belt itself (card to lane, and along the lane) is grey.
 // Every input gets its own group <g class="belt-feed palette-N"> with its line down, its arrow and its splitter box,
 // so they all take the colour of its splitter: N comes from data-color on the splitter line of the card.

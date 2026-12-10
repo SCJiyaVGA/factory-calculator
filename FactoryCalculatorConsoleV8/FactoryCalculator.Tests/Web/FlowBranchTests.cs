@@ -357,7 +357,7 @@ public class FlowBranchTests : BunitContext
     }
 //End of From Belt Tree Test
 
-//This test is used to test a tree with no FromBelt (One flow only, or the old tests).
+//This test is used to test a tree with no FromBelt (fluids, or the old tests).
     // The expected result is no box at all, and every FlowStep has FromBelt null.
     [Fact]
     public void FromBelt_NotGiven_NoBoxes()

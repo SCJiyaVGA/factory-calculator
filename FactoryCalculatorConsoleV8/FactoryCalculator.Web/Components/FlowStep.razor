@@ -132,7 +132,7 @@
     [Parameter] public LineLevels? Levels { get; set; }
 
     // Week 8 (#38, by Claude): the text of the main belt that feeds this step, like "From Iron Ore main belt 1 · Splitter 1".
-    // null = no main belt feeds it (every other step, and every step with "One flow only"): the step looks like before.
+    // null = no main belt feeds it (every other step): the step looks like before.
     [Parameter] public string? FromBelt { get; set; }
 
     // Week 8 (#39, by Claude): the colour of the splitter that feeds this step, for the "From ..." box (Spec.md, Colours).

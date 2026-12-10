@@ -251,12 +251,12 @@ body {
    "form-field" is a helper.
    ---------------------------------------------------------------- */
 
-/* week 7 (#33): two more fields, the belt level and the "Parallel flows" switch.
+/* week 7 (#33): one more field, the belt level. (The "Parallel flows" switch from week 7 was removed in #40.)
    The belt level column is max-content: as wide as its longest option, so the text is never cut.
-   week 8 (belt and pipe split): one more max-content column for the pipe level, between the belt level and the switch. */
+   week 8 (belt and pipe split): one more max-content column for the pipe level, after the belt level. */
 .form-bar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.6fr) max-content max-content auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.6fr) max-content max-content;
     column-gap: 24px;
     align-items: start;
     padding: 20px 24px;
@@ -1089,92 +1089,17 @@ body {
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* ---------- Week 7 (#33): belt level, flows switch, warning, flows side by side, belt load ----------
-   HomeTests:     #belt-level, #pipe-level (week 8), #parallel-flows (role="switch"), .belt-warning, .flow-list, .flow-tree
+/* ---------- Week 7 (#33): belt level, flows side by side, belt load ----------
+   (The flows switch and the warning were removed in #40: the page always uses parallel flows.)
+   HomeTests:     #belt-level, #pipe-level (week 8), .flow-list, .flow-tree
    FlowStepTests: .step-belt-load
-   .flow-switch, .flow-switch-track, .flow-switch-text, .flow-title and .output-amount are helpers.
+   .flow-title and .output-amount are helpers.
    ------------------------------------------------------------------------------------------------- */
 
 #belt-level option,
 #pipe-level option {
     color: var(--text);
     background: var(--card);
-}
-
-/* the iOS-style switch: the real checkbox is invisible on top of the track, so a click and the keyboard still work */
-.flow-switch {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 46px;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.flow-switch input {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 52px;
-    height: 30px;
-    margin: 0;
-    transform: translateY(-50%);
-    opacity: 0;
-    cursor: pointer;
-}
-
-.flow-switch-track {
-    position: relative;
-    flex: none;
-    width: 52px;
-    height: 30px;
-    background: var(--bar-track);
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    transition: background-color 0.2s, border-color 0.2s;
-}
-
-/* the round knob */
-.flow-switch-track::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 24px;
-    height: 24px;
-    background: #ffffff;
-    border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    transition: transform 0.2s;
-}
-
-.flow-switch input:checked + .flow-switch-track {
-    background: var(--accent);
-    border-color: var(--accent);
-}
-
-.flow-switch input:checked + .flow-switch-track::after {
-    transform: translateX(22px);
-}
-
-.flow-switch input:focus-visible + .flow-switch-track {
-    box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.flow-switch-text {
-    font-size: 0.95rem;
-}
-
-/* "Belt or pipe speed is not sufficient. ..." above the Output line */
-.belt-warning {
-    margin: 0 0 12px;
-    padding: 10px 14px;
-    color: var(--error);
-    background: var(--error-soft);
-    border: 1px solid var(--error);
-    border-radius: var(--radius-small);
-    font-size: 0.95rem;
 }
 
 /* the flows side by side; .flow-scroll scrolls sideways when they are wider than the screen */

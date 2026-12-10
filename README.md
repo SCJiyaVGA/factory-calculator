@@ -3,8 +3,7 @@
 This app shows the production line you need in the game Satisfactory. You pick an item and how many you want per minute, and the page shows every step, the machines and the ore you need.
 
 - You can change the node quality, the belt level and the pipe level.
-- If the belt or the pipe cannot carry the planned amount, the page gives a warning.
-- With the **Parallel flows** switch, the page splits the production into more flows.
+- When a belt or a pipe cannot carry the amount, the page splits the production into more flows, side by side.
 
 ![The page with 20 Rotor per minute on belt level Mk.1](docs/page.png)
 
