@@ -14,9 +14,11 @@
 }
 
 <div class="flow-step" style="--columns: @columns">
+    @* Week 8 (#41, layout by Claude): the belts above and below the cards have one .belt-column per card column.
+       Tests: FlowStepTests (BeltColumn_...) *@
     @if (!IsFirst)
     {
-        <div class="belt-split"></div>
+        <div class="belt-split">@BeltColumns(columns)</div>
     }
 
     @* Week 8 (#38, layout by Claude): a Miner step that a main belt feeds (Spec.md, Web Page, Manifold).
@@ -53,6 +55,10 @@
         }
 
         <div class="step-tiles">
+            @* Week 8 (#41, layout by Claude): the column lines behind the cards (app.css puts them behind).
+               In the last step they also go on under the cards, down to the item (there is no merger). *@
+            @BeltColumns(columns)
+
             @foreach (var tile in tiles)
             {
                 @* Week 5 (layout, Claude): no Input any more, the card reads the inputs from the tile. *@
@@ -63,7 +69,7 @@
 
     @if (!IsLast)
     {
-        <div class="belt-merge"></div>
+        <div class="belt-merge">@BeltColumns(columns)</div>
     }
 
     @* Week 8 (#39, layout by Claude): the output of the flow (IsLast) with a colour starts with its ColorDot and gets the
@@ -148,4 +154,14 @@
     // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
     private Task ChangeQuality(ChangeEventArgs args) =>
         OnQualityChanged.InvokeAsync(new QualityPick(Step, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
+
+    // Week 8 (#41, layout by Claude): one line per card column, each a CSS border (app.css, .belt-column).
+    // A border sits on whole screen pixels, like the grey line in the middle of the step, so the lines meet without a step.
+    private RenderFragment BeltColumns(int count) =>
+        @<div class="belt-columns">
+            @for (var column = 0; column < count; column++)
+            {
+                <span class="belt-column"></span>
+            }
+        </div>;
 }

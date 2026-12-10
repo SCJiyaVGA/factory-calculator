@@ -680,4 +680,72 @@ public class FlowStepTests : BunitContext
         Assert.Equal([7], picks);
     }
 //End of Output Pick Test
+
+    // Week 8 (#41, layout and tests by Claude): straight lines in a flow.
+    // The line of every card column is a real element now (a CSS border), not a background picture,
+    // so it sits on the same screen pixels as the grey line in the middle (also a border).
+    //   .belt-column     one line per card column (the columns come from TileGrid.Columns, max 4)
+    //                    in .belt-split (above the cards), in .belt-merge (under the cards),
+    //                    and in .step-tiles (behind the cards, so it shows between two rows of cards and in an empty spot;
+    //                    in the last step it also goes from the cards down to the item, there is no .belt-merge)
+    // The numbers are the steps of the tests above: 2 Constructors (2 columns), 7 Miners (4 columns), 1 fed Miner (1 column).
+
+//This test is used to test the column lines of a step in the middle of the flow: 2 Constructors.
+    // The expected result is 2 lines above the cards, 2 lines behind the cards and 2 lines under the cards.
+    [Fact]
+    public void BeltColumn_TwoMachines_TwoLinesAboveBehindAndUnder()
+    {
+        // Arrange and Act: draw the Iron Plate step in the middle of the flow
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: false);
+
+        // Assert: what must come out
+        Assert.Equal(2, component.FindAll(".belt-split .belt-column").Count);
+        Assert.Equal(2, component.FindAll(".step-tiles .belt-column").Count);
+        Assert.Equal(2, component.FindAll(".belt-merge .belt-column").Count);
+    }
+//End of Two Column Lines Test
+
+//This test is used to test the column lines of a step with 7 machines (4 columns) at the top of the flow.
+    // The expected result is 4 lines under the cards, and no splitter belt above them.
+    [Fact]
+    public void BeltColumn_SevenMachines_FourLinesUnder()
+    {
+        // Arrange: the Copper Ore step from the page (7 Miners, 200/min)
+        var copperOreStep = new Step(Item: TestItems.CopperOre, Machine: Machine.Miner, MachineCount: 7, Inputs: [], OutputPerMinute: 200);
+
+        // Act: draw the step at the top of the flow
+        var component = RenderStep(copperOreStep, isFirst: true, isLast: false);
+
+        // Assert: what must come out
+        Assert.Empty(component.FindAll(".belt-split"));
+        Assert.Equal(4, component.FindAll(".belt-merge .belt-column").Count);
+    }
+//End of Four Column Lines Test
+
+//This test is used to test the column lines of the last step: it has no merger, so the lines in .step-tiles go on under the cards.
+    // The expected result is 2 lines in .step-tiles (the 2 Constructors), and no .belt-merge.
+    [Fact]
+    public void BeltColumn_LastStep_LinesUnderTheCards()
+    {
+        // Arrange and Act: draw the Iron Plate step as the last step
+        var component = RenderStep(IronPlateStep, isFirst: false, isLast: true);
+
+        // Assert: what must come out
+        Assert.Equal(2, component.FindAll(".step-tiles .belt-column").Count);
+        Assert.Empty(component.FindAll(".belt-merge"));
+    }
+//End of Last Step Column Lines Test
+
+//This test is used to test the line under a "From ..." box: a fed Miner step has one column.
+    // The expected result is 1 line in .belt-merge.
+    [Fact]
+    public void BeltColumn_FedMinerStep_OneLineUnderTheBox()
+    {
+        // Arrange and Act: draw the Miner step of flow 1 of hand example 13
+        var component = RenderFedStep("From Iron Ore main belt 1 · Splitter 1");
+
+        // Assert: what must come out
+        Assert.Single(component.FindAll(".belt-merge .belt-column"));
+    }
+//End of One Column Line Test
 }

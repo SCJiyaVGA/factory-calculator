@@ -442,17 +442,13 @@ body {
 
 /* the step is as wide as its grid of cards, so the belts line up with the cards.
    Week 6 (belt fix): no max-width any more, the step never squeezes the grid (the flow panel scrolls instead).
-   --belt-columns draws one belt line in the middle of every card column: the pattern repeats
-   every card + gap, so it fits the grid for any --columns. */
+   Week 8 (#41): the belt line of every card column is a .belt-column now (see "The belts" below);
+   the old background picture --belt-columns is gone. */
 .flow-step {
     --tile-w: 168px;   /* the width of one card: the same as .machine-tile */
     --tile-gap: 16px;
     /* the width of the card grid: --columns comes from the page (style="--columns: 4") */
     --grid-w: calc(var(--columns, 1) * var(--tile-w) + (var(--columns, 1) - 1) * var(--tile-gap));
-    --belt-columns: repeating-linear-gradient(to right,
-        transparent 0 calc(var(--tile-w) / 2 - 1px),
-        var(--line) calc(var(--tile-w) / 2 - 1px) calc(var(--tile-w) / 2 + 1px),
-        transparent calc(var(--tile-w) / 2 + 1px) calc(var(--tile-w) + var(--tile-gap)));
     /* the cross line: from the middle of the first column to the middle of the last column */
     --belt-cross: linear-gradient(var(--line), var(--line));
     --belt-cross-width: calc(100% - var(--tile-w) + 2px);
@@ -489,7 +485,8 @@ body {
 }
 
 /* the last step has no merger belt: draw a short belt from the cards to the item.
-   Week 6 (belt fix): with 2 or more columns, the columns first join on a short cross line */
+   Week 6 (belt fix): with 2 or more columns, the columns first join on a short cross line
+   Week 8 (#41): the column lines are the .belt-columns in .step-tiles now (see "The belts" below), here only the cross line */
 .step-tiles + .step-output {
     margin-top: 32px;
 }
@@ -501,19 +498,19 @@ body {
     right: 0;
     top: 100%;
     height: 16px;
-    background:
-        var(--belt-cross) center bottom / var(--belt-cross-width) 2px no-repeat,
-        var(--belt-columns);
+    background: var(--belt-cross) center bottom / var(--belt-cross-width) 2px no-repeat;
 }
 
+/* Week 8 (#41): every stem in the middle is placed with left: calc(50% - 1px) and no transform any more.
+   A move of 1px (translateX) is not a whole screen pixel on a screen with 125% or 110% zoom, so the line was drawn
+   a little to the side of the lines above and under it. */
 .step-tiles + .step-output::after {
     content: "";
     position: absolute;
-    left: 50%;
+    left: calc(50% - 1px);
     bottom: 100%;
     height: 32px;
     border-left: 2px solid var(--line);
-    transform: translateX(-1px);
 }
 
 /* helpers inside the output */
@@ -530,22 +527,28 @@ body {
 /* helper: the machine cards.
    Week 6 (belt fix): a grid with --columns columns (from TileGrid.Columns, max 4).
    The column belts are drawn BEHIND the cards, so they show between the rows
-   and in the empty spots of the last row (the cards have a solid background). */
+   and in the empty spots of the last row (the cards have a solid background).
+   Week 8 (#41): the column belts are the .belt-columns inside (z-index -1, see "The belts" below).
+   isolation: isolate keeps them in this box: behind the cards, but not behind the panel. */
 .step-tiles {
     position: relative;
+    isolation: isolate;
     width: var(--grid-w);
     align-self: center;
     display: grid;
     grid-template-columns: repeat(var(--columns, 1), var(--tile-w));
     gap: var(--tile-gap);
-    background: var(--belt-columns);
 }
 
 /* The belts: a line that splits from the item above down to the cards,
    and a line that merges from the cards down to the next item.
    Week 6 (belt fix): the belts are as wide as the card grid (--grid-w), and the lines are
    backgrounds: --belt-columns (one line per card column) and --belt-cross (the cross line).
-   With one column the cross line is only 2px wide, so only the straight stem is left. */
+   With one column the cross line is only 2px wide, so only the straight stem is left.
+   Week 8 (#41, straight lines): the column lines are real elements now, one .belt-column per card column
+   (FlowStep.razor, BeltColumns), above, behind and under the cards. A background picture is drawn between two screen
+   pixels, a border is put on whole screen pixels, so with a background the column line and the stem (a border) did not
+   meet on one straight line. Now every line in the middle is a border. */
 .belt-split,
 .belt-merge {
     position: relative;
@@ -556,46 +559,90 @@ body {
 /* split: a stem down from the item above, the cross line, then one belt down into every column */
 .belt-split {
     height: 32px;
-    background:
-        var(--belt-cross) center center / var(--belt-cross-width) 2px no-repeat,
-        var(--belt-columns) left bottom / 100% 50% no-repeat;
+    background: var(--belt-cross) center center / var(--belt-cross-width) 2px no-repeat;
 }
 
 .belt-split::before {
     content: "";
     position: absolute;
-    left: 50%;
+    left: calc(50% - 1px);
     top: 0;
     height: 50%;
     border-left: 2px solid var(--line);
-    transform: translateX(-1px);
 }
 
 /* merge: one belt down from every column, the cross line, and a stem down to the item (with the arrow) */
 .belt-merge {
     height: 44px;
-    background:
-        var(--belt-cross) center top 18px / var(--belt-cross-width) 2px no-repeat,
-        var(--belt-columns) left top / 100% 20px no-repeat;
+    background: var(--belt-cross) center top 18px / var(--belt-cross-width) 2px no-repeat;
 }
 
 .belt-merge::after {
     content: "";
     position: absolute;
-    left: 50%;
+    left: calc(50% - 1px);
     top: 18px;
     bottom: 0;
     border-left: 2px solid var(--line);
-    transform: translateX(-1px);
 }
 
-/* a small arrow head on top of every item line (the belt from the cards ends there) */
+/* Week 8 (#41): the column lines. .belt-columns is a row of card columns (the same grid as .step-tiles),
+   and every .belt-column draws its line in its middle, from its top to its bottom. */
+.belt-columns {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 1), var(--tile-w));
+    grid-template-rows: 100%;
+    column-gap: var(--tile-gap);
+}
+
+.belt-column {
+    position: relative;
+}
+
+.belt-column::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 1px);
+    border-left: 2px solid var(--line);
+}
+
+/* split: the columns go from the cross line (the middle) down to the cards */
+.belt-split > .belt-columns {
+    top: 50%;
+    bottom: 0;
+}
+
+/* merge: the columns go from the cards down to the cross line (18px, 2px high) */
+.belt-merge > .belt-columns {
+    top: 0;
+    height: 20px;
+}
+
+/* behind the cards: from the top of the cards to the bottom, so they show between two rows of cards and in an
+   empty spot of the last row. z-index -1 puts them behind the cards (.step-tiles has isolation: isolate). */
+.step-tiles > .belt-columns {
+    top: 0;
+    bottom: 0;
+    z-index: -1;
+}
+
+/* the last step: no merger, so the columns go on under the cards, down to the cross line under them (16px) */
+.flow-step:has(> .step-tiles + .step-output) > .step-tiles > .belt-columns {
+    bottom: -16px;
+}
+
+/* a small arrow head on top of every item line (the belt from the cards ends there).
+   Week 8 (#41): half of its 12px width to the left, no transform (see the stems above) */
 .step-output::before {
     content: "";
     position: absolute;
-    left: 50%;
+    left: calc(50% - 6px);
     top: -7px;
-    transform: translateX(-50%);
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
     border-top: 7px solid var(--line);
@@ -667,24 +714,26 @@ body {
     flex: 1 1 auto;
 }
 
+/* Week 8 (#41): it was centered (align-self: center) AND moved 1px to the left (translateX), so it was 1px to the left
+   of the line under the box. Now it starts at 50% - 1px, the same rule as every other line in the middle
+   (centering uses the border width after the browser rounds it, so on a 125% or 110% screen it was 1 screen pixel off). */
 .flow-box > .flow-branch::after {
     content: "";
     flex: 1 1 auto;
     min-height: 16px;
-    align-self: center;
+    align-self: flex-start;
+    margin-left: calc(50% - 1px);
     border-left: 2px solid var(--line);
-    transform: translateX(-1px);
 }
 
-/* the short line down from the middle of each box */
+/* the short line down from the middle of each box (week 8, #41: left: calc(50% - 1px), no transform) */
 .flow-box::before {
     content: "";
     position: absolute;
-    left: 50%;
+    left: calc(50% - 1px);
     top: calc(100% + 1px);
     height: var(--join-drop);
     border-left: 2px solid var(--line);
-    transform: translateX(-1px);
 }
 
 /* the cross line under the boxes: each box draws its part, they meet in the middle of the gap */
@@ -705,7 +754,8 @@ body {
     right: calc(50% - 1px);
 }
 
-/* the stem from the cross line down into the machine (the machine's splitter belt starts under it) */
+/* the stem from the cross line down into the machine (the machine's splitter belt starts under it).
+   Week 8 (#41): left: calc(50% - 1px), no transform */
 .belt-join {
     position: relative;
     height: 40px;
@@ -714,11 +764,10 @@ body {
 .belt-join::before {
     content: "";
     position: absolute;
-    left: 50%;
+    left: calc(50% - 1px);
     top: 18px;
     bottom: 0;
     border-left: 2px solid var(--line);
-    transform: translateX(-1px);
 }
 
 /* ---------- One machine card (MachineTileCardTests) ----------
