@@ -3,7 +3,8 @@ namespace FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 
-// The flow rules from Spec.md (belt rules): "One flow only" lowers the target, "Parallel flows" splits it.
+// The flow rules from Spec.md (belt rules): the page always uses "Parallel flows" (#40), so a target that is too big
+// for one line is split into more flows.
 // A line is one step output or one by-product of one step. It is over when it is more than its line speed.
 // Tests: FlowPlannerTests
 
@@ -86,10 +87,9 @@ public class FlowPlanner
         return totals with { Steps = totalSteps };
     }
 
-    // Week 8 (#40, stub by Claude so the tests compile): Plan without "parallel". The page always uses parallel flows
-    // (Spec.md, belt rules): Flows from FlowCount, every flow its own calculation of Flow wanted with its own qualities,
-    // and the main belts from manifold.Build. minerPicks are the Miner picks of the main belts, key (ore, number).
-    // TODO (Jiya): write this Plan with the "Parallel flows" part of the old Plan below. Tests: FlowPlannerTests (Plan_...)
+    // Week 8 (#40): the page always uses parallel flows (Spec.md, belt rules), so Plan has no "parallel" value any more.
+    // minerPicks are the Miner picks of the main belts, key (ore, number) like in Manifold.Build. The plan has main belts,
+    // and the totals count their Miners once. Tests: FlowPlannerTests (Plan_...)
     public FlowPlan Plan(Item item, double wanted, LineLevels levels, List<Dictionary<int, NodeQuality>> qualitiesPerFlow, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
     {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);

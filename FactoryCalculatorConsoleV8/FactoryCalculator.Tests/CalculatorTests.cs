@@ -750,7 +750,8 @@ public class CalculatorTests
     }
 //End of Capped Machines Test
 
-//This test is used to test hand example 9 in the Calculator: the Lower target 2.4 Rotor per minute on Mk.1.
+//This test is used to test hand example 9 in the Calculator: 2.4 Rotor per minute on Mk.1.
+    // Week 8 (#40): example 9 is an old example in Spec.md now, but its numbers are still right for the Calculator.
     // From Spec example 9 (Machine cap): one Assembler moves 100 Screws per minute, Mk.1 carries 60,
     // so its Speed factor is min(1, 60/20, 60/100, 60/4) = 0.6 and one Assembler makes 2.4 Rotor.
     // The expected result is the steps of example 9: 1 Assembler, 1 + 2 + 1 Constructors, 2 Smelters, 2 Miners, 27 Iron Ore.

@@ -81,7 +81,7 @@
 
         @* Week 8 (Parking lot: belt and pipe split, layout by Claude): the pipe level for all pipes (Spec.md).
            It starts on Mk.1. Here level is a PipeLevel, so C# picks Jiya's Option(PipeLevel) overload.
-           Tests: HomeTests (PipeLevel_..., LevelLabels_..., LevelsAndSwitch_...) *@
+           Tests: HomeTests (PipeLevel_..., LevelLabels_..., Levels_...) *@
         <div class="form-field">
           <label class="field-label" for="pipe-level">Pipe level</label>
           <select id="pipe-level" @bind="pipeLevel">
@@ -249,7 +249,7 @@
 
   // Week 8 (Parking lot: belt and pipe split, stub by Claude for the layout): the pipe level dropdown writes here.
   // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya's levels property puts it together
-  // with beltLevel. Tests: HomeTests (PipeLevel_..., LevelsAndSwitch_...)
+  // with beltLevel. Tests: HomeTests (PipeLevel_..., Levels_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
   private LineLevels levels => new(beltLevel, pipeLevel);
 
@@ -270,11 +270,11 @@
   private Dictionary<int, int> outputColors = new();
 
 
-  // Tests: HomeTests (BeltLevel_..., OneFlow_..., Parallel_..., and the old Quality_ tests)
+  // Week 8 (#40): the page always uses parallel flows, so Plan gets no switch value any more.
+  // Tests: HomeTests (BeltLevel_..., NothingOver_..., Parallel_..., Quality_...)
   private FlowPlan GetPlan()
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
-    // TODO (Jiya): call the new Plan without parallelFlows (#40), here and in the second call below.
     lastPlan = planner!.Plan(selectedItem!, amount, levels, qualitiesPerFlow, minerPicks);
     var newPicks = new Dictionary<(Item Ore, int Number), List<NodeQuality>>();
     if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
@@ -421,7 +421,7 @@
   }
 
   // A new item resets the picks of all flows, (week 8, #38) of all main belts and (week 8, #39) all colours.
-  // Tests: HomeTests (Quality_NewItem_ResetsToNormal, MainBelt_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
+  // Tests: HomeTests (Parallel_NewItem_ResetsAllFlows, MainBelt_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
   private void ResetQuality()
   {
     qualitiesPerFlow.Clear();
