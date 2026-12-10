@@ -36,11 +36,11 @@
 \-A merger puts several lines into one line. Its output is still one line, so all lines going into a merger together can not be more than the line speed.
 \-A splitter makes several lines from one line. Its input is one line, so all lines coming out of a splitter together can not be more than the line speed.
 \-In one step, a splitter gives the input line to all its machines, and a merger puts the output of all its machines on one line (each by-product too).
-\-The user picks "One flow only" or "Parallel flows". It starts on "One flow only".
+\-The page always uses "Parallel flows" (#40).
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  
- \-Only the machines count, the flows count and the lower target are rounded.  
+ \-Only the machines count and the flows count are rounded.  
  \-Items needed will be shown as is in 2 decimal.  
  \-If the same items is needed in two places in the chain, each place get it’s own machine
 \-Raw Materials that are the same are added into one total
@@ -73,11 +73,6 @@ Machine Output \= recipe output \* quality multiplier \* Speed factor
 \-Output per minute is what the whole step makes (the number under the machines).
 \-This is checked for the whole step, not for one machine, because the merger of the step puts all its machines on one line.
 \-The input line of a step is the output line of the step before it, so checking every step output also checks every splitter.
-\-One flow only:
-Lower factor \= the smallest of (Line speed / Output per minute) for every step output and every by-product
-Lower target \= roundDOWN(wanted \* Lower factor) to 2 decimals
-\-When no step is over the line speed, the target does not change.
-\-When a step is over, the whole calculation uses the Lower target instead of wanted.
 \-Parallel flows:
 Flows \= the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product
 Flow wanted \= wanted / Flows
@@ -86,7 +81,7 @@ Flow wanted \= wanted / Flows
 \-Every flow has its own node qualities, so two flows can have a different number of machines (the Miners: see Manifold).
 \-The totals (machines, raw materials, by-products) add all flows together.
 \-Flows are never merged, also not at the end: one merger would be over the line speed again. Every flow keeps its own output line.
-\-Manifold (only with "Parallel flows", #38). In Jiya's words: a manifold is a line of output going into a bunch of splitters, one for each input.
+\-Manifold (#38). In Jiya's words: a manifold is a line of output going into a bunch of splitters, one for each input.
 \-In these rules "ore" is everything a Miner makes, also limestone and coal. An input is one Miner step of one flow: one place where a flow needs that ore.
 \-The Miners of an ore stand at the start, on a main belt for that ore. Every ore has its own main belt: two ores never share one.
 \-Every flow still has its Miner steps (they say how much ore each input needs), but their Miners are not drawn and not counted: the main belts have the Miners.
@@ -106,10 +101,9 @@ Miner Output \= recipe output \* quality multiplier \* Speed factor (for example
 Use of the last Miner \= (Main belt load \- Miner Output of all other Miners) / its Miner Output
 \-Everything after the Miners stays as it is: every flow keeps its own steps from its first machine on.
 \-Fluids do not change: Oil Extractors, Resource Well Extractors and Water Extractors stay in their flows, with the node quality of their flow.
-\-With "Parallel flows" there are always main belts, also when there is only 1 flow.
+\-There are always main belts when a flow needs a Miner, also when there is only 1 flow.
 \-The totals count the Miners once, from the main belts (not from the Miner steps of the flows). Raw materials and by-products do not change.
 \-Splitters are not machines, so they are not in the totals.
-\-With "One flow only" nothing changes: there are no main belts.
 **4\. Output**  
 \-The page is the only program. The console app was removed in week 8 (#35).
 \-Total Machines needed  
@@ -124,32 +118,29 @@ Use of the last Miner \= (Main belt load \- Miner Output of all other Miners) / 
 \-Two dropdowns at the top of the page, next to Item and How much: "Belt level" (Mk.1 to Mk.6) and "Pipe level" (Mk.1 and Mk.2). Both start on Mk.1, and both are always shown.
 \-Each belt option shows the level and the belt speed, for example "Mk.1 · 60/min".
 \-Each pipe option shows the level and the pipe speed, for example "Mk.1 · 300 m³/min".
-\-An iOS-style switch "Parallel flows" next to the pipe level. Off is "One flow only", and it starts off.
-\-A new item or a new amount keeps the belt level, the pipe level and the switch.
+\-A new item or a new amount keeps the belt level and the pipe level.
 \-Every step shows its belt load next to its output: Output per minute / Line speed, for example "45 / 60" or "75 / 300 m³".
-\-One flow only, when the target is lowered: a warning at the top of the flow says
-"Belt or pipe speed is not sufficient. One flow makes [Lower target] [item] per minute instead of [wanted]."
-The Output line and the flow use the Lower target.
-\-Parallel flows: every flow is drawn as its own tree, side by side.
+\-Every flow is drawn as its own tree, side by side.
+\-The Output line shows the wanted amount: all flows together make it.
 \-Every flow has its own node quality dropdowns (with the manifold only at the Oil Extractor and the Resource Well Extractor: the Miners are on the main belts).
-\-When the belt level, the pipe level, the switch or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
+\-When the belt level, the pipe level or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
 \-A new item resets all picks of all flows to Normal.
-\-Manifold (Parallel flows, #38): a "Main belts" row above the flows, with one card per main belt.
+\-Manifold (#38): a "Main belts" row above the flows, with one card per main belt.
 \-The number in the name of a main belt counts only the main belts of that ore: Iron Ore main belt 1, Iron Ore main belt 2, Coal main belt 1.
 \-A main belt card shows its name, its belt load (for example "90 / 120"), one machine card per Miner with its own node dropdown, and its splitters, for example "Splitter 1 → Flow 1 · 45/min" and "End of belt → Flow 2 · 45/min".
 \-In a flow, an input from a main belt has no Miner cards and no dropdown. It shows a small box instead, for example "From Iron Ore main belt 1 · Splitter 1 · 45/min".
-\-A new Miner on a main belt starts on Normal. When the amount, the belt level, the pipe level or the switch changes, every Miner that is still there keeps its pick. A new item resets all Miner picks to Normal.
+\-A new Miner on a main belt starts on Normal. When the amount, the belt level or the pipe level changes, every Miner that is still there keeps its pick. A new item resets all Miner picks to Normal.
 \-The belt lines (step 8 of #38): the main belts, their lines and the flows are in the same scroll box, so they move together.
 \-Every main belt has its own lane between the main belt cards and the flows, one lane under the other, in the order of the cards.
 \-The line of a main belt starts under its Miners, goes down to its lane, and runs along the lane from its first input to its last input.
 \-A "Splitter 1", "Splitter 2", ... box sits on the lane right above the input it feeds. From each splitter a line with an arrow goes down into its "From ..." box in the flow, also when one flow has two inputs (for example Rotor: the Iron Rod box and the Screw box).
 \-The last input has no splitter: the lane itself turns down at the end of the belt into its "From ..." box.
 \-The line of an upper lane may cross a lower lane on its way down. The splitter list in the card stays, as a legend.
-\-The lines are drawn after the page is drawn, and again when the window changes size. "One flow only" and fluids have no lines.
+\-The lines are drawn after the page is drawn, and again when the window changes size. Fluids have no lines.
 \-Colours : every splitter and every flow output has its own colour, so a line is easy to follow from its splitter to the input it feeds.
 \-A splitter's colour is on its box on the lane, its line down, its arrow and its "From ..." box. The End of belt has no box, but its line, its arrow and its "From ..." box get their own colour too, like a splitter.
 \-The line of the main belt itself (from under the card down to its lane, and along the lane) has no splitter colour: it is grey.
-\-The output of every flow (the item you asked for, at the bottom of the flow) has its own colour, also with "One flow only".
+\-The output of every flow (the item you asked for, at the bottom of the flow) has its own colour.
 \-The colours come from a fixed palette of 8 colours. Every colour has a version for light mode and one for dark mode, so it is easy to read in both.
 \-A new splitter or output gets the least used palette colour: the colour that the fewest splitters and outputs have right now. On a tie it gets the first one. Splitters and outputs count together.
 \-At the start the splitters get their colours first (the cards from left to right, each in its belt order), then the outputs (flow 1, flow 2, ...). So they get colour 1, 2, 3, ... 8, and then 1 again.
@@ -157,7 +148,7 @@ Example: 100 Screw, Mk.1, Parallel flows: Splitter 1 = colour 1, End of belt = c
 \-A splitter's colour belongs to the input it feeds (its flow and its step), not to the splitter's name. When that input moves to another main belt or gets another splitter name, it keeps its colour. An output's colour belongs to its flow.
 \-A small colour dot on every line of the splitter list in the main belt card, and on every flow output, opens the palette. The current colour is marked. A click on a colour changes the colour of that splitter or output, and the palette closes.
 \-You may pick a colour that another splitter or output already has. Only the one you clicked changes.
-\-When the amount, the belt level, the pipe level, the switch or a Miner pick changes, every splitter and output that is still there keeps its colour, picked or not. The colour of an input or a flow that is gone is forgotten; when it comes back, it gets the least used colour again.
+\-When the amount, the belt level, the pipe level or a Miner pick changes, every splitter and output that is still there keeps its colour, picked or not. The colour of an input or a flow that is gone is forgotten; when it comes back, it gets the least used colour again.
 \-A new item, or a reload of the page, starts again with the palette colours. Nothing is saved in the browser.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
@@ -520,6 +511,8 @@ Miner (Normal): min(1, 60/60) = 1, Machine Output = 60
 
 9. 4 Rotor per Minute on belt level Mk.1, One flow only
 
+   Note: "One flow only" was removed in #40, so this is an old example. It stays, because example 10 still uses its lines of the whole 4 Rotor.
+
    **Lines of the whole 4 Rotor**
    Rotor 4, Iron Rod 4 \* (20/4) = 20, Screw 4 \* (100/4) = 100
    Iron Rod branch: Iron Ingot 20, Iron Ore 20
@@ -591,7 +584,9 @@ Miner (Normal): min(1, 60/60) = 1, Machine Output = 60
 
 4 Rotor per Minute on Mk.1 with parallel flows needs 2 flows of 2 Rotor: 2 Assemblers, 8 Constructors, 4 Smelters, 4 Miners and 45 Iron Ore.
 
-11. 20 Rotor per Minute on belt level Mk.1, One flow only (for the page tests Rotor20\_...)
+11. 20 Rotor per Minute on belt level Mk.1, One flow only
+
+    Note: "One flow only" was removed in #40, so this is an old example.
 
     **Lines of the whole 20 Rotor** (from example 3)
     Rotor 20, Iron Rod 100, Iron Ingot 100, Iron Ore 100, Screw 500, Iron Rod 125, Iron Ingot 125, Iron Ore 125
@@ -609,7 +604,9 @@ Iron Rod box: Iron Rod 12/min, Screw box: Screw 60/min
 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners and 27 Iron Ore.
 Warning: "Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 20."
 
-12. 130 Cable per Minute on belt level Mk.1, One flow only (for the page tests GoodAmount\_...)
+12. 130 Cable per Minute on belt level Mk.1, One flow only
+
+    Note: "One flow only" was removed in #40, so this is an old example.
 
     **Lines of the whole 130 Cable** (from example 2, with the wiki Wire recipe)
     Cable 130, Wire 130 \* (60/30) = 260, Copper Ingot 260 \* (15/30) = 130, Copper Ore 130

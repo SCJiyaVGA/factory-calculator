@@ -326,7 +326,6 @@
     {
       lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     }
-    // Week 8 (#38): remember the Miner picks the plan used (Manifold.Miners already kept, added and removed them).
     // Tests: HomeTests (MainBelt_...)
     foreach (var belt in lastPlan.MainBelts)
     {
@@ -338,7 +337,6 @@
       newPicks[(belt.Ore, belt.Number)] = qualities;
     }
     minerPicks = newPicks;
-    // Week 8 (#39): the colours of the splitters and the outputs (Spec.md, Colours), kept like the Miner picks above.
     // Round 1 copies the colours of the splitters and outputs that are still there (a gone one is not copied, so it
     // is forgotten). Round 2 gives every new one the least used colour of all colours given so far, the splitters
     // first (cards in order, each in belt order), then the outputs. Two rounds, so a new one also counts the colours
