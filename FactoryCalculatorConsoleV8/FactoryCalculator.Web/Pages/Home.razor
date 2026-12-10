@@ -1,7 +1,4 @@
 @page "/"
-@using System.Drawing
-@using System.Globalization
-@using System.Reflection.Metadata.Ecma335
 @using FactoryCalculator.Core.Calculation
 @using FactoryCalculator.Core.Display
 @using FactoryCalculator.Core.Enums
@@ -256,11 +253,6 @@
   private PipeLevel pipeLevel = PipeLevel.Mk1;
   private LineLevels levels => new(beltLevel, pipeLevel);
 
-  // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
-  // TODO (Jiya): delete parallelFlows (#40). The switch is gone, the page always uses parallel flows.
-  private bool parallelFlows = false;
-
-
   // [0] is flow 1, [1] is flow 2, ... Each Dictionary is step number → quality, like before.
   private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
 
@@ -283,7 +275,7 @@
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
     // TODO (Jiya): call the new Plan without parallelFlows (#40), here and in the second call below.
-    lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
+    lastPlan = planner!.Plan(selectedItem!, amount, levels, qualitiesPerFlow, minerPicks);
     var newPicks = new Dictionary<(Item Ore, int Number), List<NodeQuality>>();
     if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
     {
@@ -310,7 +302,7 @@
     }
     if (addedPick)
     {
-      lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
+      lastPlan = planner!.Plan(selectedItem!, amount, levels, qualitiesPerFlow, minerPicks);
     }
     // Tests: HomeTests (MainBelt_...)
     foreach (var belt in lastPlan.MainBelts)
@@ -372,14 +364,6 @@
      outputColors = newOutputColors;
     return lastPlan;
   }
-
-  // TODO (Jiya): delete OutputAmount and BeltWarning (#40), the markup does not use them any more.
-  // Then also delete @using System.Globalization on line 3 (only OutputAmount used it).
-  private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
-CultureInfo.InvariantCulture) : selectedAmount!;
-
-  private string BeltWarning(FlowPlan plan) => $"Belt or pipe speed is not sufficient. One flow makes {OutputAmount(plan)} {DisplayName.For(selectedItem!)} per minute instead of {selectedAmount!}.";
-
 
   private void ChangeQuality(int flow, QualityPick pick)
   {

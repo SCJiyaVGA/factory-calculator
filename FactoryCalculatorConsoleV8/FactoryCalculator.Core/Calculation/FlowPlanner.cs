@@ -19,25 +19,6 @@ public class FlowPlanner
         this.manifold = manifold;
     }
 
-    // Spec.md: Lower factor = the smallest of (Line speed / Output per minute) for every step output and every by-product.
-    // TODO (Jiya): delete LowerFactor (#40). Only "One flow only" used it, and its tests are gone.
-    public static double LowerFactor(CalculationResult result, LineLevels levels)
-    {
-        var factor = 1.0;
-        foreach (var step in result.Steps)
-        {
-            var lineSpeed = LineSpeeds.For(step.Item, levels);
-            factor = Math.Min(factor, lineSpeed / step.OutputPerMinute);
-            foreach (var byProduct in step.ByProducts)
-            {
-                var byProductSpeed = LineSpeeds.For(byProduct.Item, levels);
-                factor = Math.Min(factor, byProductSpeed / byProduct.PerMinute);
-            }
-        }
-
-        return factor;
-    }
-
     // Spec.md: Flows = the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product.
     public static int FlowCount(CalculationResult result, LineLevels levels)
     {
@@ -111,48 +92,19 @@ public class FlowPlanner
     // TODO (Jiya): write this Plan with the "Parallel flows" part of the old Plan below. Tests: FlowPlannerTests (Plan_...)
     public FlowPlan Plan(Item item, double wanted, LineLevels levels, List<Dictionary<int, NodeQuality>> qualitiesPerFlow, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
     {
-        throw new NotImplementedException();
-    }
-
-    // Week 8 (#38): minerPicks are the Miner picks of the main belts, under the key (ore, number), like in Manifold.Build.
-    // With "Parallel flows" the plan has main belts, and the totals count their Miners once. "One flow only" has none.
-    // TODO (Jiya): delete this old Plan with "parallel" (#40) when the new Plan above is written.
-    public FlowPlan Plan(Item item, double wanted, LineLevels levels, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
-    {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);
         var whole = calculator.Calculate(item, wanted, qualities, levels);
         var flows = new List<CalculationResult>();
-        var flowWanted = wanted;
-        var isLowered = false;
         var mainBelts = new List<MainBelt>();
-        if (!parallel)
+        var count = FlowCount(whole, levels);
+        var flowWanted = wanted / count;
+        for (int i = 0; i < count; i++)
         {
-            var factor = LowerFactor(whole, levels);
-            if (factor < 1.0)
-            {
-                var lowerWanted = Math.Round(wanted * factor + 1e-9, 2, MidpointRounding.ToZero);
-                var lower = calculator.Calculate(item, lowerWanted, qualities, levels);
-                flows.Add(lower);
-                flowWanted = lowerWanted;
-                isLowered = true;
-            }
-            else
-            {
-                flows.Add(whole);
-            }
+            var flowQualities = qualitiesPerFlow.ElementAtOrDefault(i);
+            var flow = calculator.Calculate(item, flowWanted, flowQualities, levels);
+            flows.Add(flow);
         }
-        else
-        {
-            var count = FlowCount(whole, levels);
-            flowWanted = wanted / count;
-            for (int i = 0; i < count; i++)
-            {
-                var flowQualities = qualitiesPerFlow.ElementAtOrDefault(i);
-                var flow = calculator.Calculate(item, flowWanted, flowQualities, levels);
-                flows.Add(flow);
-            }
-            mainBelts = manifold.Build(flows, levels, minerPicks);
-        }
-        return new FlowPlan(flows, flowWanted, isLowered, Totals(flows, mainBelts)) { MainBelts = mainBelts };
+        mainBelts = manifold.Build(flows, levels, minerPicks);
+        return new FlowPlan(flows, flowWanted, Totals(flows, mainBelts)) { MainBelts = mainBelts };
     }
 }
