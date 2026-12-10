@@ -95,17 +95,6 @@
           </select>
         </div>
 
-        @* Week 7 (#33, layout by Claude): the iOS-style switch. Off = "One flow only" (the start), on = "Parallel flows".
-           It is a checkbox with role="switch"; app.css draws it as a switch. Tests: HomeTests (ParallelSwitch_...) *@
-        <div class="form-field">
-          <span class="field-label">Flows</span>
-          <label class="flow-switch">
-            <input type="checkbox" id="parallel-flows" role="switch" @bind="parallelFlows" />
-            <span class="flow-switch-track" aria-hidden="true"></span>
-            <span class="flow-switch-text">Parallel flows</span>
-          </label>
-        </div>
-
         <p class="panel-hint">The result updates when you change the item or the amount.</p>
       </section>
 
@@ -120,13 +109,8 @@
           var plan = GetPlan();
           <div class="output">
             <h2>Output</h2>
-            @* Week 7 (#33, layout by Claude): only for "One flow only" when the target was lowered.
-               The text comes from Jiya's BeltWarning. Tests: HomeTests (OneFlow_...) *@
-            @if (plan.IsLowered)
-            {
-              <p class="belt-warning" role="alert">@BeltWarning(plan)</p>
-            }
-            <p class="output-amount">@OutputAmount(plan) @DisplayName.For(selectedItem) per minute</p>
+            @* Week 8 (#40, by Claude): the wanted amount, all flows together make it (Spec.md, Web Page). *@
+            <p class="output-amount">@selectedAmount @DisplayName.For(selectedItem) per minute</p>
 
             @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
                (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
@@ -141,8 +125,8 @@
                that a main belt feeds shows the "From ... main belt" box instead of its Miners. *@
             @* Week 8 (#38, step 8, layout by Claude): .flow-content holds the main belts, their lanes, the line layer
                and the flows, so they all scroll together and belt-lines.js can draw from a card into the flows (Spec.md,
-               Web Page, belt lines). Only "Parallel flows" with main belts has the first three ("One flow only" and
-               fluids have none). One lane per main belt (--lanes). A Miner pick goes to Jiya's ChangeMinerQuality.
+               Web Page, belt lines). Only a plan with main belts has the first three (fluids have none).
+               One lane per main belt (--lanes). A Miner pick goes to Jiya's ChangeMinerQuality.
                Tests: HomeTests (MainBelts_..., BeltLanes_..., BeltLines_...) *@
             <div class="flow-area" @ref="flowArea">
               <div class="flow-scroll">
@@ -273,6 +257,7 @@
   private LineLevels levels => new(beltLevel, pipeLevel);
 
   // false = "One flow only" (the start), true = "Parallel flows". Tests: HomeTests (ParallelSwitch_...)
+  // TODO (Jiya): delete parallelFlows (#40). The switch is gone, the page always uses parallel flows.
   private bool parallelFlows = false;
 
 
@@ -297,6 +282,7 @@
   private FlowPlan GetPlan()
   {
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    // TODO (Jiya): call the new Plan without parallelFlows (#40), here and in the second call below.
     lastPlan = planner!.Plan(selectedItem!, amount, levels, parallelFlows, qualitiesPerFlow, minerPicks);
     var newPicks = new Dictionary<(Item Ore, int Number), List<NodeQuality>>();
     if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
@@ -387,6 +373,8 @@
     return lastPlan;
   }
 
+  // TODO (Jiya): delete OutputAmount and BeltWarning (#40), the markup does not use them any more.
+  // Then also delete @using System.Globalization on line 3 (only OutputAmount used it).
   private string OutputAmount(FlowPlan plan) => plan.IsLowered ? plan.FlowWanted.ToString("0.##",
 CultureInfo.InvariantCulture) : selectedAmount!;
 

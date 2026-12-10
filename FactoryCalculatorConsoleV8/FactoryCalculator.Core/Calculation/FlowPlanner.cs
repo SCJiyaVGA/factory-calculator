@@ -20,6 +20,7 @@ public class FlowPlanner
     }
 
     // Spec.md: Lower factor = the smallest of (Line speed / Output per minute) for every step output and every by-product.
+    // TODO (Jiya): delete LowerFactor (#40). Only "One flow only" used it, and its tests are gone.
     public static double LowerFactor(CalculationResult result, LineLevels levels)
     {
         var factor = 1.0;
@@ -104,9 +105,18 @@ public class FlowPlanner
         return totals with { Steps = totalSteps };
     }
 
+    // Week 8 (#40, stub by Claude so the tests compile): Plan without "parallel". The page always uses parallel flows
+    // (Spec.md, belt rules): Flows from FlowCount, every flow its own calculation of Flow wanted with its own qualities,
+    // and the main belts from manifold.Build. minerPicks are the Miner picks of the main belts, key (ore, number).
+    // TODO (Jiya): write this Plan with the "Parallel flows" part of the old Plan below. Tests: FlowPlannerTests (Plan_...)
+    public FlowPlan Plan(Item item, double wanted, LineLevels levels, List<Dictionary<int, NodeQuality>> qualitiesPerFlow, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
+    {
+        throw new NotImplementedException();
+    }
+
     // Week 8 (#38): minerPicks are the Miner picks of the main belts, under the key (ore, number), like in Manifold.Build.
     // With "Parallel flows" the plan has main belts, and the totals count their Miners once. "One flow only" has none.
-    // Tests: FlowPlannerTests (Plan_...)
+    // TODO (Jiya): delete this old Plan with "parallel" (#40) when the new Plan above is written.
     public FlowPlan Plan(Item item, double wanted, LineLevels levels, bool parallel, List<Dictionary<int, NodeQuality>> qualitiesPerFlow, Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks)
     {
         var qualities = qualitiesPerFlow.ElementAtOrDefault(0);

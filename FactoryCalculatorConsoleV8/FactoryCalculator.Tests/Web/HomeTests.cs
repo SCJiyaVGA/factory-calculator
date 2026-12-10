@@ -41,18 +41,17 @@
 //       .flow-scrollbar-track  the inside of the bar, as wide as the tree (the JavaScript sets the width)
 //   .output-summary comes right after .flow-area, outside it, so the totals never scroll sideways
 //   wwwroot/js/flow-scroll.js  the page imports it one time, then calls link(.flow-area) after a render with a flow
-// Week 7 (#33, Claude writes the layout, Jiya writes the logic in @code: GetPlan, OutputAmount, BeltWarning, ChangeQuality):
+// Week 7 (#33, Claude writes the layout, Jiya writes the logic in @code: GetPlan, ChangeQuality):
 //   <select id="belt-level">   in .form-bar, one option per BeltLevel (value "Mk1"…"Mk6", text BeltText.Option), starts on Mk1
-//   #parallel-flows            in .form-bar, a checkbox with role="switch", off at the start (= "One flow only")
-//   .belt-warning              only when "One flow only" lowered the target: "Belt or pipe speed is not sufficient. One flow makes ..."
-//                              (Week 8, belt and pipe split: "or pipe" is new, a pipe can be the slow line too)
-//   .output-amount             the Output line: the Lower target when lowered, else the typed amount
+//   .output-amount             the Output line: the typed amount (all flows together make it)
 //   .flow-list                 inside .flow-scroll, the flows side by side
 //     .flow-tree               one per flow, each with its own FlowBranch (and its own quality dropdowns)
 //       .flow-title            "Flow 1 of 2", only when there are 2 or more flows
 //   .step-belt-load            in every .step-output (FlowStep), like "30 / 60"
-//   The level and the switch stay when the item or the amount changes. Picks: every flow that is still there keeps them,
+//   The level stays when the item or the amount changes. Picks: every flow that is still there keeps them,
 //   a new flow starts on Normal, a new item resets all flows (Spec.md).
+// Week 8 (#40): the "Parallel flows" switch and the warning are gone. The page always uses parallel flows, so every
+//   test gets main belts when its item needs a Miner. The tests of the Spec examples 1 to 8 pick Mk.6, so there is 1 flow.
 // Week 8 (Parking lot: belt and pipe split, Claude writes the layout):
 //   <label for="belt-level">   text "Belt level"
 //   <select id="pipe-level">   in .form-bar after #belt-level, one option per PipeLevel (value "Mk1", "Mk2",
@@ -260,6 +259,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Cable and type 130
         var page = RenderWith(TestItems.Cable, "130");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 8 (#40): Mk.6, so there is 1 flow and the Spec numbers stay
 
         // Assert: what must come out
         var steps = page.FindComponents<FlowStep>();
@@ -297,22 +297,24 @@ public class HomeTests : BunitContext
 
 //This test is used to test the machine totals for 130 Cables per minute.
     // From Spec example 2, with the wiki Wire recipe: "14 Constructor, 5 Smelters, 5 Miners".
-    // Week 6 (#27): Spec example 2 is on Impure, so the test picks Impure for the Miner first.
-    // The expected result is 3 totals with those numbers.
+    // Week 8 (#40): the Miners are on a main belt now and start on Normal, so example 2's 5 Impure Miners do not
+    // fit any more. The Constructors and Smelters do not change. The Miner total must be the Miners on the main belt
+    // cards (no new hand numbers).
+    // The expected result is 3 totals: 14 Constructor, 5 Smelter, and the Miners of the main belt cards.
     [Fact]
     public void GoodAmount_ShowsMachineTotalsPerType()
     {
-        // Arrange and Act: pick Cable, type 130 and pick Impure for the Miner
+        // Arrange and Act: pick Cable and type 130
         var page = RenderWith(TestItems.Cable, "130");
         PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
-        PickImpureEverywhere(page);
 
         // Assert: what must come out
-        var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
+        var totals = MachineTotalTexts(page);
         Assert.Equal(3, totals.Count);
-        Assert.Contains(totals, total => total.Contains("14") && total.Contains("Constructor"));
-        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Smelter"));
-        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Miner"));
+        Assert.Contains("14 Constructor", totals);
+        Assert.Contains("5 Smelter", totals);
+        Assert.NotEmpty(page.FindAll(".main-belt-card .belt-miner"));
+        Assert.Contains($"{page.FindAll(".main-belt-card .belt-miner").Count} Miner", totals);
     }
 //End of Machine Totals Test
 
@@ -364,6 +366,7 @@ public class HomeTests : BunitContext
     {
         // Arrange: Cable 130 shows 4 steps
         var page = RenderWith(TestItems.Cable, "130");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 8 (#40): Mk.6, so there is 1 flow and the Spec numbers stay
         Assert.Equal(4, page.FindComponents<FlowStep>().Count);
 
         // Act: pick Iron Ingot and type 120
@@ -460,6 +463,7 @@ public class HomeTests : BunitContext
     {
         // Arrange and Act: pick Cable and type 130
         var page = RenderWith(TestItems.Cable, "130");
+        PickBeltLevel(page, BeltLevel.Mk6); // Week 8 (#40): Mk.6, so there is 1 flow and the Spec numbers stay
 
         // Assert: what must come out
         Assert.Single(page.FindAll(".output .flow-scroll"));
@@ -582,23 +586,25 @@ public class HomeTests : BunitContext
 
 //This test is used to test the machine totals for 20 Rotors per minute.
     // From Spec example 3: "5 Assemblers, 29 Constructors, 9 Smelters, 9 Miners".
-    // Week 6 (#27): Spec example 3 is on Impure, so the test picks Impure for both Miners first.
-    // The expected result is 4 totals with those numbers.
+    // Week 8 (#40): the Miners are on a main belt now and start on Normal, so example 3's 9 Impure Miners do not
+    // fit any more. The Assemblers, Constructors and Smelters do not change. The Miner total must be the Miners on the
+    // main belt cards (no new hand numbers).
+    // The expected result is 4 totals: 5 Assembler, 29 Constructor, 9 Smelter, and the Miners of the main belt cards.
     [Fact]
     public void Rotor20_ShowsMachineTotalsPerType()
     {
-        // Arrange and Act: pick Rotor, type 20 and pick Impure for both Miners
+        // Arrange and Act: pick Rotor and type 20
         var page = RenderWith(TestItems.Rotor, "20");
         PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
-        PickImpureEverywhere(page);
 
         // Assert: what must come out
-        var totals = page.FindAll(".machine-total").Select(total => total.TextContent).ToList();
+        var totals = MachineTotalTexts(page);
         Assert.Equal(4, totals.Count);
-        Assert.Contains(totals, total => total.Contains("5") && total.Contains("Assembler"));
-        Assert.Contains(totals, total => total.Contains("29") && total.Contains("Constructor"));
-        Assert.Contains(totals, total => total.Contains("9") && total.Contains("Smelter"));
-        Assert.Contains(totals, total => total.Contains("9") && total.Contains("Miner"));
+        Assert.Contains("5 Assembler", totals);
+        Assert.Contains("29 Constructor", totals);
+        Assert.Contains("9 Smelter", totals);
+        Assert.NotEmpty(page.FindAll(".main-belt-card .belt-miner"));
+        Assert.Contains($"{page.FindAll(".main-belt-card .belt-miner").Count} Miner", totals);
     }
 //End of Rotor Totals Test
 
@@ -740,9 +746,13 @@ public class HomeTests : BunitContext
     // Week 6 (#27, Jiya's choice 2026-11-27): on the web page a step with no pick is on Normal, not Impure.
     //   Home fills the picks: every step with a quality and no pick gets Normal. The Calculator keeps Impure (Spec.md).
     //   A new item forgets the picks, so all Miners are on Normal again.
+    // Week 8 (#40): the page always uses parallel flows, so every Miner is on a main belt card. The Quality_ tests look
+    //   at the Miner dropdown there (.belt-miner-quality, BeltMinerSelects) and at the Miner cards there (.belt-miner).
+    //   A new amount and a new item are tested by MainBelt_NewAmount_KeepsThePick and MainBelt_NewItem_ResetsThePicks.
 
 //This test is used to test the dropdown of 60 Iron Ingot per minute before the user picks anything.
-    // The expected result is one dropdown (only the Miner has a node), on Normal (the web page default).
+    // The expected result is one dropdown, on the main belt card (only the Miner has a node), on Normal (the web page
+    // default), and no dropdown in the flow.
     [Fact]
     public void Quality_IronIngot60_OneDropdownOnNormal()
     {
@@ -750,14 +760,16 @@ public class HomeTests : BunitContext
         var page = RenderWith(TestItems.IronIngot, "60");
 
         // Assert: what must come out
-        var select = Assert.Single(page.FindAll(".node-quality-select"));
+        Assert.Single(page.FindAll(".main-belt-card"));
+        var select = Assert.Single(BeltMinerSelects(page, 0));
         Assert.Equal("Normal", select.GetAttribute("value"));
+        Assert.Empty(page.FindAll(".flow-tree .node-quality-select"));
     }
 //End of First Dropdown Test
 
 //This test is used to test that no pick gives the numbers of hand example 8: 60 Iron Ingot with the Miner on Normal.
     // From Spec example 8: 2 Smelters and 1 Miner. The user picks nothing, so the Miner is on Normal by itself.
-    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card.
+    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card on the main belt card.
     [Fact]
     public void Quality_IronIngot60_NoPick_Shows1Miner()
     {
@@ -765,94 +777,58 @@ public class HomeTests : BunitContext
         var page = RenderWith(TestItems.IronIngot, "60");
 
         // Assert: what must come out
-        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        var totals = MachineTotalTexts(page);
         Assert.Contains("2 Smelter", totals);
         Assert.Contains("1 Miner", totals);
-        var minerStep = page.FindComponents<FlowStep>().Single(step => step.Instance.Step.Machine == Machine.Miner);
-        Assert.Single(minerStep.FindComponents<MachineTileCard>());
+        Assert.Single(page.FindAll(".main-belt-card .belt-miner"));
     }
 //End of No Pick Test
 
 //This test is used to test hand example 8 on the page: 60 Iron Ingot per minute with the Miner on Normal.
     // From Spec example 8: 2 Smelters and 1 Miner.
-    // The expected result is the totals "2 Smelter" and "1 Miner", and 1 Miner card.
+    // The expected result is the totals "2 Smelter" and "1 Miner", 1 Miner card on the main belt card, on Normal.
     [Fact]
     public void Quality_IronIngot60_MinerOnNormal_Shows1Miner()
     {
         // Arrange: pick Iron Ingot and type 60
         var page = RenderWith(TestItems.IronIngot, "60");
 
-        // Act: the user picks Normal for the Miner
-        page.Find(".node-quality-select").Change("Normal");
+        // Act: the user picks Normal for the Miner of the main belt
+        BeltMinerSelects(page, 0)[0].Change("Normal");
 
         // Assert: what must come out
-        var totals = page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
+        var totals = MachineTotalTexts(page);
         Assert.Contains("2 Smelter", totals);
         Assert.Contains("1 Miner", totals);
-        var minerStep = page.FindComponents<FlowStep>().Single(step => step.Instance.Step.Machine == Machine.Miner);
-        Assert.Single(minerStep.FindComponents<MachineTileCard>());
-        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
+        Assert.Single(page.FindAll(".main-belt-card .belt-miner"));
+        Assert.Equal("Normal", Assert.Single(BeltMinerSelects(page, 0)).GetAttribute("value"));
     }
 //End of Hand Example 8 Page Test
 
-//This test is used to test that a new amount keeps the pick (Spec.md).
-    // Pure, not Normal: Normal is the default now, so only Pure shows that the pick was kept.
-    // The expected result is the Miner is still on Pure after typing 120.
-    [Fact]
-    public void Quality_NewAmount_KeepsThePick()
-    {
-        // Arrange: 60 Iron Ingot with the Miner on Pure
-        var page = RenderWith(TestItems.IronIngot, "60");
-        page.Find(".node-quality-select").Change("Pure");
-
-        // Act: the user types a new amount
-        page.Find("#rate").Input("120");
-
-        // Assert: what must come out
-        Assert.Equal("Pure", page.Find(".node-quality-select").GetAttribute("value"));
-    }
-//End of New Amount Test
-
-//This test is used to test that a new item forgets the picks (Spec.md).
-    // Iron Ingot → Iron Plate → Iron Ingot again: the Miner must be back on Normal, the old pick is gone.
-    // The expected result is Normal.
-    [Fact]
-    public void Quality_NewItem_ResetsToNormal()
-    {
-        // Arrange: 60 Iron Ingot with the Miner on Pure
-        var page = RenderWith(TestItems.IronIngot, "60");
-        page.Find(".node-quality-select").Change("Pure");
-
-        // Act: the user picks another item, then Iron Ingot again
-        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
-        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
-
-        // Assert: what must come out
-        Assert.Equal("Normal", page.Find(".node-quality-select").GetAttribute("value"));
-    }
-//End of New Item Test
-
 //This test is used to test that two Miners keep their own pick: 45 Steel Ingot (Iron Ore Miner and Coal Miner).
-    // The expected result is 2 dropdowns, the Iron Ore Miner still on Normal (no pick), the Coal Miner on Pure.
+    // Week 8 (#40): each ore has its own main belt card, found by its name.
+    // The expected result is the Iron Ore Miner still on Normal (no pick), the Coal Miner on Pure.
     [Fact]
     public void Quality_SteelIngot_EachMinerKeepsItsOwnPick()
     {
         // Arrange: pick Steel Ingot and type 45
         var page = RenderWith(TestItems.SteelIngot, "45");
-        Assert.Equal(2, page.FindAll(".node-quality-select").Count);
+        var names = page.FindAll(".main-belt-name").Select(name => name.TextContent.Trim()).ToList();
+        Assert.Equal(["Coal main belt 1", "Iron Ore main belt 1"], names.Order());
+        var ironOre = names.IndexOf("Iron Ore main belt 1");
+        var coal = names.IndexOf("Coal main belt 1");
 
-        // Act: the user picks Pure for the second Miner (Coal)
-        page.FindAll(".node-quality-select")[1].Change("Pure");
+        // Act: the user picks Pure for the Coal Miner
+        BeltMinerSelects(page, coal)[0].Change("Pure");
 
         // Assert: what must come out
-        var selects = page.FindAll(".node-quality-select");
-        Assert.Equal("Normal", selects[0].GetAttribute("value"));
-        Assert.Equal("Pure", selects[1].GetAttribute("value"));
+        Assert.Equal("Normal", Assert.Single(BeltMinerSelects(page, ironOre)).GetAttribute("value"));
+        Assert.Equal("Pure", Assert.Single(BeltMinerSelects(page, coal)).GetAttribute("value"));
     }
 //End of Two Miners Page Test
 
-    // Week 7 (#33, tests by Claude): the belt level, the "Parallel flows" switch and the flows (see the top of this file).
-    // No hand numbers here: the exact numbers (hand examples 9 and 10, 4 Rotor on Mk.1) come later.
+    // Week 7 (#33, tests by Claude): the belt level and the flows (see the top of this file).
+    // No hand numbers here: the exact numbers (hand example 10, 4 Rotor on Mk.1) come later.
     // Mk.1 carries 60/min: 30 Iron Ingot fits on it, 120 Iron Ingot and 20 Rotor do not.
 
     // The quality dropdowns of one flow (flow 0 is flow 1). FindAll again after each pick, the page draws again.
@@ -907,10 +883,11 @@ public class HomeTests : BunitContext
     }
 //End of Level Labels Test
 
-//This test is used to test that the two levels and the switch are at the top of the page.
-    // The expected result is #belt-level, #pipe-level and #parallel-flows are inside .form-bar.
+//This test is used to test that the two levels are at the top of the page, and the switch is gone (Week 8, #40).
+    // The expected result is #belt-level and #pipe-level are inside .form-bar, and there is no #parallel-flows and no
+    // checkbox anywhere on the page.
     [Fact]
-    public void FormBar_HoldsBothLevelsAndSwitch()
+    public void FormBar_HoldsBothLevels_NoSwitch()
     {
         // Arrange and Act: open the page
         var page = RenderLoaded();
@@ -919,36 +896,20 @@ public class HomeTests : BunitContext
         var formBar = page.Find(".form-bar");
         Assert.NotNull(formBar.QuerySelector("#belt-level"));
         Assert.NotNull(formBar.QuerySelector("#pipe-level"));
-        Assert.NotNull(formBar.QuerySelector("#parallel-flows"));
+        Assert.Empty(page.FindAll("#parallel-flows"));
+        Assert.Empty(page.FindAll("input[type='checkbox']"));
     }
 //End of Form Bar Levels Test
 
-//This test is used to test the "Parallel flows" switch at the start.
-    // The expected result is a checkbox with role="switch" that is not checked ("One flow only").
+//This test is used to test that a new item and a new amount keep both levels (Spec.md).
+    // The expected result is still belt Mk3 and still pipe Mk2.
     [Fact]
-    public void ParallelSwitch_IsASwitch_StartsOff()
+    public void Levels_NewItemAndAmount_AreKept()
     {
-        // Arrange and Act: open the page
-        var page = RenderLoaded();
-
-        // Assert: what must come out
-        var toggle = page.Find("#parallel-flows");
-        Assert.Equal("checkbox", toggle.GetAttribute("type"));
-        Assert.Equal("switch", toggle.GetAttribute("role"));
-        Assert.False(toggle.HasAttribute("checked"));
-    }
-//End of Switch Start Test
-
-//This test is used to test that a new item and a new amount keep both levels and the switch (Spec.md).
-    // The expected result is still belt Mk3, still pipe Mk2 and still on.
-    [Fact]
-    public void LevelsAndSwitch_NewItemAndAmount_AreKept()
-    {
-        // Arrange: belt Mk.3, pipe Mk.2 and the switch on
+        // Arrange: belt Mk.3 and pipe Mk.2
         var page = RenderLoaded();
         page.Find("#belt-level").Change("Mk3");
         page.Find("#pipe-level").Change("Mk2");
-        page.Find("#parallel-flows").Change(true);
 
         // Act: the user picks an item, types an amount, then picks another item
         page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
@@ -958,7 +919,6 @@ public class HomeTests : BunitContext
         // Assert: what must come out
         Assert.Equal("Mk3", page.Find("#belt-level").GetAttribute("value"));
         Assert.Equal("Mk2", page.Find("#pipe-level").GetAttribute("value"));
-        Assert.True(page.Find("#parallel-flows").HasAttribute("checked"));
     }
 //End of Keep Level Test
 
@@ -1009,74 +969,48 @@ public class HomeTests : BunitContext
     }
 //End of Belt Level Fluid Load Test
 
-//This test is used to test "One flow only" when nothing is over: 30 Iron Ingot on Mk.1.
-    // The expected result is no warning, one tree with no title, and the Output line shows the typed 30.
+//This test is used to test a plan where nothing is over: 30 Iron Ingot on Mk.1.
+    // The expected result is one tree with no title, and the Output line shows the typed 30.
     [Fact]
-    public void OneFlow_NothingOver_NoWarningAndOneTree()
+    public void NothingOver_OneTreeWithNoTitle()
     {
         // Arrange and Act: pick Iron Ingot and type 30
         var page = RenderWith(TestItems.IronIngot, "30");
 
         // Assert: what must come out
-        Assert.Empty(page.FindAll(".belt-warning"));
         Assert.Single(page.FindAll(".flow-tree"));
         Assert.Empty(page.FindAll(".flow-title"));
         Assert.Equal("30 Iron Ingot per minute", page.Find(".output-amount").TextContent.Trim());
     }
-//End of One Flow Nothing Over Test
-
-//This test is used to test "One flow only" when a line is over: 20 Rotor on Mk.1 (Spec.md, the warning).
-    // The expected result is the warning text with the item and the typed 20, one tree,
-    // and the Output line does not show 20 any more (it shows the Lower target).
-    [Fact]
-    public void OneFlow_Rotor20Mk1_ShowsTheWarning()
-    {
-        // Arrange and Act: pick Rotor and type 20
-        var page = RenderWith(TestItems.Rotor, "20");
-
-        // Assert: what must come out
-        var warning = page.Find(".belt-warning").TextContent.Trim();
-        Assert.StartsWith("Belt or pipe speed is not sufficient. One flow makes ", warning);
-        Assert.EndsWith(" Rotor per minute instead of 20.", warning);
-        Assert.Single(page.FindAll(".flow-tree"));
-        Assert.DoesNotContain("20 Rotor", page.Find(".output-amount").TextContent);
-    }
-//End of One Flow Warning Test
+//End of Nothing Over Page Test
 
 //This test is used to test "Parallel flows" when a line is over: 20 Rotor on Mk.1.
     // The expected result is more than one tree, side by side in .flow-list inside the scroll box, each with a title,
-    // no warning, and the Output line shows the whole 20 (all flows together make it).
+    // and the Output line shows the whole 20 (all flows together make it).
     [Fact]
     public void Parallel_Rotor20Mk1_TreesSideBySide()
     {
-        // Arrange: pick Rotor and type 20
+        // Arrange and Act: pick Rotor and type 20
         var page = RenderWith(TestItems.Rotor, "20");
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         var trees = page.FindAll(".flow-scroll .flow-list .flow-tree");
         Assert.True(trees.Count > 1, $"{trees.Count} trees");
         Assert.Equal(trees.Count, page.FindAll(".flow-title").Count);
         Assert.Equal($"Flow 1 of {trees.Count}", page.Find(".flow-title").TextContent.Trim());
-        Assert.Empty(page.FindAll(".belt-warning"));
         Assert.Equal("20 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
     }
 //End of Parallel Trees Test
 
-//This test is used to test that the total cards add all flows together: 120 Iron Ingot on Mk.1, switch on.
+//This test is used to test that the total cards add all flows together: 120 Iron Ingot on Mk.1.
     // Week 8 (#38): the Miners are not in the flows any more but on the main belts (Spec.md, Manifold), so the
     // Miner total is the Miners of all main belt cards (.belt-miner), and the Smelters are the Smelters of all flows.
     // The expected result is the Smelter total and the Miner total of the page match the flows and the main belts.
     [Fact]
     public void Parallel_IronIngot120Mk1_TotalsAddAllFlows()
     {
-        // Arrange: pick Iron Ingot and type 120
+        // Arrange and Act: pick Iron Ingot and type 120
         var page = RenderWith(TestItems.IronIngot, "120");
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         var steps = page.FindComponents<FlowStep>().Select(step => step.Instance.Step).ToList();
@@ -1086,7 +1020,7 @@ public class HomeTests : BunitContext
     }
 //End of Parallel Totals Page Test
 
-//This test is used to test that every flow has its own quality dropdown: 120 Plastic on Mk.1, switch on.
+//This test is used to test that every flow has its own quality dropdown: 120 Plastic on Mk.1.
     // Week 8 (#38): the Miners of the flows are on main belts now, so the dropdowns that stay in the flows are the
     // Oil Extractor and the Resource Well Extractor (fluids do not change). 120 Plastic on Mk.1 is 2 flows (the Plastic
     // line, 120 is over 60), each with its own Oil Extractor dropdown. It was 120 Iron Ingot before the manifold.
@@ -1094,9 +1028,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void Parallel_Plastic120Mk1_EachFlowHasItsOwnPick()
     {
-        // Arrange: 120 Plastic, switch on
+        // Arrange: 120 Plastic
         var page = RenderWith(TestItems.Plastic, "120");
-        page.Find("#parallel-flows").Change(true);
         Assert.True(page.FindAll(".flow-tree").Count > 1);
         Assert.All(page.FindAll(".node-quality-select"), select => Assert.Equal("Normal", select.GetAttribute("value")));
 
@@ -1116,9 +1049,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void Parallel_FewerFlows_Flow1KeepsItsPick()
     {
-        // Arrange: 120 Plastic, switch on, Pure for the Oil Extractor of flow 1
+        // Arrange: 120 Plastic, Pure for the Oil Extractor of flow 1
         var page = RenderWith(TestItems.Plastic, "120");
-        page.Find("#parallel-flows").Change(true);
         SelectsOfFlow(page, 0)[0].Change("Pure");
 
         // Act: the user picks Mk.6
@@ -1136,9 +1068,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void Parallel_FlowComesBack_StartsOnNormal()
     {
-        // Arrange: 120 Plastic, switch on, Pure for the Oil Extractors of flow 1 and flow 2
+        // Arrange: 120 Plastic, Pure for the Oil Extractors of flow 1 and flow 2
         var page = RenderWith(TestItems.Plastic, "120");
-        page.Find("#parallel-flows").Change(true);
         SelectsOfFlow(page, 0)[0].Change("Pure");
         SelectsOfFlow(page, 1)[0].Change("Pure");
 
@@ -1158,9 +1089,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void Parallel_NewItem_ResetsAllFlows()
     {
-        // Arrange: 120 Plastic, switch on, Pure for the Oil Extractors of flow 1 and flow 2
+        // Arrange: 120 Plastic, Pure for the Oil Extractors of flow 1 and flow 2
         var page = RenderWith(TestItems.Plastic, "120");
-        page.Find("#parallel-flows").Change(true);
         SelectsOfFlow(page, 0)[0].Change("Pure");
         SelectsOfFlow(page, 1)[0].Change("Pure");
 
@@ -1174,35 +1104,12 @@ public class HomeTests : BunitContext
     }
 //End of New Item All Flows Test
 
-    // Week 7 (#33): hand examples 9 and 10 on the page, 4 Rotor per minute on Mk.1 (the start level).
-    // The hand examples are on Impure, so the tests pick Impure for every Miner first.
+    // Week 7 (#33): hand example 10 on the page, 4 Rotor per minute on Mk.1 (the start level).
+    // The hand example is on Impure, so the test picks Impure for every Miner first.
 
     // The machine totals on the page, like "4 Constructor".
     private static List<string> MachineTotalTexts(IRenderedComponent<Home> page) =>
         page.FindAll(".machine-total").Select(total => total.TextContent.Trim()).ToList();
-
-//This test is used to test hand example 9 on the page: 4 Rotor per minute on Mk.1, One flow only.
-    // From Spec example 9: Lower target 2.4 Rotor, 1 Assembler, 4 Constructors, 2 Smelters, 2 Miners, 27 Iron Ore,
-    // and the Screw line is full: 60 / 60.
-    // The expected result is the warning, "2.4 Rotor per minute", those totals, "27/min" Iron Ore and the Screw belt load.
-    [Fact]
-    public void Rotor4Mk1_OneFlow_HandExample9()
-    {
-        // Arrange and Act: pick Rotor, type 4 and pick Impure for every Miner
-        var page = RenderWith(TestItems.Rotor, "4");
-        PickImpureEverywhere(page);
-
-        // Assert: what must come out
-        Assert.Equal("Belt or pipe speed is not sufficient. One flow makes 2.4 Rotor per minute instead of 4.", page.Find(".belt-warning").TextContent.Trim());
-        Assert.Equal("2.4 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
-        Assert.Equal(["1 Assembler", "2 Miner", "2 Smelter", "4 Constructor"], MachineTotalTexts(page).Order());
-        var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
-        Assert.Contains("Iron Ore", rawOre);
-        Assert.Contains("27/min", rawOre);
-        var screwLine = page.FindAll(".step-output").Single(line => line.QuerySelector(".step-item")!.TextContent.Trim() == "Screw");
-        Assert.Equal("60 / 60", screwLine.QuerySelector(".step-belt-load")!.TextContent.Trim());
-    }
-//End of Hand Example 9 Page Test
 
 //This test is used to test hand example 10 on the page: 4 Rotor per minute on Mk.1, Parallel flows.
     // From Spec example 10: 2 flows of 2 Rotor, 2 Assemblers, 8 Constructors, 4 Smelters, 45 Iron Ore.
@@ -1210,21 +1117,19 @@ public class HomeTests : BunitContext
     // and its Miners start on Normal: 60 is at least 45, so 1 Miner, not 4 (see FlowPlannerTests, same name).
     // The Impure picks below only reach dropdowns in the flows (.node-quality-select). With the manifold a fed Miner
     // step has no dropdown, so they pick nothing here; the main belt Miners have their own dropdowns (.belt-miner-quality).
-    // The expected result is 2 trees ("Flow 1 of 2"), no warning, "4 Rotor per minute", those totals and "45/min" Iron Ore.
+    // The expected result is 2 trees ("Flow 1 of 2"), "4 Rotor per minute", those totals and "45/min" Iron Ore.
     [Fact]
     public void Rotor4Mk1_Parallel_HandExample10()
     {
         // Arrange: pick Rotor and type 4
         var page = RenderWith(TestItems.Rotor, "4");
 
-        // Act: the user switches on "Parallel flows", then picks Impure for every Miner of every flow
-        page.Find("#parallel-flows").Change(true);
+        // Act: the user picks Impure for every Miner of every flow
         PickImpureEverywhere(page);
 
         // Assert: what must come out
         Assert.Equal(2, page.FindAll(".flow-tree").Count);
         Assert.Equal("Flow 1 of 2", page.Find(".flow-title").TextContent.Trim());
-        Assert.Empty(page.FindAll(".belt-warning"));
         Assert.Equal("4 Rotor per minute", page.Find(".output-amount").TextContent.Trim());
         Assert.Equal(["1 Miner", "2 Assembler", "4 Smelter", "8 Constructor"], MachineTotalTexts(page).Order());
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -1249,20 +1154,6 @@ public class HomeTests : BunitContext
     // The text of one element with all spaces and line breaks squeezed to one space.
     private static string Squeeze(string text) => string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
-//This test is used to test that "One flow only" has no main belts: 100 Screw on Mk.1, switch off.
-    // The expected result is no .main-belts row and no main belt card.
-    [Fact]
-    public void MainBelts_OneFlowOnly_NoMainBelts()
-    {
-        // Arrange and Act: pick Screw and type 100, the switch stays off
-        var page = RenderWith(TestItems.Screw, "100");
-
-        // Assert: what must come out
-        Assert.Empty(page.FindAll(".main-belts"));
-        Assert.Empty(page.FindAll(".main-belt-card"));
-    }
-//End of One Flow No Main Belts Page Test
-
 //This test is used to test hand example 13 on the page: 100 Screw per minute on Mk.1, Parallel flows.
     // From Spec example 13: 2 flows of 50 Screw, Iron Ore main belt 1 with load 25 / 60 and 1 Normal Miner,
     // Splitter 1 → flow 1 · 12.5/min, End of belt → flow 2 · 12.5/min.
@@ -1270,11 +1161,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void MainBelts_Screw100Mk1_HandExample13()
     {
-        // Arrange: pick Screw and type 100
+        // Arrange and Act: pick Screw and type 100
         var page = RenderWith(TestItems.Screw, "100");
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         Assert.Equal(2, page.FindAll(".flow-tree").Count);
@@ -1299,11 +1187,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void MainBelts_AreAboveTheFlowsInTheScrollBox()
     {
-        // Arrange: 100 Screw
+        // Arrange and Act: 100 Screw
         var page = RenderWith(TestItems.Screw, "100");
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         var parts = page.Find(".flow-scroll > .flow-content").Children.Select(part => part.GetAttribute("class")).ToList();
@@ -1326,11 +1211,8 @@ public class HomeTests : BunitContext
     [InlineData(nameof(TestItems.IronIngot), "120", 2)]
     public void BeltLanes_OneLanePerMainBelt(string itemName, string amount, int lanes)
     {
-        // Arrange: pick the item and type the amount
+        // Arrange and Act: pick the item and type the amount
         var page = RenderWith(TestItems.Get(itemName), amount);
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         Assert.Equal(lanes, page.FindAll(".main-belt-card").Count);
@@ -1348,11 +1230,8 @@ public class HomeTests : BunitContext
     [InlineData(nameof(TestItems.SteelIngot), "90", 4)]
     public void BeltLines_EverySplitterHasExactlyOneBox(string itemName, string amount, int inputs)
     {
-        // Arrange: pick the item and type the amount
+        // Arrange and Act: pick the item and type the amount
         var page = RenderWith(TestItems.Get(itemName), amount);
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         var splitters = page.FindAll(".main-belt-card .splitter").Select(line => line.GetAttribute("data-from")).ToList();
@@ -1362,21 +1241,6 @@ public class HomeTests : BunitContext
         Assert.All(splitters, tag => Assert.Single(boxes, box => box == tag));
     }
 //End of Splitter Box Pairs Test
-
-//This test is used to test that "One flow only" has no lanes and no line layer.
-    // The expected result is no .belt-lanes and no .belt-lines, and the flows are still in .flow-content.
-    [Fact]
-    public void BeltLines_OneFlowOnly_NoLanesAndNoLayer()
-    {
-        // Arrange and Act: 100 Screw, the switch stays off
-        var page = RenderWith(TestItems.Screw, "100");
-
-        // Assert: what must come out
-        Assert.Empty(page.FindAll(".belt-lanes"));
-        Assert.Empty(page.FindAll(".belt-lines"));
-        Assert.Single(page.FindAll(".flow-scroll > .flow-content > .flow-list"));
-    }
-//End of One Flow No Lines Test
 
     // Week 8 (#38, step 8c): wwwroot/js/belt-lines.js draws the lines. The page imports it one time and calls
     // draw(.flow-area) after every render that has a flow, like flow-scroll.js. The drawing itself is checked in the browser.
@@ -1390,9 +1254,8 @@ public class HomeTests : BunitContext
         var module = JSInterop.SetupModule("./js/belt-lines.js");
         module.SetupVoid("draw", _ => true).SetVoidResult();
 
-        // Act: 100 Screw, switch on
-        var page = RenderWith(TestItems.Screw, "100");
-        page.Find("#parallel-flows").Change(true);
+        // Act: 100 Screw
+        RenderWith(TestItems.Screw, "100");
 
         // Assert: what must come out
         var draws = module.Invocations["draw"];
@@ -1423,11 +1286,10 @@ public class HomeTests : BunitContext
     [Fact]
     public void BeltLines_ImportsTheJavaScriptOnce()
     {
-        // Arrange: a fake belt-lines.js, 100 Screw, switch on
+        // Arrange: a fake belt-lines.js, 100 Screw
         var module = JSInterop.SetupModule("./js/belt-lines.js");
         module.SetupVoid("draw", _ => true).SetVoidResult();
         var page = RenderWith(TestItems.Screw, "100");
-        page.Find("#parallel-flows").Change(true);
         var drawsBefore = module.Invocations["draw"].Count;
 
         // Act: the user picks Pure for the Miner of the main belt
@@ -1439,20 +1301,21 @@ public class HomeTests : BunitContext
     }
 //End of Belt Lines Import Once Test
 
-//This test is used to test that fluids have no main belt: 120 Plastic on Mk.1, switch on (Oil Extractors only).
-    // The expected result is no .main-belts row.
+//This test is used to test that fluids have no main belt: 120 Plastic on Mk.1 (Oil Extractors only).
+    // Week 8 (#40): also no lanes and no line layer (Spec.md: fluids have no lines).
+    // The expected result is no .main-belts row, no .belt-lanes and no .belt-lines, and the flows are still in .flow-content.
     [Fact]
     public void MainBelts_Plastic120Mk1_NoMainBelt()
     {
-        // Arrange: 120 Plastic
+        // Arrange and Act: 120 Plastic
         var page = RenderWith(TestItems.Plastic, "120");
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         Assert.True(page.FindAll(".flow-tree").Count > 1);
         Assert.Empty(page.FindAll(".main-belts"));
+        Assert.Empty(page.FindAll(".belt-lanes"));
+        Assert.Empty(page.FindAll(".belt-lines"));
+        Assert.Single(page.FindAll(".flow-scroll > .flow-content > .flow-list"));
     }
 //End of Fluids No Main Belt Page Test
 
@@ -1462,11 +1325,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void FromBelt_HandExample13_EveryFlowShowsItsBox()
     {
-        // Arrange: 100 Screw
+        // Arrange and Act: 100 Screw
         var page = RenderWith(TestItems.Screw, "100");
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
 
         // Assert: what must come out
         var trees = page.FindAll(".flow-tree");
@@ -1476,29 +1336,14 @@ public class HomeTests : BunitContext
     }
 //End of From Belt Page Test
 
-//This test is used to test that "One flow only" has no boxes: the Miner step looks like before.
-    // The expected result is no .from-belt, and the Miner dropdown is in the flow.
-    [Fact]
-    public void FromBelt_OneFlowOnly_NoBoxes()
-    {
-        // Arrange and Act: 100 Screw, the switch stays off
-        var page = RenderWith(TestItems.Screw, "100");
-
-        // Assert: what must come out
-        Assert.Empty(page.FindAll(".from-belt"));
-        Assert.Single(page.FindAll(".flow-tree .node-quality-select"));
-    }
-//End of One Flow No Boxes Page Test
-
 //This test is used to test a pick on a main belt Miner (step 6b, ChangeMinerQuality and GetPlan).
     // Hand example 13: the user picks Pure for the only Miner. Pure on Mk.1 makes 60 (the cap), 60 is at least 25.
     // The expected result is the dropdown stays on Pure, and there is still 1 Miner.
     [Fact]
     public void MainBelt_PickPure_StaysPure()
     {
-        // Arrange: 100 Screw, switch on
+        // Arrange: 100 Screw
         var page = RenderWith(TestItems.Screw, "100");
-        page.Find("#parallel-flows").Change(true);
 
         // Act: the user picks Pure for Miner 1 of Iron Ore main belt 1
         BeltMinerSelects(page, 0)[0].Change("Pure");
@@ -1509,16 +1354,15 @@ public class HomeTests : BunitContext
     }
 //End of Belt Pick Pure Test
 
-//This test is used to test that a weaker pick adds a Miner on Normal (step 6b): 120 Iron Ingot on Mk.1, switch on.
+//This test is used to test that a weaker pick adds a Miner on Normal (step 6b): 120 Iron Ingot on Mk.1.
     // 2 Iron Ore main belts of 60 (see ManifoldTests). The user picks Impure for Miner 1 of main belt 1:
     // Impure 30 is less than 60, so a Normal Miner is added: 30 + 60 = 90 is at least 60.
     // The expected result is main belt 1 has 2 Miners (Impure, Normal), and the Miner total is 2 + 1 = 3.
     [Fact]
     public void MainBelt_PickImpure_AddsANormalMiner()
     {
-        // Arrange: 120 Iron Ingot, switch on
+        // Arrange: 120 Iron Ingot
         var page = RenderWith(TestItems.IronIngot, "120");
-        page.Find("#parallel-flows").Change(true);
         Assert.Equal(2, page.FindAll(".main-belt-card").Count);
 
         // Act: the user picks Impure for Miner 1 of Iron Ore main belt 1
@@ -1536,9 +1380,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void MainBelt_NewAmount_KeepsThePick()
     {
-        // Arrange: 100 Screw, switch on, Pure for the only Miner
+        // Arrange: 100 Screw, Pure for the only Miner
         var page = RenderWith(TestItems.Screw, "100");
-        page.Find("#parallel-flows").Change(true);
         BeltMinerSelects(page, 0)[0].Change("Pure");
 
         // Act: the user types 110
@@ -1558,9 +1401,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void MainBelt_MinerComesBack_StartsOnNormal()
     {
-        // Arrange: 120 Iron Ingot, switch on, Miner 1 Impure, then Miner 2 Pure
+        // Arrange: 120 Iron Ingot, Miner 1 Impure, then Miner 2 Pure
         var page = RenderWith(TestItems.IronIngot, "120");
-        page.Find("#parallel-flows").Change(true);
         BeltMinerSelects(page, 0)[0].Change("Impure");
         BeltMinerSelects(page, 0)[1].Change("Pure");
 
@@ -1580,9 +1422,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void MainBelt_BeltComesBack_StartsOnNormal()
     {
-        // Arrange: 120 Iron Ingot, switch on, Pure for the Miner of Iron Ore main belt 2
+        // Arrange: 120 Iron Ingot, Pure for the Miner of Iron Ore main belt 2
         var page = RenderWith(TestItems.IronIngot, "120");
-        page.Find("#parallel-flows").Change(true);
         BeltMinerSelects(page, 1)[0].Change("Pure");
         Assert.Equal("Pure", BeltMinerSelects(page, 1)[0].GetAttribute("value"));
 
@@ -1601,9 +1442,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void MainBelt_NewItem_ResetsThePicks()
     {
-        // Arrange: 100 Screw, switch on, Pure for the only Miner
+        // Arrange: 100 Screw, Pure for the only Miner
         var page = RenderWith(TestItems.Screw, "100");
-        page.Find("#parallel-flows").Change(true);
         BeltMinerSelects(page, 0)[0].Change("Pure");
         Assert.Equal("Pure", BeltMinerSelects(page, 0)[0].GetAttribute("value"));
 
@@ -1670,19 +1510,6 @@ public class HomeTests : BunitContext
         await output.InvokeAsync(() => output.Instance.OnOutputColorChanged.InvokeAsync(color));
     }
 
-    // Draws the page, switches on "Parallel flows" FIRST, then picks the item and types the amount.
-    // The switch comes first on purpose: with the switch off, the output of flow 1 would already get colour 1 under
-    // "One flow only" and keep it after the switch (see Color_SwitchOn_OutputKeepsItsColor). Switched on first, the
-    // new item starts the colours like the Spec example.
-    private IRenderedComponent<Home> RenderParallel(Item item, string amount)
-    {
-        var page = RenderLoaded();
-        page.Find("#parallel-flows").Change(true);
-        page.Find("#item").Change(item.Id.ToString());
-        page.Find("#rate").Input(amount);
-        return page;
-    }
-
 //This test is used to test the Spec example: 100 Screw, Mk.1, Parallel flows (step 5).
     // From Spec.md (Colours): Splitter 1 = colour 1, End of belt = colour 2, output of flow 1 = 3, output of flow 2 = 4.
     // The "From ..." box of flow 1 takes Splitter 1, the box of flow 2 takes the End of belt.
@@ -1690,8 +1517,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void Color_Screw100_SpecExample()
     {
-        // Arrange and Act: 100 Screw, switch on
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange and Act: 100 Screw
+        var page = RenderWith(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Equal([1, 2], SplitterColors(page));
@@ -1712,8 +1539,8 @@ public class HomeTests : BunitContext
     [InlineData(nameof(TestItems.Rotor), "10", 10, 5)]
     public void Color_Start_SplittersFirstThenOutputs(string itemName, string amount, int splitters, int flows)
     {
-        // Arrange and Act: the item and the amount, switch on
-        var page = RenderParallel(TestItems.Get(itemName), amount);
+        // Arrange and Act: the item and the amount
+        var page = RenderWith(TestItems.Get(itemName), amount);
         Assert.Equal(splitters, page.FindComponents<MainBeltCard>().Sum(card => card.Instance.Belt.Feeds.Count));
         Assert.Equal(flows, page.FindAll(".flow-tree").Count);
 
@@ -1733,8 +1560,8 @@ public class HomeTests : BunitContext
     [InlineData(nameof(TestItems.Rotor), "10")]
     public void Color_FromBox_HasTheColorOfItsSplitter(string itemName, string amount)
     {
-        // Arrange and Act: the item and the amount, switch on
-        var page = RenderParallel(TestItems.Get(itemName), amount);
+        // Arrange and Act: the item and the amount
+        var page = RenderWith(TestItems.Get(itemName), amount);
 
         // Assert: what must come out
         var splitterColor = new Dictionary<string, int>();
@@ -1753,27 +1580,13 @@ public class HomeTests : BunitContext
     }
 //End of Color From Box Test
 
-//This test is used to test "One flow only" (step 5): no main belts, but the output still has a colour.
-    // The expected result is no card and output colour 1.
-    [Fact]
-    public void Color_OneFlowOnly_OutputHasColor1()
-    {
-        // Arrange and Act: 100 Screw, the switch stays off
-        var page = RenderWith(TestItems.Screw, "100");
-
-        // Assert: what must come out
-        Assert.Empty(page.FindComponents<MainBeltCard>());
-        Assert.Equal([1], OutputColors(page));
-    }
-//End of Color One Flow Test
-
 //This test is used to test a pick for one splitter (step 5, ChangeSplitterColor): 100 Screw, colour 6 for the End of belt.
     // The expected result is the End of belt and its "From ..." box (flow 2) are colour 6; nothing else changes.
     [Fact]
     public async Task Color_PickSplitterColor_ChangesOnlyThatSplitterAndItsBox()
     {
-        // Arrange: 100 Screw, switch on
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw
+        var page = RenderWith(TestItems.Screw, "100");
 
         // Act: the user picks colour 6 for the End of belt (the second splitter)
         await PickSplitterColor(page, 1, 6);
@@ -1790,8 +1603,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_PickOutputColor_ChangesOnlyThatOutput()
     {
-        // Arrange: 100 Screw, switch on
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw
+        var page = RenderWith(TestItems.Screw, "100");
 
         // Act: the user picks colour 7 for the output of flow 2
         await PickOutputColor(page, 1, 7);
@@ -1808,8 +1621,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_PickTheColorOfAnother_IsAllowed()
     {
-        // Arrange: 100 Screw, switch on
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw
+        var page = RenderWith(TestItems.Screw, "100");
 
         // Act: the user picks colour 1 for the output of flow 1
         await PickOutputColor(page, 0, 1);
@@ -1826,8 +1639,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_NewAmount_KeepsEveryColor()
     {
-        // Arrange: 100 Screw, switch on, two picks
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw, two picks
+        var page = RenderWith(TestItems.Screw, "100");
         await PickSplitterColor(page, 1, 6);
         await PickOutputColor(page, 0, 8);
 
@@ -1846,8 +1659,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_PipeLevel_KeepsEveryColor()
     {
-        // Arrange: 100 Screw, switch on, colour 7 for the output of flow 2
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw, colour 7 for the output of flow 2
+        var page = RenderWith(TestItems.Screw, "100");
         await PickOutputColor(page, 1, 7);
 
         // Act: the user picks pipe level Mk.2
@@ -1864,8 +1677,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_MinerPick_KeepsEveryColor()
     {
-        // Arrange: 100 Screw, switch on, colour 5 for Splitter 1
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw, colour 5 for Splitter 1
+        var page = RenderWith(TestItems.Screw, "100");
         await PickSplitterColor(page, 0, 5);
 
         // Act: the user picks Pure for the Miner of Iron Ore main belt 1
@@ -1883,8 +1696,8 @@ public class HomeTests : BunitContext
     [Fact]
     public void Color_SplitterGetsANewName_KeepsItsColor()
     {
-        // Arrange: 100 Screw, switch on (Mk.1)
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw (Mk.1)
+        var page = RenderWith(TestItems.Screw, "100");
 
         // Act: the user picks belt level Mk.2
         PickBeltLevel(page, BeltLevel.Mk2);
@@ -1906,8 +1719,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_InputMovesToAnotherBelt_KeepsItsColor()
     {
-        // Arrange: 10 Rotor, switch on, colour 8 for the 5th splitter (flow 3, step 3)
-        var page = RenderParallel(TestItems.Rotor, "10");
+        // Arrange: 10 Rotor, colour 8 for the 5th splitter (flow 3, step 3)
+        var page = RenderWith(TestItems.Rotor, "10");
         Assert.Equal(2, page.FindComponents<MainBeltCard>().Count);
         await PickSplitterColor(page, 4, 8);
         Assert.Equal(8, ColorOfInput(page, 2, 3));
@@ -1929,8 +1742,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_FlowGone_ItsColorsAreForgotten()
     {
-        // Arrange: 100 Screw, switch on, picks for flow 2
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw, picks for flow 2
+        var page = RenderWith(TestItems.Screw, "100");
         await PickSplitterColor(page, 1, 8);
         await PickOutputColor(page, 1, 7);
 
@@ -1946,48 +1759,29 @@ public class HomeTests : BunitContext
     }
 //End of Color Flow Gone Test
 
-//This test is used to test that switching on keeps the output colour of "One flow only" (step 5).
-    // Switch off: 1 flow, its output is colour 1. Switch on: 2 flows. The output of flow 1 is still there, so it keeps 1.
-    // The new ones count it: Splitter 1 gets 2, the End of belt 3, the output of flow 2 gets 4.
-    // The expected result is splitters 2, 3 and outputs 1, 4.
-    [Fact]
-    public void Color_SwitchOn_OutputKeepsItsColor()
-    {
-        // Arrange: 100 Screw, the switch is off
-        var page = RenderWith(TestItems.Screw, "100");
-        Assert.Equal([1], OutputColors(page));
-
-        // Act: the user switches on "Parallel flows"
-        page.Find("#parallel-flows").Change(true);
-
-        // Assert: what must come out
-        Assert.Equal([2, 3], SplitterColors(page));
-        Assert.Equal([1, 4], OutputColors(page));
-    }
-//End of Color Switch On Test
-
 //This test is used to test that a new one after a pick takes the least used colour (step 5, Palette.LeastUsed).
-    // 100 Screw on Mk.2, switch on: 1 flow; the output keeps colour 1 from "One flow only", the splitter gets 2.
-    // The user picks colour 1 for the splitter too, so colour 1 is used 2 times and 2 is free.
-    // Mk.1: flow 2 comes: its splitter gets 2 (used 0 times), then its output gets 3 (1 and 2 are used now).
-    // The expected result is splitters 1, 2 and outputs 1, 3.
+    // 100 Screw on Mk.1 is 2 flows: splitters 1, 2 and outputs 3, 4. On Mk.2 it is 1 flow: flow 2 is gone, so
+    // splitter 1 and output 3 are left. The user picks colour 3 for the splitter too, so colour 3 is used 2 times.
+    // Mk.1 again: flow 2 comes back. Its splitter gets 1 (used 0 times, the first on a tie), then its output gets 2
+    // (3 and 1 are used now).
+    // Week 8 (#40): new numbers, from the same colour rule.
+    // The expected result is splitters 3, 1 and outputs 3, 2.
     [Fact]
     public async Task Color_NewOneAfterAPick_TakesTheLeastUsed()
     {
-        // Arrange: 100 Screw on Mk.2, switch on, colour 1 for the only splitter
+        // Arrange: 100 Screw, then Mk.2 (1 flow), and colour 3 for the only splitter
         var page = RenderWith(TestItems.Screw, "100");
         PickBeltLevel(page, BeltLevel.Mk2);
-        page.Find("#parallel-flows").Change(true);
-        Assert.Equal([2], SplitterColors(page));
-        Assert.Equal([1], OutputColors(page));
-        await PickSplitterColor(page, 0, 1);
+        Assert.Equal([1], SplitterColors(page));
+        Assert.Equal([3], OutputColors(page));
+        await PickSplitterColor(page, 0, 3);
 
         // Act: the user picks belt level Mk.1 (2 flows)
         PickBeltLevel(page, BeltLevel.Mk1);
 
         // Assert: what must come out
-        Assert.Equal([1, 2], SplitterColors(page));
-        Assert.Equal([1, 3], OutputColors(page));
+        Assert.Equal([3, 1], SplitterColors(page));
+        Assert.Equal([3, 2], OutputColors(page));
     }
 //End of Color Least Used After Pick Test
 
@@ -1997,8 +1791,8 @@ public class HomeTests : BunitContext
     [Fact]
     public async Task Color_NewItem_StartsAgain()
     {
-        // Arrange: 100 Screw, switch on, two picks
-        var page = RenderParallel(TestItems.Screw, "100");
+        // Arrange: 100 Screw, two picks
+        var page = RenderWith(TestItems.Screw, "100");
         await PickSplitterColor(page, 1, 6);
         await PickOutputColor(page, 0, 8);
 
