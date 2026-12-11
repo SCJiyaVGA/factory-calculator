@@ -1,0 +1,494 @@
+@page "/"
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.RecipeData
+@using FactoryCalculator.Core.Validation
+@using FactoryCalculator.Web.Components
+@inject HttpClient Http
+@* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Factory Calculator</PageTitle>
+
+@* Layout wrappers and labels added by Claude for the styling (no logic).
+   "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
+<div class="app @(isDark ? "theme-dark" : "theme-light")">
+  <header class="app-header">
+    <ThemeToggle @bind-IsDark="isDark"></ThemeToggle>
+    <h1>Factory Calculator</h1>
+    <p class="app-subtitle">Pick an item and a rate. See every steps, machine and ore you need.</p>
+  </header>
+
+  <main class="app-main">
+    @* Week 6 (#26, layout by Claude): while recipes.json is still downloading, only "Loading recipes..." is shown.
+       Jiya: the logic (@inject HttpClient, the _recipes field that starts as null, OnInitializedAsync) is yours. *@
+    @* Week 7 (#32, layout by Claude): book is the whole recipes.json (items and recipes), see the stub in @code. *@
+    @if (book is null)
+    {
+      <section class="panel loading-panel">
+        <p class="loading">Loading recipes...</p>
+      </section>
+    }
+    else
+    {
+      @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
+      <section class="panel form-bar">
+        <h2 class="panel-title">What do you want to make?</h2>
+
+        <div class="form-field">
+          <label class="field-label" for="item">Item</label>
+          @* Week 7 (#32, layout by Claude): a select can only hold text, so it binds to the id as text (selectedItemId).
+             The first option is "Please select an item" with an empty value (it was Item.None in the "" group).
+             The groups come from the items in the file. Tests: HomeTests (Dropdown_...) *@
+          <select id="item" @bind="selectedItemId" @bind:after="ResetQuality">
+            <option value="">Please select an item</option>
+            @foreach (var group in ItemGroups.From(book.Items))
+            {
+              <optgroup label="@group.Key">
+                @foreach (var item in group.Value)
+                {
+                  <option value="@item.Id">@DisplayName.For(item)</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="rate">How much (items per minute)</label>
+          <input type="text" id="rate" @bind="selectedAmount" @bind:event="oninput" />
+
+          @if (selectedAmount != null && InputValidator.ParseAmount(selectedAmount) == null)
+          {
+            <p class="rate-error">Please type a whole number above 0.</p>
+          }
+        </div>
+
+        @* Week 7 (#33, layout by Claude): the belt level for all belts (Spec.md). It starts on Mk.1.
+           The option text comes from Jiya's BeltText.Option. Tests: HomeTests (BeltLevel_..., LevelLabels_...) *@
+        <div class="form-field">
+          <label class="field-label" for="belt-level">Belt level</label>
+          <select id="belt-level" @bind="beltLevel">
+            @foreach (var level in Enum.GetValues<BeltLevel>())
+            {
+              <option value="@level">@BeltText.Option(level)</option>
+            }
+          </select>
+        </div>
+
+        @* Week 8 (Parking lot: belt and pipe split, layout by Claude): the pipe level for all pipes (Spec.md).
+           It starts on Mk.1. Here level is a PipeLevel, so C# picks Jiya's Option(PipeLevel) overload.
+           Tests: HomeTests (PipeLevel_..., LevelLabels_..., Levels_...) *@
+        <div class="form-field">
+          <label class="field-label" for="pipe-level">Pipe level</label>
+          <select id="pipe-level" @bind="pipeLevel">
+            @foreach (var level in Enum.GetValues<PipeLevel>())
+            {
+              <option value="@level">@BeltText.Option(level)</option>
+            }
+          </select>
+        </div>
+
+        <p class="panel-hint">The result updates when you change the item or the amount.</p>
+      </section>
+
+      <section class="panel flow-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Production flow</h2>
+        </div>
+
+        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
+        {
+          @* Week 7 (#33, layout by Claude): the page asks Jiya's GetPlan for the flows once per draw. *@
+          var plan = GetPlan();
+          <div class="output">
+            <h2>Output</h2>
+            @* Week 8 (#40, by Claude): the wanted amount, all flows together make it (Spec.md, Web Page). *@
+            <p class="output-amount">@selectedAmount @DisplayName.For(selectedItem) per minute</p>
+
+            @* Week 5 (layout, Claude): the flow is a tree now. FlowBranch draws the inputs on top
+               (side by side when a machine has 2 inputs) and the item you asked for at the bottom. *@
+            @* Week 6 (scroll box and sticky bar, layout by Claude): only the tree is in .flow-scroll, it scrolls left/right.
+               Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
+               at all times. flow-scroll.js keeps the bar and the tree together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...) *@
+            @* Week 7 (#33, layout by Claude): every flow is its own tree, side by side in .flow-list (Spec.md).
+               The flow number goes with each quality pick, so Home knows which flow it is for.
+               Each FlowStep shows its belt load (Levels). Tests: HomeTests (Parallel_...)
+               Week 8 (belt and pipe split, by Claude): Levels gets Jiya's levels property (belt and pipe, Step 4f).
+               Week 8 (#38, by Claude): FromBelt asks Jiya's FromBeltText for every step of this flow, so a Miner step
+               that a main belt feeds shows the "From ... main belt" box instead of its Miners. *@
+            @* Week 8 (#38, step 8, layout by Claude): .flow-content holds the main belts, their lanes, the line layer
+               and the flows, so they all scroll together and belt-lines.js can draw from a card into the flows (Spec.md,
+               Web Page, belt lines). Only a plan with main belts has the first three (fluids have none).
+               One lane per main belt (--lanes). A Miner pick goes to Jiya's ChangeMinerQuality.
+               Tests: HomeTests (MainBelts_..., BeltLanes_..., BeltLines_...) *@
+            <div class="flow-area" @ref="flowArea">
+              <div class="flow-scroll">
+                <div class="flow-content">
+                  @if (plan.MainBelts.Count > 0)
+                  {
+                    <div class="main-belts">
+                      @* Week 8 (#39, by Claude): every splitter asks Jiya's SplitterColor for its colour, with the input it
+                         feeds (flow, step number); a pick goes to Jiya's ChangeSplitterColor. Tests: HomeTests (Color_...) *@
+                      @foreach (var belt in plan.MainBelts)
+                      {
+                        <MainBeltCard Belt="belt" Levels="levels" OnMinerQualityChanged="ChangeMinerQuality"
+                                      SplitterColor="@(feed => SplitterColor(feed.Flow, feed.StepNumber))"
+                                      OnSplitterColorChanged="ChangeSplitterColor" />
+                      }
+                    </div>
+                    <div class="belt-lanes" style="--lanes: @plan.MainBelts.Count" aria-hidden="true"></div>
+                    <svg class="belt-lines" aria-hidden="true"></svg>
+                  }
+                  <div class="flow-list">
+                    @for (int i = 0; i < plan.Flows.Count; i++)
+                    {
+                      var flowNumber = i;
+                      <div class="flow-tree">
+                        @if (plan.Flows.Count > 1)
+                        {
+                          <h3 class="flow-title">Flow @(flowNumber + 1) of @plan.Flows.Count</h3>
+                        }
+                        @* Week 8 (#39, by Claude): the "From ..." box of a step gets the colour of the splitter that feeds it
+                           (the same SplitterColor as the card, with this flow and the step's number), and the output of
+                           this flow gets Jiya's OutputColor; a pick goes to Jiya's ChangeOutputColor. Tests: HomeTests (Color_...) *@
+                        <FlowBranch Node="FlowTree.Build(plan.Flows[flowNumber])" Recipes="book.Recipes" IsLast="true"
+                                    Levels="levels" OnQualityChanged="@((QualityPick pick) => ChangeQuality(flowNumber, pick))"
+                                    FromBelt="@(step => FromBeltText(plan, flowNumber, step))"
+                                    FromBeltColor="@(step => SplitterColor(flowNumber, plan.Flows[flowNumber].Steps.IndexOf(step)))"
+                                    OutputColor="OutputColor(flowNumber)"
+                                    OnOutputColorChanged="@((int color) => ChangeOutputColor(flowNumber, color))" />
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+              <div class="flow-scrollbar" aria-hidden="true">
+                <div class="flow-scrollbar-track"></div>
+              </div>
+            </div>
+            <div class="output-summary">
+              <div class="summary-card">
+                <span class="summary-label">Total machines</span>
+                @foreach (var total in MachineTotals.ByType(plan.Totals))
+                {
+                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                }
+              </div>
+
+              <div class="summary-card">
+                <span class="summary-label">Raw ores needed</span>
+                @* Week 8 (layout by Claude): the name and the rate on their own lines, so Format does not move them.
+                   .raw-ore is a flex row, so the line breaks do not show on the page. *@
+                @foreach (var totalOre in plan.Totals.RawMaterials)
+                {
+                  <div class="raw-ore">
+                    @DisplayName.For(totalOre.Item)
+                    <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span>
+                  </div>
+                }
+              </div>
+
+              @if (plan.Totals.ByProducts.Count > 0)
+              {
+                <div class="summary-card byproducts-card">
+                  <span class="summary-label">By-products</span>
+                  @foreach (var byProduct in plan.Totals.ByProducts)
+                  {
+                    <div class="byproduct">
+                      @DisplayName.For(byProduct.Item)
+                      <span class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </main>
+</div>
+
+
+@code {
+  // Week 7 (#32, stub by Claude for the layout): the whole recipes.json. The layout uses book.Items (the dropdown)
+  // and book.Recipes (FlowBranch). null while the file is still downloading ("Loading recipes...").
+  /// Tests: HomeTests
+  private RecipeBook? book;
+
+  // Week 7 (#32, stub by Claude for the layout): the dropdown writes the picked option's value here: the item's id as
+  // text,
+  // or "" for "Please select an item" (null at the start).
+  // Tests: HomeTests (Dropdown_..., PleaseSelectAgain_HidesTheOutput, ChangeItem_UpdatesOutputLive)
+  private string? selectedItemId;
+
+  private Calculator? calculator;
+
+  private FlowPlanner? planner;
+
+  private FlowPlan? lastPlan;
+
+  protected override async Task OnInitializedAsync()
+  {
+    string text = await Http.GetStringAsync("recipes.json");
+    book = new Recipes().Parse(text);
+    calculator = new Calculator(book.Recipes);
+    planner = new FlowPlanner(calculator, new Manifold(book.Recipes));
+  }
+  private Item? selectedItem => FindSelectedItem();
+  private string? selectedAmount = null!;
+  private bool isDark = true;
+
+
+  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Tests: HomeTests (BeltLevel_...)
+  private BeltLevel beltLevel = BeltLevel.Mk1;
+
+  // Week 8 (Parking lot: belt and pipe split, stub by Claude for the layout): the pipe level dropdown writes here.
+  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya's levels property puts it together
+  // with beltLevel. Tests: HomeTests (PipeLevel_..., Levels_...)
+  private PipeLevel pipeLevel = PipeLevel.Mk1;
+  private LineLevels levels => new(beltLevel, pipeLevel);
+
+  // [0] is flow 1, [1] is flow 2, ... Each Dictionary is step number → quality, like before.
+  private List<Dictionary<int, NodeQuality>> qualitiesPerFlow = new();
+
+  // Week 8 (#38): the Miner picks of the main belts, key (ore, number) like in Manifold.Build:
+  // one list per main belt, one pick per Miner ([0] is Miner 1). GetPlan fills it after every Plan.
+  private Dictionary<(Item Ore, int Number), List<NodeQuality>> minerPicks = new();
+
+  // Week 8 (#39, fields by Claude): the colour of every splitter (Spec.md, Colours), a palette number from 1 to 8.
+  // The key is the input the splitter feeds, (flow, step number), the same two numbers as in its BeltFeed:
+  // a colour belongs to the input, not to the splitter's name.
+  private Dictionary<(int Flow, int StepNumber), int> splitterColors = new();
+
+  // Week 8 (#39, field by Claude): the colour of every flow's output, a palette number from 1 to 8.
+  // The key is the flow number (0 is flow 1, like qualitiesPerFlow).
+  private Dictionary<int, int> outputColors = new();
+
+
+  // Week 8 (#40): the page always uses parallel flows, so Plan gets no switch value any more.
+  // Tests: HomeTests (BeltLevel_..., NothingOver_..., Parallel_..., Quality_...)
+  private FlowPlan GetPlan()
+  {
+    var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    lastPlan = planner!.Plan(selectedItem!, amount, levels, qualitiesPerFlow, minerPicks);
+    var newPicks = new Dictionary<(Item Ore, int Number), List<NodeQuality>>();
+    if (qualitiesPerFlow.Count > lastPlan.Flows.Count)
+    {
+      var start = lastPlan.Flows.Count;
+      var count = qualitiesPerFlow.Count - lastPlan.Flows.Count;
+      qualitiesPerFlow.RemoveRange(start, count);
+    }
+    var addedPick = false;
+    for (var f = 0; f < lastPlan.Flows.Count; f++)
+    {
+      if (qualitiesPerFlow.Count <= f)
+      {
+        qualitiesPerFlow.Add(new Dictionary<int, NodeQuality>());
+      }
+      for (var i = 0; i < lastPlan.Flows[f].Steps.Count; i++)
+      {
+        var step = lastPlan.Flows[f].Steps[i];
+        if (step.Quality is not null && !qualitiesPerFlow[f].ContainsKey(i))
+        {
+          qualitiesPerFlow[f][i] = NodeQuality.Normal;
+          addedPick = true;
+        }
+      }
+    }
+    if (addedPick)
+    {
+      lastPlan = planner!.Plan(selectedItem!, amount, levels, qualitiesPerFlow, minerPicks);
+    }
+    // Tests: HomeTests (MainBelt_...)
+    foreach (var belt in lastPlan.MainBelts)
+    {
+      var qualities = new List<NodeQuality>();
+      foreach (var miner in belt.Miners)
+      {
+        qualities.Add(miner.Quality);
+      }
+      newPicks[(belt.Ore, belt.Number)] = qualities;
+    }
+    minerPicks = newPicks;
+    // Round 1 copies the colours of the splitters and outputs that are still there (a gone one is not copied, so it
+    // is forgotten). Round 2 gives every new one the least used colour of all colours given so far, the splitters
+    // first (cards in order, each in belt order), then the outputs. Two rounds, so a new one also counts the colours
+    // that are kept. Tests: HomeTests (Color_...)
+    var newSplitterColors = new Dictionary<(int Flow, int StepNumber), int>();
+    var newOutputColors = new Dictionary<int, int>();
+    foreach(var belt in lastPlan.MainBelts)
+    {
+      foreach(var feed in belt.Feeds)
+      {
+        var key = (feed.Flow, feed.StepNumber);
+        if(splitterColors.TryGetValue(key, out var splitterColor))
+        {
+
+          newSplitterColors[key] = splitterColor;
+        }
+      }
+    }
+    for(var i =0; i<lastPlan.Flows.Count; i++)
+    {
+      if(outputColors.TryGetValue(i, out var oldOutputColor))
+      {
+        newOutputColors[i] = oldOutputColor;
+      }
+    }
+
+     foreach(var belt in lastPlan.MainBelts)
+    {
+      foreach(var feed in belt.Feeds)
+      {
+        var key = (feed.Flow, feed.StepNumber);
+        if(!newSplitterColors.ContainsKey(key))
+        {
+          newSplitterColors[key] = Palette.LeastUsed(newSplitterColors.Values.Concat(newOutputColors.Values));
+
+        }
+      }
+    }
+    for(var i =0; i<lastPlan.Flows.Count; i++)
+    {
+      if(!newOutputColors.ContainsKey(i))
+      {
+        newOutputColors[i] = Palette.LeastUsed(newOutputColors.Values.Concat(newSplitterColors.Values));
+      }
+    }
+     splitterColors = newSplitterColors;
+     outputColors = newOutputColors;
+    return lastPlan;
+  }
+
+  private void ChangeQuality(int flow, QualityPick pick)
+  {
+    var steps = lastPlan!.Flows[flow].Steps;
+    var stepNumber = steps.IndexOf(pick.Step);
+    qualitiesPerFlow[flow][stepNumber] = pick.Quality;
+  }
+
+  // Week 8 (#38): a Miner pick on a main belt card (MainBeltCard sends it). Tests: HomeTests (MainBelt_...)
+  private void ChangeMinerQuality(MinerPick pick)
+  {
+    minerPicks[(pick.Ore, pick.Number)][pick.MinerNumber - 1] = pick.Quality;
+  }
+
+  // Week 8 (#38): the text of the main belt that feeds this step of this flow, like "From Iron Ore main belt 1 · Splitter 1",
+  // or null when no main belt feeds it (FlowStep then looks like before). Tests: HomeTests (FromBelt_...)
+  private string? FromBeltText(FlowPlan plan, int flow, Step step)
+  {
+    var stepNumber = plan.Flows[flow].Steps.IndexOf(step);
+    var belt = Manifold.BeltFor(plan.MainBelts, flow, stepNumber);
+    if (belt is null)
+    {
+      return null;
+    }
+    var feed = new BeltFeed(flow, stepNumber, step.OutputPerMinute);
+    return $"From {BeltText.MainBeltName(belt)} · {BeltText.Splitter(belt, feed)}";
+  }
+
+  // Week 8 (#39): the colour of the splitter that feeds step stepNumber of this flow (Spec.md, Colours).
+  // The card line of the splitter and the "From ..." box of the input both ask for it. 0 = no colour (most steps
+  // have no splitter). Tests: HomeTests (Color_...)
+  private int SplitterColor(int flow, int stepNumber)
+  {
+    return splitterColors.GetValueOrDefault((flow, stepNumber));
+  }
+
+  // Week 8 (#39): the colour of the output of this flow. 0 = no colour. Tests: HomeTests (Color_...)
+  private int OutputColor(int flow)
+  {
+    return outputColors.GetValueOrDefault(flow);
+  }
+
+  // Week 8 (#39): a pick in the palette of one splitter (MainBeltCard sends it up), kept for the input it feeds.
+  // Tests: HomeTests (Color_PickSplitter...)
+  private void ChangeSplitterColor(SplitterColorPick pick)
+  {
+    splitterColors[(pick.Flow, pick.StepNumber)] = pick.Color;
+  }
+
+  // Week 8 (#39): a pick in the palette of the output of this flow (FlowBranch sends it up).
+  // Tests: HomeTests (Color_PickOutput...)
+  private void ChangeOutputColor(int flow, int color)
+  {
+    outputColors[(flow)] = color;
+  }
+
+  // A new item resets the picks of all flows, (week 8, #38) of all main belts and (week 8, #39) all colours.
+  // Tests: HomeTests (Parallel_NewItem_ResetsAllFlows, MainBelt_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
+  private void ResetQuality()
+  {
+    qualitiesPerFlow.Clear();
+    minerPicks.Clear();
+    splitterColors.Clear();
+    outputColors.Clear();
+  }
+
+  
+  // StickyBar_ImportsTheJavaScriptOnce)
+  private ElementReference flowArea;
+  private IJSObjectReference? flowScroll;
+
+  // Week 8 (#38, step 8c, by Claude): belt-lines.js draws the belt lines from the main belt cards into the flows.
+  // Loaded one time like flow-scroll.js; draw is called after every render with a flow (it draws nothing without
+  // main belts). Tests: HomeTests (BeltLines_...)
+  private IJSObjectReference? beltLines;
+
+  // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
+  private bool ShowsFlow => book is not null && selectedItem != null && InputValidator.ParseAmount(selectedAmount) !=
+null;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      flowScroll = await JS.InvokeAsync<IJSObjectReference>("import", "./js/flow-scroll.js");
+      beltLines = await JS.InvokeAsync<IJSObjectReference>("import", "./js/belt-lines.js");
+    }
+    if (flowScroll is not null && ShowsFlow)
+    {
+      await flowScroll.InvokeVoidAsync("link", flowArea);
+    }
+    if (beltLines is not null && ShowsFlow)
+    {
+      await beltLines.InvokeVoidAsync("draw", flowArea);
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (flowScroll is not null)
+    {
+      await flowScroll.InvokeVoidAsync("unlink");
+      await flowScroll.DisposeAsync();
+    }
+    if (beltLines is not null)
+    {
+      await beltLines.InvokeVoidAsync("stop");
+      await beltLines.DisposeAsync();
+    }
+  }
+
+  private Item? FindSelectedItem()
+  {
+    if (book is null)
+    {
+      return null;
+    }
+    
+    foreach (var item in book.Items)
+    {
+      if (item.Id.ToString() == selectedItemId)
+      {
+        return item;
+      }
+    }
+    return null;
+  }
+}

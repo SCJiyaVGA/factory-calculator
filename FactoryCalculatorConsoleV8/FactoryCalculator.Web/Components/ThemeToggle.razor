@@ -1,0 +1,25 @@
+@* STUB: written by Claude so the tests compile. Jiya: add the button and the localStorage calls. Tests: ThemeToggleTests *@
+@inject IJSRuntime JS
+
+<button class="theme-toggle" @onclick="Toggle" aria-label="@(IsDark ? "Switch to light theme": "Switch to dark theme")"></button>
+@code {    
+    private async Task Toggle()
+    {
+         var newIsDark = !IsDark;
+        await JS.InvokeVoidAsync("localStorage.setItem", "theme", newIsDark ? "dark" : "light");
+        await IsDarkChanged.InvokeAsync(newIsDark);
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        var theme = await JS.InvokeAsync<string?>("localStorage.getItem", "theme");
+        if (theme == "light")
+        {
+            await IsDarkChanged.InvokeAsync(false);
+        }
+    }
+    // true = dark page, false = light page.
+    [Parameter] public bool IsDark { get; set; }
+
+    // Tells the page the new value, so the page can use @bind-IsDark.
+    [Parameter] public EventCallback<bool> IsDarkChanged { get; set; }
+}
