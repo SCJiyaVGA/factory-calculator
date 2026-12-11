@@ -442,16 +442,13 @@ body {
 
 /* the step is as wide as its grid of cards, so the belts line up with the cards.
    Week 6 (belt fix): no max-width any more, the step never squeezes the grid (the flow panel scrolls instead).
-   Week 8 (#41): the belt line of every card column is a .belt-column now (see "The belts" below);
-   the old background picture --belt-columns is gone. */
+   Week 8 (#41): the belt line of every card column is a .belt-column now, and the cross lines are borders too
+   (see "The belts" below); the old background pictures --belt-columns and --belt-cross are gone. */
 .flow-step {
     --tile-w: 168px;   /* the width of one card: the same as .machine-tile */
     --tile-gap: 16px;
     /* the width of the card grid: --columns comes from the page (style="--columns: 4") */
     --grid-w: calc(var(--columns, 1) * var(--tile-w) + (var(--columns, 1) - 1) * var(--tile-gap));
-    /* the cross line: from the middle of the first column to the middle of the last column */
-    --belt-cross: linear-gradient(var(--line), var(--line));
-    --belt-cross-width: calc(100% - var(--tile-w) + 2px);
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -486,7 +483,8 @@ body {
 
 /* the last step has no merger belt: draw a short belt from the cards to the item.
    Week 6 (belt fix): with 2 or more columns, the columns first join on a short cross line
-   Week 8 (#41): the column lines are the .belt-columns in .step-tiles now (see "The belts" below), here only the cross line */
+   Week 8 (#41): the column lines are the .belt-columns in .step-tiles now (see "The belts" below), here only the cross
+   line: 14px to 16px under the cards, from the outside of the first column line to the outside of the last one */
 .step-tiles + .step-output {
     margin-top: 32px;
 }
@@ -494,23 +492,24 @@ body {
 .flow-step:has(> .step-tiles + .step-output) > .step-tiles::after {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 16px;
-    background: var(--belt-cross) center bottom / var(--belt-cross-width) 2px no-repeat;
+    left: calc(var(--tile-w) / 2 - 1px);
+    right: calc(var(--tile-w) / 2 - 1px);
+    top: calc(100% + 14px);
+    height: 2px;
+    background: var(--line);
 }
 
 /* Week 8 (#41): every stem in the middle is placed with left: calc(50% - 1px) and no transform any more.
    A move of 1px (translateX) is not a whole screen pixel on a screen with 125% or 110% zoom, so the line was drawn
-   a little to the side of the lines above and under it. */
+   a little to the side of the lines above and under it. Every line is a 2px box with a colour (see "The belts"). */
 .step-tiles + .step-output::after {
     content: "";
     position: absolute;
     left: calc(50% - 1px);
     bottom: 100%;
+    width: 2px;
     height: 32px;
-    border-left: 2px solid var(--line);
+    background: var(--line);
 }
 
 /* helpers inside the output */
@@ -546,9 +545,15 @@ body {
    backgrounds: --belt-columns (one line per card column) and --belt-cross (the cross line).
    With one column the cross line is only 2px wide, so only the straight stem is left.
    Week 8 (#41, straight lines): the column lines are real elements now, one .belt-column per card column
-   (FlowStep.razor, BeltColumns), above, behind and under the cards. A background picture is drawn between two screen
-   pixels, a border is put on whole screen pixels, so with a background the column line and the stem (a border) did not
-   meet on one straight line. Now every line in the middle is a border. */
+   (FlowStep.razor, BeltColumns), above, behind and under the cards, and the cross lines are real elements too.
+   Every grey line in a flow is a small box with a colour: 2px wide (width: 2px) or 2px high (height: 2px), with
+   background: var(--line). Why not a background picture or a border:
+   - a picture (gradient) is drawn between two screen pixels, so it does not meet the other lines on one straight line;
+   - a border is put on whole screen pixels, but its thickness is rounded DOWN (2px at 125% = 2.5 -> 2), while the
+     edges of a box are rounded to the NEAREST pixel. So where a border line meets the end of another line, one of
+     them sticks out 1px or misses 1px (only on a 125% or 110% screen).
+   A box with a colour has all 4 edges rounded the same way, so two lines that start and end at the same place
+   always meet without a step, a tail or a gap. (At 125% a whole line can be 2 or 3 screen pixels thick.) */
 .belt-split,
 .belt-merge {
     position: relative;
@@ -556,10 +561,26 @@ body {
     align-self: center;
 }
 
-/* split: a stem down from the item above, the cross line, then one belt down into every column */
+/* Week 8 (#41): the cross lines (they were a background picture, --belt-cross). A cross line goes from the outside
+   of the first column line to the outside of the last one, so it shares its edges with them. With one column it is
+   as wide as the line itself (2px), so it lies exactly on the line. */
+.belt-split::after,
+.belt-merge::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--tile-w) / 2 - 1px);
+    right: calc(var(--tile-w) / 2 - 1px);
+    height: 2px;
+    background: var(--line);
+}
+
+/* split: a stem down from the item above, the cross line (in the middle: 15px to 17px), then one belt down into every column */
 .belt-split {
     height: 32px;
-    background: var(--belt-cross) center center / var(--belt-cross-width) 2px no-repeat;
+}
+
+.belt-split::after {
+    top: calc(50% - 1px);
 }
 
 .belt-split::before {
@@ -567,14 +588,18 @@ body {
     position: absolute;
     left: calc(50% - 1px);
     top: 0;
+    width: 2px;
     height: 50%;
-    border-left: 2px solid var(--line);
+    background: var(--line);
 }
 
-/* merge: one belt down from every column, the cross line, and a stem down to the item (with the arrow) */
+/* merge: one belt down from every column, the cross line (18px to 20px), and a stem down to the item (with the arrow) */
 .belt-merge {
     height: 44px;
-    background: var(--belt-cross) center top 18px / var(--belt-cross-width) 2px no-repeat;
+}
+
+.belt-merge::before {
+    top: 18px;
 }
 
 .belt-merge::after {
@@ -583,7 +608,8 @@ body {
     left: calc(50% - 1px);
     top: 18px;
     bottom: 0;
-    border-left: 2px solid var(--line);
+    width: 2px;
+    background: var(--line);
 }
 
 /* Week 8 (#41): the column lines. .belt-columns is a row of card columns (the same grid as .step-tiles),
@@ -608,7 +634,8 @@ body {
     top: 0;
     bottom: 0;
     left: calc(50% - 1px);
-    border-left: 2px solid var(--line);
+    width: 2px;
+    background: var(--line);
 }
 
 /* split: the columns go from the cross line (the middle) down to the cards */
@@ -617,10 +644,10 @@ body {
     bottom: 0;
 }
 
-/* merge: the columns go from the cards down to the cross line (18px, 2px high) */
+/* merge: the columns go from the cards down to the middle of the cross line (18px to 20px); the cross line covers the rest */
 .belt-merge > .belt-columns {
     top: 0;
-    height: 20px;
+    height: 19px;
 }
 
 /* behind the cards: from the top of the cards to the bottom, so they show between two rows of cards and in an
@@ -631,9 +658,10 @@ body {
     z-index: -1;
 }
 
-/* the last step: no merger, so the columns go on under the cards, down to the cross line under them (16px) */
+/* the last step: no merger, so the columns go on under the cards, down to the middle of the cross line under them
+   (the cross line is 14px to 16px under the cards) */
 .flow-step:has(> .step-tiles + .step-output) > .step-tiles > .belt-columns {
-    bottom: -16px;
+    bottom: -15px;
 }
 
 /* a small arrow head on top of every item line (the belt from the cards ends there).
@@ -716,24 +744,29 @@ body {
 
 /* Week 8 (#41): it was centered (align-self: center) AND moved 1px to the left (translateX), so it was 1px to the left
    of the line under the box. Now it starts at 50% - 1px, the same rule as every other line in the middle
-   (centering uses the border width after the browser rounds it, so on a 125% or 110% screen it was 1 screen pixel off). */
+   (centering uses the border width after the browser rounds it, so on a 125% or 110% screen it was 1 screen pixel off).
+   Week 8 (#41): a 2px box with a colour, like every line in a flow (see "The belts"). */
 .flow-box > .flow-branch::after {
     content: "";
     flex: 1 1 auto;
     min-height: 16px;
     align-self: flex-start;
     margin-left: calc(50% - 1px);
-    border-left: 2px solid var(--line);
+    width: 2px;
+    background: var(--line);
 }
 
-/* the short line down from the middle of each box (week 8, #41: left: calc(50% - 1px), no transform) */
+/* the short line down from the middle of each box (week 8, #41: left: calc(50% - 1px), no transform).
+   Week 8 (#41): it starts ON the 1px border of the box (top: 100%), so the border does not cut the line any more,
+   and it ends in the middle of the cross line (the cross line is 1px + join-drop - 2px to 1px + join-drop). */
 .flow-box::before {
     content: "";
     position: absolute;
     left: calc(50% - 1px);
-    top: calc(100% + 1px);
+    top: 100%;
+    width: 2px;
     height: var(--join-drop);
-    border-left: 2px solid var(--line);
+    background: var(--line);
 }
 
 /* the cross line under the boxes: each box draws its part, they meet in the middle of the gap */
@@ -743,9 +776,11 @@ body {
     top: calc(100% + 1px + var(--join-drop) - 2px);
     left: calc(var(--box-gap) / -2 - 1px);
     right: calc(var(--box-gap) / -2 - 1px);
-    border-top: 2px solid var(--line);
+    height: 2px;
+    background: var(--line);
 }
 
+/* the two ends start at the outside of the line from the box, so they share its edges (week 8, #41) */
 .flow-box:first-child::after {
     left: calc(50% - 1px);
 }
@@ -767,7 +802,8 @@ body {
     left: calc(50% - 1px);
     top: 18px;
     bottom: 0;
-    border-left: 2px solid var(--line);
+    width: 2px;
+    background: var(--line);
 }
 
 /* ---------- One machine card (MachineTileCardTests) ----------
@@ -1280,10 +1316,13 @@ body {
     height: calc(var(--lanes, 1) * 36px + 12px);
 }
 
-/* the line layer: lies on top of .flow-content and never takes a click, so the dropdowns still work */
+/* the line layer: lies on top of .flow-content and never takes a click, so the dropdowns still work.
+   Week 8 (#41): z-index 1 puts it above the input boxes of a flow (.flow-box is position: relative, so it was drawn
+   over the layer, and its 1px top border cut the coloured line). The colour palette (21) and the sticky bar (2) stay above. */
 .belt-lines {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     overflow: visible;
