@@ -138,8 +138,11 @@ Use of the last Miner \= (Main belt load \- Miner Output of all other Miners) / 
 \-The line of an upper lane may cross a lower lane on its way down. The splitter list in the card stays, as a legend.
 \-The lines are drawn after the page is drawn, and again when the window changes size. Fluids have no lines.
 \-Colours : every splitter and every flow output has its own colour, so a line is easy to follow from its splitter to the input it feeds.
-\-A splitter's colour is on its box on the lane, its line down, its arrow and its "From ..." box. The End of belt has no box, but its line, its arrow and its "From ..." box get their own colour too, like a splitter.
-\-The line of the main belt itself (from under the card down to its lane, and along the lane) has no splitter colour: it is grey.
+\-A splitter's colour is on its box on the lane, its line down, its arrow, its "From ..." box and its ore box. The End of belt has no box on the lane, but its line, its arrow, its "From ..." box and its ore box get their own colour too, like a splitter.
+\-The ore box is the group box right around a "From ..." box, for example "Iron Ore · 40/min". Its border and its label have the colour. A group box of any other item (for example "Iron Plate" or "Screw") has no colour: it stays grey.
+\-The line of the main belt itself (from under the card down to its lane, and along the lane) has the colour of its End of belt, so you can follow one colour from the card to the last input.
+Example: 40 Steel Ingot, Mk.1: the End of belt of Iron Ore main belt 1 = colour 1, the End of belt of Coal main belt 1 = colour 2. So the Iron Ore line and the "Iron Ore · 40/min" box are colour 1, and the Coal line and the "Coal · 40/min" box are colour 2.  
+Example: 100 Screw, Mk.1: Splitter 1 = colour 1, End of belt = colour 2. So the line of the main belt is colour 2, and only the box, the line down, the arrow and the "From ..." box of Splitter 1 are colour 1.
 \-The output of every flow (the item you asked for, at the bottom of the flow) has its own colour.
 \-The colours come from a fixed palette of 8 colours. Every colour has a version for light mode and one for dark mode, so it is easy to read in both.
 \-A new splitter or output gets the least used palette colour: the colour that the fewest splitters and outputs have right now. On a tie it gets the first one. Splitters and outputs count together.
