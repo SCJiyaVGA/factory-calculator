@@ -7,7 +7,11 @@
     <title>FactoryCalculator.Web</title>
     <base href="/" />
     <link rel="preload" id="webassembly" />
-    <link rel="stylesheet" href="css/app.css" />
+    <!-- No CSS caching: a random hash makes a new address on every load (css/app.css?v=k3x9...), so the browser never
+         uses an old app.css. The script writes the link, because plain HTML can not make a random text. -->
+    <script>
+        document.write('<link rel="stylesheet" href="css/app.css?v=' + Math.random().toString(36).slice(2) + '" />');
+    </script>
     <!-- If you add any scoped CSS files, uncomment the following to load them
     <link href="FactoryCalculator.Web.styles.css" rel="stylesheet" /> -->
     <script type="importmap"></script>
