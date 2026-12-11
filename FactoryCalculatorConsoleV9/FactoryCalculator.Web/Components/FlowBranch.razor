@@ -1,0 +1,85 @@
+@* Written by Claude (week 5, page layout, on Jiya's request). Tests: FlowBranchTests
+   One branch of the production tree: first the inputs on top, then this step under them.
+   It calls itself for every input, so a tree of any depth works.
+   - 2 or more inputs: one group box per input, side by side, then the join belt into this machine.
+   - 1 input: the input branch goes straight on top, no box (looks like the old page).
+   - 0 inputs: an ore, only the step (it is the first step: no splitter belt). *@
+
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+<div class="flow-branch">
+    @if (Node.Inputs.Count > 1)
+    {
+        <div class="flow-boxes">
+            @foreach (var input in Node.Inputs)
+            {
+                @* Week 8 (ore box colour, layout by Claude): an ore box (a main belt feeds the input's own step) gets the class
+                   palette-N: its border and its label take the colour of its splitter (app.css). Any other box gets 0, so no class.
+                   Tests: FlowBranchTests (FromBeltColor_OreBoxes_..., _OtherBoxes_..., _NotGiven_...) *@
+                var boxColor = FromBeltColor?.Invoke(input.Step) ?? 0;
+                <fieldset class="flow-box @(boxColor > 0 ? $"palette-{boxColor}" : "")">
+                    @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
+                    <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
+                                        input.Step.OutputPerMinute)</legend>
+                        <FlowBranch Node="input" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" FromBelt="FromBelt"
+                                    FromBeltColor="FromBeltColor" />
+                    </fieldset>
+                }
+            </div>
+            <div class="belt-join"></div>
+        }
+    else if (Node.Inputs.Count == 1)
+        {
+            <FlowBranch Node="Node.Inputs[0]" Recipes="Recipes" IsLast="false" Levels="Levels" OnQualityChanged="OnQualityChanged" FromBelt="FromBelt"
+                        FromBeltColor="FromBeltColor" />
+        }
+
+        @* Week 8 (#39, by Claude): every step gets the colour of the splitter that feeds it (0 when FromBeltColor is null).
+           The output colour and its pick go only to this branch's own step: the inputs above get IsLast="false" and
+           no output colour, so only the item the user asked for has one. *@
+        <FlowStep Step="Node.Step" Recipe="RecipeForStep()" IsFirst="@(Node.Inputs.Count == 0)" IsLast="IsLast" Levels="Levels" OnQualityChanged="OnQualityChanged"
+                  FromBelt="@FromBelt?.Invoke(Node.Step)" FromBeltColor="@(FromBeltColor?.Invoke(Node.Step) ?? 0)"
+                  OutputColor="OutputColor" OnOutputColorChanged="OnOutputColorChanged" />
+    </div>
+
+@code {
+    // One step + the steps that feed it (from FlowTree.Build).
+    [Parameter] public FlowNode Node { get; set; } = default!;
+
+    // All recipes, so each FlowStep gets the recipe of its item.
+    [Parameter] public List<Recipe> Recipes { get; set; } = default!;
+
+    // true only for the item the user asked for (the root of the tree).
+    [Parameter] public bool IsLast { get; set; }
+
+    // Week 6 (#27, by Claude): a node quality pick from any FlowStep in this branch.
+    // Every FlowBranch passes it on, so a pick from a Miner deep in the tree reaches Home.
+    [Parameter] public EventCallback<QualityPick> OnQualityChanged { get; set; }
+
+    // Week 7 (#33, by Claude): the levels of the page, passed on to every FlowStep (the belt load).
+    // null = no belt load (like before).
+    // Week 8 (belt and pipe split, by Claude): it was BeltLevel? Level, now both levels in one LineLevels.
+    [Parameter] public LineLevels? Levels { get; set; }
+
+    // Week 8 (#38, by Claude): asks the page "which main belt feeds this step?" for every step of the tree.
+    // It gives the text for FlowStep.FromBelt, like "From Iron Ore main belt 1 · Splitter 1", or null (not fed).
+    // A function and not one text, because every step of the tree has its own answer. null = no main belts at all.
+    // Every FlowBranch passes it on, like Levels. Tests: FlowBranchTests (FromBelt_...)
+    [Parameter] public Func<Step, string?>? FromBelt { get; set; }
+
+    // Week 8 (#39, by Claude): asks the page "which colour has the splitter that feeds this step?" for every step,
+    // like FromBelt. A palette number from 1 to 8, or 0 = no colour. null = no colours at all.
+    // Every FlowBranch passes it on. Tests: FlowBranchTests (FromBeltColor_...)
+    [Parameter] public Func<Step, int>? FromBeltColor { get; set; }
+
+    // Week 8 (#39, by Claude): the colour of the flow's output and the pick of a new one. Only the top FlowBranch
+    // (IsLast) gets them from the page, and they go only to its own FlowStep. Tests: FlowBranchTests (OutputColor_...)
+    [Parameter] public int OutputColor { get; set; }
+    [Parameter] public EventCallback<int> OnOutputColorChanged { get; set; }
+
+    // The recipe that makes this step's item (FlowStep needs it for the machine cards).
+    // Week 6 (#24): the item is in the recipe's outputs (a recipe has no main output any more).
+    private Recipe RecipeForStep() => Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == Node.Step.Item));
+}
