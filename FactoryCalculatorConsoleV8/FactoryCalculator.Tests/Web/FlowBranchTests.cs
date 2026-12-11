@@ -8,6 +8,7 @@
 //   .flow-branch      the outside of one branch
 //   .flow-boxes       the row of group boxes, only when the step has 2 or more inputs
 //   .flow-box         one group box (a <fieldset>) per input, side by side, in recipe order
+//                     an ore box (its own step is fed by a main belt) also has palette-N, the colour of its splitter (week 8)
 //   .flow-box-label   the label on the box border (a <legend>), like "Iron Rod · 100/min"
 //   .belt-join        the belts from the boxes down into the machine
 // Order inside a .flow-branch with 2 inputs: flow-boxes, belt-join, flow-step.
@@ -47,6 +48,13 @@ public class FlowBranchTests : BunitContext
                 Node(new Step(TestItems.IronRod, Machine.Constructor, 9, [new RecipeInput(TestItems.IronIngot, 125)], 125),
                     Node(new Step(TestItems.IronIngot, Machine.Smelter, 5, [new RecipeInput(TestItems.IronOre, 125)], 125),
                         Node(new Step(TestItems.IronOre, Machine.Miner, 5, [], 125))))));
+
+    // 45 Steel Ingots per minute (the numbers of CalculatorTests, SteelIngot45PerMinute_...): two ores straight into the Foundry.
+    // So both group boxes are ore boxes.
+    private static readonly FlowNode SteelIngotTree =
+        Node(new Step(TestItems.SteelIngot, Machine.Foundry, 1, [new RecipeInput(TestItems.IronOre, 45), new RecipeInput(TestItems.Coal, 45)], 45),
+            Node(new Step(TestItems.IronOre, Machine.Miner, 2, [], 45)),
+            Node(new Step(TestItems.Coal, Machine.Miner, 2, [], 45)));
 
     // Draws a tree as the whole flow (the root is the item the user asked for).
     private IRenderedComponent<FlowBranch> DrawTree(FlowNode tree)
@@ -400,6 +408,70 @@ public class FlowBranchTests : BunitContext
         Assert.Equal(2, component.FindAll(".from-belt[class*='palette-']").Count);
     }
 //End of From Color Tree Test
+
+    // Week 8 (ore box and belt colours, tests by Claude): Spec.md (Web Page, Colours), the ore box.
+    // The ore box is the group box right around a "From ..." box. It gets the class palette-N of its splitter,
+    // and then app.css colours its border and its label. Every other group box has no palette class: it stays grey.
+
+    // The made-up colours for Steel Ingot: 1 for the Iron Ore Miner, 2 for the Coal Miner, 0 for every other step.
+    private static int OreColor(Step step) => step.Item == TestItems.IronOre ? 1 : step.Item == TestItems.Coal ? 2 : 0;
+
+//This test is used to test that an ore box gets the colour of its splitter: 45 Steel Ingots, Iron Ore colour 1, Coal colour 2.
+    // The expected result is the Iron Ore box has the class palette-1 and the Coal box has palette-2.
+    [Fact]
+    public void FromBeltColor_OreBoxes_GetTheColor()
+    {
+        // Arrange and Act: draw the Steel Ingot tree, both Miners are fed and have a colour
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, SteelIngotTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.FromBelt, EveryMinerIsFed)
+            .Add(p => p.FromBeltColor, OreColor));
+
+        // Assert: what must come out
+        var boxes = component.FindAll(".flow-box");
+        Assert.Equal(2, boxes.Count);
+        Assert.Equal(["flow-box", "palette-1"], boxes[0].ClassList);
+        Assert.Equal(["flow-box", "palette-2"], boxes[1].ClassList);
+    }
+//End of Ore Box Color Test
+
+//This test is used to test that a box of any other item gets no colour: 20 Rotors, the boxes are Iron Rod and Screw.
+    // Their Miners deep inside have colour 2 and 3, but that colour is only for a box right around a "From ..." box.
+    // The expected result is 2 boxes with no palette class.
+    [Fact]
+    public void FromBeltColor_OtherBoxes_NoColor()
+    {
+        // Arrange and Act: draw the Rotor tree, every Miner is fed and has a colour
+        var component = Render<FlowBranch>(parameters => parameters
+            .Add(p => p.Node, RotorTree)
+            .Add(p => p.Recipes, AllRecipes)
+            .Add(p => p.IsLast, true)
+            .Add(p => p.FromBelt, EveryMinerIsFed)
+            .Add(p => p.FromBeltColor, MinerColor));
+
+        // Assert: what must come out
+        var boxes = component.FindAll(".flow-box");
+        Assert.Equal(2, boxes.Count);
+        Assert.All(boxes, box => Assert.Equal(["flow-box"], box.ClassList));
+    }
+//End of Other Box No Color Test
+
+//This test is used to test ore boxes when the page gives no colours: 45 Steel Ingots, no FromBeltColor.
+    // The expected result is 2 boxes with no palette class (also not palette-0).
+    [Fact]
+    public void FromBeltColor_NotGiven_BoxesHaveNoColor()
+    {
+        // Arrange and Act: draw the Steel Ingot tree without FromBeltColor
+        var component = DrawTree(SteelIngotTree);
+
+        // Assert: what must come out
+        var boxes = component.FindAll(".flow-box");
+        Assert.Equal(2, boxes.Count);
+        Assert.All(boxes, box => Assert.Equal(["flow-box"], box.ClassList));
+    }
+//End of No Color Boxes Test
 
 //This test is used to test that only the item the user asked for gets the output colour: 20 Rotors, colour 5.
     // The expected result is the Rotor step has 5, the 7 steps above it have 0, and there is only one dot.
