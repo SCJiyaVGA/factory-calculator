@@ -15,7 +15,11 @@
         <div class="flow-boxes">
             @foreach (var input in Node.Inputs)
             {
-                <fieldset class="flow-box">
+                @* Week 8 (ore box colour, layout by Claude): an ore box (a main belt feeds the input's own step) gets the class
+                   palette-N: its border and its label take the colour of its splitter (app.css). Any other box gets 0, so no class.
+                   Tests: FlowBranchTests (FromBeltColor_OreBoxes_..., _OtherBoxes_..., _NotGiven_...) *@
+                var boxColor = FromBeltColor?.Invoke(input.Step) ?? 0;
+                <fieldset class="flow-box @(boxColor > 0 ? $"palette-{boxColor}" : "")">
                     @* Week 6 (#24): RateText writes "m³/min" for a fluid (Jiya's code in Core). *@
                     <legend class="flow-box-label">@DisplayName.For(input.Step.Item) · @RateText.For(input.Step.Item,
                                         input.Step.OutputPerMinute)</legend>

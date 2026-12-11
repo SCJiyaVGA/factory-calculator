@@ -737,6 +737,17 @@ body {
     white-space: nowrap;
 }
 
+/* Week 8: the ore box (a box right around a "From ..." box) has the class palette-N (see "Colours"): its border and
+   its label take the colour of its splitter, the same colour as the arrow and the "From ..." box. The inside does not change.
+   FlowBranchTests: .flow-box with palette-N */
+.flow-box[class*="palette-"] {
+    border-color: var(--pick);
+}
+
+.flow-box[class*="palette-"] > .flow-box-label {
+    color: var(--pick);
+}
+
 /* the flow inside the box fills the box; the line under it is the long belt for the shorter flow */
 .flow-box > .flow-branch {
     flex: 1 1 auto;
