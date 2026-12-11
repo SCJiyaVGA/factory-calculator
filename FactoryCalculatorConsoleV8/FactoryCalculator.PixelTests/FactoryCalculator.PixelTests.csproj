@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pixel tests (written by Claude): they open the real page in a browser and look at the screen pixels.
+       bUnit can not see where a line is drawn, these tests can.
+       This project is NOT in FactoryCalculator.slnx, so "dotnet test" in the V8 folder does not run it.
+       Run it on request: the command is at the top of LineTests.cs.
+       It uses the Edge browser of Windows (no download), and it starts the page itself. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The page must be built before the tests start it. Only the build order: the tests do not use its code. -->
+  <ItemGroup>
+    <ProjectReference Include="..\FactoryCalculator.Web\FactoryCalculator.Web.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
