@@ -1341,9 +1341,10 @@ body {
 }
 
 /* Step 8c: what belt-lines.js draws in the layer.
-   Week 8 (#39): the belt itself (.belt-trunk: card to lane, and along the lane) is grey (Spec.md, Colours).
+   Week 8 (#39): the belt itself (.belt-trunk: card to lane, and along the lane) has the class palette-N of its
+   End of belt, so one colour goes from the card to the last "From ..." box (Spec.md, Colours).
    Every input is a .belt-feed with the class palette-N: its line down, its arrow and its splitter box take the colour
-   of its splitter (--pick). Without a colour they are grey too. */
+   of its splitter (--pick). Without a colour all of it is grey. */
 .belt-lines .belt-path {
     fill: none;
     stroke: var(--pick, var(--line));
@@ -1353,7 +1354,6 @@ body {
 }
 
 .belt-lines .belt-trunk {
-    stroke: var(--line);
     stroke-width: 3;
 }
 

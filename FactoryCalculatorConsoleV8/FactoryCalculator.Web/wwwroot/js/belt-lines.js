@@ -8,7 +8,8 @@
 // Everything is drawn in <svg class="belt-lines">, which lies on top of .flow-content (app.css), so the lines scroll
 // with the flows. Home.razor imports this file one time, then calls draw(.flow-area) after every render that has a flow.
 // With only fluids there is no <svg>, so nothing is drawn.
-// Week 8 (#39, Claude): colours (Spec.md, Web Page, Colours). The belt itself (card to lane, and along the lane) is grey.
+// Week 8 (#39, Claude): colours (Spec.md, Web Page, Colours).
+// The belt itself (card to lane, and along the lane) has the colour of its End of belt, the last input of the belt.
 // Every input gets its own group <g class="belt-feed palette-N"> with its line down, its arrow and its splitter box,
 // so they all take the colour of its splitter: N comes from data-color on the splitter line of the card.
 // An arrow head (an SVG marker) can not take the colour of its line, so there is one arrow head per palette colour.
@@ -107,15 +108,18 @@ function paint(area) {
         const group = element("g", { class: "belt-line" });
         svg.appendChild(group);
 
-        // From under the card down to the lane, then along the lane: the belt itself, grey (belt-trunk).
+        // From under the card down to the lane, then along the lane: the belt itself (belt-trunk).
+        // It has the colour of the End of belt (the last input), so one colour goes from the card to the last "From ..." box.
+        const endOfBelt = inputs[inputs.length - 1];
+        const trunk = withColor("belt-path belt-trunk", endOfBelt.color);
         const xs = [startX, ...inputs.map(input => input.x)];
-        group.appendChild(element("path", { class: "belt-path belt-trunk", d: `M ${startX} ${startY} V ${laneY}` }));
-        group.appendChild(element("path", { class: "belt-path belt-trunk", d: `M ${Math.min(...xs)} ${laneY} H ${Math.max(...xs)}` }));
+        group.appendChild(element("path", { class: trunk, d: `M ${startX} ${startY} V ${laneY}` }));
+        group.appendChild(element("path", { class: trunk, d: `M ${Math.min(...xs)} ${laneY} H ${Math.max(...xs)}` }));
 
         // Down into every input; a splitter box on the lane above every input but the last one.
         // Week 8 (#39): each input in its own group with its colour, drawn after the belt so it lies on top of it.
         inputs.forEach((input, index) => {
-            const feed = element("g", { class: input.color === "" ? "belt-feed" : `belt-feed palette-${input.color}` });
+            const feed = element("g", { class: withColor("belt-feed", input.color) });
             group.appendChild(feed);
             feed.appendChild(element("path", {
                 class: "belt-path belt-drop",
@@ -153,7 +157,7 @@ function arrowHeads() {
             markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse"
         });
         marker.appendChild(element("path", {
-            class: color === "" ? "belt-arrow-head" : `belt-arrow-head palette-${color}`,
+            class: withColor("belt-arrow-head", color),
             d: "M 0 0 L 10 5 L 0 10 z"
         }));
         defs.appendChild(marker);
@@ -164,6 +168,11 @@ function arrowHeads() {
 // The id of the arrow head for this palette number ("" = no colour).
 function arrowId(color) {
     return color === "" ? "belt-arrow" : `belt-arrow-${color}`;
+}
+
+// These CSS classes, plus the class palette-N for this palette number ("" = no colour, so no extra class).
+function withColor(classes, color) {
+    return color === "" ? classes : `${classes} palette-${color}`;
 }
 
 // A new SVG element with these attributes.
