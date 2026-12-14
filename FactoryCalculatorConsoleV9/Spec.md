@@ -35,14 +35,14 @@
 \-One line can not carry more than its line speed. More belts on one machine are not possible.
 \-A merger puts several lines into one line. Its output is still one line, so all lines going into a merger together can not be more than the line speed.
 \-A splitter makes several lines from one line. Its input is one line, so all lines coming out of a splitter together can not be more than the line speed.
-\-In one step, a splitter gives the input line to all its machines, and a merger puts the output of all its machines on one line (each by-product too).
-\-The page always uses "Parallel flows" (#40).
+\-A machine has one output port for its item and one port for each by-product. So a machine puts all of its item on one line, never on two.
+\-The page always uses the manifold for every item (#44). There are no flows any more (see Manifold for every item).
 **3\. Calculation Rules**  
  \-If the machines is going to be decimal round it up.  
  \-If the machines needed two input then use the Needed formula for each input.  
- \-Only the machines count and the flows count are rounded.  
+ \-Only the machines count is rounded.  
  \-Items needed will be shown as is in 2 decimal.  
- \-If the same items is needed in two places in the chain, each place get it’s own machine
+ \-If the same item is needed in two places in the chain, it is made once for both places, on the same main belts (#44, see Manifold for every item).
 \-Raw Materials that are the same are added into one total
 \-Recipes can have two inputs and the calculator follows every input down to the ores on each branch
 \-Recipes can have a list of outputs the one the user ask and the byproducts of that calculations.
@@ -57,7 +57,7 @@ A Resource Well Extractor makes 30 m³ Nitrogen Gas per minute (impure node, the
 \-Normal Quality are 2 x the JSON rate
 \-Pure Quality are 4 x the JSON rate
 \-Only the Miners, the Oil Extractor and the Resource Well Extractor changes other machines keep their number.
-\-Each Miner, each Oil Extractor and each Resource Well Extractor step has it's own quality
+\-Each Miner, each Oil Extractor and each Resource Well Extractor has its own quality (one per machine on its main belt or main pipe)
 \-When a step gets no quality, the Calculator uses Impure. The page always gives one (it starts on Normal).
 \-The formula used will be:  
 Machines \= roundUP(wanted / Machine Output)  
@@ -69,41 +69,60 @@ Port amount \= the recipe amount of that port \* the quality multiplier
 Speed factor \= the smallest of 1 and (Line speed / Port amount) for every port of one machine
 Machine Output \= recipe output \* quality multiplier \* Speed factor
 \-Machines then uses this Machine Output. Needed and By-product do not change.
-\-A step is over the line speed when its Output per minute, or one of its by-products per minute, is more than its line speed.
-\-Output per minute is what the whole step makes (the number under the machines).
-\-This is checked for the whole step, not for one machine, because the merger of the step puts all its machines on one line.
-\-The input line of a step is the output line of the step before it, so checking every step output also checks every splitter.
-\-Parallel flows:
-Flows \= the biggest of roundUP(Output per minute / Line speed) for every step output and every by-product
-Flow wanted \= wanted / Flows
-\-Flows is found with one calculation of the whole wanted amount.
-\-Every flow is its own calculation, from the raw materials to the output, with Flow wanted.
-\-Every flow has its own node qualities, so two flows can have a different number of machines (the Miners: see Manifold).
-\-The totals (machines, raw materials, by-products) add all flows together.
-\-Flows are never merged, also not at the end: one merger would be over the line speed again. Every flow keeps its own output line.
-\-Manifold (#38). In Jiya's words: a manifold is a line of output going into a bunch of splitters, one for each input.
-\-In these rules "ore" is everything a Miner makes, also limestone and coal. An input is one Miner step of one flow: one place where a flow needs that ore.
-\-The Miners of an ore stand at the start, on a main belt for that ore. Every ore has its own main belt: two ores never share one.
-\-Every flow still has its Miner steps (they say how much ore each input needs), but their Miners are not drawn and not counted: the main belts have the Miners.
-\-A main belt has one splitter for each input it feeds. The splitter takes the ore of that input off the belt, and the rest goes on to the next splitter. The last input takes the end of the main belt, so it needs no splitter.
-\-When one flow needs the same ore in two places (for example Rotor: Iron Rod and Screw), that is two inputs, so two splitters.
-\-The inputs go on the main belts in order: flow 1 first, then flow 2, and so on. Inside one flow, in step order (the order of the steps from Calculate).
-Main belt load \= the sum of the ore of all its inputs (what the inputs need, not what the Miners can make)
-\-One main belt can not carry more than its line speed. When the next input does not fit (Main belt load \+ input is more than the line speed), a new main belt for that ore starts (main belt 2, 3, ...) with its own Miners.
-\-Every input takes all its ore from one main belt. One input always fits on an empty main belt, because Flows already makes every step output fit on one line.
-\-The splitter rule is kept by itself: the lines out of one splitter together are the line that goes in, and the main belt is never over its line speed.
-\-Every Miner on a main belt has its own node quality. The Machine cap stays:
+\-A main belt is never over its line speed: when the next user does not fit, a new main belt starts (see Manifold for every item). Only the output can be over its line speed: then the page shows a warning.
+\-Manifold for every item (#44). In Jiya's words (#38): a manifold is a line of output going into a bunch of splitters, one for each input. Since #44 every item on the way has it, not only the ores.
+\-Words in these rules:
+\-An item on the way is every item from the ores to the item you asked for, for example 100 Screw: Iron Ore, Iron Ingot, Iron Rod and Screw.
+\-A maker of an item is one machine that makes it. A user of an item is one machine that needs it as an input.
+\-Ore is everything a Miner makes, also Limestone and Coal. A raw fluid is what an Oil Extractor, a Resource Well Extractor or a Water Extractor makes.
+\-Main belts:
+\-Every item on the way has its own main belts. Two items never share a main belt.
+\-A fluid has main pipes instead of main belts, with the pipe speed as its line speed. Every rule about main belts is also for main pipes.
+\-The same item is made once for everything that needs it. Example Rotor: the Iron Rod for the Rotor Assemblers and the Iron Rod for the Screw Constructors are on the same Iron Rod main belts.
+\-A maker puts all of its item on one main belt (one output port). A user takes each input from one main belt (one input port per input item).
+\-One machine never needs more than one line (Machine cap), so one machine always fits on an empty main belt.
+\-Splitters and mergers:
+\-Every user has its own splitter on the main belt. The splitter takes the input of that user off the belt, and the rest goes on to the next splitter.
+\-The last user of a main belt takes the End of belt (End of pipe for a main pipe), so it needs no splitter.
+\-The first maker of a main belt starts the belt, so it needs no merger. Every other maker has its own merger.
+\-A machine with two inputs (for example the Rotor Assembler: Iron Rod and Screw) is a user of two items, so it has a splitter (or End of belt) on a main belt of each item.
+\-The order of the items:
+\-The items are planned from the item you asked for down to the ores.
+\-An item is planned only when every item that uses it is planned, so all its users are known. Example Rotor: Rotor, then Screw, then Iron Rod (Iron Rod is used by Rotor and by Screw).
+\-The users of one item, in order: for every item that uses it (in the order above), machine 1, 2, 3, ... of that item.
+\-The input of one user is what that one machine needs: the input on its machine card (Use \* the recipe input per machine).
+\-Which user goes on which main belt (the users decide, like #38):
+Main belt load \= the sum of the inputs of all its users
+\-The users go on main belt 1 in order. When the next user does not fit (Main belt load \+ its input is more than the line speed), a new main belt for that item starts (main belt 2, 3, ...).
+\-Every user takes all of that input from one main belt.
+\-The makers of one main belt:
+\-Every main belt has its own makers, only as many as its load needs (not more, so no maker makes items that nobody uses).
+\-Go through the makers in order and add up their Machine Output until it is at least the Main belt load.
+\-Every maker is used 100 % except the last one of the belt:
+Use of the last maker \= (Main belt load \- Machine Output of all other makers of the belt) / its Machine Output
+\-Because every main belt has its own makers, an item on 2 or more main belts can have 1 machine more than roundUP(whole amount / Machine Output). A maker can not split its output over two belts.
+\-The machine numbers count all makers of one item, over all its main belts: for example Constructor 1 and 2 on Iron Ingot main belt 1, Constructor 3 on Iron Ingot main belt 2.
+\-The inputs of the makers of an item are the users of the next items.
+\-Miners and Extractors (the makers of an ore or a raw fluid):
+\-They stand at the start, on the main belts of their ore (Miners) or the main pipes of their fluid (Oil Extractors, Resource Well Extractors, Water Extractors).
+\-Every Miner, Oil Extractor and Resource Well Extractor has its own node quality. The Machine cap stays:
 Miner Output \= recipe output \* quality multiplier \* Speed factor (for example a Pure Miner on Mk.1 makes 60, not 120)
-\-Miners of one main belt: go through the picked Miners in order and add up their Miner Output until it is at least the Main belt load.
-\-Picked Miners that are not needed any more are not used (they go away from the end).
-\-When the picked Miners are not enough, add Normal Miners until it is enough.
-\-Every Miner is used 100 % except the last one:
-Use of the last Miner \= (Main belt load \- Miner Output of all other Miners) / its Miner Output
-\-Everything after the Miners stays as it is: every flow keeps its own steps from its first machine on.
-\-Fluids do not change: Oil Extractors, Resource Well Extractors and Water Extractors stay in their flows, with the node quality of their flow.
-\-There are always main belts when a flow needs a Miner, also when there is only 1 flow.
-\-The totals count the Miners once, from the main belts (not from the Miner steps of the flows). Raw materials and by-products do not change.
-\-Splitters are not machines, so they are not in the totals.
+\-Go through the picked machines in order and add up their output until it is at least the Main belt load.
+\-Picked machines that are not needed any more are not used (they go away from the end).
+\-When the picked machines are not enough, add Normal ones until it is enough.
+\-A Water Extractor has no quality: it always makes 120 m³/min.
+\-The output (the item you asked for):
+\-It has no users. All its makers put it on one main belt that ends in the output. A maker has only one output port, so there is no second output belt.
+\-Its makers are found like the makers of a main belt, with Main belt load \= wanted.
+\-When wanted is more than the line speed, the output is over its line speed. The page then shows a warning that the belt (or pipe) is not sufficient for the output.
+\-By-products:
+\-A maker with a by-product puts it in a container next to it. By-products are not on a main belt and are not used.
+By-product of a main belt \= Main belt load \* (By-product Output / Machine Output)
+\-The totals:
+\-The machines count every maker of every main belt and of the output once.
+\-Splitters and mergers are not machines, so they are not in the totals.
+\-Raw materials and by-products do not change: the same numbers as one calculation of the whole wanted amount.
+Example (from issue #44): 100 Screw on Mk.1, every Miner on Normal: 1 Miner, 1 Smelter, 2 Constructors for Iron Rod and 3 Constructors for Screw. The output is 100 Screw on one Mk.1 belt (60), so the page shows a warning.
 **4\. Output**  
 \-The page is the only program. The console app was removed in week 8 (#35).
 \-Total Machines needed  
@@ -112,71 +131,52 @@ Use of the last Miner \= (Main belt load \- Miner Output of all other Miners) / 
 \-Dropdown with item list based on which raw materials they are made of
 \-Steel count as it's own base material
 \-If the item is made by item from two different raw materials it goes in the MixedInput group
-\-In the flow tree, a byproduct goes into a container next to the machine that makes it
-\-Dropdown at each miner, oil extractor or resource well extractor step. Every dropdown starts on Normal. A new item resets all picks to Normal, and a new amount keeps them.
-\-When the flow is wider than the screen, the side scroll bar stays at the bottom of the screen at all times.  
+\-A by-product goes into a container next to the makers of its main belt.
+\-When the page is wider than the screen, the side scroll bar stays at the bottom of the screen at all times.  
 \-Two dropdowns at the top of the page, next to Item and How much: "Belt level" (Mk.1 to Mk.6) and "Pipe level" (Mk.1 and Mk.2). Both start on Mk.1, and both are always shown.
 \-Each belt option shows the level and the belt speed, for example "Mk.1 · 60/min".
 \-Each pipe option shows the level and the pipe speed, for example "Mk.1 · 300 m³/min".
 \-A new item or a new amount keeps the belt level and the pipe level.
-\-Every step shows its belt load next to its output: Output per minute / Line speed, for example "45 / 60" or "75 / 300 m³".
-\-Every flow is drawn as its own tree, side by side.
-\-The Output line shows the wanted amount: all flows together make it.
-\-Every flow has its own node quality dropdowns (with the manifold only at the Oil Extractor and the Resource Well Extractor: the Miners are on the main belts).
-\-When the belt level, the pipe level or the amount changes the number of flows, every flow that is still there keeps its picks, and a new flow starts on Normal.
-\-A new item resets all picks of all flows to Normal.
-\-Manifold (#38): a "Main belts" row above the flows, with one card per main belt.
-\-The number in the name of a main belt counts only the main belts of that ore: Iron Ore main belt 1, Iron Ore main belt 2, Coal main belt 1.
-\-A main belt card shows its name, its belt load (for example "90 / 120"), one machine card per Miner with its own node dropdown, and its splitters, for example "Splitter 1 → Flow 1 · 45/min" and "End of belt → Flow 2 · 45/min".
-\-In a flow, an input from a main belt has no Miner cards and no dropdown. It shows a small box instead, for example "From Iron Ore main belt 1 · Splitter 1 · 45/min".
-\-A new Miner on a main belt starts on Normal. When the amount, the belt level or the pipe level changes, every Miner that is still there keeps its pick. A new item resets all Miner picks to Normal.
-\-The belt lines (step 8 of #38): the main belts, their lines and the flows are in the same scroll box, so they move together.
-\-Every main belt has its own lane between the main belt cards and the flows, one lane under the other, in the order of the cards.
-\-The line of a main belt starts under its Miners, goes down to its lane, and runs along the lane from its first input to its last input.
-\-A "Splitter 1", "Splitter 2", ... box sits on the lane right above the input it feeds. From each splitter a line with an arrow goes down into its "From ..." box in the flow, also when one flow has two inputs (for example Rotor: the Iron Rod box and the Screw box).
-\-The last input has no splitter: the lane itself turns down at the end of the belt into its "From ..." box.
-\-The line of an upper lane may cross a lower lane on its way down. The splitter list in the card stays, as a legend.
-\-The lines are drawn after the page is drawn, and again when the window changes size. Fluids have no lines.
-\-Colours : every splitter and every flow output has its own colour, so a line is easy to follow from its splitter to the input it feeds.
-\-A splitter's colour is on its box on the lane, its line down, its arrow, its "From ..." box and its ore box. The End of belt has no box on the lane, but its line, its arrow, its "From ..." box and its ore box get their own colour too, like a splitter.
-\-The ore box is the group box right around a "From ..." box, for example "Iron Ore · 40/min". Its border and its label have the colour. A group box of any other item (for example "Iron Plate" or "Screw") has no colour: it stays grey.
-\-The line of the main belt itself (from under the card down to its lane, and along the lane) has the colour of its End of belt, so you can follow one colour from the card to the last input.
-Example: 40 Steel Ingot, Mk.1: the End of belt of Iron Ore main belt 1 = colour 1, the End of belt of Coal main belt 1 = colour 2. So the Iron Ore line and the "Iron Ore · 40/min" box are colour 1, and the Coal line and the "Coal · 40/min" box are colour 2.  
-Example: 100 Screw, Mk.1: Splitter 1 = colour 1, End of belt = colour 2. So the line of the main belt is colour 2, and only the box, the line down, the arrow and the "From ..." box of Splitter 1 are colour 1.
-\-The output of every flow (the item you asked for, at the bottom of the flow) has its own colour.
+\-Manifold for every item (#44): the page has no flows. It has one band per item on the way, one under the other.
+\-The ores and the raw fluids are at the top, the item you asked for is at the bottom. A band is always below every item it needs. Example Rotor: Iron Ore, Iron Ingot, Iron Rod, Screw, Rotor.
+\-A band shows the name of its item and one main belt card per main belt of that item, side by side, in belt order.
+\-The number in the name of a main belt counts only the main belts of that item: Iron Ore main belt 1, Iron Ore main belt 2, Iron Rod main belt 1, Water main pipe 1.
+\-A main belt card shows its name, its belt load (Main belt load / Line speed, for example "45 / 60" or "75 / 300 m³"), one machine card per maker, its merger list and its splitter list.
+\-The machine cards of the makers are numbered over all main belts of their item, for example Constructor 1 and 2 on belt 1, Constructor 3 on belt 2.
+\-Every Miner, Oil Extractor and Resource Well Extractor card has its own node dropdown. The other machine cards have no dropdown.
+\-The merger list says which maker each merger takes, for example "Merger 1 ← Constructor 2". The first maker starts the belt, so it is not in the list.
+\-The splitter list says which user each splitter feeds, with its amount, for example "Splitter 1 → Constructor 1 (Screw)" and "End of belt → Constructor 3 (Screw)", each with its amount per minute.
+\-The output is a box at the bottom of the page with the item you asked for and its belt load, for example "Screw · 100/min" and "100 / 60".
+\-When the output is over its line speed, the output box shows a warning that says what you really get (one line can not carry more than its line speed):
+"Belt or pipe speed is not sufficient for the output: one [level] [belt or pipe] carries [line speed] [item] per minute instead of [wanted]."
+Example: 100 Screw on Mk.1: "Belt or pipe speed is not sufficient for the output: one Mk.1 belt carries 60 Screw per minute instead of 100."
+Example with a fluid: "... one Mk.1 pipe carries 300 m³ Water per minute instead of 400."
+\-A new Miner, Oil Extractor or Resource Well Extractor starts on Normal. When the amount, the belt level or the pipe level changes, every one that is still there (the same item, the same main belt number, the same place on that belt) keeps its pick. A new item resets all picks to Normal.
+\-The lines: the bands, their lines and the output box are in the same scroll box, so they move together.
+\-Every main belt has its own lane under its card. The line of the belt runs along the lane from its first maker, past every merger and every splitter, to its End of belt.
+\-From every maker a line goes down into its "Merger 1", "Merger 2", ... box on the lane. The first maker's line goes straight into the start of the lane.
+\-A "Splitter 1", "Splitter 2", ... box sits on the lane. From each splitter a line with an arrow goes down into the machine card of its user, in a band below. The End of belt has no box: the lane itself turns down at the end into the last user.
+\-A machine with two inputs gets two lines, one from a main belt of each item.
+\-The makers of the item you asked for go with their mergers onto one lane, and the lane ends in the output box.
+\-A line may cross the lane of another belt on its way down. The splitter list in the card stays, as a legend.
+\-All parts of one line take their middle from the same box, and an arrow head is built around its line, so a line is never 1 pixel off (#43).
+\-The lines are drawn after the page is drawn, and again when the window changes size. Main pipes have lines too.
+\-Colours: every splitter, every End of belt (End of pipe) and the output have their own colour, so a line is easy to follow from its splitter to the machine it feeds.
+\-A splitter's colour is on its box on the lane, its line down, its arrow, and the input it feeds on the machine card. The End of belt has no box on the lane, but its line, its arrow and its input on the machine card get their own colour too, like a splitter.
+\-The line of the main belt itself (along its lane) has the colour of its End of belt, so you can follow one colour from the card to the last user.
+\-Mergers and their lines have no colour: they stay grey.
 \-The colours come from a fixed palette of 8 colours. Every colour has a version for light mode and one for dark mode, so it is easy to read in both.
-\-A new splitter or output gets the least used palette colour: the colour that the fewest splitters and outputs have right now. On a tie it gets the first one. Splitters and outputs count together.
-\-At the start the splitters get their colours first (the cards from left to right, each in its belt order), then the outputs (flow 1, flow 2, ...). So they get colour 1, 2, 3, ... 8, and then 1 again.
-Example: 100 Screw, Mk.1, Parallel flows: Splitter 1 = colour 1, End of belt = colour 2, output of flow 1 = colour 3, output of flow 2 = colour 4.
-\-A splitter's colour belongs to the input it feeds (its flow and its step), not to the splitter's name. When that input moves to another main belt or gets another splitter name, it keeps its colour. An output's colour belongs to its flow.
-\-A small colour dot on every line of the splitter list in the main belt card, and on every flow output, opens the palette. The current colour is marked. A click on a colour changes the colour of that splitter or output, and the palette closes.
-\-You may pick a colour that another splitter or output already has. Only the one you clicked changes.
-\-When the amount, the belt level, the pipe level or a Miner pick changes, every splitter and output that is still there keeps its colour, picked or not. The colour of an input or a flow that is gone is forgotten; when it comes back, it gets the least used colour again.
+\-A new splitter or output gets the least used palette colour: the colour that the fewest splitters and outputs have right now. On a tie it gets the first one. Splitters and the output count together.
+\-At the start the splitters get their colours first (the bands from top to bottom, in each band the cards from left to right, each in its belt order), then the output. So they get colour 1, 2, 3, ... 8, and then 1 again.
+\-A splitter's colour belongs to the machine it feeds: the item on the belt, the item that machine makes and its machine number. It does not belong to the splitter's name. When that machine moves to another main belt or gets another splitter name, it keeps its colour.
+\-A small colour dot on every line of the splitter list in the main belt card, and on the output box, opens the palette. The current colour is marked. A click on a colour changes the colour of that splitter or the output, and the palette closes.
+\-You may pick a colour that another splitter or the output already has. Only the one you clicked changes.
+\-When the amount, the belt level, the pipe level or a node pick changes, every splitter that is still there and the output keep their colour, picked or not. The colour of a splitter that is gone is forgotten; when it comes back, it gets the least used colour again.
 \-A new item, or a reload of the page, starts again with the palette colours. Nothing is saved in the browser.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
 Total machines= 4 Smelter, 4 Miners, and Raw Material will be: 120 Iron Ore
-
-**Recipes:**
-
-| Machines    | Input/Min                              | Output/Min                    |
-| :---------- | :------------------------------------- | :---------------------------- |
-| Miner       | N/A                                    | 30 Of Any Ore Or 30 Limestone |
-| Smelter     | 30 Iron Ore                            | 30 Iron Ingot                 |
-|             | 30 Copper Ore                          | 30 Copper Ingot               |
-|             | 30 Caterium Ore                        | 30 Caterium Ingot             |
-| Constructor | 30 Iron Ingot                          | 20 Iron Plate                 |
-|             | 30 Iron Ingot                          | 30 Iron Rod                   |
-|             | 30 Iron Rod                            | 120 Screw                     |
-|             | 30 Copper Ingot                        | 60 Wire                       |
-|             | 30 Copper Ingot                        | 15 Copper Sheet               |
-|             | 60 Wire                                | 30 Cable                      |
-|             | 30 Caterium Ingot                      | 150 Quickwire                 |
-|             | 30 Limestone                           | 15 Concrete                   |
-| Assembler   | 5 Iron Plate \+ 12 Screws              | 1 Reinforced Iron Plate       |
-|             | 3 Reinforced Iron Plate \+ 15 Iron Rod | 2 Modular Frame               |
-|             | 5 Iron Rod \+ 25 Screw                 | 4 Rotor                       |
 
 **Manual Calculations**
 
@@ -558,6 +558,8 @@ Miner (Normal): min(1, 60/60) = 1, Machine Output = 60
 
     Note: example 10 was added before the manifold (#38) was made. With "Parallel flows" the Miners are now on main belts, so the Miner part of this example is not right any more. Everything else stays.
 
+    Note (#44): this example shows the old parallel flows. Since #44 there are no flows: every item has main belts (see Manifold for every item). It is not done again.
+
     **Flows** (the lines of the whole 4 Rotor are in example 9)
     Flows = biggest of RoundUP(Output per minute / Line speed)
     Flows = max(RoundUP(4/60), RoundUP(20/60), RoundUP(100/60), RoundUP(25/60), ...)
@@ -639,6 +641,8 @@ Warning: "Belt or pipe speed is not sufficient. One flow makes 30 Cable per minu
 130 Cable per Minute on Mk.1, one flow only, makes 30 Cable per minute with 3 Constructors, 1 Smelter, 1 Miner and 30 Copper Ore.
 
 13. 100 Screw per Minute on belt level Mk.1, Parallel flows (the manifold, #38)
+
+    Note (#44): this example shows the old parallel flows, with main belts only for the ores. Since #44 there are no flows: every item has main belts (see Manifold for every item). It is not done again.
 
     Recipe (from the wiki): Constructor: 10 Iron Rod → 40 Screw
 
