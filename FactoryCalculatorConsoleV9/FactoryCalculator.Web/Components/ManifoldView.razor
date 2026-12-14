@@ -1,0 +1,77 @@
+@* Week 9 (#44, step 7a part 2, layout by Claude): the whole manifold for every item (Spec.md, Web Page,
+   Manifold for every item), in one box, so the bands, their lines and the output box move together.
+   Top to bottom: one ItemBand per item on the way (the ores and raw fluids at the top), the band of the item you asked
+   for (its makers on the output line), then the OutputBox. On top of all of it lies the line layer (<svg>), drawn by
+   wwwroot/js/manifold-lines.js after every render.
+   When the page switches (step 7b), Home.razor puts <ManifoldView> into its scroll box (.flow-scroll, with the sticky bar).
+   The view has no page logic: the plan, the levels, the colours and the picks all come from the page.
+   Tests: ManifoldViewTests *@
+
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="manifold" @ref="box">
+    @foreach (var band in Bands())
+    {
+        <ItemBand @key="band.Key.Id" Item="band.Key" Lines="band.ToList()" Levels="Levels" MachineOf="MachineOf" ColorOf="ColorOf"
+                  OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" />
+    }
+    <ItemBand @key="Plan.Output.Item.Id" Item="Plan.Output.Item" Lines="@(new List<MainLine> { Plan.Output })" Levels="Levels" MachineOf="MachineOf"
+              ColorOf="ColorOf" OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" />
+    <OutputBox Output="Plan.Output" Levels="Levels" Color="OutputColor" OnColorChanged="OnOutputColorChanged" />
+    <svg class="manifold-lines" aria-hidden="true"></svg>
+</div>
+
+@code {
+    // The plan of Jiya's Manifold.Plan.
+    [Parameter] public ManifoldPlan Plan { get; set; } = default!;
+
+    // The levels of the page, for the loads and the output warning.
+    [Parameter] public LineLevels Levels { get; set; } = default!;
+
+    // Given on to every card, like ItemBand does (see MainLineCard).
+    [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
+    [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
+
+    // The colour of the output box, a palette number from 1 to 8 (0 = no colour).
+    [Parameter] public int OutputColor { get; set; }
+
+    // The picks, up from the cards and from the output box.
+    [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
+    [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
+    [Parameter] public EventCallback<int> OnOutputColorChanged { get; set; }
+
+    // The bands above the output band: the lines of one item together, the ores at the top.
+    // Plan.MainLines is in the order of Manifold.ItemOrder (the output's first input first, the ores last).
+    // GroupBy keeps the order in which each item comes first, so turning it around puts every item below the items
+    // it needs (Spec.md: a band is always below every item it needs).
+    private IEnumerable<IGrouping<Item, MainLine>> Bands() => Plan.MainLines.GroupBy(line => line.Item).Reverse();
+
+    // The box for manifold-lines.js, and the JS module (imported one time, like belt-lines.js in Home).
+    private ElementReference box;
+    private IJSObjectReference? lines;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            lines = await JS.InvokeAsync<IJSObjectReference>("import", "./js/manifold-lines.js");
+        }
+        if (lines is not null)
+        {
+            await lines.InvokeVoidAsync("draw", box);
+        }
+    }
+
+    // Stops the drawing (the line layer is gone) and lets the module go.
+    public async ValueTask DisposeAsync()
+    {
+        if (lines is not null)
+        {
+            await lines.InvokeVoidAsync("stop");
+            await lines.DisposeAsync();
+        }
+    }
+}
