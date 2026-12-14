@@ -720,24 +720,24 @@ All 2 flows: 100 Screw per Minute will need 6 Constructors, 2 Smelters, 1 Miner,
 
     Recipe (from recipes.json): Constructor: 30 Iron Ingot → 20 Iron Plate
 
-    **Output: Iron Plate** 
+    **Output: Iron Plate**
     Makers: Constructor 1, 2, 3, use of constructor 3 = (60-40)/20 = 1
-    Output box: 60 / 60   (no warning)
+    Output box: 60 / 60 (no warning)
 
-    **Users of Iron Ingot**   [rule: "The users of one item, in order"]
+    **Users of Iron Ingot**
     Constructor 1 needs 30 iron ingot, Constructor 2 needs 30 iron ingot, Constructor 3 needs 30 iron ingot
 
     **Iron Ingot main belts**
     Iron Ingot main belt 1: users Constructor 1, Constructor 2 load 60 / 60
     Iron Ingot main belt 2: users Constructor 3, load 30 / 60
 
-    **Makers of each Iron Ingot main belt** 
+    **Makers of each Iron Ingot main belt**
     Belt 1: Smelter 1 and Smelter 2, (60 - 30)/30 = 1
     Belt 2: Smelter 3, (30 - 0)/30 = 1
 
-    **Iron Ore main belt(s)**
-    Iron ore Main belt 1: users Smelter 1, Smelter 2 load 60 /60
-    Iron ore Main belt 2: users Smelter 3, load 30 /60
+    **Iron Ore main belts**
+    Iron Ore Main belt 1: users Smelter 1, Smelter 2 load 60 /60
+    Iron Ore Main belt 2: users Smelter 3, load 30 /60
 
     **Makers of each Iron Ore main belt**
     Belt 1: Miner 1, use of Miner 1 = (60 - 0) /60= 1
