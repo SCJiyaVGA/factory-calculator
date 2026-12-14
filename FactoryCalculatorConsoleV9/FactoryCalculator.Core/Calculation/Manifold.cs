@@ -166,7 +166,28 @@ public class Manifold
     // TODO (Jiya): write ItemOrder (step 6b). Tests: ManifoldTests (ItemOrder_...)
     public List<Item> ItemOrder(Item item)
     {
-        throw new NotImplementedException();
+        var places = new Dictionary<Item, int>();
+        var itemList = new List<Item>();
+        WalkPlaces(item, 0, places, itemList);
+        return itemList.OrderBy(item => places[item]).ToList();
+    }
+
+    private void WalkPlaces(Item item, int place, Dictionary<Item, int> places, List<Item> items)
+    {
+        if (!items.Contains(item))
+        {
+            items.Add(item);
+        }
+        if (places.TryGetValue(item, out var oldPlace) && oldPlace >= place)
+        {
+            return;
+        }
+        places[item] = place;
+        var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+        foreach (var input in recipe.Inputs)
+        {
+            WalkPlaces(input.Item, place + 1, places, items);
+        }
     }
 
     // The main lines of one item for its users (Spec.md: Which user goes on which main belt, The makers of one main belt).
