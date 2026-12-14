@@ -47,7 +47,7 @@
                             </select>
                         </label>
                     }
-                    <MachineTileCard Tile="maker.Tile" Machine="maker.Machine" Output="Line.Item" />
+                    <MachineTileCard Tile="maker.Tile" Machine="maker.Machine" Output="Line.Item" InputColor="InputColorOf(maker)" />
                 </div>
             }
 
@@ -91,7 +91,7 @@
             <ol class="line-splitter-list">
                 @foreach (var user in Line.Users)
                 {
-                    var color = SplitterColor?.Invoke(Line, user) ?? 0;
+                    var color = ColorOf?.Invoke(Line.Item, user.Makes, user.MachineNumber) ?? 0;
                     int? dataColor = color > 0 ? color : null;
                     var name = BeltText.Splitter(Line, user);
                     <li class="line-splitter @(color > 0 ? $"palette-{color}" : "")" data-user="@Key(user.Makes, user.MachineNumber)"
@@ -122,9 +122,13 @@
     // The page gives it from the recipes.
     [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
 
-    // The colour of the splitter of one user on one line (1 to 8, 0 = no colour). null = no colours at all.
-    // A function and not one number, because every user has its own colour (Spec.md, Colours).
-    [Parameter] public Func<MainLine, LineUser, int>? SplitterColor { get; set; }
+    // Week 9 (#44, step 7a part 2): the colour of one splitter (1 to 8, 0 = no colour). null = no colours at all.
+    // It is asked with (line item, item the machine makes, machine number), the same key as LineColorPick, because
+    // a colour belongs to the machine it feeds (Spec.md, Colours). The card asks it two ways:
+    //   for every splitter of this line:          (Line.Item, user.Makes, user.MachineNumber)
+    //   for every input of the makers of this line: (input item, Line.Item, maker number), so the input on the
+    //   machine card has the colour of the splitter that feeds it.
+    [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
 
     // Called when the user picks a node quality for one maker of this line.
     [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
@@ -135,6 +139,11 @@
     // Spec.md: only these three have a node dropdown (a Water Extractor has no quality).
     private static bool HasNode(Machine machine) =>
         machine is Machine.Miner or Machine.OilExtractor or Machine.ResourceWellExtractor;
+
+    // The colours of the inputs of one maker: the splitters on the lines of its input items that feed this machine.
+    // null when there are no colours, so the machine card looks like before.
+    private Func<Item, int>? InputColorOf(LineMaker maker) =>
+        ColorOf is null ? null : input => ColorOf(input, Line.Item, maker.Tile.Number);
 
     // The tag of one machine for the lines: "item id/machine number", the same text on both ends of a line.
     private static string Key(Item item, int number) => $"{item.Id}/{number}";

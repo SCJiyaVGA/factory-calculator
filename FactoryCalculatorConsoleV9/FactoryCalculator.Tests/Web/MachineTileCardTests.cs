@@ -237,4 +237,52 @@ public class MachineTileCardTests : BunitContext
         Assert.DoesNotContain("m³", output);
     }
 //End of Fluid Input Card Test
+
+    // Week 9 (#44, step 7a part 2, tests by Claude, Claude writes the layout): Spec.md (Web Page, Colours): a splitter's
+    // colour is also on the input it feeds on the machine card.
+    //   [Parameter] Func<Item, int>? InputColor   the colour of each input (1 to 8, 0 = none); null = no colours (the old cards)
+    //   .tile-in-line   has data-item="item id" (for the lines of the page); with a colour also palette-N and data-color="N"
+
+//This test is used to test the colours of the inputs of one Assembler (Rotor: Iron Rod and Screw).
+    // Iron Rod gets colour 3, Screw gets 0 (no colour).
+    // The expected result is palette-3 and data-color "3" on the Iron Rod line, no colour tags on the Screw line,
+    // and data-item on both lines.
+    [Fact]
+    public void InputColor_TwoInputs_OnlyTheColoredLineHasColorTags()
+    {
+        // Arrange: a full Assembler, and the colours of its inputs
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronRod, 20), new RecipeInput(TestItems.Screw, 100)], OutputPerMinute: 4);
+
+        // Act: draw the card with the colours
+        var component = Render<MachineTileCard>(parameters => parameters
+            .Add(p => p.Tile, tile)
+            .Add(p => p.Machine, Machine.Assembler)
+            .Add(p => p.Output, TestItems.Rotor)
+            .Add(p => p.InputColor, (Item input) => input == TestItems.IronRod ? 3 : 0));
+
+        // Assert: what must come out
+        var lines = component.FindAll(".tile-in-line");
+        Assert.True(lines[0].ClassList.Contains("palette-3"));
+        Assert.Equal("3", lines[0].GetAttribute("data-color"));
+        Assert.DoesNotContain(lines[1].ClassList, name => name.StartsWith("palette-"));
+        Assert.Null(lines[1].GetAttribute("data-color"));
+        Assert.Equal([TestItems.IronRod.Id.ToString(), TestItems.Screw.Id.ToString()], lines.Select(line => line.GetAttribute("data-item")));
+    }
+//End of Input Colors Test
+
+//This test is used to test a card with no InputColor (like every card of the old page).
+    // The expected result is no colour tags, but data-item is there.
+    [Fact]
+    public void InputColor_None_NoColorTags()
+    {
+        // Arrange and Act: draw a full Constructor without colours
+        var tile = new MachineTile(Number: 1, Use: 1.0, Inputs: [new RecipeInput(TestItems.IronIngot, 30)], OutputPerMinute: 20);
+        var component = RenderTile(tile, Machine.Constructor, TestItems.IronPlate);
+
+        // Assert: what must come out
+        var line = Assert.Single(component.FindAll(".tile-in-line"));
+        Assert.Null(line.GetAttribute("data-color"));
+        Assert.Equal(TestItems.IronIngot.Id.ToString(), line.GetAttribute("data-item"));
+    }
+//End of No Input Colors Test
 }

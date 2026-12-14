@@ -6,7 +6,9 @@
 //   [Parameter] LineLevels? Levels                             for the load; null = no load
 //   [Parameter] Func<Item, Machine> MachineOf                  which machine makes an item (the page gives it from the
 //                                                              recipes), for "Constructor 1 (Screw)": a LineUser has no Machine
-//   [Parameter] Func<MainLine, LineUser, int>? SplitterColor   the colour of the splitter of one user (1 to 8, 0 = none)
+//   [Parameter] Func<Item, Item, int, int>? ColorOf            the colour of one splitter (1 to 8, 0 = none), asked with
+//                                                              (line item, item the machine makes, machine number):
+//                                                              for every splitter of the card, and for every input of its makers
 //   [Parameter] EventCallback<LineNodePick> OnNodeChanged      a pick in the node dropdown of one maker
 //   [Parameter] EventCallback<LineColorPick> OnSplitterColorChanged   a pick in the palette of one splitter
 // CSS classes the tests look for:
@@ -455,7 +457,7 @@ public class MainLineCardTests : BunitContext
 
     // Colours (Spec.md, Web Page, Colours): a dot on every line of the splitter list, the End of belt too.
     // Here the colours are made up by the test: the machine number + 2 (Constructor 1 → 3, 2 → 4, 3 → 5).
-    private static int ColorByNumber(MainLine line, LineUser user) => user.MachineNumber + 2;
+    private static int ColorByNumber(Item lineItem, Item makes, int machineNumber) => machineNumber + 2;
 
     // Draws Iron Rod main belt 1 with the made-up colours, and keeps every colour pick it sends.
     private IRenderedComponent<MainLineCard> RenderColoredCard(List<LineColorPick> picks)
@@ -464,7 +466,7 @@ public class MainLineCardTests : BunitContext
             .Add(p => p.Line, IronRodBelt)
             .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
             .Add(p => p.MachineOf, MachineOf)
-            .Add(p => p.SplitterColor, ColorByNumber)
+            .Add(p => p.ColorOf, ColorByNumber)
             .Add(p => p.OnSplitterColorChanged, (LineColorPick pick) => picks.Add(pick)));
     }
 
@@ -517,7 +519,7 @@ public class MainLineCardTests : BunitContext
 //This test is used to test a card with no colours.
     // The expected result is no dot and no data-color.
     [Fact]
-    public void Color_NoSplitterColor_NoDotsAndNoTags()
+    public void Color_NoColorOf_NoDotsAndNoTags()
     {
         // Arrange and Act: draw Iron Rod main belt 1 without colours
         var component = RenderCard(IronRodBelt, TestLevels.BeltMk1PipeMk1);
@@ -547,4 +549,28 @@ public class MainLineCardTests : BunitContext
         Assert.Equal(new LineColorPick(TestItems.IronRod, TestItems.Screw, 3, 7), pick);
     }
 //End of Splitter Color Pick Test
+
+//This test is used to test the colour of the inputs on the machine cards of the makers (Spec.md, Colours: a splitter's
+    // colour is also on the input it feeds). Constructor 1 and 2 of Iron Rod take Iron Ingot from a splitter of an
+    // Iron Ingot main belt: ColorOf is asked with (Iron Ingot, Iron Rod, machine number).
+    // Made-up colours: only the Iron Ingot splitters that feed Iron Rod have a colour: machine number + 5.
+    // The expected result is data-color "6" on the input of Constructor 1 and "7" on Constructor 2, and no splitter dots
+    // (the Iron Rod splitters have no colour here).
+    [Fact]
+    public void Color_MakerInputs_GetTheColorOfTheSplitterThatFeedsThem()
+    {
+        // Arrange and Act: draw Iron Rod main belt 1 with the made-up colours
+        var component = Render<MainLineCard>(parameters => parameters
+            .Add(p => p.Line, IronRodBelt)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, MachineOf)
+            .Add(p => p.ColorOf, (Item lineItem, Item makes, int machineNumber) =>
+                lineItem == TestItems.IronIngot && makes == TestItems.IronRod ? machineNumber + 5 : 0));
+
+        // Assert: what must come out
+        var inputs = component.FindAll(".line-maker .tile-in-line");
+        Assert.Equal(["6", "7"], inputs.Select(input => input.GetAttribute("data-color")));
+        Assert.Empty(component.FindComponents<ColorDot>());
+    }
+//End of Maker Input Colors Test
 }

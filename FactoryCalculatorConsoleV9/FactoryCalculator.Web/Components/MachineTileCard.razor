@@ -9,9 +9,14 @@
     @if (Tile.Inputs.Count > 0)
     {
         <div class="tile-in">
+            @* Week 9 (#44, step 7a part 2, by Claude): every input line has data-item (for the lines of the page). With an
+               InputColor (1 to 8) it also gets palette-N and data-color: the colour of the splitter that feeds it
+               (Spec.md, Colours). Without one the line looks like before. Tests: MachineTileCardTests (InputColor_...) *@
             @foreach (var input in Tile.Inputs)
             {
-                <div class="tile-in-line">
+                var color = InputColor?.Invoke(input.Item) ?? 0;
+                int? dataColor = color > 0 ? color : null;
+                <div class="tile-in-line @(color > 0 ? $"palette-{color}" : "")" data-item="@input.Item.Id" data-color="@dataColor">
                     @DisplayName.For(input.Item) <span class="tile-rate">@RateText.For(input.Item, input.PerMinute)</span>
                 </div>
             }
@@ -47,6 +52,10 @@
 
     // What comes out.
     [Parameter] public Item Output { get; set; }
+
+    // Week 9 (#44, by Claude): the colour of each input, a palette number from 1 to 8 (0 = no colour).
+    // null = no colours at all (every card of the old page).
+    [Parameter] public Func<Item, int>? InputColor { get; set; }
 
     private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }

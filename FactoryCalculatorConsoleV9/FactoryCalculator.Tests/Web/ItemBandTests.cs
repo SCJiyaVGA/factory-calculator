@@ -5,7 +5,7 @@
 // ItemBand is a component in Web (folder Components, namespace FactoryCalculator.Web.Components) with
 //   [Parameter] Item Item                                      the item of the band
 //   [Parameter] List<MainLine> Lines                           the main lines of that item (from ManifoldPlan)
-//   and the same Levels, MachineOf, SplitterColor, OnNodeChanged and OnSplitterColorChanged as MainLineCard:
+//   and the same Levels, MachineOf, ColorOf, OnNodeChanged and OnSplitterColorChanged as MainLineCard:
 //   the band gives them on to every card.
 // CSS classes the tests look for:
 //   .item-band        the band, with data-item="item id"
@@ -135,7 +135,7 @@ public class ItemBandTests : BunitContext
             .Add(p => p.Lines, [IronIngotBelt1, IronIngotBelt2])
             .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
             .Add(p => p.MachineOf, MachineOf)
-            .Add(p => p.SplitterColor, (MainLine line, LineUser user) => user.MachineNumber)
+            .Add(p => p.ColorOf, (Item lineItem, Item makes, int machineNumber) => machineNumber)
             .Add(p => p.OnSplitterColorChanged, (LineColorPick pick) => picks.Add(pick)));
 
         // Act: the user opens the palette of the last splitter line and clicks colour 6
