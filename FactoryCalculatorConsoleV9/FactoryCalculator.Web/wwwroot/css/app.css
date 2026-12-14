@@ -1781,3 +1781,274 @@ body {
     .loading-progress-text:after {
         content: var(--blazor-load-percentage-text, "Loading");
     }
+
+/* ---------- Week 9 (#44, step 7a, layout by Claude): the manifold for every item (Spec.md, Web Page) ----------
+   NEW rules with NEW class names only. The old page (main belts + flows) keeps its own rules until the page switches.
+   ItemBandTests:     .item-band, .item-band-name, .item-band-lines
+   MainLineCardTests: .line-slot, .line-card, .line-lane, .line-name, .line-load, .line-maker, .line-node-quality,
+                      .line-container, .merger, .line-splitter (with palette-N and data-color)
+   OutputBoxTests:    .output-box (with palette-N and data-color), .output-item, .output-load, .output-warning
+   Markup:
+
+   <section class="item-band">                            one band per item, one under the other (ores at the top)
+     <h2 class="item-band-name">Iron Rod</h2>
+     <div class="item-band-lines">                         the cards side by side, in number order
+       <div class="line-slot">                             one main belt or main pipe
+         <section class="line-card"> head · makers (+ container) · merger list · splitter list </section>
+         <div class="line-lane"></div>                     the empty room for the line of this belt (step 7a part 2)
+       </div>
+     </div>
+   </section>
+   <section class="output-box"> dot · Output · Screw · 100/min · 100 / 60  (warning) </section>
+
+   For the lines of part 2 (#43): every part of one line must take its middle from the same box, and an arrow head
+   must be built around its line (see .step-output::before and .flow-box > .flow-branch > .flow-step:last-child::after).
+   ------------------------------------------------------------------------------------------------------------- */
+
+/* one band: the name of its item, then its cards */
+.item-band {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: min-content;
+}
+
+.item-band + .item-band {
+    margin-top: 12px;
+}
+
+/* the same look as the label of an input box (.flow-box-label) */
+.item-band-name {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* the cards side by side, never wrapped: the lanes and lines need every card on one row, the page scrolls sideways */
+.item-band-lines {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* one main belt: the card, and its lane under it */
+.line-slot {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+}
+
+/* the same card as .main-belt-card; a main pipe gets a dashed left side, so belts and pipes are easy to tell apart */
+.line-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 16px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+.line-card--pipe {
+    border-left-style: dashed;
+}
+
+/* the empty room under the card where the line of the belt runs (36px, like one lane of .belt-lanes) */
+.line-lane {
+    position: relative;
+    height: 36px;
+}
+
+.line-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.line-name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* the load, like "25 / 60": the same pill as .main-belt-load */
+.line-load {
+    padding: 1px 8px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+/* the makers side by side, their cards on one bottom line (a Miner has its dropdown above its card);
+   the container of the by-products is the last one in the row */
+.line-makers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.line-maker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+/* the node dropdown: the same pill as .belt-miner-node */
+.line-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 14px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.line-node-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.line-node-quality {
+    padding: 5px 10px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.line-node-quality:hover {
+    border-color: var(--border-strong);
+}
+
+.line-node-quality:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* the container of the by-products, next to the makers (.container-box inside it has the week 6 look) */
+.line-container {
+    align-self: center;
+    display: flex;
+    min-width: 150px;
+}
+
+/* the merger list and the splitter list: one line each, the belt runs down the left side.
+   Mergers have no colour (Spec.md, Colours), so their side is a grey dashed line. */
+.merger-list,
+.line-splitter-list {
+    margin: 0;
+    padding: 0 0 0 14px;
+    list-style: none;
+    border-left: 2px solid var(--line);
+}
+
+.merger-list {
+    border-left-style: dashed;
+}
+
+.merger,
+.line-splitter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 0.9rem;
+}
+
+.merger-name,
+.line-splitter-name {
+    font-weight: 600;
+}
+
+.merger-maker,
+.line-splitter-user,
+.line-splitter-rate {
+    color: var(--muted);
+}
+
+.line-splitter-rate {
+    font-family: var(--font-mono);
+}
+
+/* the output box: with a colour (class palette-N) its border takes the colour of the output, like an ore box */
+.output-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.output-box[class*="palette-"] {
+    border-color: var(--pick);
+}
+
+.output-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.output-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.output-item {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.output-load {
+    padding: 1px 8px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+/* the warning when the output is over its line speed: the error colours of the page */
+.output-warning {
+    margin: 0;
+    padding: 8px 12px;
+    color: var(--error);
+    background: var(--error-soft);
+    border-left: 3px solid var(--error);
+    border-radius: var(--radius-small);
+    font-size: 0.9rem;
+}

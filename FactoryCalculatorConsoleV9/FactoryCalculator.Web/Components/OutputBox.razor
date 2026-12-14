@@ -1,8 +1,33 @@
-@* Week 9 (#44, step 7a, layout by Claude): the output box at the bottom of the manifold for every item.
-   Part B: only the parameters, so the tests compile. The markup comes in part C.
+@* Week 9 (#44, step 7a, layout by Claude): the output box at the bottom of the manifold for every item
+   (Spec.md, Web Page, Manifold for every item). The lane of the output line ends in it (part 2).
+   It shows the item you asked for and its amount ("Screw · 100/min"), its load ("100 / 60") and, when the output is
+   over its line speed, the warning from Jiya's BeltText.OutputWarning. With a colour (1 to 8) the box starts with its
+   ColorDot, gets the class palette-N and data-color="N" (Spec.md, Colours).
    Tests: OutputBoxTests *@
 
+@using FactoryCalculator.Core.Display
 @using FactoryCalculator.Core.Models
+
+@{
+    var warning = BeltText.OutputWarning(Output, Levels);
+    int? dataColor = Color > 0 ? Color : null;
+}
+
+<section class="output-box @(Color > 0 ? $"palette-{Color}" : "")" data-output="@Output.Item.Id" data-color="@dataColor">
+    <header class="output-head">
+        @if (Color > 0)
+        {
+            <ColorDot Color="Color" Label="Colour of the output" OnColorChanged="OnColorChanged" />
+        }
+        <span class="output-label">Output</span>
+        <span class="output-item">@DisplayName.For(Output.Item) · @RateText.For(Output.Item, Output.PerMinute)</span>
+        <span class="output-load" title="Per minute / line speed">@BeltText.Load(Output.Item, Output.PerMinute, Levels)</span>
+    </header>
+    @if (warning is not null)
+    {
+        <p class="output-warning" role="alert">@warning</p>
+    }
+</section>
 
 @code {
     // The output line (ManifoldPlan.Output): its item, and PerMinute = the wanted amount.
