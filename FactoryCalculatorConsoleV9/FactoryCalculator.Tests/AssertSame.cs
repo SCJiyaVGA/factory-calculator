@@ -86,4 +86,16 @@ public static class AssertSame
         Assert.Equal(expected.OutputPerMinute, actual.OutputPerMinute);
         Assert.Equal(expected.Inputs, actual.Inputs);
     }
+
+    // Week 9 (#44): the inputs on one machine card, same items in the same order, the amounts to 6 decimals
+    // (so the order of the math does not matter, for example 20 * 0.6 * 0.5).
+    public static void Inputs(List<RecipeInput> expected, List<RecipeInput> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        for (int i = 0; i < expected.Count; i++)
+        {
+            Assert.Equal(expected[i].Item, actual[i].Item);
+            Assert.Equal(expected[i].PerMinute, actual[i].PerMinute, 6);
+        }
+    }
 }

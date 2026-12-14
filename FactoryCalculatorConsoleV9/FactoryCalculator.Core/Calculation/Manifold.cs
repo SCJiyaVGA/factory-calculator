@@ -110,4 +110,68 @@ public class Manifold
         }
         return null;
     }
+
+    // ===== Week 9 (#44): the manifold for every item (Spec.md, Manifold for every item) =====
+    // These methods are NEW and stand next to the old ones above (Miners, Build, BeltFor). The page still uses the old ones.
+    // In step 7 the page switches to Plan, and the old ones go. Tests: ManifoldTests (the "#44" part at the end)
+
+    // The makers of one main line of item, for a load of load per minute (Spec.md: The makers of one main belt).
+    // Like Miners, but for every machine: the recipe is the first one in recipes.json with item in its outputs.
+    //   - Only a Miner, an Oil Extractor or a Resource Well Extractor has a quality (NodeQualities.HasQuality): it uses
+    //     picks in order, then Normal. Every other machine has Quality null and multiplier 1 (picks are not used).
+    //   - Machine Output = recipe output * multiplier * Calculator.SpeedFactor(recipe, multiplier, levels).
+    //   - Add makers until their Machine Output together is at least load. Only the last one has Use less than 1.
+    //   - The machine numbers start at firstNumber (Smelter 3 can be the first maker of Iron Ingot main belt 2).
+    //   - Tile.Inputs: every recipe input * Speed factor * Use (like MachineBreakdown.ForStep). Tile.OutputPerMinute: Machine Output * Use.
+    // TODO (Jiya): write Makers (step 6a). Tests: ManifoldTests (Makers_...)
+    public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber)
+    {
+        throw new NotImplementedException();
+    }
+
+    // All items on the way, from item (the one you asked for) down to the ores (Spec.md: The order of the items).
+    // An item comes only after every item that uses it. Example Rotor: Rotor, Screw, Iron Rod, Iron Ingot, Iron Ore.
+    // Hint: the place of an item = the LONGEST way from item down to it (Rotor 0, Screw 1, Iron Rod 2 because of
+    // Rotor → Screw → Iron Rod, not 1). Sort by place; items with the same place keep the order in which you find
+    // them first (the order of the recipe inputs, like the steps of Calculate).
+    // TODO (Jiya): write ItemOrder (step 6b). Tests: ManifoldTests (ItemOrder_...)
+    public List<Item> ItemOrder(Item item)
+    {
+        throw new NotImplementedException();
+    }
+
+    // The main lines of one item for its users (Spec.md: Which user goes on which main belt, The makers of one main belt).
+    //   - The users go on line 1 in order. When the next user does not fit (load + its input is more than
+    //     LineSpeeds.For(item, levels)), a new line starts (number 2, 3, ...). Every user stays whole on one line.
+    //   - Every line gets its own makers: Makers(item, line load, levels, its picks, firstNumber). The machine numbers
+    //     count on over the lines: the first maker of line 2 has the number after the last maker of line 1.
+    //   - The picks of line n are picks[(item, n)]; a line with no key has no picks (Makers then uses Normal).
+    //   - ByProducts of a line: for every by-product of the recipe, line load * (by-product output / item output).
+    // TODO (Jiya): write Lines (step 6b). Tests: ManifoldTests (Lines_...)
+    public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
+    {
+        throw new NotImplementedException();
+    }
+
+    // The whole plan for wanted per minute of item (Spec.md: Manifold for every item, The output).
+    //   1. The output: Makers(item, wanted, levels, picks of (item, 1), 1) on ONE MainLine(item, 1, wanted, makers, [])
+    //      with its ByProducts. It has no users and can be over the line speed.
+    //   2. Every input on the machine card of a maker is a user of that input item: new LineUser(item it makes, Tile.Number, input).
+    //   3. Then every other item of ItemOrder(item), in that order: Lines(that item, its users, levels, picks).
+    //      The makers of these lines are the users of the next items (step 2 again).
+    //   4. Totals(output, all main lines, the whole Calculate of item and wanted with levels).
+    // TODO (Jiya): write Plan (step 6b). Tests: ManifoldTests (Plan_...)
+    public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
+    {
+        throw new NotImplementedException();
+    }
+
+    // The totals for the page (Spec.md: The totals). One Step for the output and one for every main line:
+    // new Step(line.Item, the Machine of its makers, the number of its makers, [], line.PerMinute), so MachineTotals.ByType
+    // counts every maker once. RawMaterials and ByProducts are the ones of whole (one Calculate of the whole wanted amount).
+    // TODO (Jiya): write Totals (step 6c). Tests: ManifoldTests (Totals_...)
+    public static CalculationResult Totals(MainLine output, List<MainLine> lines, CalculationResult whole)
+    {
+        throw new NotImplementedException();
+    }
 }

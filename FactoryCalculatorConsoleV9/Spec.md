@@ -89,6 +89,7 @@ Machine Output \= recipe output \* quality multiplier \* Speed factor
 \-The order of the items:
 \-The items are planned from the item you asked for down to the ores.
 \-An item is planned only when every item that uses it is planned, so all its users are known. Example Rotor: Rotor, then Screw, then Iron Rod (Iron Rod is used by Rotor and by Screw).
+\-Two items that can come at the same place keep the order of the recipe inputs. Example Reinforced Iron Plate: Reinforced Iron Plate, Iron Plate, Screw, Iron Rod, Iron Ingot, Iron Ore (Iron Ingot comes after Iron Rod, because Iron Rod uses it).
 \-The users of one item, in order: for every item that uses it (in the order above), machine 1, 2, 3, ... of that item.
 \-The input of one user is what that one machine needs: the input on its machine card (Use \* the recipe input per machine).
 \-Which user goes on which main belt (the users decide, like #38):
