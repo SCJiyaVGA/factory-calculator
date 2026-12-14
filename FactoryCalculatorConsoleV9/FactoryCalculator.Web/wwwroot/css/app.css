@@ -2052,3 +2052,93 @@ body {
     border-radius: var(--radius-small);
     font-size: 0.9rem;
 }
+
+/* ---------- Week 9 (#44, step 7a part 2, layout by Claude): the box of the manifold and its line layer ----------
+   ManifoldViewTests: .manifold, .manifold-lines
+   <div class="manifold">                 the bands, the output box and the layer, so they all move (scroll) together
+     <section class="item-band"> ... </section> ...
+     <section class="output-box"> ... </section>
+     <svg class="manifold-lines">          drawn by wwwroot/js/manifold-lines.js
+   </div>
+   The layer lies BEHIND the cards: isolation makes .manifold its own stack, and z-index -1 puts the layer at the bottom
+   of that stack (above the page, under every card). A line that crosses a card on its way down goes under it, and never
+   covers a text or a dropdown. The open colour palette of a dot stays above everything in the box.
+   ------------------------------------------------------------------------------------------------------------- */
+.manifold {
+    position: relative;
+    isolation: isolate;
+    min-width: min-content;
+}
+
+.manifold-lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* What manifold-lines.js draws. The widths are the same numbers as LINE (2) and LANE (3) in manifold-lines.js:
+   the script puts every line on the screen pixel grid for exactly these widths (#43).
+   butt: a line ends exactly where it is told to (a round end would stick out past the arrow head and the lane). */
+.manifold-lines .ml-path {
+    fill: none;
+    stroke: var(--pick, var(--line));
+    stroke-width: 2;
+    stroke-linecap: butt;
+    stroke-linejoin: round;
+}
+
+/* the lane (and the first maker's line into it): the colour of its End of belt, or of the output */
+.manifold-lines .ml-trunk {
+    stroke-width: 3;
+}
+
+/* a maker's line into its merger: always grey (Spec.md, Colours: mergers have no colour) */
+.manifold-lines .ml-merge {
+    stroke: var(--line);
+}
+
+/* the arrow head on a card: a triangle around its line, in the colour of its splitter */
+.manifold-lines .ml-arrow {
+    fill: var(--pick, var(--line));
+}
+
+/* a "Splitter n" box (in its colour) or a "Merger n" box (grey) on the lane */
+.manifold-lines .ml-box rect {
+    fill: var(--card-raised);
+    stroke: var(--pick, var(--line));
+    stroke-width: 2;
+}
+
+.manifold-lines .ml-merger .ml-box rect {
+    stroke: var(--line);
+}
+
+.manifold-lines .ml-box text {
+    fill: var(--text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Week 9 (#44): an input line on a machine card with the colour of the splitter that feeds it (MachineTileCard,
+   InputColor): a small dot in that colour, like the colour dots of the splitter list. The dot sits in the empty room
+   left of the line (the 12px padding of the card), out of the flex row, so the name and the rate keep all their room
+   and do not wrap sooner than before. */
+.tile-in-line[class*="palette-"] {
+    position: relative;
+}
+
+.tile-in-line[class*="palette-"]::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: calc(0.75em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pick);
+}
