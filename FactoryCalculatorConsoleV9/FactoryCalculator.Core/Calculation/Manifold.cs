@@ -126,7 +126,36 @@ public class Manifold
     // TODO (Jiya): write Makers (step 6a). Tests: ManifoldTests (Makers_...)
     public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber)
     {
-        throw new NotImplementedException();
+        var makers = new List<LineMaker>();
+        var made = 0.0;
+        var number = 0;
+        NodeQuality? quality;
+        var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+
+        while (made < load)
+        {
+            if (NodeQualities.HasQuality(recipe.Machine))
+            {
+                quality = number < picks.Count ? picks[number] : NodeQuality.Normal;
+            }
+            else
+            {
+                quality = null;
+            }
+            var multiplier = NodeQualities.MultiplierOrOne(quality);
+            var factor = Calculator.SpeedFactor(recipe, multiplier, levels);
+            var minerOutput = recipe.PerMinuteOf(item) * multiplier * factor;
+            var use = Math.Min(1.0, (load - made) / minerOutput);
+            var recipeInput = new List<RecipeInput>();
+            foreach (var input in recipe.Inputs)
+            {
+                recipeInput.Add(new RecipeInput(input.Item, input.PerMinute * factor * use));
+            }
+            makers.Add(new LineMaker(recipe.Machine, quality, new MachineTile(firstNumber + number, use, recipeInput, minerOutput * use)));
+            made += minerOutput;
+            number++;
+        }
+        return makers;
     }
 
     // All items on the way, from item (the one you asked for) down to the ores (Spec.md: The order of the items).
