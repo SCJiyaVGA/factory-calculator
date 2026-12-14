@@ -1,0 +1,21 @@
+@* Week 9 (#44, step 7a, layout by Claude): one band of the manifold for every item.
+   Part B: only the parameters, so the tests compile. The markup comes in part C.
+   Tests: ItemBandTests *@
+
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+@code {
+    // The item of this band.
+    [Parameter] public Item Item { get; set; } = default!;
+
+    // The main lines of that item (from ManifoldPlan).
+    [Parameter] public List<MainLine> Lines { get; set; } = [];
+
+    // The same as in MainLineCard: the band gives them on to every card.
+    [Parameter] public LineLevels? Levels { get; set; }
+    [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
+    [Parameter] public Func<MainLine, LineUser, int>? SplitterColor { get; set; }
+    [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
+    [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
+}

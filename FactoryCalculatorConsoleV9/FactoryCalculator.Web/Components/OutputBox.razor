@@ -1,0 +1,19 @@
+@* Week 9 (#44, step 7a, layout by Claude): the output box at the bottom of the manifold for every item.
+   Part B: only the parameters, so the tests compile. The markup comes in part C.
+   Tests: OutputBoxTests *@
+
+@using FactoryCalculator.Core.Models
+
+@code {
+    // The output line (ManifoldPlan.Output): its item, and PerMinute = the wanted amount.
+    [Parameter] public MainLine Output { get; set; } = default!;
+
+    // The levels of the page, for the load and the warning.
+    [Parameter] public LineLevels Levels { get; set; } = default!;
+
+    // The colour of the output, a palette number from 1 to 8 (0 = no colour).
+    [Parameter] public int Color { get; set; }
+
+    // Called with the new colour when the user picks one in the palette of the output.
+    [Parameter] public EventCallback<int> OnColorChanged { get; set; }
+}

@@ -1,0 +1,27 @@
+@* Week 9 (#44, step 7a, layout by Claude): one main belt or main pipe of the manifold for every item.
+   Part B: only the parameters, so the tests compile. The markup comes in part C.
+   Tests: MainLineCardTests *@
+
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+@code {
+    // The main belt or main pipe to draw (from ManifoldPlan: MainLines or Output).
+    [Parameter] public MainLine Line { get; set; } = default!;
+
+    // The levels of the page, for the load. null = no load.
+    [Parameter] public LineLevels? Levels { get; set; }
+
+    // Which machine makes an item, for the splitter list ("Constructor 1 (Screw)"): a LineUser has no Machine.
+    // The page gives it from the recipes.
+    [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
+
+    // The colour of the splitter of one user on one line (1 to 8, 0 = no colour). null = no colours at all.
+    [Parameter] public Func<MainLine, LineUser, int>? SplitterColor { get; set; }
+
+    // Called when the user picks a node quality for one maker of this line.
+    [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
+
+    // Called when the user picks a colour in the palette of one splitter.
+    [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
+}
