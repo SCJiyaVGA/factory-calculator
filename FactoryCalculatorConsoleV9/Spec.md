@@ -716,18 +716,33 @@ Warning: "Belt or pipe speed is not sufficient. One flow makes 30 Cable per minu
 One flow: 50 Screw per Minute will need 3 Constructors, 1 Smelter, and 12.5 Iron Ore.
 All 2 flows: 100 Screw per Minute will need 6 Constructors, 2 Smelters, 1 Miner, and 25 Iron Ore.
 
-The picture of example 13 (only the numbers from above):
+14. 60 Iron Plate per Minute on belt level Mk.1, every Miner on Normal (the manifold for all steps, #44)
 
-```mermaid
-flowchart LR
-  MinerOne["Miner 1 · node: Normal · 60/min · use 0.42"] --> IronBelt["Iron Ore main belt 1 · 25 / 60"]
-  IronBelt --> SplitterOne["Splitter 1"]
-  SplitterOne -->|"12.5/min"| SmelterOne["Flow 1 · 1 Smelter"]
-  SplitterOne -->|"End of belt · 12.5/min"| SmelterTwo["Flow 2 · 1 Smelter"]
-  SmelterOne -->|"12.5 Iron Ingot/min"| RodOne["Flow 1 · 1 Constructor (Iron Rod)"]
-  SmelterTwo -->|"12.5 Iron Ingot/min"| RodTwo["Flow 2 · 1 Constructor (Iron Rod)"]
-  RodOne -->|"12.5 Iron Rod/min"| ScrewOne["Flow 1 · 2 Constructors (Screw)"]
-  RodTwo -->|"12.5 Iron Rod/min"| ScrewTwo["Flow 2 · 2 Constructors (Screw)"]
-  ScrewOne --> OutOne["50 Screw/min"]
-  ScrewTwo --> OutTwo["50 Screw/min"]
-```
+    Recipe (from recipes.json): Constructor: 30 Iron Ingot → 20 Iron Plate
+
+    **Output: Iron Plate** 
+    Makers: Constructor 1, 2, 3, use of constructor 3 = (60-40)/20 = 1
+    Output box: [60] / 60   (no warning)
+
+    **Users of Iron Ingot**   [rule: "The users of one item, in order"]
+    Constructor 1 needs 30 iron ingot, Constructor 2 needs 30 iron ingot, Constructor 3 needs 30 iron ingot
+
+    **Iron Ingot main belts**   [rule: "the users decide", Main belt load]
+    Iron Ingot main belt 1: users Constructor 1, Constructor 2 load 60 / 60
+    Iron Ingot main belt 2: users Constructor 3, load 30 / 60
+
+    **Makers of each Iron Ingot main belt** 
+    Belt 1: Smelter 1 and Smelter 2, (60 - 30)/30 = 1
+    Belt 2: Smelter 3, (30 - 0)/30 = 1
+
+    **Iron Ore main belt(s)**   [users = the Smelters, Miners on Normal]
+    Iron ore Main belt 1: users Smelter 1, Smelter 2 load 60 /60
+    Iron ore Main belt 2: users Smelter 3, load 30 /60
+
+    **Makers of each Iron Ore main belt**
+      Belt 1: Miner 1, use of Miner 1 = (60 - 0) /60= 1
+      Belt 2: Miner 2, Use of Miner 2 = (30 - 0) /60= 0.5
+   
+
+    **Totals**
+    60 Iron Plate per Minute will need 3 Constructors, 3 Smelters, 2 Miners and 90 Iron Ore.
