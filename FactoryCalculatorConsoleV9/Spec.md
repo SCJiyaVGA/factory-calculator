@@ -722,12 +722,12 @@ All 2 flows: 100 Screw per Minute will need 6 Constructors, 2 Smelters, 1 Miner,
 
     **Output: Iron Plate** 
     Makers: Constructor 1, 2, 3, use of constructor 3 = (60-40)/20 = 1
-    Output box: [60] / 60   (no warning)
+    Output box: 60 / 60   (no warning)
 
     **Users of Iron Ingot**   [rule: "The users of one item, in order"]
     Constructor 1 needs 30 iron ingot, Constructor 2 needs 30 iron ingot, Constructor 3 needs 30 iron ingot
 
-    **Iron Ingot main belts**   [rule: "the users decide", Main belt load]
+    **Iron Ingot main belts**
     Iron Ingot main belt 1: users Constructor 1, Constructor 2 load 60 / 60
     Iron Ingot main belt 2: users Constructor 3, load 30 / 60
 
@@ -735,14 +735,13 @@ All 2 flows: 100 Screw per Minute will need 6 Constructors, 2 Smelters, 1 Miner,
     Belt 1: Smelter 1 and Smelter 2, (60 - 30)/30 = 1
     Belt 2: Smelter 3, (30 - 0)/30 = 1
 
-    **Iron Ore main belt(s)**   [users = the Smelters, Miners on Normal]
+    **Iron Ore main belt(s)**
     Iron ore Main belt 1: users Smelter 1, Smelter 2 load 60 /60
     Iron ore Main belt 2: users Smelter 3, load 30 /60
 
     **Makers of each Iron Ore main belt**
-      Belt 1: Miner 1, use of Miner 1 = (60 - 0) /60= 1
-      Belt 2: Miner 2, Use of Miner 2 = (30 - 0) /60= 0.5
-   
+    Belt 1: Miner 1, use of Miner 1 = (60 - 0) /60= 1
+    Belt 2: Miner 2, Use of Miner 2 = (30 - 0) /60= 0.5
 
     **Totals**
     60 Iron Plate per Minute will need 3 Constructors, 3 Smelters, 2 Miners and 90 Iron Ore.
