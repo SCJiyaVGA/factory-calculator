@@ -185,7 +185,7 @@
   {
     string text = await Http.GetStringAsync("recipes.json");
     book = new Recipes().Parse(text);
-    // TODO (Jiya): make the manifold here: a new Manifold with book.Recipes, into the field manifold (step 7b-2)
+    manifold = new Manifold(book.Recipes);
   }
   private Item? selectedItem => FindSelectedItem();
   private string? selectedAmount = null!;
@@ -223,54 +223,111 @@
   private ManifoldPlan GetPlan()
   {
     // TODO (Jiya): write GetPlan (step 7b-2):
-    //   1. the amount: InputValidator.ParseAmount(selectedAmount)!.Value, like before
-    //   2. the plan: manifold!.Plan(selectedItem!, amount, levels, linePicks)
-    //   3. the picks for next time: a new Dictionary like linePicks; for every line of plan.MainLines and for plan.Output:
-    //      key (line.Item, line.Number), value the Quality of its Makers in order, only the makers whose Quality is not null
-    //   4. the colours, two rounds like week 8:
-    //      round 1: a new Dictionary like splitterColors; copy the colour of every splitter key that is still there
-    //               (key (line.Item, user.Makes, user.MachineNumber) for every user of every line of plan.MainLines)
-    //      round 2: every key that is not there yet gets Palette.LeastUsed(the colours given so far, and outputColor
-    //               when it is not 0), in page order: plan.MainLines.GroupBy(line => line.Item).Reverse(), then the lines
-    //               of that group (already in number order), then their Users in order.
-    //               Then the output: when outputColor is 0 it gets Palette.LeastUsed(all splitter colours).
-    //   5. put the new picks in linePicks and the new colours in splitterColors, and return the plan
-    throw new NotImplementedException();
+    // 1. the amount: InputValidator.ParseAmount(selectedAmount)!.Value, like before
+    // 2. the plan: manifold!.Plan(selectedItem!, amount, levels, linePicks)
+    // 3. the picks for next time: a new Dictionary like linePicks; for every line of plan.MainLines and for plan.Output:
+    // key (line.Item, line.Number), value the Quality of its Makers in order, only the makers whose Quality is not null
+    // 4. the colours, two rounds like week 8:
+    // round 1: a new Dictionary like splitterColors; copy the colour of every splitter key that is still there
+    // (key (line.Item, user.Makes, user.MachineNumber) for every user of every line of plan.MainLines)
+    // round 2: every key that is not there yet gets Palette.LeastUsed(the colours given so far, and outputColor
+    // when it is not 0), in page order: plan.MainLines.GroupBy(line => line.Item).Reverse(), then the lines
+    // of that group (already in number order), then their Users in order.
+    // Then the output: when outputColor is 0 it gets Palette.LeastUsed(all splitter colours).
+    // 5. put the new picks in linePicks and the new colours in splitterColors, and return the plan
+    var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
+    var plan = manifold!.Plan(selectedItem!, amount, levels, linePicks);
+    var newPicks = new Dictionary<(Item Item, int Number), List<NodeQuality>>();
+    var newColors = new Dictionary<(Item Item, Item Makes, int MachineNumber), int>();
+
+    foreach (var line in plan.MainLines)
+    {
+      AddPicks(line, newPicks);
+      foreach (var user in line.Users)
+      {
+        var key = (line.Item, user.Makes, user.MachineNumber);
+        if (splitterColors.TryGetValue(key, out var color))
+        {
+          newColors[key] = color;
+        }
+      }
+    }
+    var outputColors = new List<int>();
+    if (outputColor != 0)
+    {
+      outputColors.Add(outputColor);
+    }
+    AddPicks(plan.Output, newPicks);
+    foreach (var group in plan.MainLines.GroupBy(line => line.Item).Reverse())
+    {
+      foreach (var line in group)
+      {
+        foreach (var user in line.Users)
+        {
+          var key = (line.Item, user.Makes, user.MachineNumber);
+          if (!newColors.ContainsKey(key))
+          {
+            newColors[key] = Palette.LeastUsed(newColors.Values.Concat(outputColors));
+          }
+        }
+      }
+    }
+    if (outputColor == 0)
+    {
+      outputColor = Palette.LeastUsed(newColors.Values);
+    }
+    linePicks = newPicks;
+    splitterColors = newColors;
+    return plan;
+  }
+
+  private void AddPicks(MainLine line, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
+  {
+    var qualities = new List<NodeQuality>();
+    foreach (var maker in line.Makers)
+    {
+      if (maker.Quality != null)
+      {
+        qualities.Add(maker.Quality.Value);
+      }
+    }
+    picks[(line.Item, line.Number)] = qualities;
   }
 
   // The colour of the splitter that feeds this machine (0 = no colour). ManifoldView gives it to every card: for the
   // splitter lines and for the inputs on the machine cards. Tests: HomeTests (Color_...)
-  private int ColorOf(Item lineItem, Item makes, int machineNumber)
-  {
-    // TODO (Jiya): the colour of the key (lineItem, makes, machineNumber) in splitterColors, 0 when it is not there
-    //   (GetValueOrDefault, like SplitterColor in week 8)
-    throw new NotImplementedException();
-  }
+  private int ColorOf(Item lineItem, Item makes, int machineNumber) =>
+splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
+  // TODO (Jiya): the colour of the key (lineItem, makes, machineNumber) in splitterColors, 0 when it is not there
+  // (GetValueOrDefault, like SplitterColor in week 8)
+    
 
   // Which machine makes an item, for the splitter lines like "Constructor 1 (Screw)". Tests: HomeTests (MachineOf_...)
   private Machine MachineOf(Item item)
   {
-    // TODO (Jiya): the Machine of the first recipe in book!.Recipes that has item in its Outputs
-    //   (the same loops as Calculator.FindRecipe)
-    throw new NotImplementedException();
+    var recipe = book!.Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+    return recipe.Machine;
   }
 
   // A pick in the node dropdown of one maker (MainLineCard sends it up). Tests: HomeTests (Node_...)
   private void ChangeNode(LineNodePick pick)
   {
+    linePicks[(pick.Item, pick.Number)][pick.Place - 1] = pick.Quality;
     // TODO (Jiya): put pick.Quality into linePicks at the key (pick.Item, pick.Number), at index pick.Place - 1
-    //   (Place starts at 1, a List starts at 0)
+    // (Place starts at 1, a List starts at 0)
   }
 
   // A pick in the palette of one splitter (MainLineCard sends it up). Tests: HomeTests (Color_PickSplitter...)
   private void ChangeSplitterColor(LineColorPick pick)
   {
+    splitterColors[(pick.Item, pick.Makes, pick.MachineNumber)] = pick.Color;
     // TODO (Jiya): put pick.Color into splitterColors at the key (pick.Item, pick.Makes, pick.MachineNumber)
   }
 
   // A pick in the palette of the output box (OutputBox sends it up). Tests: HomeTests (Color_PickOutput...)
   private void ChangeOutputColor(int color)
   {
+    outputColor = color;
     // TODO (Jiya): put color into outputColor
   }
 
@@ -278,6 +335,9 @@
   // Tests: HomeTests (Node_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
   private void ResetQuality()
   {
+    linePicks.Clear();
+    splitterColors.Clear();
+    outputColor = 0;
     // TODO (Jiya): clear linePicks and splitterColors, and set outputColor to 0
   }
 
