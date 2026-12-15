@@ -54,17 +54,17 @@ public static class BeltText
     // The name of a main line: "Iron Rod main belt 1" for a solid, "Water main pipe 2" for a fluid (Item.IsFluid).
     // The item name comes from DisplayName.For, the number is the line's own Number.
     // TODO (Jiya): write LineName (step 6c). Tests: BeltTextTests (LineName_...)
-    public static string LineName(MainLine line)
-    {
-        throw new NotImplementedException();
-    }
+    public static string LineName(MainLine line) => $"{DisplayName.For(line.Item)} main {(line.Item.IsFluid ? "pipe" : "belt")} {line.Number}";
+
 
     // The splitter of one user on its line: "Splitter 1" for the first user, "Splitter 2" for the second, ...,
     // but the last user takes the end: "End of belt" (solid) or "End of pipe" (fluid).
     // TODO (Jiya): write Splitter (step 6c). Tests: BeltTextTests (Splitter_...)
     public static string Splitter(MainLine line, LineUser user)
     {
-        throw new NotImplementedException();
+        var place = line.Users.IndexOf(user);
+        var endText = line.Item.IsFluid ? "End of pipe" : "End of belt";
+        return place == line.Users.Count - 1 ? endText : $"Splitter {place + 1}";
     }
 
     // The merger of one maker on its line: the first maker starts the line, so it has no merger (null).
@@ -72,7 +72,8 @@ public static class BeltText
     // TODO (Jiya): write Merger (step 6c). Tests: BeltTextTests (Merger_...)
     public static string? Merger(MainLine line, LineMaker maker)
     {
-        throw new NotImplementedException();
+        var place = line.Makers.IndexOf(maker);
+        return place == 0 ? null : $"Merger {place}";
     }
 
     // The warning of the output box (Spec.md, Web Page): null when output.PerMinute is not more than its line speed, else
@@ -82,7 +83,25 @@ public static class BeltText
     // TODO (Jiya): write OutputWarning (step 6c). Tests: BeltTextTests (OutputWarning_...)
     public static string? OutputWarning(MainLine output, LineLevels levels)
     {
-        throw new NotImplementedException();
+        var speed = LineSpeeds.For(output.Item, levels);
+        if (output.PerMinute <= speed)
+        {
+            return null;
+        }
+        string level = "";
+        if (output.Item.IsFluid)
+        {
+            level = levels.Pipe.ToString();
+        }
+        else
+        {
+            level = levels.Belt.ToString();
+        }
+        level = level.Replace("Mk", "Mk.");
+        var type = output.Item.IsFluid ? "pipe" : "belt";
+        var unit = output.Item.IsFluid ? " m³" : "";
+        var name = DisplayName.For(output.Item);
+        return $"Belt or pipe speed is not sufficient for the output: one {level} {type} carries {speed.ToString("0.##", CultureInfo.InvariantCulture)}{unit} {name} per minute instead of {output.PerMinute.ToString("0.##", CultureInfo.InvariantCulture)}.";
     }
 }
 
