@@ -2082,18 +2082,19 @@ body {
 
 /* What manifold-lines.js draws. The widths are the same numbers as LINE (2) and LANE (3) in manifold-lines.js:
    the script puts every line on the screen pixel grid for exactly these widths (#43).
+   Step 7c: the script sets --ml-line and --ml-lane to those widths as a whole number of screen pixels (sharp edges).
    butt: a line ends exactly where it is told to (a round end would stick out past the arrow head and the lane). */
 .manifold-lines .ml-path {
     fill: none;
     stroke: var(--pick, var(--line));
-    stroke-width: 2;
+    stroke-width: var(--ml-line, 2px);
     stroke-linecap: butt;
     stroke-linejoin: round;
 }
 
 /* the lane (and the first maker's line into it): the colour of its End of belt, or of the output */
 .manifold-lines .ml-trunk {
-    stroke-width: 3;
+    stroke-width: var(--ml-lane, 3px);
 }
 
 /* a maker's line into its merger: always grey (Spec.md, Colours: mergers have no colour) */

@@ -46,9 +46,12 @@ export function draw(box) {
         stop();
     }
     if (current === null) {
-        // Draws again when the box changes size (a wider window, a new amount, the fonts are loaded).
-        current = { box, observer: new ResizeObserver(() => paint(box)) };
+        // Draws again when the box changes size (a new amount, the fonts are loaded), and when the window changes size.
+        // Step 7c (#43): a wider window can move the box by a part of a pixel without changing its size; the lines
+        // must then be put on the screen pixel grid again.
+        current = { box, observer: new ResizeObserver(() => paint(box)), onResize: () => paint(box) };
         current.observer.observe(box);
+        window.addEventListener("resize", current.onResize);
     }
     paint(box);
 }
@@ -57,6 +60,7 @@ export function draw(box) {
 export function stop() {
     if (current !== null) {
         current.observer.disconnect();
+        window.removeEventListener("resize", current.onResize);
         current = null;
     }
 }
@@ -69,6 +73,7 @@ function paint(box) {
         return;
     }
     svg.replaceChildren();
+    lineWidths(svg);
     const slots = [...box.querySelectorAll(".line-slot")];
 
     // First make every slot wide enough for the boxes on its lane (this can make a card wider), then draw.
@@ -269,6 +274,15 @@ function middleX(element) {
     return place.left + place.width / 2;
 }
 
+// Step 7c (#43): the widths of the lines, as a whole number of screen pixels (at least 1). A line of 2 CSS pixels is
+// 2.5 screen pixels at Scale 125%: the browser would draw its edges half-coloured. 3 screen pixels (2.4 CSS pixels)
+// has sharp edges, like the old lines (boxes) that the browser rounded itself. app.css reads --ml-line and --ml-lane.
+function lineWidths(svg) {
+    const ratio = window.devicePixelRatio || 1;
+    svg.style.setProperty("--ml-line", `${Math.max(1, Math.round(LINE * ratio)) / ratio}px`);
+    svg.style.setProperty("--ml-lane", `${Math.max(1, Math.round(LANE * ratio)) / ratio}px`);
+}
+
 // #43: the screen pixel grid. A line of w CSS pixels covers w * devicePixelRatio screen pixels. When that is an odd
 // number, its middle must be in the middle of a screen pixel; when it is even, on the edge between two. Then the browser
 // has nothing to round, and every part of one line (they all use the same x) lands on the same screen pixels.
@@ -279,7 +293,7 @@ function pixelGrid(origin) {
     const ratio = window.devicePixelRatio || 1;
     const onGrid = (value, width) => {
         const screen = value * ratio;
-        const odd = Math.round(width * ratio) % 2 === 1;
+        const odd = Math.max(1, Math.round(width * ratio)) % 2 === 1;
         return (odd ? Math.floor(screen) + 0.5 : Math.round(screen)) / ratio;
     };
     return {
