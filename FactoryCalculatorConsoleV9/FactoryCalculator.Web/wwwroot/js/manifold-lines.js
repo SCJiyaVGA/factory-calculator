@@ -37,6 +37,11 @@ const BOX_GAP = 14;
 const ARROW_HALF = 5;
 const ARROW_H = 8;
 
+// Step 7c (#43): the straight piece at the end of every line into a card, right above its arrow head, in CSS pixels.
+// A curve is only straight at its very end; just above the arrow head it was still a little to the side
+// (the pixel tests found it 0.5 to 3.6 screen pixels beside the arrow head). Now the last 6px go straight down.
+const STRAIGHT = 6;
+
 // The box that is drawn now (there is only one manifold on the page), or null.
 let current = null;
 
@@ -49,9 +54,22 @@ export function draw(box) {
         // Draws again when the box changes size (a new amount, the fonts are loaded), and when the window changes size.
         // Step 7c (#43): a wider window can move the box by a part of a pixel without changing its size; the lines
         // must then be put on the screen pixel grid again.
-        current = { box, observer: new ResizeObserver(() => paint(box)), onResize: () => paint(box) };
+        // Step 7c (#43): sideways scrolling also moves the layer by a part of a pixel, so it draws again then too
+        // (at most once per frame).
+        let waiting = false;
+        const onScroll = () => {
+            if (!waiting) {
+                waiting = true;
+                requestAnimationFrame(() => { waiting = false; paint(box); });
+            }
+        };
+        current = {
+            box, observer: new ResizeObserver(() => paint(box)), onResize: () => paint(box),
+            scroller: box.closest(".flow-scroll"), onScroll
+        };
         current.observer.observe(box);
         window.addEventListener("resize", current.onResize);
+        current.scroller?.addEventListener("scroll", onScroll, { passive: true });
     }
     paint(box);
 }
@@ -61,6 +79,7 @@ export function stop() {
     if (current !== null) {
         current.observer.disconnect();
         window.removeEventListener("resize", current.onResize);
+        current.scroller?.removeEventListener("scroll", current.onScroll);
         current = null;
     }
 }
@@ -86,7 +105,7 @@ function paint(box) {
         }
     });
 
-    const grid = pixelGrid(box.getBoundingClientRect());
+    const grid = pixelGrid(layerOnWholePixels(svg, box));
     const output = box.querySelector(".output-box");
     const boxes = [];
     slots.forEach(slot => drawLine(svg, box, slot, grid, output, boxes));
@@ -229,14 +248,15 @@ function userTarget(box, userKey, itemId) {
 }
 
 // A line from (x1, y1) down to the top of a card at (x2, top), ending in an arrow head (layer coordinates).
-// The curve ends going straight down, and the arrow head is built around the same x2 (#43).
+// The curve ends in a straight piece (STRAIGHT) at x2, and the arrow head is built around the same x2 (#43).
 function drop(group, x1, y1, x2, top, color) {
     const tipY = top - 1;
     const baseY = tipY - ARROW_H;
-    const middle = (y1 + baseY) / 2;
-    const d = x1 === x2
+    const bend = baseY - STRAIGHT;
+    const middle = (y1 + bend) / 2;
+    const d = x1 === x2 || bend <= y1
         ? `M ${x1} ${y1} V ${baseY}`
-        : `M ${x1} ${y1} C ${x1} ${middle} ${x2} ${middle} ${x2} ${baseY}`;
+        : `M ${x1} ${y1} C ${x1} ${middle} ${x2} ${middle} ${x2} ${bend} V ${baseY}`;
     group.appendChild(element("path", { class: withColor("ml-path ml-drop", color), d }));
     group.appendChild(element("path", {
         class: withColor("ml-arrow", color),
@@ -281,6 +301,18 @@ function lineWidths(svg) {
     const ratio = window.devicePixelRatio || 1;
     svg.style.setProperty("--ml-line", `${Math.max(1, Math.round(LINE * ratio)) / ratio}px`);
     svg.style.setProperty("--ml-lane", `${Math.max(1, Math.round(LANE * ratio)) / ratio}px`);
+}
+
+// Step 7c (#43): the browser always draws the <svg> layer from a whole screen pixel. When the box starts on a part of
+// a pixel, the whole drawing would slide by that part, and every line would get soft edges (the pixel tests found it
+// from 1/8 of a pixel on). So the layer is moved left and up by that part itself: then it starts on a whole screen
+// pixel, and what the script puts on the grid is also on the grid on the screen. Gives back the place of the layer.
+function layerOnWholePixels(svg, box) {
+    const ratio = window.devicePixelRatio || 1;
+    const place = box.getBoundingClientRect();
+    svg.style.left = `${(Math.floor(place.left * ratio) - place.left * ratio) / ratio}px`;
+    svg.style.top = `${(Math.floor(place.top * ratio) - place.top * ratio) / ratio}px`;
+    return svg.getBoundingClientRect();
 }
 
 // #43: the screen pixel grid. A line of w CSS pixels covers w * devicePixelRatio screen pixels. When that is an odd
