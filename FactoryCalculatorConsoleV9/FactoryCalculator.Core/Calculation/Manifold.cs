@@ -200,7 +200,47 @@ public class Manifold
     // TODO (Jiya): write Lines (step 6b). Tests: ManifoldTests (Lines_...)
     public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
     {
-        throw new NotImplementedException();
+        var result = new List<MainLine>();
+        var load = 0.0;
+        var number = 1;
+        var nextNumber = 1;
+        var feeds = new List<LineUser>();
+        var lineSpeed = LineSpeeds.For(item, levels);
+        var line = NewLines(item, number, load, feeds, levels, picks, nextNumber);
+        foreach (var user in users)
+        {
+            if (load + user.PerMinute > lineSpeed)
+            {
+                line = NewLines(item, number, load, feeds, levels, picks, nextNumber);
+                result.Add(line);
+                nextNumber = nextNumber + line.Makers.Count;
+                number++;
+                load = 0.0;
+                feeds = new List<LineUser>();
+            }
+            feeds.Add(user);
+            load = load + user.PerMinute;
+        }
+        line = NewLines(item, number, load, feeds, levels, picks, nextNumber);
+        result.Add(line);
+        return result;
+    }
+
+    private MainLine NewLines(Item item, int number, double load, List<LineUser> feeds, LineLevels levels, Dictionary<(Item item, int Number), List<NodeQuality>> pick, int nextNumber)
+    {
+        var picks = pick.TryGetValue((item, number), out var p) ? p : new List<NodeQuality>();
+        var makers = Makers(item, load, levels, picks, nextNumber);
+        var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+        var outputs = new List<RecipeOutput>();
+        foreach (var output in recipe.Outputs)
+        {
+            if (output.Item != item)
+            {
+                double byproduct = load * output.PerMinute / recipe.PerMinuteOf(item);
+                outputs.Add(new RecipeOutput(output.Item, byproduct));
+            }
+        }
+        return new MainLine(item, number, load, makers, feeds) { ByProducts = outputs };
     }
 
     // The whole plan for wanted per minute of item (Spec.md: Manifold for every item, The output).
