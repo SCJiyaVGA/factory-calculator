@@ -267,8 +267,8 @@ public class Manifold
             }
         }
         var whole = new Calculator(recipes).Calculate(item, wanted, null, levels);
-        var totals = Totals(output, itemLines, whole);
-        return new ManifoldPlan(item, wanted, output, itemLines, totals);
+        var totals = Totals(output, mainLines, whole);
+        return new ManifoldPlan(item, wanted, output, mainLines, totals);
     }
 
     private void AddUsers(Item item, List<LineMaker> makers, Dictionary<Item, List<LineUser>> users)
