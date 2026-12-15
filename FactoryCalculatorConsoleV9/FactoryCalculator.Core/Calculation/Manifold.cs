@@ -253,7 +253,34 @@ public class Manifold
     // TODO (Jiya): write Plan (step 6b). Tests: ManifoldTests (Plan_...)
     public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
     {
-        throw new NotImplementedException();
+        var output = NewLines(item, 1, wanted, [], levels, picks, 1);
+        var users = new Dictionary<Item, List<LineUser>>();
+        var mainLines = new List<MainLine>();
+        AddUsers(item, output.Makers, users);
+        foreach (var next in ItemOrder(item).Skip(1))
+        {
+            var itemLines = Lines(next, users[next], levels, picks);
+            mainLines.AddRange(itemLines);
+            foreach (var newLine in itemLines)
+            {
+                AddUsers(next, newLine.Makers, users);
+            }
+        }
+        var whole = new Calculator(recipes).Calculate(item, wanted, null, levels);
+        var totals = Totals(output, itemLines, whole);
+        return new ManifoldPlan(item, wanted, output, itemLines, totals);
+    }
+
+    private void AddUsers(Item item, List<LineMaker> makers, Dictionary<Item, List<LineUser>> users)
+    {
+        foreach (var maker in makers)
+        {
+            foreach (var input in maker.Tile.Inputs)
+            {
+                users.TryAdd(input.Item, new List<LineUser>());
+                users[input.Item].Add(new LineUser(item, maker.Tile.Number, input.PerMinute));
+            }
+        }
     }
 
     // The totals for the page (Spec.md: The totals). One Step for the output and one for every main line:
