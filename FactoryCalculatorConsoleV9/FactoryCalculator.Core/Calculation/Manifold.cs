@@ -262,6 +262,12 @@ public class Manifold
     // TODO (Jiya): write Totals (step 6c). Tests: ManifoldTests (Totals_...)
     public static CalculationResult Totals(MainLine output, List<MainLine> lines, CalculationResult whole)
     {
-        throw new NotImplementedException();
+        var steps = new List<Step>();
+        steps.Add(new Step(output.Item, output.Makers[0].Machine, output.Makers.Count, [], output.PerMinute));
+        foreach (var line in lines)
+        {
+            steps.Add(new Step(line.Item, line.Makers[0].Machine, line.Makers.Count, [], line.PerMinute));
+        }
+        return new CalculationResult(steps, whole.RawMaterials) { ByProducts = whole.ByProducts };
     }
 }
