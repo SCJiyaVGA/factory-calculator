@@ -1,7 +1,7 @@
 namespace FactoryCalculator.Core.Models;
 
 // Week 9 (#44, shape added by Claude for the page): the user picked a colour for one splitter (or End of belt) in the
-// palette of its main line card. MainLineCard sends it up to the page, like SplitterColorPick does for the old card.
+// palette of its main line card. MainLineCard sends it up to the page.
 //   Item           the item on the line, for example Iron Ingot
 //   Makes          the item the user machine makes, for example Iron Plate (LineUser.Makes)
 //   MachineNumber  the number of that machine, for example 3 for Constructor 3 (LineUser.MachineNumber)

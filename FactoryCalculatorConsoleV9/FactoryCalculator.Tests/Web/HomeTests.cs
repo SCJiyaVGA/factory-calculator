@@ -937,7 +937,7 @@ public class HomeTests : BunitContext
         var bands = page.FindComponents<ItemBand>();
         Assert.Equal(2, bands[0].FindAll(".line-slot").Count);
         Assert.Equal(2, bands[1].FindAll(".line-slot").Count);
-        Assert.Equal(1, bands[2].FindAll(".line-slot").Count);
+        Assert.Single(bands[2].FindAll(".line-slot"));
     }
 //End of Example 14 Bands Test
 

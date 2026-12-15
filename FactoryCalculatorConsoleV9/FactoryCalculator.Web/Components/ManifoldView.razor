@@ -49,7 +49,7 @@
     // it needs (Spec.md: a band is always below every item it needs).
     private IEnumerable<IGrouping<Item, MainLine>> Bands() => Plan.MainLines.GroupBy(line => line.Item).Reverse();
 
-    // The box for manifold-lines.js, and the JS module (imported one time, like belt-lines.js in Home).
+    // The box for manifold-lines.js, and the JS module (imported one time, like flow-scroll.js in Home).
     private ElementReference box;
     private IJSObjectReference? lines;
 

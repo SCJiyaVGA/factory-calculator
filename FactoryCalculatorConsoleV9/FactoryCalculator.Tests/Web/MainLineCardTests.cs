@@ -52,7 +52,7 @@ public class MainLineCardTests : BunitContext
         [new LineMaker(Machine.Miner, NodeQuality.Normal, new MachineTile(2, 0.5, [], 30))],
         [new LineUser(TestItems.IronIngot, 3, 30)]);
 
-    // A Normal and a Pure Miner on one main belt (load 150 on Mk.3, like MainBeltCardTests).
+    // A Normal and a Pure Miner on one main belt (load 150 on Mk.3).
     private static readonly LineLevels BeltMk3 = new(BeltLevel.Mk3, PipeLevel.Mk1);
     private static readonly MainLine NormalAndPureBelt = new(TestItems.IronOre, 1, 150,
         [new LineMaker(Machine.Miner, NodeQuality.Normal, new MachineTile(1, 1.0, [], 60)),

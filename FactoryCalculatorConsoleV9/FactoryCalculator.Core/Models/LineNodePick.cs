@@ -3,8 +3,7 @@ namespace FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Enums;
 
 // Week 9 (#44, shape added by Claude for the page): the user picked a node quality in the dropdown of one maker
-// on a main line (a Miner, an Oil Extractor or a Resource Well Extractor). MainLineCard sends it up to the page,
-// like MinerPick does for the old main belt card.
+// on a main line (a Miner, an Oil Extractor or a Resource Well Extractor). MainLineCard sends it up to the page.
 //   Item and Number  which line: Iron Ore main belt 2 = (ironOre, 2)
 //   Place            which maker on that line: 1 for the first maker, 2 for the second, ...
 //                    Not the machine number: machine numbers count over all lines of one item (Miner 3 can be the

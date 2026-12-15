@@ -1,8 +1,9 @@
 /* ==========================================================================
    Factory Calculator - styles
    Written by Claude (styling is not part of the lesson).
-   The class names come from the tests (HomeTests, FlowStepTests,
-   MachineTileCardTests, ThemeToggleTests, and in week 5 FlowBranchTests).
+   The class names come from the tests (HomeTests, MachineTileCardTests, ThemeToggleTests, ColorDotTests, and since
+   week 9 MainLineCardTests, ItemBandTests, OutputBoxTests and ManifoldViewTests).
+   Week 9 (#44, step 7b-3): the rules of the old flow page (flows, steps, belts, main belt cards) are gone.
    Helper classes that no test needs are marked "helper".
    ========================================================================== */
 
@@ -330,7 +331,8 @@ body {
     }
 }
 
-/* week 6 (scroll box and sticky bar, Jiya's choice): the flow can be wider than the screen (two flows side by side).
+/* week 6 (scroll box and sticky bar, Jiya's choice): the drawing can be wider than the screen.
+   Week 9 (#44): the drawing is the manifold (ManifoldView), the "tree" below.
    Only the tree scrolls sideways, inside .flow-scroll. The page does the up/down scroll (no height limit).
    The box hides its own side bar: .flow-scrollbar under it is the bar you see, and it sticks to the bottom
    of the screen while the flow is on the screen, so it is there at all times (also at the top of the page).
@@ -422,417 +424,6 @@ body {
     display: flex;
     flex-direction: column;
     gap: 0;
-}
-
-/* ---------- One step in the flow (FlowStepTests) ----------
-   Suggested markup for FlowStep.razor (no header card, issue #19):
-
-   <div class="flow-step">
-     <div class="belt-split"></div>                      (not when IsFirst)
-     <div class="step-tiles"> ...MachineTileCards... </div>
-     <div class="belt-merge"></div>                      (not when IsLast)
-     <div class="step-output step-output--final">        (--final only when IsLast)
-       <span class="step-item">Iron Plate</span>
-       <span class="step-rate">30/min</span>
-     </div>
-   </div>
-
-   The span classes inside the output are helpers: the test only reads the text.
-   ------------------------------------------------------------------------- */
-
-/* the step is as wide as its grid of cards, so the belts line up with the cards.
-   Week 6 (belt fix): no max-width any more, the step never squeezes the grid (the flow panel scrolls instead).
-   Week 8 (#41): the belt line of every card column is a .belt-column now, and the cross lines are borders too
-   (see "The belts" below); the old background pictures --belt-columns and --belt-cross are gone. */
-.flow-step {
-    --tile-w: 168px;   /* the width of one card: the same as .machine-tile */
-    --tile-gap: 16px;
-    /* the width of the card grid: --columns comes from the page (style="--columns: 4") */
-    --grid-w: calc(var(--columns, 1) * var(--tile-w) + (var(--columns, 1) - 1) * var(--tile-gap));
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: fit-content;
-    margin: 0 auto;
-}
-
-/* the item a step makes, at the bottom of the step (issue #19).
-   The next step's splitter belt starts right under it. */
-.step-output {
-    position: relative;
-    align-self: center;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px 10px;
-    padding: 10px 22px;
-    background: var(--card-raised);
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    font-size: 0.95rem;
-    /* week 6 (belt fix): "Iron Ore 45/min" stays on one line */
-    white-space: nowrap;
-}
-
-/* the final item the user asked for.
-   Week 8 (#39): with a colour (class palette-N, see "Colours") the border takes the output's colour; without one
-   (--pick is not set) it stays the accent, like before. */
-.step-output--final {
-    border: 2px solid var(--pick, var(--accent));
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--pick, var(--accent)) 16%, transparent);
-}
-
-/* the last step has no merger belt: draw a short belt from the cards to the item.
-   Week 6 (belt fix): with 2 or more columns, the columns first join on a short cross line
-   Week 8 (#41): the column lines are the .belt-columns in .step-tiles now (see "The belts" below), here only the cross
-   line: 14px to 16px under the cards, from the outside of the first column line to the outside of the last one */
-.step-tiles + .step-output {
-    margin-top: 32px;
-}
-
-.flow-step:has(> .step-tiles + .step-output) > .step-tiles::after {
-    content: "";
-    position: absolute;
-    left: calc(var(--tile-w) / 2 - 1px);
-    right: calc(var(--tile-w) / 2 - 1px);
-    top: calc(100% + 14px);
-    height: 2px;
-    background: var(--line);
-}
-
-/* Week 8 (#41): every stem in the middle is placed with left: calc(50% - 1px) and no transform any more.
-   A move of 1px (translateX) is not a whole screen pixel on a screen with 125% or 110% zoom, so the line was drawn
-   a little to the side of the lines above and under it. Every line is a 2px box with a colour (see "The belts"). */
-.step-tiles + .step-output::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 1px);
-    bottom: 100%;
-    width: 2px;
-    height: 32px;
-    background: var(--line);
-}
-
-/* helpers inside the output */
-.step-item {
-    font-weight: 700;
-    font-size: 1.05rem;
-}
-
-.step-rate {
-    font-family: var(--font-mono);
-    color: var(--accent);
-}
-
-/* helper: the machine cards.
-   Week 6 (belt fix): a grid with --columns columns (from TileGrid.Columns, max 4).
-   The column belts are drawn BEHIND the cards, so they show between the rows
-   and in the empty spots of the last row (the cards have a solid background).
-   Week 8 (#41): the column belts are the .belt-columns inside (z-index -1, see "The belts" below).
-   isolation: isolate keeps them in this box: behind the cards, but not behind the panel. */
-.step-tiles {
-    position: relative;
-    isolation: isolate;
-    width: var(--grid-w);
-    align-self: center;
-    display: grid;
-    grid-template-columns: repeat(var(--columns, 1), var(--tile-w));
-    gap: var(--tile-gap);
-}
-
-/* The belts: a line that splits from the item above down to the cards,
-   and a line that merges from the cards down to the next item.
-   Week 6 (belt fix): the belts are as wide as the card grid (--grid-w), and the lines are
-   backgrounds: --belt-columns (one line per card column) and --belt-cross (the cross line).
-   With one column the cross line is only 2px wide, so only the straight stem is left.
-   Week 8 (#41, straight lines): the column lines are real elements now, one .belt-column per card column
-   (FlowStep.razor, BeltColumns), above, behind and under the cards, and the cross lines are real elements too.
-   Every grey line in a flow is a small box with a colour: 2px wide (width: 2px) or 2px high (height: 2px), with
-   background: var(--line). Why not a background picture or a border:
-   - a picture (gradient) is drawn between two screen pixels, so it does not meet the other lines on one straight line;
-   - a border is put on whole screen pixels, but its thickness is rounded DOWN (2px at 125% = 2.5 -> 2), while the
-     edges of a box are rounded to the NEAREST pixel. So where a border line meets the end of another line, one of
-     them sticks out 1px or misses 1px (only on a 125% or 110% screen).
-   A box with a colour has all 4 edges rounded the same way, so two lines that start and end at the same place
-   always meet without a step, a tail or a gap. (At 125% a whole line can be 2 or 3 screen pixels thick.) */
-.belt-split,
-.belt-merge {
-    position: relative;
-    width: var(--grid-w);
-    align-self: center;
-}
-
-/* Week 8 (#41): the cross lines (they were a background picture, --belt-cross). A cross line goes from the outside
-   of the first column line to the outside of the last one, so it shares its edges with them. With one column it is
-   as wide as the line itself (2px), so it lies exactly on the line. */
-.belt-split::after,
-.belt-merge::before {
-    content: "";
-    position: absolute;
-    left: calc(var(--tile-w) / 2 - 1px);
-    right: calc(var(--tile-w) / 2 - 1px);
-    height: 2px;
-    background: var(--line);
-}
-
-/* split: a stem down from the item above, the cross line (in the middle: 15px to 17px), then one belt down into every column */
-.belt-split {
-    height: 32px;
-}
-
-.belt-split::after {
-    top: calc(50% - 1px);
-}
-
-.belt-split::before {
-    content: "";
-    position: absolute;
-    left: calc(50% - 1px);
-    top: 0;
-    width: 2px;
-    height: 50%;
-    background: var(--line);
-}
-
-/* merge: one belt down from every column, the cross line (18px to 20px), and a stem down to the item (with the arrow) */
-.belt-merge {
-    height: 44px;
-}
-
-.belt-merge::before {
-    top: 18px;
-}
-
-.belt-merge::after {
-    content: "";
-    position: absolute;
-    left: calc(50% - 1px);
-    top: 18px;
-    bottom: 0;
-    width: 2px;
-    background: var(--line);
-}
-
-/* Week 8 (#41): the column lines. .belt-columns is a row of card columns (the same grid as .step-tiles),
-   and every .belt-column draws its line in its middle, from its top to its bottom. */
-.belt-columns {
-    position: absolute;
-    left: 0;
-    right: 0;
-    display: grid;
-    grid-template-columns: repeat(var(--columns, 1), var(--tile-w));
-    grid-template-rows: 100%;
-    column-gap: var(--tile-gap);
-}
-
-.belt-column {
-    position: relative;
-}
-
-.belt-column::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(50% - 1px);
-    width: 2px;
-    background: var(--line);
-}
-
-/* split: the columns go from the cross line (the middle) down to the cards */
-.belt-split > .belt-columns {
-    top: 50%;
-    bottom: 0;
-}
-
-/* merge: the columns go from the cards down to the middle of the cross line (18px to 20px); the cross line covers the rest */
-.belt-merge > .belt-columns {
-    top: 0;
-    height: 19px;
-}
-
-/* behind the cards: from the top of the cards to the bottom, so they show between two rows of cards and in an
-   empty spot of the last row. z-index -1 puts them behind the cards (.step-tiles has isolation: isolate). */
-.step-tiles > .belt-columns {
-    top: 0;
-    bottom: 0;
-    z-index: -1;
-}
-
-/* the last step: no merger, so the columns go on under the cards, down to the middle of the cross line under them
-   (the cross line is 14px to 16px under the cards) */
-.flow-step:has(> .step-tiles + .step-output) > .step-tiles > .belt-columns {
-    bottom: -15px;
-}
-
-/* a small arrow head on top of every item line (the belt from the cards ends there).
-   Week 9 (#43): the arrow head is built around the line. Its middle is a 2px box, like the line itself, and the
-   browser puts that box in the middle (left: 0, right: 0, margin: 0 auto). The two slanted sides are borders of 5px.
-   Before, the arrow head was only borders (6px each) and was moved 6px to the left. On a 125% screen the browser
-   makes a 6px border 5.6px wide, but the move stayed 6px, so the arrow head was up to 1 screen pixel beside its line.
-   Now a border that gets thinner makes both sides thinner by the same amount, and the middle stays on the line.
-   Tests: FactoryCalculator.PixelTests (ArrowHead_...) */
-.step-output::before {
-    content: "";
-    position: absolute;
-    box-sizing: content-box;
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    width: 2px;
-    height: 0;
-    top: -7px;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 7px solid var(--line);
-}
-
-/* ---------- Week 5: the tree (FlowBranchTests) ----------
-   <div class="flow-branch">
-     <div class="flow-boxes">                         (only when 2 or more inputs)
-       <fieldset class="flow-box">
-         <legend class="flow-box-label">Iron Rod · 100/min</legend>
-         <div class="flow-branch"> ...the whole Iron Rod flow... </div>
-       </fieldset>
-       <fieldset class="flow-box"> ...Screw... </fieldset>
-     </div>
-     <div class="belt-join"></div>                    (the belts from the boxes into the machine)
-     <div class="flow-step"> ...the Assembler... </div>
-   </div>
-
-   The belts under the boxes (the join):
-     each box draws a short line down from its middle (::before)
-     and its half of the cross line, to the middle of the gap (::after);
-     .belt-join draws the stem from the cross line down into the machine.
-   Top line-up (your choice): the boxes are the same height, and the shorter
-   flow gets a long belt (the ::after of its last .flow-step, week 9, #43) down to the box bottom.
-   ------------------------------------------------------------------------- */
-
-/* min-width: min-content = never narrower than the boxes inside, so on a phone the whole
-   branch gets wider (the panel scrolls) and the join belt stays in the middle */
-.flow-branch {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-width: min-content;
-}
-
-/* the row of group boxes; the boxes share the width, the cards wrap inside each box */
-.flow-boxes {
-    --box-gap: 24px;
-    --join-drop: 20px;
-    min-width: min-content;
-    display: flex;
-    gap: var(--box-gap);
-    align-items: stretch;
-}
-
-/* one group box: a fieldset, so the label sits on the border */
-.flow-box {
-    position: relative;
-    flex: 1 1 0;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 10px 16px 0;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-}
-
-.flow-box-label {
-    padding: 0 8px;
-    color: var(--muted);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-}
-
-/* Week 8: the ore box (a box right around a "From ..." box) has the class palette-N (see "Colours"): its border and
-   its label take the colour of its splitter, the same colour as the arrow and the "From ..." box. The inside does not change.
-   FlowBranchTests: .flow-box with palette-N */
-.flow-box[class*="palette-"] {
-    border-color: var(--pick);
-}
-
-.flow-box[class*="palette-"] > .flow-box-label {
-    color: var(--pick);
-}
-
-/* the flow inside the box fills the box; the line under it is the long belt for the shorter flow */
-.flow-box > .flow-branch {
-    flex: 1 1 auto;
-}
-
-/* Week 9 (#43): the long belt under the shorter flow is drawn by the last step of the branch now (it was drawn by
-   the branch: .flow-box > .flow-branch::after). The step grows down to the bottom of the box, and the line is a
-   2px box in the middle of the STEP.
-   Why: the line above the item is in the middle of the step too (.belt-merge is centered in the step). The step is
-   only as wide as its text (width: fit-content), so its left edge can be a part of a pixel. The middle of the branch
-   and the middle of the step could then differ by a tiny part of a pixel, and when that middle was exactly on half
-   a pixel, the browser rounded one line to the left and the other to the right: 1 screen pixel beside each other
-   (on a 100% screen at about every 8th window width). Now both lines get their middle from the same box.
-   Tests: FactoryCalculator.PixelTests (LineUnderAnItem_...) */
-.flow-box > .flow-branch > .flow-step:last-child {
-    flex: 1 1 auto;
-}
-
-.flow-box > .flow-branch > .flow-step:last-child::after {
-    content: "";
-    flex: 1 1 auto;
-    min-height: 16px;
-    align-self: center;
-    width: 2px;
-    background: var(--line);
-}
-
-/* the short line down from the middle of each box (week 8, #41: left: calc(50% - 1px), no transform).
-   Week 8 (#41): it starts ON the 1px border of the box (top: 100%), so the border does not cut the line any more,
-   and it ends in the middle of the cross line (the cross line is 1px + join-drop - 2px to 1px + join-drop). */
-.flow-box::before {
-    content: "";
-    position: absolute;
-    left: calc(50% - 1px);
-    top: 100%;
-    width: 2px;
-    height: var(--join-drop);
-    background: var(--line);
-}
-
-/* the cross line under the boxes: each box draws its part, they meet in the middle of the gap */
-.flow-box::after {
-    content: "";
-    position: absolute;
-    top: calc(100% + 1px + var(--join-drop) - 2px);
-    left: calc(var(--box-gap) / -2 - 1px);
-    right: calc(var(--box-gap) / -2 - 1px);
-    height: 2px;
-    background: var(--line);
-}
-
-/* the two ends start at the outside of the line from the box, so they share its edges (week 8, #41) */
-.flow-box:first-child::after {
-    left: calc(50% - 1px);
-}
-
-.flow-box:last-child::after {
-    right: calc(50% - 1px);
-}
-
-/* the stem from the cross line down into the machine (the machine's splitter belt starts under it).
-   Week 8 (#41): left: calc(50% - 1px), no transform */
-.belt-join {
-    position: relative;
-    height: 40px;
-}
-
-.belt-join::before {
-    content: "";
-    position: absolute;
-    left: calc(50% - 1px);
-    top: 18px;
-    bottom: 0;
-    width: 2px;
-    background: var(--line);
 }
 
 /* ---------- One machine card (MachineTileCardTests) ----------
@@ -1114,57 +705,6 @@ body {
     font-weight: 700;
 }
 
-/* ---------- week 6 (#24): the Container for by-products (FlowStepTests: .step-container) ----------
-   <div class="step-container">                 the last part of .flow-step, only when there are by-products
-     <div class="belt-side"></div>               a short belt with an arrow, from the machine cards to the box
-     <div class="container-box">
-       <span class="container-label">Container</span>
-       <div class="container-item">Heavy Oil Residue <span class="container-rate">25 m³/min</span></div>
-     </div>
-   </div>
-   It sits to the right of the machine cards, so the belts and the tree above and below do not move.
-   ------------------------------------------------------------------------------------------------ */
-.flow-step {
-    position: relative;
-}
-
-/* a step with a Container gets the same empty space on BOTH sides, so it stays centered
-   and the belts still line up with the steps above and below */
-.flow-step:has(> .step-container) {
-    padding: 0 200px;
-}
-
-.step-container {
-    position: absolute;
-    right: 0;
-    width: 196px;
-    top: 24px;
-    display: flex;
-    align-items: center;
-}
-
-/* with a splitter belt on top, the cards start lower */
-.flow-step:has(> .belt-split) > .step-container {
-    top: 56px;
-}
-
-.belt-side {
-    position: relative;
-    flex: none;
-    width: 28px;
-    border-top: 2px dashed var(--line);
-}
-
-.belt-side::after {
-    content: "";
-    position: absolute;
-    right: -2px;
-    top: -7px;
-    border-top: 6px solid transparent;
-    border-bottom: 6px solid transparent;
-    border-left: 7px solid var(--line);
-}
-
 .container-box {
     flex: 1;
     min-width: 0;
@@ -1201,60 +741,8 @@ body {
     font-family: var(--font-mono);
 }
 
-/* ---------- week 6 (#27): the node quality dropdown (FlowStepTests: .node-quality) ----------
-   <label class="node-quality">                  only on a step with a quality, above the machine cards
-     <span class="node-quality-label">Node</span>
-     <select class="node-quality-select">Impure / Normal / Pure</select>
-   </label>
-   A small pill in the middle above the cards, so the belts below do not move.
-   ------------------------------------------------------------------------------------------ */
-.node-quality {
-    align-self: center;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-    padding: 4px 4px 4px 14px;
-    background: var(--card-raised);
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    white-space: nowrap;
-}
-
-.node-quality-label {
-    color: var(--muted);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.node-quality-select {
-    padding: 5px 10px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font: inherit;
-    font-size: 0.9rem;
-    outline: none;
-    cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.node-quality-select:hover {
-    border-color: var(--border-strong);
-}
-
-.node-quality-select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-/* ---------- Week 7 (#33): belt level, flows side by side, belt load ----------
-   (The flows switch and the warning were removed in #40: the page always uses parallel flows.)
-   HomeTests:     #belt-level, #pipe-level (week 8), .flow-list, .flow-tree
-   FlowStepTests: .step-belt-load
-   .flow-title and .output-amount are helpers.
+/* ---------- Week 7 (#33): the options of the belt level and the pipe level ----------
+   HomeTests: #belt-level, #pipe-level (week 8)
    ------------------------------------------------------------------------------------------------- */
 
 #belt-level option,
@@ -1263,292 +751,11 @@ body {
     background: var(--card);
 }
 
-/* the flows side by side; .flow-scroll scrolls sideways when they are wider than the screen */
-/* like .flow-boxes: the flows share the width, and are never narrower than their own boxes.
-   One flow uses the whole width, so the page looks like before. */
-.flow-list {
-    display: flex;
-    align-items: stretch;
-    gap: 32px;
-    min-width: min-content;
-}
-
-.flow-tree {
-    flex: 1 1 0;
-    min-width: min-content;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-}
-
-/* only when there are 2 or more flows */
-.flow-tree:has(> .flow-title) {
-    padding: 12px 16px 16px;
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius);
-}
-
-.flow-title {
-    align-self: flex-start;
-    margin: 0 0 12px;
-    color: var(--muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-/* the belt load in the item pill, like "45 / 60" */
-.step-belt-load {
-    padding: 1px 8px;
-    color: var(--muted);
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-}
-
-/* ---------- Week 8 (#38): the manifold (main belts) ----------
-   MainBeltCardTests: .main-belt-card, .main-belt-name, .main-belt-load, .belt-miner, .belt-miner-quality, .splitter
-   FlowStepTests:     .from-belt
-   HomeTests:         .main-belts (the row of cards above the flows)
-   Suggested markup of one card (MainBeltCard.razor):
-
-   <section class="main-belt-card">
-     <header class="main-belt-head"> name · belt load </header>
-     <div class="main-belt-miners">
-       <div class="belt-miner"> <label class="belt-miner-node">Node <select class="belt-miner-quality"/></label> MachineTileCard </div>
-     </div>
-     <ol class="splitter-list"> <li class="splitter">Splitter 1 → Flow 1 · 12.5/min</li> ... </ol>
-   </section>
-   ------------------------------------------------------------------------------------------------- */
-
-/* Step 8 (belt lines): everything that scrolls sideways together: the main belts, their lanes, the line layer
-   and the flows. It is as wide as its widest part, so the line layer covers the whole scroll width. */
-.flow-content {
-    position: relative;
-    min-width: min-content;
-}
-
-/* the row of main belt cards, above the lanes; it wraps on a small screen */
-.main-belts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 16px;
-}
-
-/* the empty room between the cards and the flows: one lane per main belt (--lanes from the page).
-   belt-lines.js draws each belt's line at the height of its own lane (36px per lane). */
-.belt-lanes {
-    height: calc(var(--lanes, 1) * 36px + 12px);
-}
-
-/* the line layer: lies on top of .flow-content and never takes a click, so the dropdowns still work.
-   Week 8 (#41): z-index 1 puts it above the input boxes of a flow (.flow-box is position: relative, so it was drawn
-   over the layer, and its 1px top border cut the coloured line). The colour palette (21) and the sticky bar (2) stay above. */
-.belt-lines {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-}
-
-/* Step 8c: what belt-lines.js draws in the layer.
-   Week 8 (#39): the belt itself (.belt-trunk: card to lane, and along the lane) has the class palette-N of its
-   End of belt, so one colour goes from the card to the last "From ..." box (Spec.md, Colours).
-   Every input is a .belt-feed with the class palette-N: its line down, its arrow and its splitter box take the colour
-   of its splitter (--pick). Without a colour all of it is grey. */
-.belt-lines .belt-path {
-    fill: none;
-    stroke: var(--pick, var(--line));
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.belt-lines .belt-trunk {
-    stroke-width: 3;
-}
-
-.belt-lines .belt-drop {
-    stroke-width: 2.5;
-}
-
-.belt-lines .belt-arrow-head {
-    fill: var(--pick, var(--line));
-}
-
-/* a "Splitter n" box on the lane, with the colour of its splitter */
-.belt-lines .belt-splitter rect {
-    fill: var(--card-raised);
-    stroke: var(--pick, var(--line));
-    stroke-width: 2;
-}
-
-.belt-lines .belt-splitter text {
-    fill: var(--text);
-    font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.main-belt-card {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 14px 16px 16px;
-    background: var(--panel);
-    border: 1px solid var(--border-strong);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius);
-}
-
-.main-belt-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.main-belt-name {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 600;
-}
-
-/* the belt load, like "25 / 60": the same pill as the belt load of a step */
-.main-belt-load {
-    padding: 1px 8px;
-    color: var(--muted);
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-}
-
-/* the Miners side by side, each with its node dropdown above its card */
-.main-belt-miners {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-.belt-miner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-/* the same pill as the node dropdown in a step (.node-quality) */
-.belt-miner-node {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 4px 4px 14px;
-    background: var(--card-raised);
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    white-space: nowrap;
-}
-
-.belt-miner-node-label {
-    color: var(--muted);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.belt-miner-quality {
-    padding: 5px 10px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font: inherit;
-    font-size: 0.9rem;
-    outline: none;
-    cursor: pointer;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.belt-miner-quality:hover {
-    border-color: var(--border-strong);
-}
-
-.belt-miner-quality:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-/* the splitters: one line per input, the belt runs down the left side */
-.splitter-list {
-    margin: 0;
-    padding: 0 0 0 14px;
-    list-style: none;
-    border-left: 2px solid var(--line);
-}
-
-.splitter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;   /* week 8 (#39): the colour dot sits in the middle of the line */
-    gap: 6px;
-    padding: 3px 0;
-    font-size: 0.9rem;
-}
-
-.splitter-name {
-    font-weight: 600;
-}
-
-.splitter-flow,
-.splitter-rate {
-    color: var(--muted);
-}
-
-.splitter-rate {
-    font-family: var(--font-mono);
-}
-
-/* in a flow: the Miner step that a main belt feeds, a small box instead of the Miner cards */
-.from-belt {
-    align-self: center;
-    display: inline-flex;
-    flex-wrap: nowrap;   /* step 8c: one line, also in a narrow branch (the step gets as wide as the box) */
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 14px;
-    background: var(--accent-soft);
-    border: 1px dashed var(--accent);
-    border-radius: var(--radius-small);
-    font-size: 0.85rem;
-    white-space: nowrap;
-}
-
-.from-belt-rate {
-    color: var(--muted);
-    font-family: var(--font-mono);
-}
-
-/* Week 8 (#39): a "From ..." box with the colour of its splitter (class palette-N): a solid border and a light tint */
-.from-belt[class*="palette-"] {
-    background: color-mix(in srgb, var(--pick) 14%, transparent);
-    border: 2px solid var(--pick);
-    padding: 7px 13px;   /* 1px less than before, so the bigger border does not make the box bigger */
-}
-
 /* ---------- Week 8 (#39): Colours (Spec.md, Web Page, Colours) ----------
    ColorDotTests:     .color-dot-wrap, .color-dot, .color-cover, .color-palette, .color-swatch (.is-current)
-   MainBeltCardTests: .splitter with palette-N and data-color   FlowStepTests: .from-belt and .step-output--final with palette-N
+   MainLineCardTests: .line-splitter with palette-N and data-color   OutputBoxTests: .output-box with palette-N
    A colour is a class palette-1 ... palette-8. It sets --pick to its palette colour (light or dark, see the top of
-   this file), and everything inside uses var(--pick). belt-lines.js uses the same classes in the line layer.
+   this file), and everything inside uses var(--pick). manifold-lines.js uses the same classes in the line layer.
    ------------------------------------------------------------------------- */
 
 .palette-1 { --pick: var(--palette-1); }
@@ -1618,12 +825,6 @@ body {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* an output is at the bottom of the scroll box, which cuts off what hangs below it: there the palette opens upwards */
-.step-output .color-palette {
-    top: auto;
-    bottom: calc(100% + 8px);
-}
-
 .color-swatch {
     width: 22px;
     height: 22px;
@@ -1664,51 +865,9 @@ body {
         padding: 18px;
     }
 
-    /* the flows stay side by side on a phone (your choice); the flow panel scrolls sideways if needed */
-    .flow-boxes {
-        --box-gap: 12px;
-    }
-
-    .flow-box {
-        padding: 8px 8px 0;
-    }
-
-    .step-output {
-        padding: 8px 16px;
-        border-radius: 18px;
-        font-size: 0.9rem;
-    }
-
     .output-summary,
     .output-summary:has(.byproducts-card) {
         grid-template-columns: 1fr;
-    }
-
-}
-
-/* week 6 (#24): on a narrow screen there is no room on the right, so the Container goes under the item */
-@media (max-width: 1100px) {
-    .flow-step:has(> .step-container) {
-        padding: 0;
-    }
-
-    .step-container {
-        position: static;
-        width: auto;
-        align-self: center;
-        flex-direction: column;
-        margin-top: 4px;
-    }
-
-    .belt-side {
-        width: 0;
-        height: 20px;
-        border-top: 0;
-        border-left: 2px dashed var(--line);
-    }
-
-    .belt-side::after {
-        display: none;
     }
 }
 
@@ -1802,7 +961,7 @@ body {
    <section class="output-box"> dot · Output · Screw · 100/min · 100 / 60  (warning) </section>
 
    For the lines of part 2 (#43): every part of one line must take its middle from the same box, and an arrow head
-   must be built around its line (see .step-output::before and .flow-box > .flow-branch > .flow-step:last-child::after).
+   must be built around its line (manifold-lines.js does both).
    ------------------------------------------------------------------------------------------------------------- */
 
 /* one band: the name of its item, then its cards */
@@ -1817,7 +976,7 @@ body {
     margin-top: 12px;
 }
 
-/* the same look as the label of an input box (.flow-box-label) */
+/* the same look as the label of an input box of the old flows */
 .item-band-name {
     margin: 0;
     color: var(--muted);
@@ -1843,7 +1002,7 @@ body {
     flex: none;
 }
 
-/* the same card as .main-belt-card; a main pipe gets a dashed left side, so belts and pipes are easy to tell apart */
+/* the same card as the old main belt card (week 8); a main pipe gets a dashed left side, so belts and pipes are easy to tell apart */
 .line-card {
     display: flex;
     flex-direction: column;
@@ -1859,7 +1018,7 @@ body {
     border-left-style: dashed;
 }
 
-/* the empty room under the card where the line of the belt runs (36px, like one lane of .belt-lanes) */
+/* the empty room under the card where the line of the belt runs (36px, like one lane of the old belt lanes) */
 .line-lane {
     position: relative;
     height: 36px;
@@ -1879,7 +1038,7 @@ body {
     white-space: nowrap;
 }
 
-/* the load, like "25 / 60": the same pill as .main-belt-load */
+/* the load, like "25 / 60": the same pill as the other loads */
 .line-load {
     padding: 1px 8px;
     color: var(--muted);
@@ -1907,7 +1066,7 @@ body {
     gap: 10px;
 }
 
-/* the node dropdown: the same pill as .belt-miner-node */
+/* the node dropdown: the same pill as the old Miner dropdown (week 8) */
 .line-node {
     display: inline-flex;
     align-items: center;

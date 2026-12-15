@@ -34,22 +34,8 @@ public static class BeltText
         return loadText;
     }
 
-    // Week 8 (#38): the name of a main belt, like "Iron Ore main belt 1" (Spec.md, Web Page, Manifold).
-    // The number counts only the main belts of that ore: Iron Ore main belt 2, Coal main belt 1.
-    // Tests: BeltTextTests (MainBeltName_...)
-    public static string MainBeltName(MainBelt belt) => $"{DisplayName.For(belt.Ore)} main belt {belt.Number}";
-
-    // Week 8 (#38): the splitter of one input on its main belt (Spec.md, Manifold):
-    // "Splitter 1" for the first feed, "Splitter 2" for the second, ..., but "End of belt" for the last feed,
-    // because the last input takes the end of the main belt and needs no splitter. Tests: BeltTextTests (Splitter_...)
-    public static string Splitter(MainBelt belt, BeltFeed feed)
-    {
-        var place = belt.Feeds.IndexOf(feed);
-        return place == belt.Feeds.Count - 1 ? "End of belt" : $"Splitter {place + 1}";
-    }
-
     // ===== Week 9 (#44): the texts of the manifold for every item (Spec.md, Web Page, Manifold for every item) =====
-    // NEW, next to MainBeltName and Splitter above (the page still uses those until step 7).
+    // Week 9 (#44, step 7b-3, Jiya's OK): the old texts of the flows (MainBeltName, Splitter of a MainBelt) are gone.
 
     // The name of a main line: "Iron Rod main belt 1" for a solid, "Water main pipe 2" for a fluid (Item.IsFluid).
     // The item name comes from DisplayName.For, the number is the line's own Number.

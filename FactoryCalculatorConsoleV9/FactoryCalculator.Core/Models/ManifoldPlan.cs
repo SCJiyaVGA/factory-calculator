@@ -1,7 +1,7 @@
 namespace FactoryCalculator.Core.Models;
 
 // Week 9 (#44, shape added by Claude): what Manifold.Plan gives back (Spec.md, Manifold for every item).
-// It takes the place of FlowPlan: there are no flows any more.
+// There are no flows any more: the page shows this plan (week 8 had a plan of flows here).
 //   Item       the item you asked for.
 //   Wanted     how many of it per minute.
 //   Output     the one line of the item you asked for: its makers, no users. Its PerMinute is Wanted

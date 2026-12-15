@@ -1,5 +1,5 @@
 // Week 9 (#44, step 7a part 2, written by Claude): draws the lines of the manifold for every item (Spec.md, Web Page,
-// Manifold for every item, the lines). Modelled on belt-lines.js (week 8), which stays for the old page.
+// Manifold for every item, the lines). It took the place of belt-lines.js (week 8, the lines of the flows).
 // ManifoldView.razor imports this file one time, calls draw(.manifold) after every render and stop() when it closes.
 //
 // For every main line card (.line-slot), on its lane (.line-lane, the empty room under the card):
@@ -10,7 +10,7 @@
 //   - from every splitter a line with an arrow down to the card of the machine it feeds (in a band below),
 //   - at the End of belt the lane turns down into the last user,
 //   - the output line: the lane turns down into the output box.
-// Pairs are found by data tags, like belt-lines.js: a splitter's data-user is the data-machine of the maker it feeds
+// Pairs are found by data tags: a splitter's data-user is the data-machine of the maker it feeds
 // ("item id/machine number"), a merger's data-maker is the data-machine of its maker.
 // Colours (Spec.md, Colours): every splitter line has the class palette-N of its splitter (data-color). The lane and the
 // End of belt line have the colour of the End of belt (the last splitter line); the output lane has the output's colour.

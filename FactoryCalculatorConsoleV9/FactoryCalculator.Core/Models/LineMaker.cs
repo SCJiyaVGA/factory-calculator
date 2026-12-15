@@ -3,7 +3,7 @@ namespace FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Enums;
 
 // Week 9 (#44, shape added by Claude): one machine that makes the item of a main line (Spec.md, Manifold for every item).
-// It takes the place of BeltMiner (only Miners) and works for every machine.
+// It works for every machine (week 8 had a shape for Miners only).
 //   Machine  the machine of the recipe, for example Smelter, Constructor or Miner.
 //   Quality  the node quality of a Miner, an Oil Extractor or a Resource Well Extractor; null for every other machine
 //            (also for the Water Extractor, it has no quality).

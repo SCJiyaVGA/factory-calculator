@@ -1,5 +1,5 @@
 @* Week 9 (#44, step 7a, layout by Claude): one main belt or main pipe of the manifold for every item
-   (Spec.md, Web Page, Manifold for every item). It takes the place of MainBeltCard when the page switches (step 7b).
+   (Spec.md, Web Page, Manifold for every item). Since step 7b the page shows it (ItemBand, ManifoldView).
    .line-slot holds the card and, under it, its lane: the empty room where the line of this belt will run (part 2).
    In the card, top to bottom:
      the head          the name (BeltText.LineName) and the load (BeltText.Load)
@@ -152,7 +152,7 @@
     private string UserName(LineUser user) =>
         $"{DisplayName.For(MachineOf(user.Makes))} {user.MachineNumber} ({DisplayName.For(user.Makes)})";
 
-    // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality, like MainBeltCard does.
+    // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
     private Task ChangeNode(int place, ChangeEventArgs args) =>
         OnNodeChanged.InvokeAsync(new LineNodePick(Line.Item, Line.Number, place, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
 
