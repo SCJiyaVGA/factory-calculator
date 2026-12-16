@@ -217,7 +217,7 @@
   // Tests: HomeTests (Details_...)
   private bool showDetails;
 
-  // ===== Week 9 (#44, step 7b, fields and stubs by Claude, Jiya writes the logic in step 7b-2) =====
+  // ===== Week 9 (#44, step 7b: fields by Claude, the logic by Jiya in step 7b-2) =====
   // Spec.md (Web Page, Manifold for every item, Colours). Tests: HomeTests (the Week 9 part at the end).
 
   // The manifold of the recipes (Jiya makes it in OnInitializedAsync). GetPlan asks it for the plan.
@@ -238,19 +238,9 @@
   // Tests: HomeTests (Manifold_..., Bands_..., Output_..., Totals_..., Node_..., Color_...)
   private ManifoldPlan GetPlan()
   {
-    // TODO (Jiya): write GetPlan (step 7b-2):
-    // 1. the amount: InputValidator.ParseAmount(selectedAmount)!.Value, like before
-    // 2. the plan: manifold!.Plan(selectedItem!, amount, levels, linePicks)
-    // 3. the picks for next time: a new Dictionary like linePicks; for every line of plan.MainLines and for plan.Output:
-    // key (line.Item, line.Number), value the Quality of its Makers in order, only the makers whose Quality is not null
-    // 4. the colours, two rounds like week 8:
-    // round 1: a new Dictionary like splitterColors; copy the colour of every splitter key that is still there
-    // (key (line.Item, user.Makes, user.MachineNumber) for every user of every line of plan.MainLines)
-    // round 2: every key that is not there yet gets Palette.LeastUsed(the colours given so far, and outputColor
-    // when it is not 0), in page order: plan.MainLines.GroupBy(line => line.Item).Reverse(), then the lines
-    // of that group (already in number order), then their Users in order.
-    // Then the output: when outputColor is 0 it gets Palette.LeastUsed(all splitter colours).
-    // 5. put the new picks in linePicks and the new colours in splitterColors, and return the plan
+    // Written by Jiya (step 7b-2): the plan with the node picks, then the picks of every line for next time (AddPicks),
+    // then the colours in two rounds: round 1 keeps the colours of the splitters that are still there, round 2 gives
+    // every new splitter the least used colour in page order, then the output (never red by itself: LeastUsedExcept).
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
     var plan = manifold!.Plan(selectedItem!, amount, levels, linePicks);
     var newPicks = new Dictionary<(Item Item, int Number), List<NodeQuality>>();
@@ -314,9 +304,6 @@
   // splitter lines and for the inputs on the machine cards. Tests: HomeTests (Color_...)
   private int ColorOf(Item lineItem, Item makes, int machineNumber) =>
 splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
-  // TODO (Jiya): the colour of the key (lineItem, makes, machineNumber) in splitterColors, 0 when it is not there
-  // (GetValueOrDefault, like SplitterColor in week 8)
-    
 
   // Which machine makes an item, for the splitter lines like "Constructor 1 (Screw)". Tests: HomeTests (MachineOf_...)
   private Machine MachineOf(Item item)
@@ -325,26 +312,23 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     return recipe.Machine;
   }
 
-  // A pick in the node dropdown of one maker (MainLineCard sends it up). Tests: HomeTests (Node_...)
+  // A pick in the node dropdown of one maker (MainLineCard sends it up). Place starts at 1, a List at 0.
+  // Written by Jiya. Tests: HomeTests (Node_...)
   private void ChangeNode(LineNodePick pick)
   {
     linePicks[(pick.Item, pick.Number)][pick.Place - 1] = pick.Quality;
-    // TODO (Jiya): put pick.Quality into linePicks at the key (pick.Item, pick.Number), at index pick.Place - 1
-    // (Place starts at 1, a List starts at 0)
   }
 
   // A pick in the palette of one splitter (MainLineCard sends it up). Tests: HomeTests (Color_PickSplitter...)
   private void ChangeSplitterColor(LineColorPick pick)
   {
     splitterColors[(pick.Item, pick.Makes, pick.MachineNumber)] = pick.Color;
-    // TODO (Jiya): put pick.Color into splitterColors at the key (pick.Item, pick.Makes, pick.MachineNumber)
   }
 
   // A pick in the palette of the output box (OutputBox sends it up). Tests: HomeTests (Color_PickOutput...)
   private void ChangeOutputColor(int color)
   {
     outputColor = color;
-    // TODO (Jiya): put color into outputColor
   }
 
   // A new item resets all node picks and all colours (Spec.md). Week 9 (#44): the new fields.
@@ -354,12 +338,11 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     linePicks.Clear();
     splitterColors.Clear();
     outputColor = 0;
-    // TODO (Jiya): clear linePicks and splitterColors, and set outputColor to 0
   }
 
   // Week 6 (sticky bar, by Claude): the box of the drawing and flow-scroll.js, loaded one time.
   // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar,
-  //StickyBar_ImportsTheJavaScriptOnce)
+  // StickyBar_ImportsTheJavaScriptOnce)
   private ElementReference flowArea;
   private IJSObjectReference? flowScroll;
 

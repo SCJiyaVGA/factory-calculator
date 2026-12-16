@@ -1,7 +1,6 @@
 // These tests were written by Claude (week 9, #44, step 7a). Claude also writes OutputBox.razor (layout).
 // Spec.md (Web Page, Manifold for every item): the output is a box at the bottom of the page with the item you asked
-// for and its belt load. When the output is over its line speed, the box shows a warning (Jiya's BeltText.OutputWarning),
-// so these tests are red until Jiya's step 6c.
+// for and its belt load. When the output is over its line speed, the box shows a warning (Jiya's BeltText.OutputWarning).
 // OutputBox is a component in Web (folder Components, namespace FactoryCalculator.Web.Components) with
 //   [Parameter] MainLine Output                  the output line (ManifoldPlan.Output): its item and PerMinute (= wanted)
 //   [Parameter] LineLevels Levels                for the load and the warning

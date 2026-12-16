@@ -1,6 +1,5 @@
 // These tests were written by Claude (week 9, #44, step 7a). Claude also writes MainLineCard.razor (layout).
-// The texts inside come from Jiya's BeltText.LineName, Splitter and Merger, so these tests are red until Jiya's
-// step 6c, then they turn green without a change to the card.
+// The texts inside come from Jiya's BeltText.LineName, Splitter and Merger (step 6c).
 // MainLineCard is a component in Web (folder Components, namespace FactoryCalculator.Web.Components) with
 //   [Parameter] MainLine Line                                  one main belt or main pipe (from ManifoldPlan)
 //   [Parameter] LineLevels? Levels                             for the load; null = no load

@@ -39,13 +39,13 @@ public static class BeltText
 
     // The name of a main line: "Iron Rod main belt 1" for a solid, "Water main pipe 2" for a fluid (Item.IsFluid).
     // The item name comes from DisplayName.For, the number is the line's own Number.
-    // TODO (Jiya): write LineName (step 6c). Tests: BeltTextTests (LineName_...)
+    // Written by Jiya (step 6c). Tests: BeltTextTests (LineName_...)
     public static string LineName(MainLine line) => $"{DisplayName.For(line.Item)} main {(line.Item.IsFluid ? "pipe" : "belt")} {line.Number}";
 
 
     // The splitter of one user on its line: "Splitter 1" for the first user, "Splitter 2" for the second, ...,
     // but the last user takes the end: "End of belt" (solid) or "End of pipe" (fluid).
-    // TODO (Jiya): write Splitter (step 6c). Tests: BeltTextTests (Splitter_...)
+    // Written by Jiya (step 6c). Tests: BeltTextTests (Splitter_...)
     public static string Splitter(MainLine line, LineUser user)
     {
         var place = line.Users.IndexOf(user);
@@ -55,7 +55,7 @@ public static class BeltText
 
     // The merger of one maker on its line: the first maker starts the line, so it has no merger (null).
     // The second maker has "Merger 1", the third "Merger 2", ...
-    // TODO (Jiya): write Merger (step 6c). Tests: BeltTextTests (Merger_...)
+    // Written by Jiya (step 6c). Tests: BeltTextTests (Merger_...)
     public static string? Merger(MainLine line, LineMaker maker)
     {
         var place = line.Makers.IndexOf(maker);
@@ -66,7 +66,7 @@ public static class BeltText
     // "Belt or pipe speed is not sufficient for the output: one [level] [belt or pipe] carries [line speed] [item] per minute instead of [wanted]."
     // A fluid writes " m³" after the line speed. Numbers like Load: "0.##" with CultureInfo.InvariantCulture.
     // Example: "Belt or pipe speed is not sufficient for the output: one Mk.1 belt carries 60 Screw per minute instead of 100."
-    // TODO (Jiya): write OutputWarning (step 6c). Tests: BeltTextTests (OutputWarning_...)
+    // Written by Jiya (step 6c). Tests: BeltTextTests (OutputWarning_...)
     public static string? OutputWarning(MainLine output, LineLevels levels)
     {
         var speed = LineSpeeds.For(output.Item, levels);

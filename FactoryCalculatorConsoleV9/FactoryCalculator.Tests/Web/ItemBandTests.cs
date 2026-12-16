@@ -1,7 +1,6 @@
 // These tests were written by Claude (week 9, #44, step 7a). Claude also writes ItemBand.razor (layout).
 // Spec.md (Web Page, Manifold for every item): a band shows the name of its item and one main belt card per main belt
-// of that item, side by side, in belt order. The cards use Jiya's BeltText.LineName, Splitter and Merger, so these tests
-// are red until Jiya's step 6c.
+// of that item, side by side, in belt order. The cards use Jiya's BeltText.LineName, Splitter and Merger (step 6c).
 // ItemBand is a component in Web (folder Components, namespace FactoryCalculator.Web.Components) with
 //   [Parameter] Item Item                                      the item of the band
 //   [Parameter] List<MainLine> Lines                           the main lines of that item (from ManifoldPlan)

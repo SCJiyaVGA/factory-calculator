@@ -2,7 +2,7 @@
 // Spec.md (Web Page, Manifold for every item): one band per item on the way, one under the other. The ores and the raw
 // fluids are at the top, the item you asked for is at the bottom; a band is always below every item it needs.
 // The output box is at the bottom. The bands, their lines and the output box are in the same box, so they move together.
-// The cards use Jiya's BeltText (LineName, Splitter, Merger, OutputWarning), so these tests are red until Jiya's step 6c.
+// The cards use Jiya's BeltText (LineName, Splitter, Merger, OutputWarning, step 6c).
 // ManifoldView is a component in Web (folder Components, namespace FactoryCalculator.Web.Components) with
 //   [Parameter] ManifoldPlan Plan                          the plan of Jiya's Manifold.Plan
 //   [Parameter] LineLevels Levels                          for the loads and the output warning
