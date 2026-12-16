@@ -63,9 +63,17 @@ export function draw(box) {
                 requestAnimationFrame(() => { waiting = false; paint(box); });
             }
         };
+        // Step 3d of the slow lines (#44): the ResizeObserver also fires right after observe() and after paint made
+        // a slot wider, and then drew everything a second time (Plutonium Fuel Rod 10/min: 2 × 3.5 s). Now it only
+        // draws again when the box has another size than at the end of the last paint (paintedSize).
+        const onBoxResize = () => {
+            if (current !== null && sizeOf(box) !== current.paintedSize) {
+                paint(box);
+            }
+        };
         current = {
-            box, observer: new ResizeObserver(() => paint(box)), onResize: () => paint(box),
-            scroller: box.closest(".flow-scroll"), onScroll
+            box, observer: new ResizeObserver(onBoxResize), onResize: () => paint(box),
+            scroller: box.closest(".flow-scroll"), onScroll, paintedSize: ""
         };
         current.observer.observe(box);
         window.addEventListener("resize", current.onResize);
@@ -117,6 +125,17 @@ function paint(box) {
         svg.appendChild(group);
         label(group, place.x, place.y, place.name);
     });
+
+    // Step 3d (#44): the size the box has now, with every slot as wide as it needs. The ResizeObserver compares with it.
+    if (current !== null && current.box === box) {
+        current.paintedSize = sizeOf(box);
+    }
+}
+
+// Step 3d (#44): the size of the box on the page as one text, like "1384x5120.5", so two sizes are easy to compare.
+function sizeOf(box) {
+    const place = box.getBoundingClientRect();
+    return `${place.width}x${place.height}`;
 }
 
 // The parts of one line card: its makers (with their merger names) and its splitter lines, in order.
