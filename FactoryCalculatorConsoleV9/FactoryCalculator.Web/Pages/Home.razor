@@ -290,7 +290,7 @@
     }
     if (outputColor == 0)
     {
-      outputColor = Palette.LeastUsed(newColors.Values);
+      outputColor = Palette.LeastUsedExcept(newColors.Values, Palette.Red);
     }
     linePicks = newPicks;
     splitterColors = newColors;
@@ -358,7 +358,8 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   }
 
   // Week 6 (sticky bar, by Claude): the box of the drawing and flow-scroll.js, loaded one time.
-  // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar, StickyBar_ImportsTheJavaScriptOnce)
+  // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar,
+  //StickyBar_ImportsTheJavaScriptOnce)
   private ElementReference flowArea;
   private IJSObjectReference? flowScroll;
 

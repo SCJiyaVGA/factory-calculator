@@ -1,3 +1,5 @@
+using System.Drawing;
+
 namespace FactoryCalculator.Core.Display;
 
 // Week 8 (#39): the colour palette of the page (Spec.md, Web Page, Colours).
@@ -31,6 +33,6 @@ public static class Palette
     // TODO (Jiya): write LeastUsedExcept. Tests: PaletteTests (LeastUsedExcept_...)
     public static int LeastUsedExcept(IEnumerable<int> usedColors, int skipped)
     {
-        throw new NotImplementedException();
+        return Enumerable.Range(1, Count).Where(color => color != skipped).MinBy(color => usedColors.Count(used => used == color));
     }
 }
