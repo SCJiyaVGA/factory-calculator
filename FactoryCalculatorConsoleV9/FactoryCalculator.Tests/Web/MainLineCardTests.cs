@@ -367,11 +367,13 @@ public class MainLineCardTests : BunitContext
     }
 //End of Output No Splitters Test
 
-//This test is used to test the parts of one card, top to bottom, and the lane under the card.
-    // The expected result: .line-slot has the card, then the lane; the card has the head, the makers, the mergers
-    // and the splitters, in that order.
+//This test is used to test the parts of one card and the lane under the card.
+    // Week 9 (#44, Jiya's layout wish after the browser check): the machines sit right above the belt, and all the
+    // labels are in one column on their right. So the card has two parts side by side: first the makers, then the
+    // labels; the labels column has the head (name and load), the mergers and the splitters, in that order.
+    // The expected result: .line-slot has the card, then the lane; the card has the makers, then the labels.
     [Fact]
-    public void Parts_IronRodBelt_InOrderAndTheLaneUnderTheCard()
+    public void Parts_IronRodBelt_MakersThenTheLabelsAndTheLaneUnderTheCard()
     {
         // Arrange and Act: draw Iron Rod main belt 1 on Mk.1
         var component = RenderCard(IronRodBelt, TestLevels.BeltMk1PipeMk1);
@@ -379,8 +381,10 @@ public class MainLineCardTests : BunitContext
         // Assert: what must come out
         var slot = component.Find(".line-slot");
         Assert.Equal(["line-card", "line-lane"], slot.Children.Select(part => part.ClassList[0]));
-        Assert.Equal(["line-head", "line-makers", "merger-list", "line-splitter-list"],
+        Assert.Equal(["line-makers", "line-labels"],
             component.Find(".line-card").Children.Select(part => part.ClassList[0]));
+        Assert.Equal(["line-head", "merger-list", "line-splitter-list"],
+            component.Find(".line-labels").Children.Select(part => part.ClassList[0]));
     }
 //End of Card Parts Test
 
@@ -573,4 +577,41 @@ public class MainLineCardTests : BunitContext
         Assert.Empty(component.FindComponents<ColorDot>());
     }
 //End of Maker Input Colors Test
+
+    // ===== Week 9 (#44, Jiya's "Show details" switch, tests by Claude) =====
+    // The switch on the page (off at the start) shows or hides the merger list and the splitter list of every card.
+    // They are only hidden by the CSS (app.css: a card without .line-card--details), so they stay in the page:
+    // manifold-lines.js reads the names of the mergers and splitters from them for the boxes on the lane.
+
+//This test is used to test the details when they are off (the page starts like this).
+    // The expected result: the card has no class line-card--details, but both lists are still in the page.
+    [Fact]
+    public void Details_Off_ListsStayInThePageButTheCardHasNoDetailsClass()
+    {
+        // Arrange and Act: draw Iron Rod main belt 1 without ShowDetails (it starts off)
+        var component = RenderCard(IronRodBelt, TestLevels.BeltMk1PipeMk1);
+
+        // Assert: what must come out
+        Assert.False(component.Find(".line-card").ClassList.Contains("line-card--details"));
+        Assert.Single(component.FindAll(".merger-list"));
+        Assert.Single(component.FindAll(".line-splitter-list"));
+    }
+//End of Details Off Test
+
+//This test is used to test the details when they are on.
+    // The expected result: the card has the class line-card--details, so the CSS shows both lists.
+    [Fact]
+    public void Details_On_TheCardHasTheDetailsClass()
+    {
+        // Arrange and Act: draw Iron Rod main belt 1 with ShowDetails on
+        var component = Render<MainLineCard>(parameters => parameters
+            .Add(p => p.Line, IronRodBelt)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, MachineOf)
+            .Add(p => p.ShowDetails, true));
+
+        // Assert: what must come out
+        Assert.Contains("line-card--details", component.Find(".line-card").ClassList);
+    }
+//End of Details On Test
 }

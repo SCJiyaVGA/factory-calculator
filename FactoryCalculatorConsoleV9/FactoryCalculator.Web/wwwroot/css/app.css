@@ -262,10 +262,11 @@ body {
    (minmax(max-content, ...)), so all labels are on one line and all boxes are on one line. The Item column and the
    How much column share the free room (1fr and 0.6fr). When the window is too narrow, the bar changes (the media
    queries right under these rules): first the title goes above the fields, then the fields go 2 x 2, on a phone one
-   under the other. */
+   under the other.
+   week 9 (#44, Jiya's "Show details" switch): one more max-content column for the switch, after the pipe level. */
 .form-bar {
     display: grid;
-    grid-template-columns: auto minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content;
+    grid-template-columns: auto minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content max-content;
     column-gap: 24px;
     align-items: start;
     padding: 20px 24px;
@@ -301,11 +302,62 @@ body {
     margin: 12px 0 0;
 }
 
+/* week 9 (#44, Jiya's "Show details" switch): the box under the label is as high as the dropdowns (3rem), so the switch
+   sits in the middle of the row of boxes */
+.switch-box {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+}
+
+/* an on/off switch made from the checkbox: a pill with a round knob that moves to the right when it is on */
+.switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    margin: 0;
+    appearance: none;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.switch::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.switch:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.switch:checked::before {
+    background: var(--panel);
+    transform: translateX(20px);
+}
+
+.switch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 /* week 8 (#41): a medium window (under 1200px) has no room for the title and the 4 fields in one row,
-   so the title goes on its own line above the fields */
-@media (width < 1200px) {
+   so the title goes on its own line above the fields.
+   week 9 (#44, the "Show details" switch): with 5 fields the title is squeezed into 3 lines under 1280px, so now it
+   goes above the fields in every window under 1280px. */
+@media (width < 1280px) {
     .form-bar {
-        grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content;
+        grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content max-content;
         row-gap: 12px;
     }
 
@@ -317,8 +369,10 @@ body {
     }
 }
 
-/* week 8 (#41): a narrow window (under 1000px) has no room for the 4 fields in one row, so they go 2 x 2 */
-@media (width < 1000px) {
+/* week 8 (#41): a narrow window (under 1000px) has no room for the 4 fields in one row, so they go 2 x 2.
+   week 9 (#44, the "Show details" switch): 5 fields need about 1000px for themselves, so this starts at 1100px now
+   (the fields go 2 by 2, the switch on its own row). */
+@media (width < 1100px) {
     .form-bar {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
@@ -953,7 +1007,10 @@ body {
      <h2 class="item-band-name">Iron Rod</h2>
      <div class="item-band-lines">                         the cards side by side, in number order
        <div class="line-slot">                             one main belt or main pipe
-         <section class="line-card"> head · makers (+ container) · merger list · splitter list </section>
+         <section class="line-card">                       a row: the makers right above the lane, the labels on their right
+           <div class="line-makers"> makers (+ container) </div>
+           <div class="line-labels"> head · merger list · splitter list </div>
+         </section>
          <div class="line-lane"></div>                     the empty room for the line of this belt (step 7a part 2)
        </div>
      </div>
@@ -1002,12 +1059,15 @@ body {
     flex: none;
 }
 
-/* the same card as the old main belt card (week 8); a main pipe gets a dashed left side, so belts and pipes are easy to tell apart */
+/* the same card as the old main belt card (week 8); a main pipe gets a dashed left side, so belts and pipes are easy to tell apart.
+   Jiya's wish after the browser check: a row. The makers sit at the bottom of the card, right above the lane, so their
+   short lines down into the lane show that they are connected to the belt; all labels are in one column on their right. */
 .line-card {
     display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 14px 16px 16px;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 14px 16px 10px;
     background: var(--panel);
     border: 1px solid var(--border-strong);
     border-left: 4px solid var(--accent);
@@ -1051,12 +1111,24 @@ body {
 }
 
 /* the makers side by side, their cards on one bottom line (a Miner has its dropdown above its card);
-   the container of the by-products is the last one in the row */
+   the container of the by-products is the last one in the row. One row only (no wrap): every maker must be right above
+   the lane, so a card with many makers gets wider and the manifold box scrolls sideways. */
 .line-makers {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
+    flex-wrap: nowrap;
     align-items: flex-end;
     gap: 16px;
+}
+
+/* the labels on the right of the makers, at the top of the card: the head, the merger list and the splitter list */
+.line-labels {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    align-self: flex-start;
+    gap: 12px;
+    min-width: 260px;
 }
 
 .line-maker {
@@ -1126,6 +1198,14 @@ body {
 
 .merger-list {
     border-left-style: dashed;
+}
+
+/* week 9 (#44, Jiya's "Show details" switch): off (no .line-card--details) hides both lists. They are only hidden, so
+   they stay in the page: manifold-lines.js reads the merger and splitter names from them for the boxes on the lane.
+   The head (name and load) always stays. */
+.line-card:not(.line-card--details) .merger-list,
+.line-card:not(.line-card--details) .line-splitter-list {
+    display: none;
 }
 
 .merger,

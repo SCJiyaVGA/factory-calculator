@@ -92,6 +92,17 @@
           </select>
         </div>
 
+        @* Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): a switch right after Pipe level,
+           off at the start. On shows the merger list and the splitter list of every main belt card (ManifoldView gets
+           it as ShowDetails). A new item, amount or level keeps it; a reload starts off (nothing is saved).
+           Tests: HomeTests (Details_...) *@
+        <div class="form-field">
+          <label class="field-label" for="show-details">Show details</label>
+          <div class="switch-box">
+            <input type="checkbox" role="switch" id="show-details" class="switch" @bind="showDetails" />
+          </div>
+        </div>
+
         <p class="panel-hint">The result updates when you change the item or the amount.</p>
       </section>
 
@@ -119,7 +130,7 @@
               <div class="flow-scroll">
                 <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="ColorOf" OutputColor="outputColor"
                               OnNodeChanged="ChangeNode" OnSplitterColorChanged="ChangeSplitterColor"
-                              OnOutputColorChanged="ChangeOutputColor" />
+                              OnOutputColorChanged="ChangeOutputColor" ShowDetails="showDetails" />
               </div>
               <div class="flow-scrollbar" aria-hidden="true">
                 <div class="flow-scrollbar-track"></div>
@@ -200,6 +211,11 @@
   // with beltLevel. Tests: HomeTests (PipeLevel_..., Levels_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
   private LineLevels levels => new(beltLevel, pipeLevel);
+
+  // Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): the switch writes here. Off at the
+  // start; nothing resets it (ResetQuality does not touch it), so a new item, amount or level keeps it.
+  // Tests: HomeTests (Details_...)
+  private bool showDetails;
 
   // ===== Week 9 (#44, step 7b, fields and stubs by Claude, Jiya writes the logic in step 7b-2) =====
   // Spec.md (Web Page, Manifold for every item, Colours). Tests: HomeTests (the Week 9 part at the end).

@@ -148,4 +148,24 @@ public class ItemBandTests : BunitContext
         Assert.Equal(new LineColorPick(TestItems.IronIngot, TestItems.IronPlate, 3, 6), pick);
     }
 //End of Band Color Test
+
+//This test is used to test the "Show details" switch (week 9, #44): the band gives it on to every card.
+    // The expected result: with ShowDetails on, both Iron Ingot cards have the class line-card--details.
+    [Fact]
+    public void Details_On_GoesToEveryCard()
+    {
+        // Arrange and Act: draw the Iron Ingot band of example 14 with ShowDetails on
+        var component = Render<ItemBand>(parameters => parameters
+            .Add(p => p.Item, TestItems.IronIngot)
+            .Add(p => p.Lines, [IronIngotBelt1, IronIngotBelt2])
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, MachineOf)
+            .Add(p => p.ShowDetails, true));
+
+        // Assert: what must come out
+        var cards = component.FindAll(".line-card");
+        Assert.Equal(2, cards.Count);
+        Assert.All(cards, card => Assert.Contains("line-card--details", card.ClassList));
+    }
+//End of Band Details Test
 }

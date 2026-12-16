@@ -704,10 +704,12 @@ public class HomeTests : BunitContext
 //End of Level Labels Test
 
 //This test is used to test that the two levels are at the top of the page, and the switch is gone (Week 8, #40).
-    // The expected result is #belt-level and #pipe-level are inside .form-bar, and there is no #parallel-flows and no
-    // checkbox anywhere on the page.
+    // Week 9 (#44): the only checkbox on the page is now Jiya's "Show details" switch (#show-details), not the old
+    // "Parallel flows" switch.
+    // The expected result is #belt-level and #pipe-level are inside .form-bar, there is no #parallel-flows, and the only
+    // checkbox on the page is #show-details.
     [Fact]
-    public void FormBar_HoldsBothLevels_NoSwitch()
+    public void FormBar_HoldsBothLevels_NoParallelSwitch()
     {
         // Arrange and Act: open the page
         var page = RenderLoaded();
@@ -717,7 +719,7 @@ public class HomeTests : BunitContext
         Assert.NotNull(formBar.QuerySelector("#belt-level"));
         Assert.NotNull(formBar.QuerySelector("#pipe-level"));
         Assert.Empty(page.FindAll("#parallel-flows"));
-        Assert.Empty(page.FindAll("input[type='checkbox']"));
+        Assert.Equal("show-details", Assert.Single(page.FindAll("input[type='checkbox']")).Id);
     }
 //End of Form Bar Levels Test
 
@@ -1344,4 +1346,66 @@ public class HomeTests : BunitContext
         Assert.NotEmpty(module.Invocations["link"]);
     }
 //End of Page JavaScript Test
+
+    // ===== Week 9 (#44, Jiya's "Show details" switch, tests by Claude; Claude writes the switch too) =====
+    // Jiya's answers: a switch "Show details" in the top panel next to Pipe level, off at the start. It shows or hides
+    // the merger list and the splitter list of every card (ManifoldView gets it as ShowDetails). A new item, a new
+    // amount or a new level keeps it; a reload starts off again (nothing is saved).
+
+//This test is used to test the place and the start of the switch.
+    // The expected result: a checkbox #show-details with the label "Show details", in the form field right after the
+    // Pipe level field, and it is off.
+    [Fact]
+    public void Details_Switch_NextToPipeLevelAndStartsOff()
+    {
+        // Arrange and Act: draw the page with the recipes loaded
+        var page = RenderLoaded();
+
+        // Assert: what must come out
+        var fields = page.FindAll(".form-field").ToList();
+        var pipeField = fields.Single(field => field.QuerySelector("#pipe-level") is not null);
+        var detailsField = fields[fields.IndexOf(pipeField) + 1];
+        var toggle = detailsField.QuerySelector("#show-details");
+        Assert.NotNull(toggle);
+        Assert.Equal("checkbox", toggle.GetAttribute("type"));
+        Assert.False(toggle.HasAttribute("checked"));
+        Assert.Equal("Show details", Squeeze(detailsField.QuerySelector("label[for='show-details']")!.TextContent));
+    }
+//End of Details Switch Test
+
+//This test is used to test that the switch goes down to the manifold.
+    // The expected result: ShowDetails of ManifoldView is false at the start, and true after the switch is turned on.
+    [Fact]
+    public void Details_SwitchOn_TheManifoldShowsTheDetails()
+    {
+        // Arrange: 100 Screw on Mk.1
+        var page = RenderWith(TestItems.Screw, "100");
+        Assert.False(View(page).ShowDetails);
+
+        // Act: the user turns the switch on
+        page.Find("#show-details").Change(true);
+
+        // Assert: what must come out
+        Assert.True(View(page).ShowDetails);
+    }
+//End of Details On Test
+
+//This test is used to test that the switch stays on after a new item, a new amount and new levels.
+    // The expected result: ShowDetails is still true after each change.
+    [Fact]
+    public void Details_NewItemAmountAndLevels_KeepTheSwitch()
+    {
+        // Arrange: 100 Screw on Mk.1, the switch on
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#show-details").Change(true);
+
+        // Act and Assert: a new item, a new amount, a new belt level and a new pipe level
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+        page.Find("#rate").Input("60");
+        Assert.True(View(page).ShowDetails);
+        page.Find("#belt-level").Change(BeltLevel.Mk2.ToString());
+        page.Find("#pipe-level").Change(PipeLevel.Mk2.ToString());
+        Assert.True(View(page).ShowDetails);
+    }
+//End of Details Kept Test
 }

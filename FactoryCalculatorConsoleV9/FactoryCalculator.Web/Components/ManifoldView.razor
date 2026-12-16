@@ -16,10 +16,10 @@
     @foreach (var band in Bands())
     {
         <ItemBand @key="band.Key.Id" Item="band.Key" Lines="band.ToList()" Levels="Levels" MachineOf="MachineOf" ColorOf="ColorOf"
-                  OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" />
+                  OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" ShowDetails="ShowDetails" />
     }
     <ItemBand @key="Plan.Output.Item.Id" Item="Plan.Output.Item" Lines="@(new List<MainLine> { Plan.Output })" Levels="Levels" MachineOf="MachineOf"
-              ColorOf="ColorOf" OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" />
+              ColorOf="ColorOf" OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" ShowDetails="ShowDetails" />
     <OutputBox Output="Plan.Output" Levels="Levels" Color="OutputColor" OnColorChanged="OnOutputColorChanged" />
     <svg class="manifold-lines" aria-hidden="true"></svg>
 </div>
@@ -34,6 +34,9 @@
     // Given on to every card, like ItemBand does (see MainLineCard).
     [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
     [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
+
+    // Week 9 (#44, Jiya's "Show details" switch on the page): given on to every band, also the band of the output.
+    [Parameter] public bool ShowDetails { get; set; }
 
     // The colour of the output box, a palette number from 1 to 8 (0 = no colour).
     [Parameter] public int OutputColor { get; set; }

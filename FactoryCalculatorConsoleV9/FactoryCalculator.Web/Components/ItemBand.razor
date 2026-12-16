@@ -14,7 +14,7 @@
         @foreach (var line in Lines.OrderBy(line => line.Number))
         {
             <MainLineCard @key="line.Number" Line="line" Levels="Levels" MachineOf="MachineOf" ColorOf="ColorOf"
-                          OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" />
+                          OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" ShowDetails="ShowDetails" />
         }
     </div>
 </section>
@@ -32,4 +32,7 @@
     [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
     [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
     [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
+
+    // Week 9 (#44, Jiya's "Show details" switch): given on to every card.
+    [Parameter] public bool ShowDetails { get; set; }
 }

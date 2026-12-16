@@ -236,4 +236,25 @@ public class ManifoldViewTests : BunitContext
         Assert.Single(lines.Invocations["stop"]);
     }
 //End of Stop Test
+
+//This test is used to test the "Show details" switch (week 9, #44): the view gives it on to every band,
+    // also to the band of the output.
+    // The expected result: with ShowDetails on, all 5 cards of example 14 have the class line-card--details
+    // (Iron Ore belt 1 and 2, Iron Ingot belt 1 and 2, the Iron Plate output).
+    [Fact]
+    public void Details_On_GoesToEveryCardAlsoTheOutput()
+    {
+        // Arrange and Act: draw the manifold of example 14 with ShowDetails on
+        var component = Render<ManifoldView>(parameters => parameters
+            .Add(p => p.Plan, Example14)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, MachineOf)
+            .Add(p => p.ShowDetails, true));
+
+        // Assert: what must come out
+        var cards = component.FindAll(".line-card");
+        Assert.Equal(5, cards.Count);
+        Assert.All(cards, card => Assert.Contains("line-card--details", card.ClassList));
+    }
+//End of View Details Test
 }
