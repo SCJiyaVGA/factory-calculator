@@ -1160,7 +1160,8 @@ public class HomeTests : BunitContext
 //This test is used to test the colours at the start of 100 Screw on Mk.1 (Spec.md, Colours).
     // From issue #44: Iron Ore belt 1 has 1 user (Smelter 1), Iron Ingot belt 1 has 2 (Constructor 1, 2 of Iron Rod),
     // Iron Rod belt 1 has 3 (Constructor 1, 2, 3 of Screw). The splitters first, top to bottom, then the output.
-    // The expected result is splitters 1, 2, 3, 4, 5, 6 and the output 7.
+    // Week 9 (#44): the output never gets red (7) by itself (Spec.md, Colours), so it gets 8.
+    // The expected result is splitters 1, 2, 3, 4, 5, 6 and the output 8.
     [Fact]
     public void Color_Screw100_SplittersFirstThenTheOutput()
     {
@@ -1169,14 +1170,15 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         Assert.Equal([1, 2, 3, 4, 5, 6], SplitterColors(page));
-        Assert.Equal(7, View(page).OutputColor);
+        Assert.Equal(8, View(page).OutputColor);
     }
 //End of Color Start Screw Test
 
 //This test is used to test the colours at the start of example 14: the cards of one band left to right.
     // From Spec example 14: Iron Ore belt 1 (Smelter 1, 2), belt 2 (Smelter 3), Iron Ingot belt 1 (Constructor 1, 2),
     // belt 2 (Constructor 3).
-    // The expected result is splitters 1, 2, 3, 4, 5, 6 and the output 7.
+    // Week 9 (#44): the output never gets red (7) by itself (Spec.md, Colours), so it gets 8.
+    // The expected result is splitters 1, 2, 3, 4, 5, 6 and the output 8.
     [Fact]
     public void Color_Example14_CardsLeftToRight()
     {
@@ -1185,7 +1187,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         Assert.Equal([1, 2, 3, 4, 5, 6], SplitterColors(page));
-        Assert.Equal(7, View(page).OutputColor);
+        Assert.Equal(8, View(page).OutputColor);
     }
 //End of Color Start Example 14 Test
 
@@ -1205,7 +1207,8 @@ public class HomeTests : BunitContext
 //End of Machine Input Color Test
 
 //This test is used to test a pick for one splitter: 100 Screw, colour 8 for the End of belt of Iron Rod main belt 1.
-    // The expected result is only that splitter changes: 1, 2, 3, 4, 5, 8, and the output stays 7.
+    // The expected result is only that splitter changes: 1, 2, 3, 4, 5, 8, and the output stays 8 (week 9, #44: it
+    // started on 8, not on red 7; a splitter may have the same colour as the output).
     [Fact]
     public void Color_PickSplitterColor_ChangesOnlyThatSplitter()
     {
@@ -1217,7 +1220,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         Assert.Equal([1, 2, 3, 4, 5, 8], SplitterColors(page));
-        Assert.Equal(7, View(page).OutputColor);
+        Assert.Equal(8, View(page).OutputColor);
     }
 //End of Splitter Color Pick Page Test
 
@@ -1285,11 +1288,11 @@ public class HomeTests : BunitContext
 //End of New Amount Colors Test
 
 //This test is used to test a gone splitter: its colour is forgotten, it comes back with the least used colour.
-    // Example 14 starts with 1, 2, 3, 4, 5, 6 and the output 7. At 30 Iron Plate (2 Constructors, 2 Smelters, 1 Miner)
-    // the splitters of Smelter 3 (colour 3) and Constructor 3 (colour 6) are gone. The user picks colour 3 for the first
-    // splitter (Smelter 1). Back at 60, Smelter 3's splitter comes first: least used of 3, 2, 4, 5, 7 is 1; then
-    // Constructor 3's: least used of 3, 2, 1, 4, 5, 7 is 6.
-    // The expected result is 3, 2, 1, 4, 5, 6 and the output 7.
+    // Example 14 starts with 1, 2, 3, 4, 5, 6 and the output 8 (week 9, #44: never red 7 by itself). At 30 Iron Plate
+    // (2 Constructors, 2 Smelters, 1 Miner) the splitters of Smelter 3 (colour 3) and Constructor 3 (colour 6) are gone.
+    // The user picks colour 3 for the first splitter (Smelter 1). Back at 60, Smelter 3's splitter comes first: least
+    // used of 3, 2, 4, 5, 8 is 1; then Constructor 3's: least used of 3, 2, 1, 4, 5, 8 is 6.
+    // The expected result is 3, 2, 1, 4, 5, 6 and the output 8.
     [Fact]
     public void Color_GoneSplitterComesBack_GetsTheLeastUsedColor()
     {
@@ -1303,13 +1306,13 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         Assert.Equal([3, 2, 1, 4, 5, 6], SplitterColors(page));
-        Assert.Equal(7, View(page).OutputColor);
+        Assert.Equal(8, View(page).OutputColor);
     }
 //End of Gone Color Test
 
 //This test is used to test that a new item starts again with the palette colours (Spec.md).
     // 100 Screw with colour 8 for the 6th splitter and 2 for the output, then Iron Plate and Screw again.
-    // The expected result is 1, 2, 3, 4, 5, 6 and the output 7 again.
+    // The expected result is 1, 2, 3, 4, 5, 6 and the output 8 again (week 9, #44: never red 7 by itself).
     [Fact]
     public void Color_NewItem_StartsAgain()
     {
@@ -1324,7 +1327,7 @@ public class HomeTests : BunitContext
 
         // Assert: what must come out
         Assert.Equal([1, 2, 3, 4, 5, 6], SplitterColors(page));
-        Assert.Equal(7, View(page).OutputColor);
+        Assert.Equal(8, View(page).OutputColor);
     }
 //End of New Item Colors Test
 

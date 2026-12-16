@@ -18,4 +18,19 @@ public static class Palette
     {
         return Enumerable.Range(1, Count).MinBy(color => usedColors.Count(used => used == color));
     }
+
+    // Week 9 (#44, constant added by Claude): the palette number of red (app.css --palette-7). The output never gets it
+    // by itself, because its warning is red too (Spec.md, Colours). Tests: PaletteTests (Red_...)
+    public const int Red = 7;
+
+    // Week 9 (#44, stub by Claude): the same as LeastUsed, but the colour skipped is never given back
+    // (Spec.md, Colours: the output never gets red by itself; it gets the least used colour of the other 7).
+    // Example: usedColors 1 to 6, skipped 7 → 8 (7 and 8 are both used 0 times, but 7 is skipped).
+    // Hint: the same as your LeastUsed, but leave skipped out of the colours 1 to Count before you pick
+    //   (LINQ has a method that keeps only the elements that pass a test).
+    // TODO (Jiya): write LeastUsedExcept. Tests: PaletteTests (LeastUsedExcept_...)
+    public static int LeastUsedExcept(IEnumerable<int> usedColors, int skipped)
+    {
+        throw new NotImplementedException();
+    }
 }

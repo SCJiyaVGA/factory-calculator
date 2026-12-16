@@ -169,6 +169,8 @@ Example with a fluid: "... one Mk.1 pipe carries 300 m³ Water per minute instea
 \-The colours come from a fixed palette of 8 colours. Every colour has a version for light mode and one for dark mode, so it is easy to read in both.
 \-A new splitter or output gets the least used palette colour: the colour that the fewest splitters and outputs have right now. On a tie it gets the first one. Splitters and the output count together.
 \-At the start the splitters get their colours first (the bands from top to bottom, in each band the cards from left to right, each in its belt order), then the output. So they get colour 1, 2, 3, ... 8, and then 1 again.
+\-The output never gets colour 7 (red) by itself, because its warning is red too and the box would look like an error. It gets the least used colour of the other 7. You may still pick red for the output with its dot.
+Example: 100 Screw on Mk.1: the 6 splitters get colours 1 to 6, then the output gets 8 (7 and 8 are both not used, but 7 is skipped).
 \-A splitter's colour belongs to the machine it feeds: the item on the belt, the item that machine makes and its machine number. It does not belong to the splitter's name. When that machine moves to another main belt or gets another splitter name, it keeps its colour.
 \-A small colour dot on every line of the splitter list in the main belt card, and on the output box, opens the palette. The current colour is marked. A click on a colour changes the colour of that splitter or the output, and the palette closes.
 \-You may pick a colour that another splitter or the output already has. Only the one you clicked changes.
