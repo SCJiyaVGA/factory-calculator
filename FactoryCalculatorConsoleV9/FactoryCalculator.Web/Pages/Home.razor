@@ -245,6 +245,7 @@
     var plan = manifold!.Plan(selectedItem!, amount, levels, linePicks);
     var newPicks = new Dictionary<(Item Item, int Number), List<NodeQuality>>();
     var newColors = new Dictionary<(Item Item, Item Makes, int MachineNumber), int>();
+    var counter = new ColorCounter();
 
     foreach (var line in plan.MainLines)
     {
@@ -255,14 +256,11 @@
         if (splitterColors.TryGetValue(key, out var color))
         {
           newColors[key] = color;
+          counter.Add(color);
         }
       }
     }
-    var outputColors = new List<int>();
-    if (outputColor != 0)
-    {
-      outputColors.Add(outputColor);
-    }
+    counter.Add(outputColor);
     AddPicks(plan.Output, newPicks);
     foreach (var group in plan.MainLines.GroupBy(line => line.Item).Reverse())
     {
@@ -273,14 +271,15 @@
           var key = (line.Item, user.Makes, user.MachineNumber);
           if (!newColors.ContainsKey(key))
           {
-            newColors[key] = Palette.LeastUsed(newColors.Values.Concat(outputColors));
+            newColors[key] = counter.LeastUsed();
+            counter.Add(newColors[key]);
           }
         }
       }
     }
     if (outputColor == 0)
     {
-      outputColor = Palette.LeastUsedExcept(newColors.Values, Palette.Red);
+      outputColor = counter.LeastUsedExcept(Palette.Red);
     }
     linePicks = newPicks;
     splitterColors = newColors;
