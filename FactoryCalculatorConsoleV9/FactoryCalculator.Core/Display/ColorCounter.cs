@@ -8,24 +8,41 @@ namespace FactoryCalculator.Core.Display;
 // Tests: ColorCounterTests
 public class ColorCounter
 {
+    private readonly int[] counts = new int[Palette.Count + 1];
+
     // Counts one more use of color. 0 (no colour) is not counted.
     // TODO (Jiya): write Add. Tests: ColorCounterTests (Add_..., and every test that adds colours)
     public void Add(int color)
     {
-        throw new NotImplementedException();
+        if (color >= 1 && color <= Palette.Count)
+        {
+            counts[color]++;
+        }
     }
 
     // The least used colour (1 to Palette.Count); on a tie the first one.
     // TODO (Jiya): write LeastUsed. Tests: ColorCounterTests (LeastUsed_...)
     public int LeastUsed()
     {
-        throw new NotImplementedException();
+        return LeastUsedExcept(0);
     }
 
     // The same as LeastUsed, but skipped is never given back (Spec.md, Colours: the output never gets red by itself).
     // TODO (Jiya): write LeastUsedExcept. Tests: ColorCounterTests (LeastUsedExcept_..., LeastUsed_AfterEveryColor_SameAsPalette)
     public int LeastUsedExcept(int skipped)
     {
-        throw new NotImplementedException();
+        var best = 0;
+        for (var color = 1; color <= Palette.Count; color++)
+        {
+            if (color == skipped)
+            {
+                continue;
+            }
+            if (best == 0 || counts[color] < counts[best])
+            {
+                best = color;
+            }
+        }
+        return best;
     }
 }
