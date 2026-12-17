@@ -158,8 +158,8 @@
                  Tests: HomeTests (Manifold_..., Bands_..., Output_..., MachineOf_..., Node_..., Color_..., Js_...) *@
               <div class="flow-area" @ref="flowArea">
                 <div class="flow-scroll">
-                  <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="ColorOf" OutputColor="outputColor" ColorRevision="colorRevision"
-                                OnNodeChanged="ChangeNode" OnSplitterColorChanged="ChangeSplitterColor"
+                  <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="ColorOf" OutputColor="outputColor"
+                                ColorRevision="colorRevision" OnNodeChanged="ChangeNode" OnSplitterColorChanged="ChangeSplitterColor"
                                 OnOutputColorChanged="ChangeOutputColor" ShowDetails="showDetails" />
                 </div>
                 <div class="flow-scrollbar" aria-hidden="true">
@@ -260,20 +260,54 @@
   // TODO (Jiya): make one list with the Quality of every maker that has one (Quality is not null), from
   // plan.Output.Makers and from the Makers of every line in plan.MainLines. When plan is null, the list stays empty.
   // Give back NodeQualities.Common of that list and lastTopPick. Tests: HomeTests (TopNode_...)
-  private NodeQuality? TopShows(ManifoldPlan? plan) => lastTopPick;
+  private NodeQuality? TopShows(ManifoldPlan? plan)
+  {
+    var qualities = new List<NodeQuality>();
+    if (plan != null)
+    {
+      foreach (var maker in plan.Output.Makers)
+      {
+        if (maker.Quality != null)
+        {
+          qualities.Add(maker.Quality.Value);
+        }
+      }
+      foreach (var line in plan.MainLines)
+      {
+        foreach (var maker in line.Makers)
+        {
+          if (maker.Quality != null)
+          {
+            qualities.Add(maker.Quality.Value);
+          }
+        }
+      }
+    }
+    return NodeQualities.Common(qualities, lastTopPick);
+  }
 
   // The top dropdown sends its picked option as text ("Pure"); this turns it into a NodeQuality. By Claude (layout).
-  private void PickTopQuality(ChangeEventArgs change) => ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
+  private void PickTopQuality(ChangeEventArgs change) =>
+ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
 
   // A pick in the Node quality dropdown at the top. Stub by Claude.
   // TODO (Jiya): 1. remember quality in lastTopPick.
-  //              2. set every pick in every list of linePicks to quality.
-  //              3. count nodeRevision up, so GetPlan makes a new plan.
-  //              Also (other methods): GetPlan gives lastTopPick to manifold!.Plan as its last argument, and
-  //              ResetQuality sets lastTopPick back to NodeQuality.Normal.
+  // 2. set every pick in every list of linePicks to quality.
+  // 3. count nodeRevision up, so GetPlan makes a new plan.
+  // Also (other methods): GetPlan gives lastTopPick to manifold!.Plan as its last argument, and
+  // ResetQuality sets lastTopPick back to NodeQuality.Normal.
   // Tests: HomeTests (TopNode_...)
   private void ChangeAllNodes(NodeQuality quality)
   {
+    lastTopPick = quality;
+    foreach (var picks in linePicks.Values)
+    {
+      for (var i = 0; i < picks.Count; i++)
+      {
+        picks[i] = quality;
+      }
+    }
+    nodeRevision++;
   }
 
   // Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): the switch writes here. Off at the
@@ -319,7 +353,7 @@
     ManifoldPlan plan;
     try
     {
-      plan = manifold!.Plan(selectedItem!, amount, levels, linePicks);
+      plan = manifold!.Plan(selectedItem!, amount, levels, linePicks, lastTopPick);
     }
     catch (PlanTooLargeException error)
     {
@@ -393,7 +427,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   private Machine MachineOf(Item item)
   {
     var recipe = book!.Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
-    return recipe.Machine;
+    return recipe.Machine; ;
   }
 
   // A pick in the node dropdown of one maker (MainLineCard sends it up). Place starts at 1, a List at 0.
@@ -426,6 +460,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     linePicks.Clear();
     splitterColors.Clear();
     outputColor = 0;
+    lastTopPick = NodeQuality.Normal;
   }
 
   // Week 6 (sticky bar, by Claude): the box of the drawing and flow-scroll.js, loaded one time.
