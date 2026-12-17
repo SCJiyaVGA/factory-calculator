@@ -9,6 +9,9 @@ const BOX_GAP = 14;
 const ARROW_HALF = 5;
 const ARROW_H = 8;
 const STRAIGHT = 6;
+// One row of a lane (app.css, .line-lane 36px). A belt with splitter boxes has two rows (.line-lane--two, 72px):
+// the merger line in the middle of the top row, the splitter line in the middle of the bottom row.
+const ROW = 36;
 let current = null;
 
 export function draw(box, geometryChanged = true) {
@@ -135,6 +138,8 @@ function paint(state) {
 
     parts.forEach(part => part.slot.style.minWidth = "");
     // Read every natural slot width and maker position before changing any widths.
+    // A belt with splitter boxes needs room for the wider of its two lines: the mergers on the top line (and the
+    // corner on the right), or the splitter boxes on the bottom line (with a gap between them and at both ends).
     const widths = parts.map(part => {
         if (part.makers.length === 0 || part.splitters.length <= 1) return 0;
         const slot = part.slot.getBoundingClientRect();
@@ -143,8 +148,10 @@ function paint(state) {
             const tile = maker.tile.getBoundingClientRect();
             end = Math.max(end, tile.left + tile.width / 2 + (maker.merger === null ? 0 : widthOf(maker.merger) / 2));
         });
-        const labels = part.splitters.slice(0, -1).reduce((sum, splitter) => sum + widthOf(splitter.name) + BOX_GAP, 0);
-        const needed = end + BOX_GAP - slot.left + labels + 2 * BOX_GAP;
+        const boxes = part.splitters.slice(0, -1);
+        const mergerLine = end - slot.left + 2 * BOX_GAP;
+        const splitterLine = boxes.reduce((sum, splitter) => sum + widthOf(splitter.name), 0) + (boxes.length + 3) * BOX_GAP;
+        const needed = Math.max(mergerLine, splitterLine);
         return needed > slot.width ? Math.ceil(needed) : 0;
     });
     parts.forEach((part, index) => {
@@ -186,15 +193,21 @@ function paint(state) {
         if (makers.length === 0) return;
         const isOutput = splitters.length === 0;
         if (isOutput && (output === null || output.dataset.output !== itemId)) return;
-        const laneY = grid.y(lane.top + lane.height / 2, LANE);
+        // Jiya's "U on the right" (2026-12-17): with splitter boxes the belt runs right along the merger line, goes down
+        // at the right end, and runs back to the left along the splitter line. Without them it stays one line.
+        const twoLines = splitters.length > 1;
+        const laneY = grid.y(lane.top + ROW / 2, LANE);
+        const splitterY = grid.y(lane.top + ROW + ROW / 2, LANE);
         const cardBottom = grid.y(rect.bottom, 0);
         const middle = maker => maker.rect.left + maker.rect.width / 2;
         const startX = grid.x(middle(makers[0]), LANE);
         const endX = grid.x(lane.right - BOX_GAP, LANE);
+        const leftX = grid.x(lane.left + BOX_GAP, LANE);
         const endSource = isOutput ? output : splitters[splitters.length - 1].element;
         const group = element("g", { class: "ml-line" });
         fragment.appendChild(group);
-        group.appendChild(colored(element("path", { d: `M ${startX} ${cardBottom} V ${laneY} H ${endX}` }), "ml-path ml-trunk", endSource));
+        const trunk = `M ${startX} ${cardBottom} V ${laneY} H ${endX}` + (twoLines ? ` V ${splitterY} H ${leftX}` : "");
+        group.appendChild(colored(element("path", { d: trunk }), "ml-path ml-trunk", endSource));
         makers.slice(1).forEach(maker => {
             const x = grid.x(middle(maker), LINE);
             const merger = element("g", { class: "ml-merger" });
@@ -208,26 +221,29 @@ function paint(state) {
             drop(feed, endX, laneY, grid.x(outputRect.left + outputRect.width / 2, LINE), grid.y(outputRect.top, 0));
             return;
         }
+        // The splitter boxes spread over the splitter line with the same space between them and at both ends.
+        // Splitter 1 is on the right (where the belt comes down), the next ones go to the left, and the End of belt
+        // goes down at the left end. One line (one user only): the End of belt goes down at the right end of the lane.
         const labelWidths = splitters.slice(0, -1).map(splitter => widthOf(splitter.name));
-        let start = -Infinity;
-        makers.forEach(maker => start = Math.max(start, middle(maker) + (maker.merger === null ? 0 : widthOf(maker.merger) / 2)));
-        start += BOX_GAP;
-        const free = Math.max(0, lane.right - BOX_GAP - start - labelWidths.reduce((sum, width) => sum + width, 0));
+        const right = lane.right - BOX_GAP;
+        const left = lane.left + BOX_GAP;
+        const free = Math.max(0, right - left - labelWidths.reduce((sum, width) => sum + width, 0));
         const space = free / (labelWidths.length + 1);
-        let x = start + space;
+        let x = right - space;
         splitters.forEach((splitter, index) => {
             const last = index === splitters.length - 1;
-            const fromX = last ? endX : grid.x(x + labelWidths[index] / 2, LINE);
+            const fromX = !last ? grid.x(x - labelWidths[index] / 2, LINE) : twoLines ? leftX : endX;
+            const fromY = !last ? splitterY + BOX_H / 2 : twoLines ? splitterY : laneY;
             const feed = colored(element("g", {}), "ml-feed", splitter.element);
             group.appendChild(feed);
             const target = targets.get(splitter.user);
             if (target !== undefined) {
                 const targetX = target.ports.get(itemId) ?? (target.rect.left + target.rect.width / 2);
-                drop(feed, fromX, last ? laneY : laneY + BOX_H / 2, grid.x(targetX, LINE), grid.y(target.top, 0));
+                drop(feed, fromX, fromY, grid.x(targetX, LINE), grid.y(target.top, 0));
             }
             if (!last) {
-                boxes.push({ classes: "ml-feed", source: splitter.element, x: fromX, y: laneY, name: splitter.name });
-                x += labelWidths[index] + space;
+                boxes.push({ classes: "ml-feed", source: splitter.element, x: fromX, y: splitterY, name: splitter.name });
+                x -= labelWidths[index] + space;
             }
         });
     });
