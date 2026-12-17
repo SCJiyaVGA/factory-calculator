@@ -111,7 +111,7 @@ Use of the last maker \= (Main belt load \- Machine Output of all other makers o
 Miner Output \= recipe output \* quality multiplier \* Speed factor (for example a Pure Miner on Mk.1 makes 60, not 120)
 \-Go through the picked machines in order and add up their output until it is at least the Main belt load.
 \-Picked machines that are not needed any more are not used (they go away from the end).
-\-When the picked machines are not enough, add Normal ones until it is enough.
+\-When the picked machines are not enough, add new ones until it is enough. A new one gets the quality of the last pick in the "Node quality" dropdown at the top (#45). That is Normal when nobody picked there yet.
 \-A Water Extractor has no quality: it always makes 120 m³/min.
 \-The output (the item you asked for):
 \-It has no users. All its makers put it on one main belt that ends in the output. A maker has only one output port, so there is no second output belt.
@@ -139,6 +139,18 @@ Example (from issue #44): 100 Screw on Mk.1, every Miner on Normal: 1 Miner, 1 S
 \-Each belt option shows the level and the belt speed, for example "Mk.1 · 60/min".
 \-Each pipe option shows the level and the pipe speed, for example "Mk.1 · 300 m³/min".
 \-A new item or a new amount keeps the belt level and the pipe level.
+\-Node quality for all nodes (#45): a third dropdown "Node quality" at the top, next to Belt level and Pipe level, with Impure, Normal and Pure. It is always shown.
+\-A pick there changes every node on the page to that quality: every Miner, Oil Extractor and Resource Well Extractor, on every main belt and main pipe and on the output. A Water Extractor has no quality and does not change.
+\-The number of Miners (and extractors) follows, like after a pick in one node dropdown.
+\-The page remembers the last pick of the top dropdown (the last top pick). It starts on Normal. Every new Miner, Oil Extractor and Resource Well Extractor gets the last top pick, also while the top shows "Mixed".
+\-What the top dropdown shows:
+\-When all nodes on the page have the same quality, it shows that quality.
+\-When the nodes have different qualities (the user changed one node dropdown), it shows "Mixed".
+\-When the page has no node (no item, or an item that needs only Water), it shows the last top pick.
+\-"Mixed" is a 4th option at the end of the list, only while the nodes are different. It is grey and the user can not pick it. When all nodes are the same again, it goes away.
+\-A change in one node dropdown does not change the last top pick.
+\-A new amount, a new belt level or a new pipe level keeps the last top pick and every node pick. A new item sets the last top pick back to Normal and resets every node pick to Normal.
+Example: a plan with Miner 1 and Miner 2. The user picks Pure at the top: both Miners are Pure, and the top shows Pure. Then the user sets Miner 2 to Impure: the top shows "Mixed". Then a bigger amount needs a third Miner: Miner 3 is Pure (the last top pick), Miner 2 stays Impure, and the top still shows "Mixed".
 \-Manifold for every item (#44): the page has no flows. It has one band per item on the way, one under the other.
 \-The ores and the raw fluids are at the top, the item you asked for is at the bottom. A band is always below every item it needs. Example Rotor: Iron Ore, Iron Ingot, Iron Rod, Screw, Rotor.
 \-A band shows the name of its item and one main belt card per main belt of that item, side by side, in belt order.
@@ -153,7 +165,7 @@ Example (from issue #44): 100 Screw on Mk.1, every Miner on Normal: 1 Miner, 1 S
 "Belt or pipe speed is not sufficient for the output: one [level] [belt or pipe] carries [line speed] [item] per minute instead of [wanted]."
 Example: 100 Screw on Mk.1: "Belt or pipe speed is not sufficient for the output: one Mk.1 belt carries 60 Screw per minute instead of 100."
 Example with a fluid: "... one Mk.1 pipe carries 300 m³ Water per minute instead of 400."
-\-A new Miner, Oil Extractor or Resource Well Extractor starts on Normal. When the amount, the belt level or the pipe level changes, every one that is still there (the same item, the same main belt number, the same place on that belt) keeps its pick. A new item resets all picks to Normal.
+\-A new Miner, Oil Extractor or Resource Well Extractor starts on the last top pick (Normal at the start, see Node quality for all nodes). When the amount, the belt level or the pipe level changes, every one that is still there (the same item, the same main belt number, the same place on that belt) keeps its pick. A new item resets all picks to Normal.
 \-The lines: the bands, their lines and the output box are in the same scroll box, so they move together.
 \-Every main belt has its own lane under its card. The line of the belt runs along the lane from its first maker, past every merger and every splitter, to its End of belt.
 \-From every maker a line goes down into its "Merger 1", "Merger 2", ... box on the lane. The first maker's line goes straight into the start of the lane.
