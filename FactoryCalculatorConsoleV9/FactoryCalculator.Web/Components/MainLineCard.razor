@@ -143,6 +143,41 @@
     // Called when the user picks a colour in the palette of one splitter.
     [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
 
+    private MainLine? renderedLine;
+    private LineLevels? renderedLevels;
+    private bool renderedDetails;
+    private Func<Item, Machine>? renderedMachineOf;
+    private EventCallback<LineNodePick> renderedNodeChanged;
+    private EventCallback<LineColorPick> renderedSplitterChanged;
+    private int[] renderedColors = [];
+
+    // A color belongs to a splitter and to the machine input it feeds. Check both here.
+    // Compare values because ColorOf can keep the same delegate while its dictionary changes.
+    private IEnumerable<int> Colors()
+    {
+        foreach (var user in Line.Users)
+            yield return ColorOf?.Invoke(Line.Item, user.Makes, user.MachineNumber) ?? 0;
+        foreach (var maker in Line.Makers)
+            foreach (var input in maker.Tile.Inputs)
+                yield return ColorOf?.Invoke(input.Item, Line.Item, maker.Tile.Number) ?? 0;
+    }
+
+    protected override bool ShouldRender() =>
+        !ReferenceEquals(Line, renderedLine) || Levels != renderedLevels || ShowDetails != renderedDetails ||
+        !Equals(MachineOf, renderedMachineOf) || !OnNodeChanged.Equals(renderedNodeChanged) ||
+        !OnSplitterColorChanged.Equals(renderedSplitterChanged) || !Colors().SequenceEqual(renderedColors);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        renderedLine = Line;
+        renderedLevels = Levels;
+        renderedDetails = ShowDetails;
+        renderedMachineOf = MachineOf;
+        renderedNodeChanged = OnNodeChanged;
+        renderedSplitterChanged = OnSplitterColorChanged;
+        renderedColors = Colors().ToArray();
+    }
+
     // Spec.md: only these three have a node dropdown (a Water Extractor has no quality).
     private static bool HasNode(Machine machine) =>
         machine is Machine.Miner or Machine.OilExtractor or Machine.ResourceWellExtractor;

@@ -224,8 +224,12 @@ public class Manifold
         {
             foreach (var input in maker.Tile.Inputs)
             {
-                users.TryAdd(input.Item, new List<LineUser>());
-                users[input.Item].Add(new LineUser(item, maker.Tile.Number, input.PerMinute));
+                if (!users.TryGetValue(input.Item, out var itemUsers))
+                {
+                    itemUsers = [];
+                    users.Add(input.Item, itemUsers);
+                }
+                itemUsers.Add(new LineUser(item, maker.Tile.Number, input.PerMinute));
             }
         }
     }

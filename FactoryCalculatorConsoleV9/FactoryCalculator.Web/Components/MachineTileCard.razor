@@ -57,5 +57,25 @@
     // null = no colours at all (every card of the old page).
     [Parameter] public Func<Item, int>? InputColor { get; set; }
 
+    private MachineTile? renderedTile;
+    private Machine renderedMachine;
+    private Item? renderedOutput;
+    private int[] renderedInputColors = [];
+
+    private IEnumerable<int> InputColors() => Tile.Inputs.Select(input => InputColor?.Invoke(input.Item) ?? 0);
+
+    // A line can render for another machine's color. Keep this tile if its own data is unchanged.
+    protected override bool ShouldRender() =>
+        !ReferenceEquals(Tile, renderedTile) || Machine != renderedMachine || Output != renderedOutput ||
+        !InputColors().SequenceEqual(renderedInputColors);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        renderedTile = Tile;
+        renderedMachine = Machine;
+        renderedOutput = Output;
+        renderedInputColors = InputColors().ToArray();
+    }
+
     private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }

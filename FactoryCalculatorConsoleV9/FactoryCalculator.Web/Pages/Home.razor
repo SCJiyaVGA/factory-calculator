@@ -7,6 +7,7 @@
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
 @inject HttpClient Http
+@inject TimeProvider Clock
 @* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
@@ -37,7 +38,9 @@
       @* Week 9 (#45, layout by Claude): the page asks Jiya's GetPlan for the plan here, before the form, not further down.
          GetPlan makes the node picks of this plan, and the Node quality dropdown in the form must show these picks,
          not the picks of the plan before (for example after a new amount took a Miner away). *@
-      var plan = InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null ? GetPlan() : null;
+      var plan = !isRatePending &&
+    InputValidator.ParseAmount(selectedAmount) != null &&
+    selectedItem != null ? GetPlan() : null;
 
       @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
       <section class="panel form-bar">
@@ -64,7 +67,7 @@
 
         <div class="form-field">
           <label class="field-label" for="rate">How much (items per minute)</label>
-          <input type="text" id="rate" @bind="selectedAmount" @bind:event="oninput" />
+          <input type="text" id="rate" @bind="selectedAmount" @bind:event="oninput" @bind:after="RateChanged" />
 
           @if (selectedAmount != null && InputValidator.ParseAmount(selectedAmount) == null)
           {
@@ -135,7 +138,7 @@
           <h2 class="panel-title">Production lines</h2>
         </div>
 
-        @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
+        @if (!isRatePending && InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
         {
           @* Week 7 (#33, layout by Claude): the page asks Jiya's GetPlan for the plan once per draw.
              Week 9 (#44): the plan is a ManifoldPlan now (Manifold.Plan), there are no flows any more.
@@ -231,6 +234,8 @@
   }
   private Item? selectedItem => FindSelectedItem();
   private string? selectedAmount = null!;
+  private CancellationTokenSource? rateDelay;
+  private bool isRatePending;
   private bool isDark = true;
 
 
@@ -448,6 +453,8 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   // Tests: HomeTests (Node_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
   private void ResetQuality()
   {
+    CancelRateDelay();
+    isRatePending = false;
     planKey = null;
     linePicks.Clear();
     splitterColors.Clear();
@@ -464,7 +471,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
 
 
   // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
-  private bool ShowsFlow => cachedPlan is not null && book is not null && selectedItem != null &&
+  private bool ShowsFlow => !isRatePending && cachedPlan is not null && book is not null && selectedItem != null &&
     InputValidator.ParseAmount(selectedAmount) is not null;
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -485,8 +492,11 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     }
   }
 
+
+
   public async ValueTask DisposeAsync()
   {
+    CancelRateDelay();
     if (flowScroll is not null)
     {
       await flowScroll.InvokeVoidAsync("unlink");
@@ -500,7 +510,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     {
       return null;
     }
-    
+
     foreach (var item in book.Items)
     {
       if (item.Id.ToString() == selectedItemId)
@@ -510,4 +520,43 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     }
     return null;
   }
+
+  private void CancelRateDelay()
+  {
+    var previousDelay = rateDelay;
+    rateDelay = null;
+    previousDelay?.Cancel();
+  }
+
+  private async Task RateChanged()
+  {
+    CancelRateDelay();
+    if (InputValidator.ParseAmount(selectedAmount) == null || selectedItem == null)
+    {
+      isRatePending = false;
+      return;
+    }
+    isRatePending = true;
+    using var currentDelay = new CancellationTokenSource();
+    rateDelay = currentDelay;
+    try
+    {
+      await Task.Delay(
+          TimeSpan.FromMilliseconds(200),
+          Clock,
+          currentDelay.Token);
+    }
+    catch (OperationCanceledException) when (currentDelay.IsCancellationRequested)
+    {
+    }
+    finally
+    {
+      if (ReferenceEquals(rateDelay, currentDelay))
+      {
+        rateDelay = null;
+        isRatePending = false;
+      }
+    }
+  }
 }
+

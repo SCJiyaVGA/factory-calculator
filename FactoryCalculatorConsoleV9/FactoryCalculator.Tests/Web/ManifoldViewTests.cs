@@ -285,4 +285,107 @@ public class ManifoldViewTests : BunitContext
         component.FindAll(".output-box .color-swatch")[1].Click();
         Assert.Equal([2], picks);
     }
+
+    [Fact]
+    public void Performance_OutputColorDoesNotRenderMachineCardsOrLookUpRecipes()
+    {
+        var lookups = 0;
+        var component = Render<ManifoldView>(parameters => parameters
+            .Add(p => p.Plan, Example14)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, item => { lookups++; return MachineOf(item); })
+            .Add(p => p.ColorOf, (_, _, _) => 1)
+            .Add(p => p.OutputColor, 4));
+        var cards = component.FindComponents<MainLineCard>();
+        var tiles = component.FindComponents<MachineTileCard>();
+        var cardRenders = cards.Select(card => card.RenderCount).ToArray();
+        var tileRenders = tiles.Select(tile => tile.RenderCount).ToArray();
+        lookups = 0;
+
+        component.Render(parameters => parameters.Add(p => p.OutputColor, 6));
+
+        Assert.Equal(cardRenders, cards.Select(card => card.RenderCount));
+        Assert.Equal(tileRenders, tiles.Select(tile => tile.RenderCount));
+        Assert.Equal(0, lookups);
+        Assert.Equal("6", component.Find(".output-box").GetAttribute("data-color"));
+        Assert.False(Assert.IsType<bool>(lines.Invocations["draw"][^1].Arguments[1]));
+    }
+
+    [Fact]
+    public void Performance_OneSplitterColorOnlyRendersItsMachineInputAndRelatedLines()
+    {
+        var pickedColor = 1;
+        var component = Render<ManifoldView>(parameters => parameters
+            .Add(p => p.Plan, Example14)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, MachineOf)
+            .Add(p => p.ColorOf, (item, makes, number) =>
+                item == TestItems.IronIngot && makes == TestItems.IronPlate && number == 1 ? pickedColor : 1));
+        var cards = component.FindComponents<MainLineCard>();
+        var tiles = component.FindComponents<MachineTileCard>();
+        var cardRenders = cards.Select(card => card.RenderCount).ToArray();
+        var tileRenders = tiles.Select(tile => tile.RenderCount).ToArray();
+
+        pickedColor = 7;
+        component.Render(parameters => parameters.Add(p => p.ColorRevision, 1));
+
+        for (var index = 0; index < cards.Count; index++)
+        {
+            var related = ReferenceEquals(cards[index].Instance.Line, IronIngotBelt1) ||
+                ReferenceEquals(cards[index].Instance.Line, IronPlateOutput);
+            // bUnit also counts render batches from a card's children.
+            if (related) Assert.True(cards[index].RenderCount > cardRenders[index]);
+            else Assert.Equal(cardRenders[index], cards[index].RenderCount);
+        }
+        for (var index = 0; index < tiles.Count; index++)
+        {
+            var target = ReferenceEquals(tiles[index].Instance.Tile, IronPlateOutput.Makers[0].Tile);
+            Assert.Equal(tileRenders[index] + (target ? 1 : 0), tiles[index].RenderCount);
+        }
+        var source = cards.Single(card => ReferenceEquals(card.Instance.Line, IronIngotBelt1));
+        Assert.Equal("7", source.Find(".line-splitter").GetAttribute("data-color"));
+        var targetTile = tiles.Single(tile => ReferenceEquals(tile.Instance.Tile, IronPlateOutput.Makers[0].Tile));
+        Assert.Equal("7", targetTile.Find(".tile-in-line").GetAttribute("data-color"));
+        Assert.False(Assert.IsType<bool>(lines.Invocations["draw"][^1].Arguments[1]));
+    }
+
+    [Fact]
+    public void Performance_RetainedCardsUseNewNodeAndSplitterCallbacks()
+    {
+        var component = Render<ManifoldView>(parameters => parameters
+            .Add(p => p.Plan, Example14)
+            .Add(p => p.Levels, TestLevels.BeltMk1PipeMk1)
+            .Add(p => p.MachineOf, MachineOf)
+            .Add(p => p.ColorOf, (_, _, _) => 1));
+        component.Render(parameters => parameters.Add(p => p.OutputColor, 6));
+        var nodes = new List<LineNodePick>();
+        var colors = new List<LineColorPick>();
+
+        component.Render(parameters => parameters
+            .Add(p => p.OnNodeChanged, (LineNodePick pick) => nodes.Add(pick))
+            .Add(p => p.OnSplitterColorChanged, (LineColorPick pick) => colors.Add(pick)));
+        component.Find(".line-node-quality").Change("Pure");
+        component.Find(".line-splitter .color-dot").Click();
+        component.FindAll(".line-splitter .color-swatch")[6].Click();
+
+        Assert.Equal([new LineNodePick(TestItems.IronOre, 1, 1, NodeQuality.Pure)], nodes);
+        Assert.Equal([new LineColorPick(TestItems.IronOre, TestItems.IronIngot, 1, 7)], colors);
+    }
+
+    [Fact]
+    public void Performance_NewPlanStillUpdatesRetainedMachineCards()
+    {
+        var component = RenderView(Example14);
+        var output = IronPlateOutput with
+        {
+            Makers = [IronPlateOutput.Makers[0] with { Tile = IronPlateOutput.Makers[0].Tile with { Use = 0.5 } }]
+        };
+
+        component.Render(parameters => parameters.Add(p => p.Plan, Example14 with { Output = output }));
+
+        var band = component.FindComponents<ItemBand>().Single(band => band.Instance.Item == TestItems.IronPlate);
+        Assert.Single(band.FindComponents<MachineTileCard>());
+        Assert.Equal("50%", band.Find(".tile-use").TextContent.Trim());
+        Assert.True(Assert.IsType<bool>(lines.Invocations["draw"][^1].Arguments[1]));
+    }
 }

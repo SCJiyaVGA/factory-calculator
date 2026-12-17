@@ -13,13 +13,11 @@
 @implements IAsyncDisposable
 
 <div class="manifold" @ref="box">
-    @foreach (var band in Bands())
+    @foreach (var band in bands)
     {
-        <ItemBand @key="band.Key.Id" Item="band.Key" Lines="band.ToList()" Levels="Levels" MachineOf="MachineOf" ColorOf="ColorOf"
+        <ItemBand @key="band.Item.Id" Item="band.Item" Lines="band.Lines" Levels="Levels" MachineOf="MachineOf" ColorOf="ColorOf"
                   OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" ShowDetails="ShowDetails" />
     }
-    <ItemBand @key="Plan.Output.Item.Id" Item="Plan.Output.Item" Lines="@(new List<MainLine> { Plan.Output })" Levels="Levels" MachineOf="MachineOf"
-              ColorOf="ColorOf" OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" ShowDetails="ShowDetails" />
     <OutputBox Output="Plan.Output" Levels="Levels" Color="OutputColor" OnColorChanged="OnOutputColorChanged" />
     <svg class="manifold-lines" aria-hidden="true"></svg>
 </div>
@@ -48,11 +46,21 @@
     [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
     [Parameter] public EventCallback<int> OnOutputColorChanged { get; set; }
 
-    // The bands above the output band: the lines of one item together, the ores at the top.
+    // Prepare the bands once per plan, so a color change reuses their line lists.
     // Plan.MainLines is in the order of Manifold.ItemOrder (the output's first input first, the ores last).
     // GroupBy keeps the order in which each item comes first, so turning it around puts every item below the items
     // it needs (Spec.md: a band is always below every item it needs).
-    private IEnumerable<IGrouping<Item, MainLine>> Bands() => Plan.MainLines.GroupBy(line => line.Item).Reverse();
+    private ManifoldPlan? bandPlan;
+    private List<(Item Item, List<MainLine> Lines)> bands = [];
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(Plan, bandPlan)) return;
+        bands = Plan.MainLines.GroupBy(line => line.Item).Reverse()
+            .Select(group => (group.Key, group.ToList())).ToList();
+        bands.Add((Plan.Output.Item, [Plan.Output]));
+        bandPlan = Plan;
+    }
 
     // The box for manifold-lines.js, and the JS module (imported one time, like flow-scroll.js in Home).
     private ElementReference box;

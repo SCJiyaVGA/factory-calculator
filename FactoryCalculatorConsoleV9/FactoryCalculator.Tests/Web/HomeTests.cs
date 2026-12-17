@@ -64,9 +64,12 @@ namespace FactoryCalculator.Tests.Web;
 public class HomeTests : BunitContext
 {
     private const string ErrorText = "Please type a whole number above 0.";
+    private readonly ManualTimeProvider clock = new();
 
     public HomeTests()
     {
+        // Component tests create their own services and do not run Web's Program.cs.
+        Services.AddSingleton<TimeProvider>(clock);
         // The page has a ThemeToggle that talks to localStorage.
         // Loose mode: any JS call is allowed and gives back nothing (like a first visit).
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -90,13 +93,21 @@ public class HomeTests : BunitContext
         return page;
     }
 
-    // Draws the page, picks an item and types an amount, like a user would.
-    private IRenderedComponent<Home> RenderWith(Item item, string amount)
+    // Draws the page and advances the test clock after entering an amount.
+    private async Task<IRenderedComponent<Home>> RenderWithAsync(Item item, string amount)
     {
         var page = RenderLoaded();
         page.Find("#item").Change(item.Id.ToString());
-        page.Find("#rate").Input(amount);
+        await EnterAmountAsync(page, amount);
         return page;
+    }
+
+    private async Task EnterAmountAsync(IRenderedComponent<Home> page, string amount)
+    {
+        // Start the event before advancing time: its handler is waiting for this clock.
+        var input = page.Find("#rate").InputAsync(new ChangeEventArgs { Value = amount });
+        await page.InvokeAsync(() => clock.Advance(TimeSpan.FromMilliseconds(200)));
+        await input.WaitAsync(TimeSpan.FromSeconds(2), Xunit.TestContext.Current.CancellationToken);
     }
 
     // Week 7 (#33): the page starts on Mk.1 (60/min). The Spec examples 1 to 8 have no belt level, so their page tests
@@ -165,10 +176,10 @@ public class HomeTests : BunitContext
 //This test is used to test going back to "Please select an item" after an item was picked (new in week 7, #32).
     // The expected result is no output: no item is picked any more, even with a good amount.
     [Fact]
-    public void PleaseSelectAgain_HidesTheOutput()
+    public async Task PleaseSelectAgain_HidesTheOutput()
     {
         // Arrange: 120 Iron Ingot shows the output
-        var page = RenderWith(TestItems.IronIngot, "120");
+        var page = await RenderWithAsync(TestItems.IronIngot, "120");
         Assert.Single(page.FindAll(".output"));
 
         // Act: pick "Please select an item" again
@@ -202,10 +213,10 @@ public class HomeTests : BunitContext
     [InlineData("abc")]
     [InlineData("2.5")]
     [InlineData("")]
-    public void BadAmount_ShowsErrorAndHidesOutput(string amount)
+    public async Task BadAmount_ShowsErrorAndHidesOutput(string amount)
     {
         // Arrange and Act: pick Iron Ingot and type the bad amount
-        var page = RenderWith(TestItems.IronIngot, amount);
+        var page = await RenderWithAsync(TestItems.IronIngot, amount);
 
         // Assert: what must come out
         Assert.Equal(ErrorText, page.Find(".rate-error").TextContent.Trim());
@@ -216,13 +227,13 @@ public class HomeTests : BunitContext
 //This test is used to test that the error goes away when the user fixes the amount (live update).
     // The expected result is no error and the output shows.
     [Fact]
-    public void FixedAmount_RemovesErrorAndShowsOutput()
+    public async Task FixedAmount_RemovesErrorAndShowsOutput()
     {
         // Arrange: type a bad amount first
-        var page = RenderWith(TestItems.IronIngot, "0");
+        var page = await RenderWithAsync(TestItems.IronIngot, "0");
 
         // Act: fix it
-        page.Find("#rate").Input("120");
+        await EnterAmountAsync(page, "120");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".rate-error"));
@@ -239,10 +250,10 @@ public class HomeTests : BunitContext
     // makers in the Copper Ore band.
     // The expected result is 3 totals: 14 Constructor, 5 Smelter, and the Miners of the main belt cards.
     [Fact]
-    public void GoodAmount_ShowsMachineTotalsPerType()
+    public async Task GoodAmount_ShowsMachineTotalsPerType()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
         PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
@@ -259,10 +270,10 @@ public class HomeTests : BunitContext
 //This test is used to test the raw ore for 130 Cables per minute.
     // From Spec example 2: 130 Copper Ore. The expected result is one .raw-ore with "Copper Ore" and "130/min".
     [Fact]
-    public void GoodAmount_ShowsRawOre()
+    public async Task GoodAmount_ShowsRawOre()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
         PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
@@ -275,7 +286,7 @@ public class HomeTests : BunitContext
 //This test is used to test a raw ore with decimals on a German computer, 25 Iron Plates per minute.
     // From Spec example 5: 37.5 Iron Ore. The expected result is "37.5/min" with a dot.
     [Fact]
-    public void GoodAmount_RawOreUsesDot_OnAnyComputer()
+    public async Task GoodAmount_RawOreUsesDot_OnAnyComputer()
     {
         // Arrange: pretend this computer is German (they write 37,5)
         var oldCulture = CultureInfo.CurrentCulture;
@@ -283,7 +294,7 @@ public class HomeTests : BunitContext
         try
         {
             // Act: pick Iron Plate and type 25
-            var page = RenderWith(TestItems.IronPlate, "25");
+            var page = await RenderWithAsync(TestItems.IronPlate, "25");
 
             // Assert: what must come out
             Assert.Contains("37.5/min", page.Find(".raw-ore").TextContent);
@@ -301,15 +312,15 @@ public class HomeTests : BunitContext
     // Week 9 (#44): one band per item on the way.
     // The expected result is 4 bands first, then 2 bands after picking Iron Ingot.
     [Fact]
-    public void ChangeItem_UpdatesOutputLive()
+    public async Task ChangeItem_UpdatesOutputLive()
     {
         // Arrange: Cable 130 shows 4 bands
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
         Assert.Equal(4, page.FindComponents<ItemBand>().Count);
 
         // Act: pick Iron Ingot and type 120
         page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
-        page.Find("#rate").Input("120");
+        await EnterAmountAsync(page, "120");
 
         // Assert: what must come out
         Assert.Equal(2, page.FindComponents<ItemBand>().Count);
@@ -368,10 +379,10 @@ public class HomeTests : BunitContext
 //This test is used to test that the dropdown, the amount box and the error are all inside the form bar.
     // The expected result is #item, #rate and .rate-error found inside .form-bar.
     [Fact]
-    public void FormBar_HoldsItemAmountAndError()
+    public async Task FormBar_HoldsItemAmountAndError()
     {
         // Arrange and Act: pick Iron Ingot and type a bad amount
-        var page = RenderWith(TestItems.IronIngot, "0");
+        var page = await RenderWithAsync(TestItems.IronIngot, "0");
 
         // Assert: what must come out
         Assert.Single(page.FindAll(".form-bar #item"));
@@ -383,10 +394,10 @@ public class HomeTests : BunitContext
 //This test is used to test that the totals are under the flow.
     // The expected result is .output-summary is the last part of .output.
     [Fact]
-    public void GoodAmount_TotalsAreUnderTheFlow()
+    public async Task GoodAmount_TotalsAreUnderTheFlow()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
 
         // Assert: what must come out
         var lastPart = page.Find(".output").LastElementChild!;
@@ -398,10 +409,10 @@ public class HomeTests : BunitContext
     // From Spec example 2: 4 items. Week 9 (#44): one band per item, and the output box, all in the scroll box.
     // The expected result is one .flow-scroll in .output, with all 4 bands and the output box in it.
     [Fact]
-    public void GoodAmount_BandsAreInsideScrollBox()
+    public async Task GoodAmount_BandsAreInsideScrollBox()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Single(page.FindAll(".output .flow-scroll"));
@@ -416,10 +427,10 @@ public class HomeTests : BunitContext
     // The expected result is no .output-summary and no .machine-total inside .flow-area,
     // and .output-summary comes right after .flow-area.
     [Fact]
-    public void GoodAmount_TotalsAreOutsideScrollBox()
+    public async Task GoodAmount_TotalsAreOutsideScrollBox()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".flow-area .output-summary"));
@@ -434,10 +445,10 @@ public class HomeTests : BunitContext
     // The expected result is .flow-area with 2 parts: first .flow-scroll, then .flow-scrollbar,
     // and the bar has one .flow-scrollbar-track inside.
     [Fact]
-    public void GoodAmount_StickyBarIsUnderTheTree()
+    public async Task GoodAmount_StickyBarIsUnderTheTree()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
 
         // Assert: what must come out
         var parts = page.Find(".flow-area").Children;
@@ -451,14 +462,14 @@ public class HomeTests : BunitContext
 //This test is used to test that the page starts the sticky bar when there is a flow, for 130 Cables per minute.
     // The expected result is that link in flow-scroll.js is called, with the .flow-area element.
     [Fact]
-    public void GoodAmount_StartsTheStickyBar()
+    public async Task GoodAmount_StartsTheStickyBar()
     {
         // Arrange: a fake flow-scroll.js
         var module = JSInterop.SetupModule("./js/flow-scroll.js");
         module.SetupVoid("link", _ => true).SetVoidResult();
 
         // Act: pick Cable and type 130
-        RenderWith(TestItems.Cable, "130");
+        await RenderWithAsync(TestItems.Cable, "130");
 
         // Assert: what must come out
         var links = module.Invocations["link"];
@@ -488,15 +499,15 @@ public class HomeTests : BunitContext
     // Week 8 (#38, step 8c) and week 9 (#44): other JavaScript is imported too (ManifoldView imports manifold-lines.js), so only the imports of flow-scroll.js are counted.
     // The expected result is one import of "./js/flow-scroll.js".
     [Fact]
-    public void StickyBar_ImportsTheJavaScriptOnce()
+    public async Task StickyBar_ImportsTheJavaScriptOnce()
     {
         // Arrange: a fake flow-scroll.js
         var module = JSInterop.SetupModule("./js/flow-scroll.js");
         module.SetupVoid("link", _ => true).SetVoidResult();
 
         // Act: pick Cable, type 130, then type 60
-        var page = RenderWith(TestItems.Cable, "130");
-        page.Find("#rate").Input("60");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
+        await EnterAmountAsync(page, "60");
 
         // Assert: what must come out
         Assert.Single(JSInterop.Invocations["import"], import => Equals(import.Arguments[0], "./js/flow-scroll.js"));
@@ -506,10 +517,10 @@ public class HomeTests : BunitContext
 //This test is used to test the raw ore for 20 Rotors per minute: both flows add up into one line.
     // From Spec example 3: 225 Iron Ore. The expected result is one .raw-ore with "Iron Ore" and "225/min".
     [Fact]
-    public void Rotor20_ShowsOneRawOreLine()
+    public async Task Rotor20_ShowsOneRawOreLine()
     {
         // Arrange and Act: pick Rotor and type 20
-        var page = RenderWith(TestItems.Rotor, "20");
+        var page = await RenderWithAsync(TestItems.Rotor, "20");
         PickBeltLevel(page, BeltLevel.Mk6); // Week 7 (#33): Mk.6, so nothing is over and the Spec numbers stay
 
         // Assert: what must come out
@@ -578,10 +589,10 @@ public class HomeTests : BunitContext
     // Week 9 (#44): the Container is on the main line card of the Refineries (.line-container).
     // The expected result is one Container (next to the Refineries) with Heavy Oil Residue in it.
     [Fact]
-    public void Plastic50_ShowsOneContainerWithHeavyOilResidue()
+    public async Task Plastic50_ShowsOneContainerWithHeavyOilResidue()
     {
         // Arrange and Act: pick Plastic and type 50
-        var page = RenderWith(TestItems.Plastic, "50");
+        var page = await RenderWithAsync(TestItems.Plastic, "50");
 
         // Assert: what must come out
         var container = Assert.Single(page.FindAll(".line-container"));
@@ -592,10 +603,10 @@ public class HomeTests : BunitContext
 //This test is used to test the By-products card for 50 Plastic per minute (Spec example 7, new in week 6, #24).
     // From Spec example 7: 25 m³ Heavy Oil Residue. The expected result is one .byproduct line in .byproducts-card.
     [Fact]
-    public void Plastic50_ShowsByProductsCard()
+    public async Task Plastic50_ShowsByProductsCard()
     {
         // Arrange and Act: pick Plastic and type 50
-        var page = RenderWith(TestItems.Plastic, "50");
+        var page = await RenderWithAsync(TestItems.Plastic, "50");
 
         // Assert: what must come out
         var card = page.Find(".output-summary .byproducts-card");
@@ -609,10 +620,10 @@ public class HomeTests : BunitContext
 //This test is used to test the raw material of 50 Plastic per minute: a fluid (Spec example 7, new in week 6, #24).
     // From Spec example 7: 75 m³ Crude Oil. The expected result is one .raw-ore line with "Crude Oil" and "75 m³/min".
     [Fact]
-    public void Plastic50_RawOreIsCrudeOilInCubicMeters()
+    public async Task Plastic50_RawOreIsCrudeOilInCubicMeters()
     {
         // Arrange and Act: pick Plastic and type 50
-        var page = RenderWith(TestItems.Plastic, "50");
+        var page = await RenderWithAsync(TestItems.Plastic, "50");
 
         // Assert: what must come out
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
@@ -624,10 +635,10 @@ public class HomeTests : BunitContext
 //This test is used to test that an item without by-products shows no Container and no By-products card (new in week 6, #24).
     // From Spec example 2 (130 Cable). The expected result is the page like before week 6.
     [Fact]
-    public void Cable130_HasNoContainerAndNoByProductsCard()
+    public async Task Cable130_HasNoContainerAndNoByProductsCard()
     {
         // Arrange and Act: pick Cable and type 130
-        var page = RenderWith(TestItems.Cable, "130");
+        var page = await RenderWithAsync(TestItems.Cable, "130");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".line-container"));
@@ -639,10 +650,10 @@ public class HomeTests : BunitContext
     // Week 9 (#44): each ore has its own main belt card (Iron Ore main belt 1, Coal main belt 1), each with a node dropdown.
     // The expected result is the Iron Ore Miner still on Normal (no pick), the Coal Miner on Pure.
     [Fact]
-    public void Quality_SteelIngot_EachMinerKeepsItsOwnPick()
+    public async Task Quality_SteelIngot_EachMinerKeepsItsOwnPick()
     {
         // Arrange: pick Steel Ingot and type 45
-        var page = RenderWith(TestItems.SteelIngot, "45");
+        var page = await RenderWithAsync(TestItems.SteelIngot, "45");
 
         // Act: the user picks Pure for the Coal Miner
         NodeSelects(page, TestItems.Coal, 1)[0].Change("Pure");
@@ -726,7 +737,7 @@ public class HomeTests : BunitContext
 //This test is used to test that a new item and a new amount keep both levels (Spec.md).
     // The expected result is still belt Mk3 and still pipe Mk2.
     [Fact]
-    public void Levels_NewItemAndAmount_AreKept()
+    public async Task Levels_NewItemAndAmount_AreKept()
     {
         // Arrange: belt Mk.3 and pipe Mk.2
         var page = RenderLoaded();
@@ -735,7 +746,7 @@ public class HomeTests : BunitContext
 
         // Act: the user picks an item, types an amount, then picks another item
         page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
-        page.Find("#rate").Input("30");
+        await EnterAmountAsync(page, "30");
         page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
 
         // Assert: what must come out
@@ -748,10 +759,10 @@ public class HomeTests : BunitContext
     // Week 9 (#44): the load of the item you asked for is in the output box.
     // The expected result is "30 / 60" in the output box.
     [Fact]
-    public void GoodAmount_FinalStepShowsBeltLoad()
+    public async Task GoodAmount_FinalStepShowsBeltLoad()
     {
         // Arrange and Act: pick Iron Ingot and type 30 (the page starts on Mk.1)
-        var page = RenderWith(TestItems.IronIngot, "30");
+        var page = await RenderWithAsync(TestItems.IronIngot, "30");
 
         // Assert: what must come out
         Assert.Equal("30 / 60", page.Find(".output-box .output-load").TextContent.Trim());
@@ -762,10 +773,10 @@ public class HomeTests : BunitContext
     // 30 m³ Crude Oil per minute, the belt stays on Mk.1, the user picks pipe Mk.2 (600 m³/min).
     // The expected result is "30 / 600 m³" in the output box.
     [Fact]
-    public void PipeLevel_Mk2_FluidLoadShowsPipeMk2Speed()
+    public async Task PipeLevel_Mk2_FluidLoadShowsPipeMk2Speed()
     {
         // Arrange: pick Crude Oil and type 30 (the page starts on belt Mk.1 and pipe Mk.1)
-        var page = RenderWith(TestItems.CrudeOil, "30");
+        var page = await RenderWithAsync(TestItems.CrudeOil, "30");
 
         // Act: the user picks pipe Mk.2
         page.Find("#pipe-level").Change("Mk2");
@@ -779,10 +790,10 @@ public class HomeTests : BunitContext
     // 30 m³ Crude Oil per minute, the pipe stays on Mk.1, the user picks belt Mk.6.
     // The expected result is still "30 / 300 m³" in the output box (before Week 8, belt Mk.6 gave pipe Mk.2 and 600).
     [Fact]
-    public void BeltLevel_Mk6_FluidLoadStaysOnPipeMk1()
+    public async Task BeltLevel_Mk6_FluidLoadStaysOnPipeMk1()
     {
         // Arrange: pick Crude Oil and type 30 (the page starts on belt Mk.1 and pipe Mk.1)
-        var page = RenderWith(TestItems.CrudeOil, "30");
+        var page = await RenderWithAsync(TestItems.CrudeOil, "30");
 
         // Act: the user picks belt Mk.6
         PickBeltLevel(page, BeltLevel.Mk6);
@@ -863,10 +874,10 @@ public class HomeTests : BunitContext
 //This test is used to test that the manifold is inside the scroll box, with the sticky bar under it.
     // The expected result is one ManifoldView, its .manifold inside .output .flow-area .flow-scroll, and the levels of the page.
     [Fact]
-    public void Manifold_Screw100Mk1_IsInsideTheScrollBox()
+    public async Task Manifold_Screw100Mk1_IsInsideTheScrollBox()
     {
         // Arrange and Act: pick Screw and type 100 (the page starts on Mk.1)
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Single(page.FindAll(".output .flow-area > .flow-scroll > .manifold"));
@@ -878,10 +889,10 @@ public class HomeTests : BunitContext
     // The expected result is no flow trees, no old main belt row, no old lanes and lines, no Output line,
     // and the title "Production lines".
     [Fact]
-    public void Manifold_Screw100Mk1_NoFlowsAnyMore()
+    public async Task Manifold_Screw100Mk1_NoFlowsAnyMore()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Empty(page.FindAll(".flow-tree"));
@@ -897,10 +908,10 @@ public class HomeTests : BunitContext
 //This test is used to test that the page gives ManifoldView the plan of the item and the amount.
     // The expected result is a plan for Screw, 100 per minute, with its output line of 100.
     [Fact]
-    public void Manifold_Screw100Mk1_PlanOfTheItemAndAmount()
+    public async Task Manifold_Screw100Mk1_PlanOfTheItemAndAmount()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         var plan = View(page).Plan;
@@ -915,10 +926,10 @@ public class HomeTests : BunitContext
     // Spec.md: the ores at the top, the item you asked for at the bottom.
     // The expected result is 4 bands: Iron Ore, Iron Ingot, Iron Rod, Screw.
     [Fact]
-    public void Bands_Screw100Mk1_OreOnTopScrewAtTheBottom()
+    public async Task Bands_Screw100Mk1_OreOnTopScrewAtTheBottom()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Equal([TestItems.IronOre, TestItems.IronIngot, TestItems.IronRod, TestItems.Screw], BandItems(page));
@@ -929,10 +940,10 @@ public class HomeTests : BunitContext
     // From Spec example 14: two Iron Ore main belts and two Iron Ingot main belts.
     // The expected result is 3 bands (Iron Ore, Iron Ingot, Iron Plate), 2 cards in the Iron Ore and Iron Ingot bands.
     [Fact]
-    public void Bands_Example14_TwoBeltsOfIronOreAndIronIngot()
+    public async Task Bands_Example14_TwoBeltsOfIronOreAndIronIngot()
     {
         // Arrange and Act: pick Iron Plate and type 60
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Assert: what must come out
         Assert.Equal([TestItems.IronOre, TestItems.IronIngot, TestItems.IronPlate], BandItems(page));
@@ -946,10 +957,10 @@ public class HomeTests : BunitContext
 //This test is used to test the output box of 100 Screw on Mk.1 (Spec.md: the output box and its warning).
     // The expected result is "Screw · 100/min", "100 / 60" and the warning of the Spec.
     [Fact]
-    public void Output_Screw100Mk1_ShowsTheWarning()
+    public async Task Output_Screw100Mk1_ShowsTheWarning()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Equal("Screw · 100/min", Squeeze(page.Find(".output-box .output-item").TextContent));
@@ -962,10 +973,10 @@ public class HomeTests : BunitContext
 //This test is used to test the output box of example 14: 60 Iron Plate fits on one Mk.1 belt.
     // The expected result is "60 / 60" and no warning.
     [Fact]
-    public void Output_Example14_NoWarning()
+    public async Task Output_Example14_NoWarning()
     {
         // Arrange and Act: pick Iron Plate and type 60
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Assert: what must come out
         Assert.Equal("60 / 60", page.Find(".output-box .output-load").TextContent.Trim());
@@ -977,10 +988,10 @@ public class HomeTests : BunitContext
     // From issue #44: 1 Miner, 1 Smelter, 2 Constructors for Iron Rod and 3 Constructors for Screw. 25 Iron Ore.
     // The expected result is "1 Miner", "1 Smelter", "5 Constructor" and Iron Ore 25/min.
     [Fact]
-    public void Totals_Screw100Mk1_DoneWhenOfIssue44()
+    public async Task Totals_Screw100Mk1_DoneWhenOfIssue44()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Equal(["1 Miner", "1 Smelter", "5 Constructor"], MachineTotalTexts(page).Order());
@@ -993,10 +1004,10 @@ public class HomeTests : BunitContext
 //This test is used to test the totals of Jiya's example 14: 60 Iron Plate on Mk.1.
     // From Spec example 14: 3 Constructors, 3 Smelters, 2 Miners and 90 Iron Ore.
     [Fact]
-    public void Totals_Example14_ThreeConstructorsThreeSmeltersTwoMiners()
+    public async Task Totals_Example14_ThreeConstructorsThreeSmeltersTwoMiners()
     {
         // Arrange and Act: pick Iron Plate and type 60
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Assert: what must come out
         Assert.Equal(["2 Miner", "3 Constructor", "3 Smelter"], MachineTotalTexts(page).Order());
@@ -1010,10 +1021,10 @@ public class HomeTests : BunitContext
     // The expected result is Constructor for Screw and Iron Rod, Smelter for Iron Ingot, Miner for Iron Ore,
     // and the splitter line "Splitter 1 → Constructor 1 (Screw) · 10/min" on the Iron Rod card (issue #44: 10 Iron Rod).
     [Fact]
-    public void MachineOf_Screw100Mk1_TheMachinesOfTheRecipes()
+    public async Task MachineOf_Screw100Mk1_TheMachinesOfTheRecipes()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         var view = View(page);
@@ -1030,10 +1041,10 @@ public class HomeTests : BunitContext
     // From Spec example 8: 2 Smelters and 1 Miner (on Normal). The page starts every Miner on Normal.
     // The expected result is one node dropdown, on Normal, and the totals "2 Smelter" and "1 Miner".
     [Fact]
-    public void Node_IronIngot60_OneMinerOnNormal()
+    public async Task Node_IronIngot60_OneMinerOnNormal()
     {
         // Arrange and Act: pick Iron Ingot and type 60
-        var page = RenderWith(TestItems.IronIngot, "60");
+        var page = await RenderWithAsync(TestItems.IronIngot, "60");
 
         // Assert: what must come out
         var select = Assert.Single(page.FindAll(".line-node-quality"));
@@ -1045,10 +1056,10 @@ public class HomeTests : BunitContext
 //This test is used to test a pick: Pure for the Miner of 100 Screw.
     // The expected result is the dropdown on Pure, and the plan of the page has a Pure Miner on Iron Ore main belt 1.
     [Fact]
-    public void Node_PickPure_StaysPureAndThePlanUsesIt()
+    public async Task Node_PickPure_StaysPureAndThePlanUsesIt()
     {
         // Arrange: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Act: the user picks Pure for the Miner
         NodeSelects(page, TestItems.IronOre, 1)[0].Change("Pure");
@@ -1064,10 +1075,10 @@ public class HomeTests : BunitContext
     // example 14, Iron Ore main belt 1 (load 60), the user picks Impure for its Miner (Mk.1).
     // The expected result is 2 Miners on that belt: Impure, then a new one on Normal.
     [Fact]
-    public void Node_PickImpure_AddsANormalMiner()
+    public async Task Node_PickImpure_AddsANormalMiner()
     {
         // Arrange: pick Iron Plate and type 60
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Act: the user picks Impure for the Miner of Iron Ore main belt 1
         NodeSelects(page, TestItems.IronOre, 1)[0].Change("Impure");
@@ -1082,10 +1093,10 @@ public class HomeTests : BunitContext
     // changes (the page plans again, the belts stay the same).
     // The expected result is belt 2 on Pure and belt 1 still on Normal, also after the change, and the plan uses it.
     [Fact]
-    public void Node_PickOnBelt2_KeptByLineAndPlace()
+    public async Task Node_PickOnBelt2_KeptByLineAndPlace()
     {
         // Arrange: pick Iron Plate and type 60
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Act: the user picks Pure for the Miner of belt 2, then pipe Mk.2
         NodeSelects(page, TestItems.IronOre, 2)[0].Change("Pure");
@@ -1103,14 +1114,14 @@ public class HomeTests : BunitContext
     // 100 Screw, Pure for the Miner, then the user types 110 (Iron Ore main belt 1 is still there, the Miner too).
     // The expected result is still Pure.
     [Fact]
-    public void Node_NewAmount_KeepsThePick()
+    public async Task Node_NewAmount_KeepsThePick()
     {
         // Arrange: pick Screw, type 100, pick Pure
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         NodeSelects(page, TestItems.IronOre, 1)[0].Change("Pure");
 
         // Act: the user types 110
-        page.Find("#rate").Input("110");
+        await EnterAmountAsync(page, "110");
 
         // Assert: what must come out
         Assert.Equal("Pure", NodeSelects(page, TestItems.IronOre, 1)[0].GetAttribute("value"));
@@ -1122,16 +1133,16 @@ public class HomeTests : BunitContext
     // then 60 again (belt 2 comes back).
     // The expected result is belt 2 gone at 1, and on Normal when it comes back.
     [Fact]
-    public void Node_BeltComesBack_StartsOnNormal()
+    public async Task Node_BeltComesBack_StartsOnNormal()
     {
         // Arrange: pick Iron Plate, type 60, Pure for the Miner of belt 2
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         NodeSelects(page, TestItems.IronOre, 2)[0].Change("Pure");
 
         // Act: the user types 1, then 60 again
-        page.Find("#rate").Input("1");
+        await EnterAmountAsync(page, "1");
         Assert.Empty(NodeSelects(page, TestItems.IronOre, 2));
-        page.Find("#rate").Input("60");
+        await EnterAmountAsync(page, "60");
 
         // Assert: what must come out
         Assert.Equal("Normal", NodeSelects(page, TestItems.IronOre, 2)[0].GetAttribute("value"));
@@ -1142,10 +1153,10 @@ public class HomeTests : BunitContext
     // 100 Screw, Pure for the Miner, then the user picks Iron Plate and Screw again.
     // The expected result is the Miner on Normal again.
     [Fact]
-    public void Node_NewItem_ResetsThePicks()
+    public async Task Node_NewItem_ResetsThePicks()
     {
         // Arrange: pick Screw, type 100, pick Pure
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         NodeSelects(page, TestItems.IronOre, 1)[0].Change("Pure");
 
         // Act: the user picks Iron Plate, then Screw again
@@ -1199,11 +1210,11 @@ public class HomeTests : BunitContext
 
     // Pure changes every belt and removes the extra Miner caused by Impure.
     [Fact]
-    public void TopNode_Pure_ChangesAllNodesAndMinerTotal()
+    public async Task TopNode_Pure_ChangesAllNodesAndMinerTotal()
     {
         // Arrange
         // Amount and extra Miner: HomeTests.cs:1064-1076.
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         NodeSelects(page, TestItems.IronOre, 1)[0].Change("Impure");
         var before = page.FindAll(".line-node-quality").Count;
         // Act
@@ -1219,11 +1230,11 @@ public class HomeTests : BunitContext
 
     // Changing one of several nodes must show Mixed instead of the last pick.
     [Fact]
-    public void TopNode_OneDifferentNode_ShowsDisabledMixed()
+    public async Task TopNode_OneDifferentNode_ShowsDisabledMixed()
     {
         // Arrange
         // Two Miners and belt numbers: HomeTests.cs:1081-1096.
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         page.Find("#node-quality").Change("Pure");
         // Act
         NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
@@ -1237,11 +1248,11 @@ public class HomeTests : BunitContext
 
     // A new top pick replaces the different picks and removes Mixed.
     [Fact]
-    public void TopNode_PickAfterMixed_RemovesMixed()
+    public async Task TopNode_PickAfterMixed_RemovesMixed()
     {
         // Arrange
         // Same two-belt case: HomeTests.cs:1081-1096.
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         page.Find("#node-quality").Change("Pure");
         NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
         AssertTopMixed(page);
@@ -1254,18 +1265,18 @@ public class HomeTests : BunitContext
 
     // A new Miner uses the last top pick even while the top shows Mixed.
     [Fact]
-    public void TopNode_BiggerAmountWhileMixed_NewMinerIsPure()
+    public async Task TopNode_BiggerAmountWhileMixed_NewMinerIsPure()
     {
         // Arrange
         // Iron Plate 30 and its ore load: CalculatorTests.cs:79-100.
         // Returning to 60 adds ore belt 2: HomeTests.cs:1125-1137.
-        var page = RenderWith(TestItems.IronPlate, "30");
+        var page = await RenderWithAsync(TestItems.IronPlate, "30");
         page.Find("#node-quality").Change("Pure");
         NodeSelects(page, TestItems.IronOre, 1)[0].Change("Impure");
         AssertTopMixed(page);
         Assert.Empty(NodeSelects(page, TestItems.IronOre, 2));
         // Act
-        page.Find("#rate").Input("60");
+        await EnterAmountAsync(page, "60");
         // Assert
         Assert.Equal("Pure",
             Assert.Single(NodeSelects(page, TestItems.IronOre, 2)).GetAttribute("value"));
@@ -1278,16 +1289,16 @@ public class HomeTests : BunitContext
 
     // Removing the different Miner must update the top in the same render.
     [Fact]
-    public void TopNode_SmallerAmount_RemovesMixedImmediately()
+    public async Task TopNode_SmallerAmount_RemovesMixedImmediately()
     {
         // Arrange
         // Amounts 60 and 1, and removal of belt 2: HomeTests.cs:1125-1137.
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         page.Find("#node-quality").Change("Pure");
         NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
         AssertTopMixed(page);
         // Act
-        page.Find("#rate").Input("1");
+        await EnterAmountAsync(page, "1");
         // Assert
         // Read immediately: no extra event or forced render to fix stale output.
         AssertTopAndNodes(page, "Pure");
@@ -1298,11 +1309,11 @@ public class HomeTests : BunitContext
 
     // A different item resets both the remembered top pick and every node.
     [Fact]
-    public void TopNode_NewItem_ResetsAllToNormal()
+    public async Task TopNode_NewItem_ResetsAllToNormal()
     {
         // Arrange
         // Iron Plate 60: HomeTests.cs:1088; Iron Ingot 60: HomeTests.cs:1036.
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         page.Find("#node-quality").Change("Pure");
         AssertTopAndNodes(page, "Pure");
         // Act
@@ -1314,16 +1325,16 @@ public class HomeTests : BunitContext
 
     // Amount and level changes keep the top pick and the remaining node picks.
     [Fact]
-    public void TopNode_AmountAndLevels_KeepPure()
+    public async Task TopNode_AmountAndLevels_KeepPure()
     {
         // Arrange
         // Screw amounts 100 and 110: HomeTests.cs:1103-1116.
         // Changing either level keeps picks: Spec.md:152.
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         page.Find("#node-quality").Change("Pure");
         AssertTopAndNodes(page, "Pure");
         // Act / Assert: check after each change so a later change cannot hide a reset.
-        page.Find("#rate").Input("110");
+        await EnterAmountAsync(page, "110");
         AssertTopAndNodes(page, "Pure");
         page.Find("#belt-level").Change(BeltLevel.Mk2.ToString());
         AssertTopAndNodes(page, "Pure");
@@ -1335,21 +1346,21 @@ public class HomeTests : BunitContext
     // top pick, not "Mixed". The picks are kept, so the same amount again shows "Mixed" again (Spec.md: no node, and
     // a new amount keeps every pick).
     [Fact]
-    public void TopNode_AmountCleared_ShowsLastTopPickThenMixedAgain()
+    public async Task TopNode_AmountCleared_ShowsLastTopPickThenMixedAgain()
     {
         // Arrange: the same two-belt case as TopNode_OneDifferentNode_ShowsDisabledMixed (Iron Plate 60)
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
         page.Find("#node-quality").Change("Pure");
         NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
         AssertTopMixed(page);
         // Act: the user clears the amount
-        page.Find("#rate").Input("");
+        await EnterAmountAsync(page, "");
         // Assert: no node on the page, so the last top pick, and no Mixed option
         Assert.Empty(page.FindAll(".line-node-quality"));
         Assert.Equal("Pure", page.Find("#node-quality").GetAttribute("value"));
         Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
         // Act: the user types the same amount again
-        page.Find("#rate").Input("60");
+        await EnterAmountAsync(page, "60");
         // Assert: the kept picks are back, so Mixed again
         AssertTopMixed(page);
         Assert.Equal("Impure", NodeSelects(page, TestItems.IronOre, 2)[0].GetAttribute("value"));
@@ -1357,7 +1368,7 @@ public class HomeTests : BunitContext
 
     // Without nodes, the control remembers a pick for both an empty page and Water.
     [Fact]
-    public void TopNode_NoNodes_ShowsLastTopPick()
+    public async Task TopNode_NoNodes_ShowsLastTopPick()
     {
         // Arrange
         var page = RenderLoaded();
@@ -1369,7 +1380,7 @@ public class HomeTests : BunitContext
 
         // Arrange: selecting Water resets the top; its load is from ManifoldTests.cs:136.
         page.Find("#item").Change(TestItems.Water.Id.ToString());
-        page.Find("#rate").Input("180");
+        await EnterAmountAsync(page, "180");
         // Act
         page.Find("#node-quality").Change("Impure");
         // Assert
@@ -1388,10 +1399,10 @@ public class HomeTests : BunitContext
     // Week 9 (#44): the output never gets red (7) by itself (Spec.md, Colours), so it gets 8.
     // The expected result is splitters 1, 2, 3, 4, 5, 6 and the output 8.
     [Fact]
-    public void Color_Screw100_SplittersFirstThenTheOutput()
+    public async Task Color_Screw100_SplittersFirstThenTheOutput()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.Equal([1, 2, 3, 4, 5, 6], SplitterColors(page));
@@ -1405,10 +1416,10 @@ public class HomeTests : BunitContext
     // Week 9 (#44): the output never gets red (7) by itself (Spec.md, Colours), so it gets 8.
     // The expected result is splitters 1, 2, 3, 4, 5, 6 and the output 8.
     [Fact]
-    public void Color_Example14_CardsLeftToRight()
+    public async Task Color_Example14_CardsLeftToRight()
     {
         // Arrange and Act: pick Iron Plate and type 60
-        var page = RenderWith(TestItems.IronPlate, "60");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Assert: what must come out
         Assert.Equal([1, 2, 3, 4, 5, 6], SplitterColors(page));
@@ -1420,10 +1431,10 @@ public class HomeTests : BunitContext
     // 100 Screw: the End of belt of Iron Rod main belt 1 (colour 6) feeds Screw Constructor 3.
     // The expected result is data-color "6" on the Iron Rod input of the card of Screw Constructor 3.
     [Fact]
-    public void Color_MachineInput_HasTheColorOfItsSplitter()
+    public async Task Color_MachineInput_HasTheColorOfItsSplitter()
     {
         // Arrange and Act: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         var input = page.Find($".line-maker[data-machine='{TestItems.Screw.Id}/3'] .tile-in-line");
@@ -1435,10 +1446,10 @@ public class HomeTests : BunitContext
     // The expected result is only that splitter changes: 1, 2, 3, 4, 5, 8, and the output stays 8 (week 9, #44: it
     // started on 8, not on red 7; a splitter may have the same colour as the output).
     [Fact]
-    public void Color_PickSplitterColor_ChangesOnlyThatSplitter()
+    public async Task Color_PickSplitterColor_ChangesOnlyThatSplitter()
     {
         // Arrange: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Act: the user picks colour 8 in the palette of the 6th splitter line
         PickSplitterColor(page, 5, 8);
@@ -1452,10 +1463,10 @@ public class HomeTests : BunitContext
 //This test is used to test a pick for the output: colour 2, which Splitter 1 of Iron Ingot already has (allowed).
     // The expected result is the output 2, the splitters stay 1, 2, 3, 4, 5, 6.
     [Fact]
-    public void Color_PickOutputColor_AnotherOnesColorIsAllowed()
+    public async Task Color_PickOutputColor_AnotherOnesColorIsAllowed()
     {
         // Arrange: pick Screw and type 100
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Act: the user picks colour 2 in the palette of the output box
         PickOutputColor(page, 2);
@@ -1470,10 +1481,10 @@ public class HomeTests : BunitContext
     // 100 Screw: colour 8 for the 6th splitter and 2 for the output, then pipe Mk.2 and Pure for the Miner.
     // The expected result is still 1, 2, 3, 4, 5, 8 and the output 2.
     [Fact]
-    public void Color_PipeLevelAndNodePick_KeepEveryColor()
+    public async Task Color_PipeLevelAndNodePick_KeepEveryColor()
     {
         // Arrange: pick Screw, type 100, pick two colours
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         PickSplitterColor(page, 5, 8);
         PickOutputColor(page, 2);
 
@@ -1492,16 +1503,16 @@ public class HomeTests : BunitContext
     // colours by their key (line item, item the machine makes, machine number) before and after.
     // The expected result is every key that is still there has the same colour, and the output keeps its colour.
     [Fact]
-    public void Color_NewAmount_KeepsTheColorsThatAreStillThere()
+    public async Task Color_NewAmount_KeepsTheColorsThatAreStillThere()
     {
         // Arrange: pick Screw, type 100, colour 8 for the 6th splitter
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         PickSplitterColor(page, 5, 8);
         var before = ColorsByKey(page);
         var outputBefore = View(page).OutputColor;
 
         // Act: the user types 110
-        page.Find("#rate").Input("110");
+        await EnterAmountAsync(page, "110");
 
         // Assert: what must come out
         var after = ColorsByKey(page);
@@ -1519,15 +1530,15 @@ public class HomeTests : BunitContext
     // used of 3, 2, 4, 5, 8 is 1; then Constructor 3's: least used of 3, 2, 1, 4, 5, 8 is 6.
     // The expected result is 3, 2, 1, 4, 5, 6 and the output 8.
     [Fact]
-    public void Color_GoneSplitterComesBack_GetsTheLeastUsedColor()
+    public async Task Color_GoneSplitterComesBack_GetsTheLeastUsedColor()
     {
         // Arrange: pick Iron Plate and type 60, then 30
-        var page = RenderWith(TestItems.IronPlate, "60");
-        page.Find("#rate").Input("30");
+        var page = await RenderWithAsync(TestItems.IronPlate, "60");
+        await EnterAmountAsync(page, "30");
 
         // Act: colour 3 for the first splitter, then 60 again
         PickSplitterColor(page, 0, 3);
-        page.Find("#rate").Input("60");
+        await EnterAmountAsync(page, "60");
 
         // Assert: what must come out
         Assert.Equal([3, 2, 1, 4, 5, 6], SplitterColors(page));
@@ -1539,10 +1550,10 @@ public class HomeTests : BunitContext
     // 100 Screw with colour 8 for the 6th splitter and 2 for the output, then Iron Plate and Screw again.
     // The expected result is 1, 2, 3, 4, 5, 6 and the output 8 again (week 9, #44: never red 7 by itself).
     [Fact]
-    public void Color_NewItem_StartsAgain()
+    public async Task Color_NewItem_StartsAgain()
     {
         // Arrange: pick Screw, type 100, pick two colours
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         PickSplitterColor(page, 5, 8);
         PickOutputColor(page, 2);
 
@@ -1560,14 +1571,14 @@ public class HomeTests : BunitContext
     // does not load the old belt-lines.js any more. The sticky bar (flow-scroll.js) stays.
     // The expected result is no import of "./js/belt-lines.js", and link in flow-scroll.js is called.
     [Fact]
-    public void Js_Screw100_NoOldBeltLinesButTheStickyBar()
+    public async Task Js_Screw100_NoOldBeltLinesButTheStickyBar()
     {
         // Arrange: a fake flow-scroll.js
         var module = JSInterop.SetupModule("./js/flow-scroll.js");
         module.SetupVoid("link", _ => true).SetVoidResult();
 
         // Act: pick Screw and type 100
-        RenderWith(TestItems.Screw, "100");
+        await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
         Assert.DoesNotContain(JSInterop.Invocations["import"], import => Equals(import.Arguments[0], "./js/belt-lines.js"));
@@ -1604,10 +1615,10 @@ public class HomeTests : BunitContext
 //This test is used to test that the switch goes down to the manifold.
     // The expected result: ShowDetails of ManifoldView is false at the start, and true after the switch is turned on.
     [Fact]
-    public void Details_SwitchOn_TheManifoldShowsTheDetails()
+    public async Task Details_SwitchOn_TheManifoldShowsTheDetails()
     {
         // Arrange: 100 Screw on Mk.1
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         Assert.False(View(page).ShowDetails);
 
         // Act: the user turns the switch on
@@ -1621,15 +1632,15 @@ public class HomeTests : BunitContext
 //This test is used to test that the switch stays on after a new item, a new amount and new levels.
     // The expected result: ShowDetails is still true after each change.
     [Fact]
-    public void Details_NewItemAmountAndLevels_KeepTheSwitch()
+    public async Task Details_NewItemAmountAndLevels_KeepTheSwitch()
     {
         // Arrange: 100 Screw on Mk.1, the switch on
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         page.Find("#show-details").Change(true);
 
         // Act and Assert: a new item, a new amount, a new belt level and a new pipe level
         page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
-        page.Find("#rate").Input("60");
+        await EnterAmountAsync(page, "60");
         Assert.True(View(page).ShowDetails);
         page.Find("#belt-level").Change(BeltLevel.Mk2.ToString());
         page.Find("#pipe-level").Change(PipeLevel.Mk2.ToString());
@@ -1638,9 +1649,9 @@ public class HomeTests : BunitContext
 //End of Details Kept Test
 
     [Fact]
-    public void Performance_PresentationChangesReuseTheProductionPlan()
+    public async Task Performance_PresentationChangesReuseTheProductionPlan()
     {
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         var plan = View(page).Plan;
         page.FindComponent<ThemeToggle>().Find("button").Click();
         Assert.Same(plan, View(page).Plan);
@@ -1653,11 +1664,11 @@ public class HomeTests : BunitContext
     }
 
     [Fact]
-    public void Performance_CalculationChangesInvalidateTheCachedPlan()
+    public async Task Performance_CalculationChangesInvalidateTheCachedPlan()
     {
-        var page = RenderWith(TestItems.Screw, "100");
+        var page = await RenderWithAsync(TestItems.Screw, "100");
         var plan = View(page).Plan;
-        page.Find("#rate").Input("120");
+        await EnterAmountAsync(page, "120");
         Assert.NotSame(plan, View(page).Plan);
         plan = View(page).Plan;
         page.Find("#belt-level").Change("Mk2");
@@ -1668,24 +1679,24 @@ public class HomeTests : BunitContext
     }
 
     [Fact]
-    public void Performance_OversizedPlanShowsAnErrorAndCanBeCorrected()
+    public async Task Performance_OversizedPlanShowsAnErrorAndCanBeCorrected()
     {
-        var page = RenderWith(TestItems.IronOre, "2147483647");
+        var page = await RenderWithAsync(TestItems.IronOre, "2147483647");
         Assert.Contains("lower the amount", page.Find(".plan-error[role='alert']").TextContent);
         Assert.Empty(page.FindComponents<ManifoldView>());
 
-        page.Find("#rate").Input("60");
+        await EnterAmountAsync(page, "60");
 
         Assert.Empty(page.FindAll(".plan-error"));
         Assert.Single(View(page).Plan.Output.Makers);
     }
 
     [Fact]
-    public void Performance_OversizedPlanDoesNotLinkAMissingScrollArea()
+    public async Task Performance_OversizedPlanDoesNotLinkAMissingScrollArea()
     {
         var module = JSInterop.SetupModule("./js/flow-scroll.js");
         module.SetupVoid("link", _ => true).SetVoidResult();
-        RenderWith(TestItems.IronOre, "2147483647");
+        await RenderWithAsync(TestItems.IronOre, "2147483647");
         Assert.Empty(module.Invocations["link"]);
     }
 }

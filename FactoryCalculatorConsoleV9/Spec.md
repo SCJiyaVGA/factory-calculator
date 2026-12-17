@@ -130,6 +130,13 @@ Example (from issue #44): 100 Screw on Mk.1, every Miner on Normal: 1 Miner, 1 S
 \-Total Machines needed  
  \-Total Item needed
 \-Web Page:
+\-When the user types a valid amount with an item selected, the page waits 200 ms after the latest edit before calculating that amount.
+\-Another edit cancels the pending wait and starts a fresh 200 ms wait for the latest valid amount. Amounts replaced during that wait are not calculated.
+\-Validation stays immediate. An empty, zero, negative, decimal or non-number amount shows the input error, hides the old output and cancels the pending update.
+\-While the typing delay is running, the production drawing, output box and totals are hidden. Waiting alone must not show a plan error.
+\-Changing the selected item cancels the old item's pending update and uses the current valid amount for the new item immediately. Selecting no item hides the output.
+\-If the belt level or pipe level changes during the wait, the calculation uses the latest levels when the wait finishes.
+\-Closing the page cancels any pending typing delay, so it cannot update the page later.
 \-Dropdown with item list based on which raw materials they are made of
 \-Steel count as it's own base material
 \-If the item is made by item from two different raw materials it goes in the MixedInput group
