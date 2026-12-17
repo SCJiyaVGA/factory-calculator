@@ -11,7 +11,6 @@ public class ColorCounter
     private readonly int[] counts = new int[Palette.Count + 1];
 
     // Counts one more use of color. 0 (no colour) is not counted.
-    // TODO (Jiya): write Add. Tests: ColorCounterTests (Add_..., and every test that adds colours)
     public void Add(int color)
     {
         if (color >= 1 && color <= Palette.Count)
@@ -21,14 +20,12 @@ public class ColorCounter
     }
 
     // The least used colour (1 to Palette.Count); on a tie the first one.
-    // TODO (Jiya): write LeastUsed. Tests: ColorCounterTests (LeastUsed_...)
     public int LeastUsed()
     {
         return LeastUsedExcept(0);
     }
 
     // The same as LeastUsed, but skipped is never given back (Spec.md, Colours: the output never gets red by itself).
-    // TODO (Jiya): write LeastUsedExcept. Tests: ColorCounterTests (LeastUsedExcept_..., LeastUsed_AfterEveryColor_SameAsPalette)
     public int LeastUsedExcept(int skipped)
     {
         var best = 0;

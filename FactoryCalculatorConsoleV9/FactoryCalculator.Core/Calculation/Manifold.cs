@@ -53,7 +53,6 @@ public class Manifold
     // Written by Jiya (step 6a). Tests: ManifoldTests (Makers_...)
     // Week 9 (#45, parameter added by Claude): newQuality is the quality of a maker with a node that has no pick
     // (Spec.md: the last top pick). It is optional: a call without it means Normal, like before.
-    // TODO (Jiya): give newQuality to the private Makers below, and use it there instead of NodeQuality.Normal.
     // Tests: ManifoldTests (NewQuality_...)
     public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, NodeQuality newQuality = NodeQuality.Normal)
         => Makers(item, load, levels, picks, firstNumber, new PlanBudget(), newQuality);
@@ -137,7 +136,6 @@ public class Manifold
     //   - ByProducts of a line: for every by-product of the recipe, line load * (by-product output / item output).
     // Written by Jiya with the helper NewLines (step 6b). Tests: ManifoldTests (Lines_...)
     // Week 9 (#45, parameter added by Claude): newQuality, see Makers.
-    // TODO (Jiya): give newQuality through the private Lines and NewLines down to Makers.
     // Tests: ManifoldTests (NewQuality_...)
     public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
         => Lines(item, users, levels, picks, new PlanBudget(), newQuality);
@@ -197,7 +195,6 @@ public class Manifold
     //   4. Totals(output, all main lines, the whole Calculate of item and wanted with levels).
     // Written by Jiya with the helper AddUsers (step 6b). Tests: ManifoldTests (Plan_...)
     // Week 9 (#45, parameter added by Claude): newQuality, see Makers. The page gives its last top pick here.
-    // TODO (Jiya): give newQuality to NewLines (the output) and to Lines (every other item).
     // Tests: ManifoldTests (NewQuality_...), HomeTests (TopNode_...)
     public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
     {

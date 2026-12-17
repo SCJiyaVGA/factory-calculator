@@ -256,10 +256,7 @@
   // page shows no plan (no item, an amount that is not a whole number above 0, or a plan that is too large).
   // It reads the nodes of plan, not linePicks: linePicks keeps the picks while no plan is shown (they come back with
   // the amount), but then the page has no node, so the top must show lastTopPick (Spec.md).
-  // Stub by Claude: it shows lastTopPick, so the page works before Jiya's logic is there.
-  // TODO (Jiya): make one list with the Quality of every maker that has one (Quality is not null), from
-  // plan.Output.Makers and from the Makers of every line in plan.MainLines. When plan is null, the list stays empty.
-  // Give back NodeQualities.Common of that list and lastTopPick. Tests: HomeTests (TopNode_...)
+  // Written by Jiya (#45, step 5c). Tests: HomeTests (TopNode_...)
   private NodeQuality? TopShows(ManifoldPlan? plan)
   {
     var qualities = new List<NodeQuality>();
@@ -290,13 +287,8 @@
   private void PickTopQuality(ChangeEventArgs change) =>
 ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
 
-  // A pick in the Node quality dropdown at the top. Stub by Claude.
-  // TODO (Jiya): 1. remember quality in lastTopPick.
-  // 2. set every pick in every list of linePicks to quality.
-  // 3. count nodeRevision up, so GetPlan makes a new plan.
-  // Also (other methods): GetPlan gives lastTopPick to manifold!.Plan as its last argument, and
-  // ResetQuality sets lastTopPick back to NodeQuality.Normal.
-  // Tests: HomeTests (TopNode_...)
+  // A pick in the Node quality dropdown at the top: remember it, set every node pick to it, make a new plan.
+  // Written by Jiya (#45, step 5c). Tests: HomeTests (TopNode_...)
   private void ChangeAllNodes(NodeQuality quality)
   {
     lastTopPick = quality;
@@ -427,7 +419,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   private Machine MachineOf(Item item)
   {
     var recipe = book!.Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
-    return recipe.Machine; ;
+    return recipe.Machine;
   }
 
   // A pick in the node dropdown of one maker (MainLineCard sends it up). Place starts at 1, a List at 0.

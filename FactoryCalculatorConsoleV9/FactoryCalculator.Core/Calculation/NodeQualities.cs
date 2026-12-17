@@ -49,7 +49,6 @@ public static class NodeQualities
     // Tests: NodeQualitiesTests (Common_...)
     public static NodeQuality? Common(List<NodeQuality> qualities, NodeQuality lastPick)
     {
-        // TODO (Jiya): write Common (the rules are in the comment above).
         if (qualities.Count == 0)
         {
             return lastPick;
