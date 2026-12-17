@@ -1331,6 +1331,30 @@ public class HomeTests : BunitContext
         AssertTopAndNodes(page, "Pure");
     }
 
+    // Found by Sol in review round 1 (#45): while the amount is empty the page shows no node, so the top shows the last
+    // top pick, not "Mixed". The picks are kept, so the same amount again shows "Mixed" again (Spec.md: no node, and
+    // a new amount keeps every pick).
+    [Fact]
+    public void TopNode_AmountCleared_ShowsLastTopPickThenMixedAgain()
+    {
+        // Arrange: the same two-belt case as TopNode_OneDifferentNode_ShowsDisabledMixed (Iron Plate 60)
+        var page = RenderWith(TestItems.IronPlate, "60");
+        page.Find("#node-quality").Change("Pure");
+        NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
+        AssertTopMixed(page);
+        // Act: the user clears the amount
+        page.Find("#rate").Input("");
+        // Assert: no node on the page, so the last top pick, and no Mixed option
+        Assert.Empty(page.FindAll(".line-node-quality"));
+        Assert.Equal("Pure", page.Find("#node-quality").GetAttribute("value"));
+        Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
+        // Act: the user types the same amount again
+        page.Find("#rate").Input("60");
+        // Assert: the kept picks are back, so Mixed again
+        AssertTopMixed(page);
+        Assert.Equal("Impure", NodeSelects(page, TestItems.IronOre, 2)[0].GetAttribute("value"));
+    }
+
     // Without nodes, the control remembers a pick for both an empty page and Water.
     [Fact]
     public void TopNode_NoNodes_ShowsLastTopPick()

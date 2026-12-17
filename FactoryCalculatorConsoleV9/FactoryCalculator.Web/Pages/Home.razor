@@ -98,18 +98,18 @@
         </div>
 
         @* Week 9 (#45, layout by Claude): one node quality for all nodes (Spec.md: Node quality for all nodes).
-           It shows Jiya's TopShows: one quality, or null for "Mixed". "Mixed" is a 4th option only while the nodes are
-           different, and it is disabled, so the user can not pick it. A pick goes to PickTopQuality, then to Jiya's
-           ChangeAllNodes. It is not @bind, because the shown value (TopShows) is not one field.
+           It shows Jiya's TopShows of the plan on the page: one quality, or null for "Mixed". "Mixed" is a 4th option
+           only while the nodes are different, and it is disabled, so the user can not pick it. A pick goes to
+           PickTopQuality, then to Jiya's ChangeAllNodes. It is not @bind, because the shown value is not one field.
            Tests: HomeTests (TopNode_...), PixelTests NodeQualityTests *@
         <div class="form-field">
           <label class="field-label" for="node-quality">Node quality</label>
-          <select id="node-quality" value="@(TopShows()?.ToString() ?? MixedText)" @onchange="PickTopQuality">
+          <select id="node-quality" value="@(TopShows(plan)?.ToString() ?? MixedText)" @onchange="PickTopQuality">
             @foreach (var quality in Enum.GetValues<NodeQuality>())
             {
               <option value="@quality">@quality</option>
             }
-            @if (TopShows() is null)
+            @if (TopShows(plan) is null)
             {
               <option value="@MixedText" disabled>@MixedText</option>
             }
@@ -252,11 +252,15 @@
   // The text of the 4th option of the top dropdown, only while the nodes are different. By Claude (layout).
   private const string MixedText = "Mixed";
 
-  // What the top dropdown shows: one quality, or null for "Mixed".
+  // What the top dropdown shows: one quality, or null for "Mixed". plan is the plan on the page, or null when the
+  // page shows no plan (no item, an amount that is not a whole number above 0, or a plan that is too large).
+  // It reads the nodes of plan, not linePicks: linePicks keeps the picks while no plan is shown (they come back with
+  // the amount), but then the page has no node, so the top must show lastTopPick (Spec.md).
   // Stub by Claude: it shows lastTopPick, so the page works before Jiya's logic is there.
-  // TODO (Jiya): put the qualities of every list in linePicks into one list, and give back NodeQualities.Common of
-  // that list and lastTopPick. Tests: HomeTests (TopNode_...)
-  private NodeQuality? TopShows() => lastTopPick;
+  // TODO (Jiya): make one list with the Quality of every maker that has one (Quality is not null), from
+  // plan.Output.Makers and from the Makers of every line in plan.MainLines. When plan is null, the list stays empty.
+  // Give back NodeQualities.Common of that list and lastTopPick. Tests: HomeTests (TopNode_...)
+  private NodeQuality? TopShows(ManifoldPlan? plan) => lastTopPick;
 
   // The top dropdown sends its picked option as text ("Pure"); this turns it into a NodeQuality. By Claude (layout).
   private void PickTopQuality(ChangeEventArgs change) => ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
