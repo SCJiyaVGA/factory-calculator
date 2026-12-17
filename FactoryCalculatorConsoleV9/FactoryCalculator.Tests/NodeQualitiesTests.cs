@@ -123,4 +123,68 @@ public class NodeQualitiesTests
         Assert.Equal(expected, result);
     }
 //End of With Quality Multiplier Test
+
+    // Written by Claude (#45, drafted by Sol). Rules: Spec.md:145-151.
+
+    // One node shows its own quality, even when the last top pick differs.
+    [Fact]
+    public void Common_OneNode_ReturnsItsQuality()
+    {
+        // Arrange
+        List<NodeQuality> qualities = [NodeQuality.Pure];
+        // Act
+        var result = NodeQualities.Common(qualities, NodeQuality.Normal);
+        // Assert
+        Assert.Equal(NodeQuality.Pure, result);
+    }
+
+    // Equal nodes show their quality, rather than the remembered top pick.
+    [Fact]
+    public void Common_EqualNodes_ReturnsTheirQuality()
+    {
+        // Arrange
+        List<NodeQuality> qualities = [NodeQuality.Impure, NodeQuality.Impure];
+        // Act
+        var result = NodeQualities.Common(qualities, NodeQuality.Pure);
+        // Assert
+        Assert.Equal(NodeQuality.Impure, result);
+    }
+
+    // Different nodes return null, which means Mixed on the page.
+    [Fact]
+    public void Common_DifferentNodes_ReturnsNull()
+    {
+        // Arrange
+        List<NodeQuality> qualities = [NodeQuality.Normal, NodeQuality.Pure];
+        // Act
+        var result = NodeQualities.Common(qualities, NodeQuality.Impure);
+        // Assert
+        Assert.Null(result);
+    }
+
+    // No nodes means remembering the last top pick, including a changed pick.
+    [Fact]
+    public void Common_Empty_ReturnsLastPick()
+    {
+        // Arrange
+        List<NodeQuality> qualities = [];
+        // Act
+        var normal = NodeQualities.Common(qualities, NodeQuality.Normal);
+        var pure = NodeQualities.Common(qualities, NodeQuality.Pure);
+        // Assert
+        Assert.Equal(NodeQuality.Normal, normal);
+        Assert.Equal(NodeQuality.Pure, pure);
+    }
+
+    // A matching last top pick must not hide different node qualities.
+    [Fact]
+    public void Common_DifferentIncludingLastPick_ReturnsNull()
+    {
+        // Arrange
+        List<NodeQuality> qualities = [NodeQuality.Pure, NodeQuality.Impure];
+        // Act
+        var result = NodeQualities.Common(qualities, NodeQuality.Pure);
+        // Assert
+        Assert.Null(result);
+    }
 }

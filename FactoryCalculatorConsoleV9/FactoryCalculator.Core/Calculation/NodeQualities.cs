@@ -37,4 +37,19 @@ public static class NodeQualities
             return NodeQualities.Multiplier(quality.Value);
         }
     }
+
+    // Week 9 (#45, stub by Claude): what the "Node quality" dropdown at the top shows (Spec.md: Node quality for all nodes).
+    //   qualities  the quality of every node on the page (every Miner, Oil Extractor, Resource Well Extractor)
+    //   lastPick   the last pick of the top dropdown (Normal at the start)
+    // Gives back:
+    //   - lastPick when qualities is empty (the page has no node)
+    //   - that quality when every quality in the list is the same
+    //   - null when they are different: the top shows "Mixed"
+    // Example: [Pure, Pure] -> Pure, [Pure, Impure] -> null, [] with lastPick Normal -> Normal.
+    // Tests: NodeQualitiesTests (Common_...)
+    public static NodeQuality? Common(List<NodeQuality> qualities, NodeQuality lastPick)
+    {
+        // TODO (Jiya): write Common (the rules are in the comment above).
+        throw new NotImplementedException();
+    }
 }

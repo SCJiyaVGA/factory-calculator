@@ -51,7 +51,11 @@ public class Manifold
     //   - The machine numbers start at firstNumber (Smelter 3 can be the first maker of Iron Ingot main belt 2).
     //   - Tile.Inputs: every recipe input * Speed factor * Use (like MachineBreakdown.ForStep). Tile.OutputPerMinute: Machine Output * Use.
     // Written by Jiya (step 6a). Tests: ManifoldTests (Makers_...)
-    public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber)
+    // Week 9 (#45, parameter added by Claude): newQuality is the quality of a maker with a node that has no pick
+    // (Spec.md: the last top pick). It is optional: a call without it means Normal, like before.
+    // TODO (Jiya): give newQuality to the private Makers below, and use it there instead of NodeQuality.Normal.
+    // Tests: ManifoldTests (NewQuality_...)
+    public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, NodeQuality newQuality = NodeQuality.Normal)
         => Makers(item, load, levels, picks, firstNumber, new PlanBudget());
 
     private List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, PlanBudget budget)
@@ -132,7 +136,10 @@ public class Manifold
     //   - The picks of line n are picks[(item, n)]; a line with no key has no picks (Makers then uses Normal).
     //   - ByProducts of a line: for every by-product of the recipe, line load * (by-product output / item output).
     // Written by Jiya with the helper NewLines (step 6b). Tests: ManifoldTests (Lines_...)
-    public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
+    // Week 9 (#45, parameter added by Claude): newQuality, see Makers.
+    // TODO (Jiya): give newQuality through the private Lines and NewLines down to Makers.
+    // Tests: ManifoldTests (NewQuality_...)
+    public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
         => Lines(item, users, levels, picks, new PlanBudget());
 
     private List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, PlanBudget budget)
@@ -189,7 +196,10 @@ public class Manifold
     //      The makers of these lines are the users of the next items (step 2 again).
     //   4. Totals(output, all main lines, the whole Calculate of item and wanted with levels).
     // Written by Jiya with the helper AddUsers (step 6b). Tests: ManifoldTests (Plan_...)
-    public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
+    // Week 9 (#45, parameter added by Claude): newQuality, see Makers. The page gives its last top pick here.
+    // TODO (Jiya): give newQuality to NewLines (the output) and to Lines (every other item).
+    // Tests: ManifoldTests (NewQuality_...), HomeTests (TopNode_...)
+    public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
     {
         if (!double.IsFinite(wanted) || wanted <= 0) throw new ArgumentOutOfRangeException(nameof(wanted));
         var budget = new PlanBudget();

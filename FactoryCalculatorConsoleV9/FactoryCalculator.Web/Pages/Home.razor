@@ -34,6 +34,11 @@
     }
     else
     {
+      @* Week 9 (#45, layout by Claude): the page asks Jiya's GetPlan for the plan here, before the form, not further down.
+         GetPlan makes the node picks of this plan, and the Node quality dropdown in the form must show these picks,
+         not the picks of the plan before (for example after a new amount took a Miner away). *@
+      var plan = InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null ? GetPlan() : null;
+
       @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
       <section class="panel form-bar">
         <h2 class="panel-title">What do you want to make?</h2>
@@ -92,6 +97,25 @@
           </select>
         </div>
 
+        @* Week 9 (#45, layout by Claude): one node quality for all nodes (Spec.md: Node quality for all nodes).
+           It shows Jiya's TopShows: one quality, or null for "Mixed". "Mixed" is a 4th option only while the nodes are
+           different, and it is disabled, so the user can not pick it. A pick goes to PickTopQuality, then to Jiya's
+           ChangeAllNodes. It is not @bind, because the shown value (TopShows) is not one field.
+           Tests: HomeTests (TopNode_...), PixelTests NodeQualityTests *@
+        <div class="form-field">
+          <label class="field-label" for="node-quality">Node quality</label>
+          <select id="node-quality" value="@(TopShows()?.ToString() ?? MixedText)" @onchange="PickTopQuality">
+            @foreach (var quality in Enum.GetValues<NodeQuality>())
+            {
+              <option value="@quality">@quality</option>
+            }
+            @if (TopShows() is null)
+            {
+              <option value="@MixedText" disabled>@MixedText</option>
+            }
+          </select>
+        </div>
+
         @* Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): a switch right after Pipe level,
            off at the start. On shows the merger list and the splitter list of every main belt card (ManifoldView gets
            it as ShowDetails). A new item, amount or level keeps it; a reload starts off (nothing is saved).
@@ -114,8 +138,8 @@
         @if (InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
         {
           @* Week 7 (#33, layout by Claude): the page asks Jiya's GetPlan for the plan once per draw.
-             Week 9 (#44): the plan is a ManifoldPlan now (Manifold.Plan), there are no flows any more. *@
-          var plan = GetPlan();
+             Week 9 (#44): the plan is a ManifoldPlan now (Manifold.Plan), there are no flows any more.
+             Week 9 (#45): plan comes from the top of the page (before the form), see there. *@
           if (plan is null)
           {
             <p class="plan-error" role="alert">@planError</p>
@@ -218,6 +242,35 @@
   // with beltLevel. Tests: HomeTests (PipeLevel_..., Levels_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
   private LineLevels levels => new(beltLevel, pipeLevel);
+
+  // ===== Week 9 (#45: one node quality for all nodes, Spec.md: Node quality for all nodes) =====
+
+  // The last pick of the Node quality dropdown at the top (the last top pick). It starts on Normal. Every new Miner,
+  // Oil Extractor and Resource Well Extractor gets it. Field by Claude. Tests: HomeTests (TopNode_...)
+  private NodeQuality lastTopPick = NodeQuality.Normal;
+
+  // The text of the 4th option of the top dropdown, only while the nodes are different. By Claude (layout).
+  private const string MixedText = "Mixed";
+
+  // What the top dropdown shows: one quality, or null for "Mixed".
+  // Stub by Claude: it shows lastTopPick, so the page works before Jiya's logic is there.
+  // TODO (Jiya): put the qualities of every list in linePicks into one list, and give back NodeQualities.Common of
+  // that list and lastTopPick. Tests: HomeTests (TopNode_...)
+  private NodeQuality? TopShows() => lastTopPick;
+
+  // The top dropdown sends its picked option as text ("Pure"); this turns it into a NodeQuality. By Claude (layout).
+  private void PickTopQuality(ChangeEventArgs change) => ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
+
+  // A pick in the Node quality dropdown at the top. Stub by Claude.
+  // TODO (Jiya): 1. remember quality in lastTopPick.
+  //              2. set every pick in every list of linePicks to quality.
+  //              3. count nodeRevision up, so GetPlan makes a new plan.
+  //              Also (other methods): GetPlan gives lastTopPick to manifold!.Plan as its last argument, and
+  //              ResetQuality sets lastTopPick back to NodeQuality.Normal.
+  // Tests: HomeTests (TopNode_...)
+  private void ChangeAllNodes(NodeQuality quality)
+  {
+  }
 
   // Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): the switch writes here. Off at the
   // start; nothing resets it (ResetQuality does not touch it), so a new item, amount or level keeps it.

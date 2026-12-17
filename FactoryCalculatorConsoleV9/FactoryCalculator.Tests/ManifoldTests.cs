@@ -603,4 +603,136 @@ public class ManifoldTests
         Assert.Equal(whole.ByProducts, totals.ByProducts);
     }
 //End of Totals Raw Materials Test
+
+    // Written by Claude (#45, drafted by Sol). New nodes use the last top pick.
+
+    // New Miners use Pure, while the existing machine cap still applies.
+    [Fact]
+    public void NewQuality_NoPicks_MinersArePure()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        // Act
+        // Load 90, first number 1, count 2: ManifoldTests.cs:104-119.
+        // Pure stays capped at 60 on Mk.1: Spec.md:111.
+        var makers = manifold.Makers(
+            TestItems.IronOre, 90, TestLevels.BeltMk1PipeMk1, [], 1, NodeQuality.Pure);
+        // Assert
+        Assert.Equal(2, makers.Count);
+        Assert.All(makers, maker =>
+        {
+            Assert.Equal(Machine.Miner, maker.Machine);
+            Assert.Equal(NodeQuality.Pure, maker.Quality);
+        });
+    }
+
+    // An old pick wins; only the extra Miner gets the new quality.
+    [Fact]
+    public void NewQuality_ExistingPick_WinsBeforeNewPureMiner()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        // Act
+        // Load 60 with an Impure pick needs another Miner: HomeTests.cs:1064-1076.
+        // Spec.md:114 changes that new Miner's quality to the last top pick.
+        var makers = manifold.Makers(
+            TestItems.IronOre, 60, TestLevels.BeltMk1PipeMk1,
+            [NodeQuality.Impure], 1, NodeQuality.Pure);
+        // Assert
+        Assert.Equal(
+            [NodeQuality.Impure, NodeQuality.Pure],
+            makers.Select(maker => maker.Quality!.Value));
+    }
+
+    // Water keeps no quality, so a top pick cannot change its rate.
+    [Fact]
+    public void NewQuality_Water_StillHasNoQuality()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        // Act
+        // Load 180, first number 1, count 2: ManifoldTests.cs:125-141.
+        var makers = manifold.Makers(
+            TestItems.Water, 180, TestLevels.BeltMk1PipeMk1,
+            [NodeQuality.Pure], 1, NodeQuality.Pure);
+        // Assert
+        Assert.Equal(2, makers.Count);
+        Assert.All(makers, maker =>
+        {
+            Assert.Equal(Machine.WaterExtractor, maker.Machine);
+            Assert.Null(maker.Quality);
+        });
+    }
+
+    // Public Lines must pass the new quality to makers on every line.
+    [Fact]
+    public void NewQuality_Lines_AllNewMinersArePure()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        // Users, machine numbers, loads and two single-Miner lines:
+        // ManifoldTests.cs:274-294 (Lines_IronOre_UsesThePicksOfEachLine).
+        List<LineUser> users =
+        [
+            new(TestItems.IronIngot, 1, 30),
+            new(TestItems.IronIngot, 2, 30),
+            new(TestItems.IronIngot, 3, 30)
+        ];
+        // Act
+        var lines = manifold.Lines(
+            TestItems.IronOre, users, TestLevels.BeltMk1PipeMk1,
+            NoLinePicks(), NodeQuality.Pure);
+        // Assert
+        Assert.Equal(2, lines.Count);
+        Assert.All(lines, line =>
+            Assert.Equal(NodeQuality.Pure, Assert.Single(line.Makers).Quality));
+    }
+
+    // Plan must reach output nodes, every ore belt, and fluid extractors.
+    [Fact]
+    public void NewQuality_Plan_AllNodeMakersArePure()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        (Item Item, double Wanted)[] cases =
+        [
+            // Existing output-node load: ManifoldTests.cs:512.
+            (TestItems.IronOre, 30),
+            // Multiple ore belts: ManifoldTests.cs:417-435.
+            (TestItems.IronPlate, 60),
+            // Oil on a main pipe: ManifoldTests.cs:533-545.
+            (TestItems.Plastic, 20),
+            // Resource Well Extractor load: CalculatorTests.cs:555-567.
+            (TestItems.NitrogenGas, 60)
+        ];
+        // Act
+        var plans = cases.Select(testCase => manifold.Plan(
+            testCase.Item, testCase.Wanted, TestLevels.BeltMk1PipeMk1,
+            NoLinePicks(), NodeQuality.Pure)).ToList();
+        // Assert
+        foreach (var plan in plans)
+        {
+            var nodes = plan.MainLines.Append(plan.Output)
+                .SelectMany(line => line.Makers)
+                .Where(maker => NodeQualities.HasQuality(maker.Machine)).ToList();
+            Assert.NotEmpty(nodes);
+            Assert.All(nodes, maker => Assert.Equal(NodeQuality.Pure, maker.Quality));
+        }
+    }
+
+    // Old callers still get Normal when they leave out the new argument.
+    [Fact]
+    public void NewQuality_Omitted_StillUsesNormal()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        // Act
+        // Load 90 and first number 1: ManifoldTests.cs:114.
+        // Default Normal: Spec.md:114.
+        var makers = manifold.Makers(
+            TestItems.IronOre, 90, TestLevels.BeltMk1PipeMk1, [], 1);
+        // Assert
+        Assert.NotEmpty(makers);
+        Assert.All(makers, maker => Assert.Equal(NodeQuality.Normal, maker.Quality));
+    }
 }

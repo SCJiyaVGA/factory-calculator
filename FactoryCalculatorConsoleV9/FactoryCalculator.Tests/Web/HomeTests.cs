@@ -1157,6 +1157,207 @@ public class HomeTests : BunitContext
     }
 //End of New Item Node Test
 
+    // Written by Claude (#45, drafted by Sol). Top dropdown rules: Spec.md:142-153.
+
+    // Check the shown quality and every node, so an empty page cannot pass.
+    private static void AssertTopAndNodes(IRenderedComponent<Home> page, string quality)
+    {
+        Assert.Equal(quality, page.Find("#node-quality").GetAttribute("value"));
+        var nodes = page.FindAll(".line-node-quality");
+        Assert.NotEmpty(nodes);
+        Assert.All(nodes, node => Assert.Equal(quality, node.GetAttribute("value")));
+    }
+
+    // Mixed must be the last option and cannot be picked: Spec.md:150.
+    private static void AssertTopMixed(IRenderedComponent<Home> page)
+    {
+        Assert.Equal("Mixed", page.Find("#node-quality").GetAttribute("value"));
+        var options = page.FindAll("#node-quality option");
+        Assert.Equal(
+            ["Impure", "Normal", "Pure", "Mixed"],
+            options.Select(option => option.TextContent.Trim()));
+        Assert.True(options.Last().HasAttribute("disabled"));
+    }
+
+    // The control is available before an item is picked, with a clear default.
+    [Fact]
+    public void TopNode_FirstLoad_ShowsNormalWithoutMixed()
+    {
+        // Arrange
+        var page = RenderLoaded();
+        // Act
+        var select = page.Find(".form-bar #node-quality");
+        // Assert
+        Assert.Equal("Node quality",
+            page.Find("label[for='node-quality']").TextContent.Trim());
+        Assert.Equal("Normal", select.GetAttribute("value"));
+        Assert.Equal(
+            ["Impure", "Normal", "Pure"],
+            select.QuerySelectorAll("option").Select(option => option.TextContent.Trim()));
+        Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
+    }
+
+    // Pure changes every belt and removes the extra Miner caused by Impure.
+    [Fact]
+    public void TopNode_Pure_ChangesAllNodesAndMinerTotal()
+    {
+        // Arrange
+        // Amount and extra Miner: HomeTests.cs:1064-1076.
+        var page = RenderWith(TestItems.IronPlate, "60");
+        NodeSelects(page, TestItems.IronOre, 1)[0].Change("Impure");
+        var before = page.FindAll(".line-node-quality").Count;
+        // Act
+        page.Find("#node-quality").Change("Pure");
+        // Assert
+        AssertTopAndNodes(page, "Pure");
+        // Two Miners on the two belts: HomeTests.cs:1081-1096;
+        // Spec.md:111 keeps Pure capped at the same Mk.1 rate.
+        Assert.Equal(2, page.FindAll(".line-node-quality").Count);
+        Assert.Contains("2 Miner", MachineTotalTexts(page));
+        Assert.True(page.FindAll(".line-node-quality").Count < before);
+    }
+
+    // Changing one of several nodes must show Mixed instead of the last pick.
+    [Fact]
+    public void TopNode_OneDifferentNode_ShowsDisabledMixed()
+    {
+        // Arrange
+        // Two Miners and belt numbers: HomeTests.cs:1081-1096.
+        var page = RenderWith(TestItems.IronPlate, "60");
+        page.Find("#node-quality").Change("Pure");
+        // Act
+        NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
+        // Assert
+        AssertTopMixed(page);
+        Assert.Equal("Pure",
+            NodeSelects(page, TestItems.IronOre, 1)[0].GetAttribute("value"));
+        Assert.Equal("Impure",
+            NodeSelects(page, TestItems.IronOre, 2)[0].GetAttribute("value"));
+    }
+
+    // A new top pick replaces the different picks and removes Mixed.
+    [Fact]
+    public void TopNode_PickAfterMixed_RemovesMixed()
+    {
+        // Arrange
+        // Same two-belt case: HomeTests.cs:1081-1096.
+        var page = RenderWith(TestItems.IronPlate, "60");
+        page.Find("#node-quality").Change("Pure");
+        NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
+        AssertTopMixed(page);
+        // Act
+        page.Find("#node-quality").Change("Normal");
+        // Assert
+        AssertTopAndNodes(page, "Normal");
+        Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
+    }
+
+    // A new Miner uses the last top pick even while the top shows Mixed.
+    [Fact]
+    public void TopNode_BiggerAmountWhileMixed_NewMinerIsPure()
+    {
+        // Arrange
+        // Iron Plate 30 and its ore load: CalculatorTests.cs:79-100.
+        // Returning to 60 adds ore belt 2: HomeTests.cs:1125-1137.
+        var page = RenderWith(TestItems.IronPlate, "30");
+        page.Find("#node-quality").Change("Pure");
+        NodeSelects(page, TestItems.IronOre, 1)[0].Change("Impure");
+        AssertTopMixed(page);
+        Assert.Empty(NodeSelects(page, TestItems.IronOre, 2));
+        // Act
+        page.Find("#rate").Input("60");
+        // Assert
+        Assert.Equal("Pure",
+            Assert.Single(NodeSelects(page, TestItems.IronOre, 2)).GetAttribute("value"));
+        Assert.Equal("Impure",
+            NodeSelects(page, TestItems.IronOre, 1)[0].GetAttribute("value"));
+        Assert.All(NodeSelects(page, TestItems.IronOre, 1).Skip(1),
+            node => Assert.Equal("Pure", node.GetAttribute("value")));
+        AssertTopMixed(page);
+    }
+
+    // Removing the different Miner must update the top in the same render.
+    [Fact]
+    public void TopNode_SmallerAmount_RemovesMixedImmediately()
+    {
+        // Arrange
+        // Amounts 60 and 1, and removal of belt 2: HomeTests.cs:1125-1137.
+        var page = RenderWith(TestItems.IronPlate, "60");
+        page.Find("#node-quality").Change("Pure");
+        NodeSelects(page, TestItems.IronOre, 2)[0].Change("Impure");
+        AssertTopMixed(page);
+        // Act
+        page.Find("#rate").Input("1");
+        // Assert
+        // Read immediately: no extra event or forced render to fix stale output.
+        AssertTopAndNodes(page, "Pure");
+        Assert.Single(page.FindAll(".line-node-quality"));
+        Assert.Empty(NodeSelects(page, TestItems.IronOre, 2));
+        Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
+    }
+
+    // A different item resets both the remembered top pick and every node.
+    [Fact]
+    public void TopNode_NewItem_ResetsAllToNormal()
+    {
+        // Arrange
+        // Iron Plate 60: HomeTests.cs:1088; Iron Ingot 60: HomeTests.cs:1036.
+        var page = RenderWith(TestItems.IronPlate, "60");
+        page.Find("#node-quality").Change("Pure");
+        AssertTopAndNodes(page, "Pure");
+        // Act
+        page.Find("#item").Change(TestItems.IronIngot.Id.ToString());
+        // Assert
+        AssertTopAndNodes(page, "Normal");
+        Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
+    }
+
+    // Amount and level changes keep the top pick and the remaining node picks.
+    [Fact]
+    public void TopNode_AmountAndLevels_KeepPure()
+    {
+        // Arrange
+        // Screw amounts 100 and 110: HomeTests.cs:1103-1116.
+        // Changing either level keeps picks: Spec.md:152.
+        var page = RenderWith(TestItems.Screw, "100");
+        page.Find("#node-quality").Change("Pure");
+        AssertTopAndNodes(page, "Pure");
+        // Act / Assert: check after each change so a later change cannot hide a reset.
+        page.Find("#rate").Input("110");
+        AssertTopAndNodes(page, "Pure");
+        page.Find("#belt-level").Change(BeltLevel.Mk2.ToString());
+        AssertTopAndNodes(page, "Pure");
+        page.Find("#pipe-level").Change(PipeLevel.Mk2.ToString());
+        AssertTopAndNodes(page, "Pure");
+    }
+
+    // Without nodes, the control remembers a pick for both an empty page and Water.
+    [Fact]
+    public void TopNode_NoNodes_ShowsLastTopPick()
+    {
+        // Arrange
+        var page = RenderLoaded();
+        // Act
+        page.Find("#node-quality").Change("Pure");
+        // Assert
+        Assert.Empty(page.FindAll(".line-node-quality"));
+        Assert.Equal("Pure", page.Find("#node-quality").GetAttribute("value"));
+
+        // Arrange: selecting Water resets the top; its load is from ManifoldTests.cs:136.
+        page.Find("#item").Change(TestItems.Water.Id.ToString());
+        page.Find("#rate").Input("180");
+        // Act
+        page.Find("#node-quality").Change("Impure");
+        // Assert
+        Assert.Empty(page.FindAll(".line-node-quality"));
+        Assert.Equal("Impure", page.Find("#node-quality").GetAttribute("value"));
+        Assert.Empty(page.FindAll("#node-quality option[value='Mixed']"));
+        var makers = View(page).Plan.Output.Makers;
+        Assert.NotEmpty(makers);
+        Assert.All(makers, maker => Assert.Null(maker.Quality));
+    }
+
+
 //This test is used to test the colours at the start of 100 Screw on Mk.1 (Spec.md, Colours).
     // From issue #44: Iron Ore belt 1 has 1 user (Smelter 1), Iron Ingot belt 1 has 2 (Constructor 1, 2 of Iron Rod),
     // Iron Rod belt 1 has 3 (Constructor 1, 2, 3 of Screw). The splitters first, top to bottom, then the output.
@@ -1357,17 +1558,17 @@ public class HomeTests : BunitContext
 
 //This test is used to test the place and the start of the switch.
     // The expected result: a checkbox #show-details with the label "Show details", in the form field right after the
-    // Pipe level field, and it is off.
+    // Node quality field (#45 put Node quality right after Pipe level), and it is off.
     [Fact]
-    public void Details_Switch_NextToPipeLevelAndStartsOff()
+    public void Details_Switch_AfterNodeQualityAndStartsOff()
     {
         // Arrange and Act: draw the page with the recipes loaded
         var page = RenderLoaded();
 
         // Assert: what must come out
         var fields = page.FindAll(".form-field").ToList();
-        var pipeField = fields.Single(field => field.QuerySelector("#pipe-level") is not null);
-        var detailsField = fields[fields.IndexOf(pipeField) + 1];
+        var nodeField = fields.Single(field => field.QuerySelector("#node-quality") is not null);
+        var detailsField = fields[fields.IndexOf(nodeField) + 1];
         var toggle = detailsField.QuerySelector("#show-details");
         Assert.NotNull(toggle);
         Assert.Equal("checkbox", toggle.GetAttribute("type"));
