@@ -426,7 +426,8 @@ body {
 }
 
 /* the error under the amount box (HomeTests) */
-.rate-error {
+.rate-error,
+.plan-error {
     margin: 8px 0 0;
     padding: 8px 12px;
     color: var(--error);

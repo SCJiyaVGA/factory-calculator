@@ -1411,4 +1411,56 @@ public class HomeTests : BunitContext
         Assert.True(View(page).ShowDetails);
     }
 //End of Details Kept Test
+
+    [Fact]
+    public void Performance_PresentationChangesReuseTheProductionPlan()
+    {
+        var page = RenderWith(TestItems.Screw, "100");
+        var plan = View(page).Plan;
+        page.FindComponent<ThemeToggle>().Find("button").Click();
+        Assert.Same(plan, View(page).Plan);
+        page.Find("#show-details").Change(true);
+        Assert.Same(plan, View(page).Plan);
+        PickOutputColor(page, 2);
+        Assert.Same(plan, View(page).Plan);
+        PickSplitterColor(page, 0, 8);
+        Assert.Same(plan, View(page).Plan);
+    }
+
+    [Fact]
+    public void Performance_CalculationChangesInvalidateTheCachedPlan()
+    {
+        var page = RenderWith(TestItems.Screw, "100");
+        var plan = View(page).Plan;
+        page.Find("#rate").Input("120");
+        Assert.NotSame(plan, View(page).Plan);
+        plan = View(page).Plan;
+        page.Find("#belt-level").Change("Mk2");
+        Assert.NotSame(plan, View(page).Plan);
+        plan = View(page).Plan;
+        page.Find(".line-node-quality").Change("Pure");
+        Assert.NotSame(plan, View(page).Plan);
+    }
+
+    [Fact]
+    public void Performance_OversizedPlanShowsAnErrorAndCanBeCorrected()
+    {
+        var page = RenderWith(TestItems.IronOre, "2147483647");
+        Assert.Contains("lower the amount", page.Find(".plan-error[role='alert']").TextContent);
+        Assert.Empty(page.FindComponents<ManifoldView>());
+
+        page.Find("#rate").Input("60");
+
+        Assert.Empty(page.FindAll(".plan-error"));
+        Assert.Single(View(page).Plan.Output.Makers);
+    }
+
+    [Fact]
+    public void Performance_OversizedPlanDoesNotLinkAMissingScrollArea()
+    {
+        var module = JSInterop.SetupModule("./js/flow-scroll.js");
+        module.SetupVoid("link", _ => true).SetVoidResult();
+        RenderWith(TestItems.IronOre, "2147483647");
+        Assert.Empty(module.Invocations["link"]);
+    }
 }

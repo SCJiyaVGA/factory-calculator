@@ -12,7 +12,26 @@ using FactoryCalculator.Core.Models;
 
 public class Manifold
 {
+    public const int MaximumMachines = 10000;
+    public const int MaximumLines = 2000;
     private readonly List<Recipe> recipes;
+
+    // One budget per request, shared by every item and line. Failed requests keep no state.
+    private sealed class PlanBudget
+    {
+        private int machines;
+        private int lines;
+
+        public void AddMachine()
+        {
+            if (++machines > MaximumMachines) throw new PlanTooLargeException();
+        }
+
+        public void AddLine()
+        {
+            if (++lines > MaximumLines) throw new PlanTooLargeException();
+        }
+    }
 
     // The recipes are needed for the makers (recipes.json has the rate of every machine).
     public Manifold(List<Recipe> recipes)
@@ -33,7 +52,11 @@ public class Manifold
     //   - Tile.Inputs: every recipe input * Speed factor * Use (like MachineBreakdown.ForStep). Tile.OutputPerMinute: Machine Output * Use.
     // Written by Jiya (step 6a). Tests: ManifoldTests (Makers_...)
     public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber)
+        => Makers(item, load, levels, picks, firstNumber, new PlanBudget());
+
+    private List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, PlanBudget budget)
     {
+        if (!double.IsFinite(load) || load < 0) throw new ArgumentOutOfRangeException(nameof(load));
         var makers = new List<LineMaker>();
         var made = 0.0;
         var number = 0;
@@ -42,6 +65,7 @@ public class Manifold
 
         while (made < load)
         {
+            budget.AddMachine();
             if (NodeQualities.HasQuality(recipe.Machine))
             {
                 quality = number < picks.Count ? picks[number] : NodeQuality.Normal;
@@ -53,6 +77,8 @@ public class Manifold
             var multiplier = NodeQualities.MultiplierOrOne(quality);
             var factor = Calculator.SpeedFactor(recipe, multiplier, levels);
             var minerOutput = recipe.PerMinuteOf(item) * multiplier * factor;
+            if (!double.IsFinite(minerOutput) || minerOutput <= 0)
+                throw new InvalidOperationException("A machine must have a finite, positive output rate.");
             var use = Math.Min(1.0, (load - made) / minerOutput);
             var recipeInput = new List<RecipeInput>();
             foreach (var input in recipe.Inputs)
@@ -107,6 +133,9 @@ public class Manifold
     //   - ByProducts of a line: for every by-product of the recipe, line load * (by-product output / item output).
     // Written by Jiya with the helper NewLines (step 6b). Tests: ManifoldTests (Lines_...)
     public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
+        => Lines(item, users, levels, picks, new PlanBudget());
+
+    private List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, PlanBudget budget)
     {
         var result = new List<MainLine>();
         var load = 0.0;
@@ -114,12 +143,12 @@ public class Manifold
         var nextNumber = 1;
         var feeds = new List<LineUser>();
         var lineSpeed = LineSpeeds.For(item, levels);
-        var line = NewLines(item, number, load, feeds, levels, picks, nextNumber);
+        MainLine line;
         foreach (var user in users)
         {
             if (load + user.PerMinute > lineSpeed)
             {
-                line = NewLines(item, number, load, feeds, levels, picks, nextNumber);
+                line = NewLines(item, number, load, feeds, levels, picks, nextNumber, budget);
                 result.Add(line);
                 nextNumber = nextNumber + line.Makers.Count;
                 number++;
@@ -129,15 +158,16 @@ public class Manifold
             feeds.Add(user);
             load = load + user.PerMinute;
         }
-        line = NewLines(item, number, load, feeds, levels, picks, nextNumber);
+        line = NewLines(item, number, load, feeds, levels, picks, nextNumber, budget);
         result.Add(line);
         return result;
     }
 
-    private MainLine NewLines(Item item, int number, double load, List<LineUser> feeds, LineLevels levels, Dictionary<(Item item, int Number), List<NodeQuality>> pick, int nextNumber)
+    private MainLine NewLines(Item item, int number, double load, List<LineUser> feeds, LineLevels levels, Dictionary<(Item item, int Number), List<NodeQuality>> pick, int nextNumber, PlanBudget budget)
     {
+        budget.AddLine();
         var picks = pick.TryGetValue((item, number), out var p) ? p : new List<NodeQuality>();
-        var makers = Makers(item, load, levels, picks, nextNumber);
+        var makers = Makers(item, load, levels, picks, nextNumber, budget);
         var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
         var outputs = new List<RecipeOutput>();
         foreach (var output in recipe.Outputs)
@@ -161,13 +191,15 @@ public class Manifold
     // Written by Jiya with the helper AddUsers (step 6b). Tests: ManifoldTests (Plan_...)
     public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
     {
-        var output = NewLines(item, 1, wanted, [], levels, picks, 1);
+        if (!double.IsFinite(wanted) || wanted <= 0) throw new ArgumentOutOfRangeException(nameof(wanted));
+        var budget = new PlanBudget();
+        var output = NewLines(item, 1, wanted, [], levels, picks, 1, budget);
         var users = new Dictionary<Item, List<LineUser>>();
         var mainLines = new List<MainLine>();
         AddUsers(item, output.Makers, users);
         foreach (var next in ItemOrder(item).Skip(1))
         {
-            var itemLines = Lines(next, users[next], levels, picks);
+            var itemLines = Lines(next, users[next], levels, picks, budget);
             mainLines.AddRange(itemLines);
             foreach (var newLine in itemLines)
             {

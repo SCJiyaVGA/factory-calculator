@@ -3,6 +3,7 @@
 **1.What the app does:**  
  This app will tell you how to setup your factory by showing User the list of item it can calculate then the user will need to specify what output they wanted then the app will show how many machines and ores you need to achieve that desired output. Every recipes per minute based on Satisfactory Wiki.  
 **2\. Input Rules**  
+- Expanded plans are limited to 10,000 machines and 2,000 main lines across all items. A larger request shows an error asking the user to lower the amount. The next valid request must still work.
  \-Item Number must be a whole number.  
  \-If the input is raw resources then show Miners.  
  \-If the input isn’t a whole number OR a 0, negative, or letter show error message then ask the user again.  

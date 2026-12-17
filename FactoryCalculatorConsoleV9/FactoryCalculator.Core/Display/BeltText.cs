@@ -47,20 +47,22 @@ public static class BeltText
     // but the last user takes the end: "End of belt" (solid) or "End of pipe" (fluid).
     // Written by Jiya (step 6c). Tests: BeltTextTests (Splitter_...)
     public static string Splitter(MainLine line, LineUser user)
+        => Splitter(line.Item, line.Users.IndexOf(user), line.Users.Count);
+
+    // Render loops already know the position, so naming a whole line stays linear.
+    public static string Splitter(Item item, int place, int count)
     {
-        var place = line.Users.IndexOf(user);
-        var endText = line.Item.IsFluid ? "End of pipe" : "End of belt";
-        return place == line.Users.Count - 1 ? endText : $"Splitter {place + 1}";
+        var endText = item.IsFluid ? "End of pipe" : "End of belt";
+        return place == count - 1 ? endText : $"Splitter {place + 1}";
     }
 
     // The merger of one maker on its line: the first maker starts the line, so it has no merger (null).
     // The second maker has "Merger 1", the third "Merger 2", ...
     // Written by Jiya (step 6c). Tests: BeltTextTests (Merger_...)
     public static string? Merger(MainLine line, LineMaker maker)
-    {
-        var place = line.Makers.IndexOf(maker);
-        return place == 0 ? null : $"Merger {place}";
-    }
+        => Merger(line.Makers.IndexOf(maker));
+
+    public static string? Merger(int place) => place == 0 ? null : $"Merger {place}";
 
     // The warning of the output box (Spec.md, Web Page): null when output.PerMinute is not more than its line speed, else
     // "Belt or pipe speed is not sufficient for the output: one [level] [belt or pipe] carries [line speed] [item] per minute instead of [wanted]."

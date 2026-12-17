@@ -251,4 +251,15 @@ public class BeltTextTests
         Assert.Equal("Belt or pipe speed is not sufficient for the output: one Mk.1 pipe carries 300 m³ Water per minute instead of 400.", result);
     }
 //End of Water Warning Test
+
+    [Fact]
+    public void IndexedLabels_UsePositionsWithoutSearchingTheMachineLists()
+    {
+        var line = Line(TestItems.Screw, 1, 0, [], []);
+        Assert.Null(BeltText.Merger(0));
+        Assert.Equal("Merger 7999", BeltText.Merger(7999));
+        Assert.Equal("Splitter 1", BeltText.Splitter(line.Item, 0, 8000));
+        Assert.Equal("End of belt", BeltText.Splitter(line.Item, 7999, 8000));
+        Assert.Equal("End of pipe", BeltText.Splitter(TestItems.Water, 0, 1));
+    }
 }

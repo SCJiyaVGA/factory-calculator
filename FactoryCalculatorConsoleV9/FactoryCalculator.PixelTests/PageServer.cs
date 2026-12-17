@@ -23,7 +23,8 @@ public sealed class PageServer : IAsyncLifetime
         var configuration = typeof(PageServer).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration ?? "Debug";
         var start = new ProcessStartInfo("dotnet", $"run --no-build --no-launch-profile --configuration {configuration}")
         {
-            WorkingDirectory = Path.Combine(V9Folder(), "FactoryCalculator.Web"),
+            WorkingDirectory = Environment.GetEnvironmentVariable("FACTORY_BENCHMARK_WEB_DIR")
+                ?? Path.Combine(V9Folder(), "FactoryCalculator.Web"),
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true

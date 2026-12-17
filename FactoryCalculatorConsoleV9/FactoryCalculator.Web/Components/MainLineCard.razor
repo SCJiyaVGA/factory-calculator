@@ -76,13 +76,10 @@
             @if (Line.Makers.Count > 1)
             {
                 <ol class="merger-list">
-                    @foreach (var maker in Line.Makers)
+                    @for (var index = 1; index < Line.Makers.Count; index++)
                     {
-                        var merger = BeltText.Merger(Line, maker);
-                        if (merger is null)
-                        {
-                            continue;
-                        }
+                        var maker = Line.Makers[index];
+                        var merger = BeltText.Merger(index);
                         <li class="merger" data-maker="@Key(Line.Item, maker.Tile.Number)">
                             <span class="merger-name">@merger</span>
                             <span class="merger-maker">← @DisplayName.For(maker.Machine) @maker.Tile.Number</span>
@@ -94,11 +91,12 @@
             @if (Line.Users.Count > 0)
             {
                 <ol class="line-splitter-list">
-                    @foreach (var user in Line.Users)
+                    @for (var index = 0; index < Line.Users.Count; index++)
                     {
+                        var user = Line.Users[index];
                         var color = ColorOf?.Invoke(Line.Item, user.Makes, user.MachineNumber) ?? 0;
                         int? dataColor = color > 0 ? color : null;
-                        var name = BeltText.Splitter(Line, user);
+                        var name = BeltText.Splitter(Line.Item, index, Line.Users.Count);
                         <li class="line-splitter @(color > 0 ? $"palette-{color}" : "")" data-user="@Key(user.Makes, user.MachineNumber)"
                             data-color="@dataColor">
                             @if (color > 0)

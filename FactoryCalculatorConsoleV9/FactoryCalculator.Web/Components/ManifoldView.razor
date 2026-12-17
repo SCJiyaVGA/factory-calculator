@@ -40,6 +40,8 @@
 
     // The colour of the output box, a palette number from 1 to 8 (0 = no colour).
     [Parameter] public int OutputColor { get; set; }
+    // Increment when the results of ColorOf change without replacing the delegate.
+    [Parameter] public int ColorRevision { get; set; }
 
     // The picks, up from the cards and from the output box.
     [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
@@ -55,6 +57,23 @@
     // The box for manifold-lines.js, and the JS module (imported one time, like flow-scroll.js in Home).
     private ElementReference box;
     private IJSObjectReference? lines;
+    private ManifoldPlan? drawnPlan;
+    private LineLevels? drawnLevels;
+    private bool drawnDetails;
+    private int drawnOutputColor;
+    private int drawnColorRevision;
+    private Func<Item, Machine>? drawnMachineOf;
+    private Func<Item, Item, int, int>? drawnColorOf;
+    private EventCallback<LineNodePick> drawnNodeChanged;
+    private EventCallback<LineColorPick> drawnSplitterChanged;
+    private EventCallback<int> drawnOutputChanged;
+
+    protected override bool ShouldRender() =>
+        !ReferenceEquals(Plan, drawnPlan) || Levels != drawnLevels || ShowDetails != drawnDetails ||
+        OutputColor != drawnOutputColor || ColorRevision != drawnColorRevision ||
+        !Equals(MachineOf, drawnMachineOf) || !Equals(ColorOf, drawnColorOf) ||
+        !OnNodeChanged.Equals(drawnNodeChanged) || !OnSplitterColorChanged.Equals(drawnSplitterChanged) ||
+        !OnOutputColorChanged.Equals(drawnOutputChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -64,7 +83,19 @@
         }
         if (lines is not null)
         {
-            await lines.InvokeVoidAsync("draw", box);
+            var geometryChanged = !ReferenceEquals(Plan, drawnPlan) || Levels != drawnLevels ||
+                ShowDetails != drawnDetails || !Equals(MachineOf, drawnMachineOf);
+            await lines.InvokeVoidAsync("draw", box, geometryChanged);
+            drawnPlan = Plan;
+            drawnLevels = Levels;
+            drawnDetails = ShowDetails;
+            drawnOutputColor = OutputColor;
+            drawnColorRevision = ColorRevision;
+            drawnMachineOf = MachineOf;
+            drawnColorOf = ColorOf;
+            drawnNodeChanged = OnNodeChanged;
+            drawnSplitterChanged = OnSplitterColorChanged;
+            drawnOutputChanged = OnOutputColorChanged;
         }
     }
 

@@ -1,0 +1,41 @@
+{
+  "browser": "159.0.4402.55",
+  "viewport": "1400x1000",
+  "deviceScaleFactor": 1,
+  "item": "Plutonium Fuel Rod",
+  "rate": 10,
+  "belt": "Mk6",
+  "pipe": "Mk2",
+  "samples": [
+    {
+      "iteration": 1,
+      "machines": 3034,
+      "initialMs": 876.2999999821186,
+      "redrawMs": 212.2000000178814,
+      "redrawLayouts": 3,
+      "scrollMs": 28.5,
+      "scrollRetained": true,
+      "themeMs": 484.30000001192093
+    },
+    {
+      "iteration": 2,
+      "machines": 3034,
+      "initialMs": 817.1000000238419,
+      "redrawMs": 235.30000001192093,
+      "redrawLayouts": 3,
+      "scrollMs": 28.900000005960464,
+      "scrollRetained": true,
+      "themeMs": 470.59999999403954
+    },
+    {
+      "iteration": 3,
+      "machines": 3034,
+      "initialMs": 783.5,
+      "redrawMs": 216.60000002384186,
+      "redrawLayouts": 3,
+      "scrollMs": 30.80000001192093,
+      "scrollRetained": true,
+      "themeMs": 535.5999999940395
+    }
+  ]
+}

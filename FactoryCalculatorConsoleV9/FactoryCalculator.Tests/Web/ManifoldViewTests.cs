@@ -257,4 +257,32 @@ public class ManifoldViewTests : BunitContext
         Assert.All(cards, card => Assert.Contains("line-card--details", card.ClassList));
     }
 //End of View Details Test
+
+    [Fact]
+    public void Performance_ColorChangesDoNotRequestNewGeometry()
+    {
+        var component = RenderView(Example14);
+        component.Render(parameters => parameters.Add(p => p.OutputColor, 6));
+        Assert.False(Assert.IsType<bool>(lines.Invocations["draw"][^1].Arguments[1]));
+    }
+
+    [Fact]
+    public void Performance_UnchangedParametersDoNotRenderTheDiagramAgain()
+    {
+        var component = RenderView(Example14);
+        var before = lines.Invocations["draw"].Count;
+        component.Render();
+        Assert.Equal(before, lines.Invocations["draw"].Count);
+    }
+
+    [Fact]
+    public void Performance_NewCallbacksReachTheRetainedCards()
+    {
+        var component = RenderView(Example14);
+        var picks = new List<int>();
+        component.Render(parameters => parameters.Add(p => p.OnOutputColorChanged, (int color) => picks.Add(color)));
+        component.Find(".output-box .color-dot").Click();
+        component.FindAll(".output-box .color-swatch")[1].Click();
+        Assert.Equal([2], picks);
+    }
 }

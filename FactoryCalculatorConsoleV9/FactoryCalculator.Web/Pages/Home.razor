@@ -116,63 +116,70 @@
           @* Week 7 (#33, layout by Claude): the page asks Jiya's GetPlan for the plan once per draw.
              Week 9 (#44): the plan is a ManifoldPlan now (Manifold.Plan), there are no flows any more. *@
           var plan = GetPlan();
-          <div class="output">
-            @* Week 6 (scroll box and sticky bar, layout by Claude): only the drawing is in .flow-scroll, it scrolls left/right.
-               Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
-               at all times. flow-scroll.js keeps the bar and the drawing together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...)
-               Week 9 (#44, layout by Claude): the drawing is ManifoldView: one band per item (the ores on top), the output
-               band, the output box and its lines (it draws them itself with manifold-lines.js). The "Output" heading and
-               line are gone: the output box shows the item and the amount (Spec.md, Web Page, Manifold for every item).
-               Everything it needs comes from Jiya's @code: the plan, the levels, MachineOf, ColorOf, outputColor, and
-               the picks go to ChangeNode, ChangeSplitterColor and ChangeOutputColor.
-               Tests: HomeTests (Manifold_..., Bands_..., Output_..., MachineOf_..., Node_..., Color_..., Js_...) *@
-            <div class="flow-area" @ref="flowArea">
-              <div class="flow-scroll">
-                <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="ColorOf" OutputColor="outputColor"
-                              OnNodeChanged="ChangeNode" OnSplitterColorChanged="ChangeSplitterColor"
-                              OnOutputColorChanged="ChangeOutputColor" ShowDetails="showDetails" />
+          if (plan is null)
+          {
+            <p class="plan-error" role="alert">@planError</p>
+          }
+          else
+          {
+            <div class="output">
+              @* Week 6 (scroll box and sticky bar, layout by Claude): only the drawing is in .flow-scroll, it scrolls left/right.
+                 Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
+                 at all times. flow-scroll.js keeps the bar and the drawing together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...)
+                 Week 9 (#44, layout by Claude): the drawing is ManifoldView: one band per item (the ores on top), the output
+                 band, the output box and its lines (it draws them itself with manifold-lines.js). The "Output" heading and
+                 line are gone: the output box shows the item and the amount (Spec.md, Web Page, Manifold for every item).
+                 Everything it needs comes from Jiya's @code: the plan, the levels, MachineOf, ColorOf, outputColor, and
+                 the picks go to ChangeNode, ChangeSplitterColor and ChangeOutputColor.
+                 Tests: HomeTests (Manifold_..., Bands_..., Output_..., MachineOf_..., Node_..., Color_..., Js_...) *@
+              <div class="flow-area" @ref="flowArea">
+                <div class="flow-scroll">
+                  <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="ColorOf" OutputColor="outputColor" ColorRevision="colorRevision"
+                                OnNodeChanged="ChangeNode" OnSplitterColorChanged="ChangeSplitterColor"
+                                OnOutputColorChanged="ChangeOutputColor" ShowDetails="showDetails" />
+                </div>
+                <div class="flow-scrollbar" aria-hidden="true">
+                  <div class="flow-scrollbar-track"></div>
+                </div>
               </div>
-              <div class="flow-scrollbar" aria-hidden="true">
-                <div class="flow-scrollbar-track"></div>
-              </div>
-            </div>
-            <div class="output-summary">
-              <div class="summary-card">
-                <span class="summary-label">Total machines</span>
-                @foreach (var total in MachineTotals.ByType(plan.Totals))
-                {
-                  <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
-                }
-              </div>
-
-              <div class="summary-card">
-                <span class="summary-label">Raw ores needed</span>
-                @* Week 8 (layout by Claude): the name and the rate on their own lines, so Format does not move them.
-                   .raw-ore is a flex row, so the line breaks do not show on the page. *@
-                @foreach (var totalOre in plan.Totals.RawMaterials)
-                {
-                  <div class="raw-ore">
-                    @DisplayName.For(totalOre.Item)
-                    <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span>
-                  </div>
-                }
-              </div>
-
-              @if (plan.Totals.ByProducts.Count > 0)
-              {
-                <div class="summary-card byproducts-card">
-                  <span class="summary-label">By-products</span>
-                  @foreach (var byProduct in plan.Totals.ByProducts)
+              <div class="output-summary">
+                <div class="summary-card">
+                  <span class="summary-label">Total machines</span>
+                  @foreach (var total in MachineTotals.ByType(plan.Totals))
                   {
-                    <div class="byproduct">
-                      @DisplayName.For(byProduct.Item)
-                      <span class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
+                    <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+                  }
+                </div>
+
+                <div class="summary-card">
+                  <span class="summary-label">Raw ores needed</span>
+                  @* Week 8 (layout by Claude): the name and the rate on their own lines, so Format does not move them.
+                     .raw-ore is a flex row, so the line breaks do not show on the page. *@
+                  @foreach (var totalOre in plan.Totals.RawMaterials)
+                  {
+                    <div class="raw-ore">
+                      @DisplayName.For(totalOre.Item)
+                      <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span>
                     </div>
                   }
                 </div>
-              }
+
+                @if (plan.Totals.ByProducts.Count > 0)
+                {
+                  <div class="summary-card byproducts-card">
+                    <span class="summary-label">By-products</span>
+                    @foreach (var byProduct in plan.Totals.ByProducts)
+                    {
+                      <div class="byproduct">
+                        @DisplayName.For(byProduct.Item)
+                        <span class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
             </div>
-          </div>
+          }
         }
       </section>
     }
@@ -233,16 +240,36 @@
 
   // The colour of the output box, a palette number from 1 to 8 (0 = no colour yet).
   private int outputColor;
+  private int colorRevision;
 
   // The plan of the item and the amount, with the node picks; it also keeps the picks and gives the colours.
   // Tests: HomeTests (Manifold_..., Bands_..., Output_..., Totals_..., Node_..., Color_...)
-  private ManifoldPlan GetPlan()
+  private ManifoldPlan? cachedPlan;
+  private (Item Item, int Amount, LineLevels Levels, int Nodes)? planKey;
+  private int nodeRevision;
+  private string? planError;
+
+  private ManifoldPlan? GetPlan()
   {
     // Written by Jiya (step 7b-2): the plan with the node picks, then the picks of every line for next time (AddPicks),
     // then the colours in two rounds: round 1 keeps the colours of the splitters that are still there, round 2 gives
     // every new splitter the least used colour in page order, then the output (never red by itself: LeastUsedExcept).
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
-    var plan = manifold!.Plan(selectedItem!, amount, levels, linePicks);
+    var calculationKey = (selectedItem!, amount, levels, nodeRevision);
+    if (planKey == calculationKey) return cachedPlan;
+    planKey = calculationKey;
+    planError = null;
+    ManifoldPlan plan;
+    try
+    {
+      plan = manifold!.Plan(selectedItem!, amount, levels, linePicks);
+    }
+    catch (PlanTooLargeException error)
+    {
+      planError = error.Message;
+      cachedPlan = null;
+      return null;
+    }
     var newPicks = new Dictionary<(Item Item, int Number), List<NodeQuality>>();
     var newColors = new Dictionary<(Item Item, Item Makes, int MachineNumber), int>();
     var counter = new ColorCounter();
@@ -283,6 +310,7 @@
     }
     linePicks = newPicks;
     splitterColors = newColors;
+    cachedPlan = plan;
     return plan;
   }
 
@@ -316,24 +344,28 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   private void ChangeNode(LineNodePick pick)
   {
     linePicks[(pick.Item, pick.Number)][pick.Place - 1] = pick.Quality;
+    nodeRevision++;
   }
 
   // A pick in the palette of one splitter (MainLineCard sends it up). Tests: HomeTests (Color_PickSplitter...)
   private void ChangeSplitterColor(LineColorPick pick)
   {
     splitterColors[(pick.Item, pick.Makes, pick.MachineNumber)] = pick.Color;
+    colorRevision++;
   }
 
   // A pick in the palette of the output box (OutputBox sends it up). Tests: HomeTests (Color_PickOutput...)
   private void ChangeOutputColor(int color)
   {
     outputColor = color;
+    colorRevision++;
   }
 
   // A new item resets all node picks and all colours (Spec.md). Week 9 (#44): the new fields.
   // Tests: HomeTests (Node_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
   private void ResetQuality()
   {
+    planKey = null;
     linePicks.Clear();
     splitterColors.Clear();
     outputColor = 0;
@@ -344,11 +376,12 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   // StickyBar_ImportsTheJavaScriptOnce)
   private ElementReference flowArea;
   private IJSObjectReference? flowScroll;
+  private bool scrollLinked;
 
 
   // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
-  private bool ShowsFlow => book is not null && selectedItem != null && InputValidator.ParseAmount(selectedAmount) !=
-null;
+  private bool ShowsFlow => cachedPlan is not null && book is not null && selectedItem != null &&
+    InputValidator.ParseAmount(selectedAmount) is not null;
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
@@ -359,6 +392,12 @@ null;
     if (flowScroll is not null && ShowsFlow)
     {
       await flowScroll.InvokeVoidAsync("link", flowArea);
+      scrollLinked = true;
+    }
+    else if (flowScroll is not null && scrollLinked)
+    {
+      await flowScroll.InvokeVoidAsync("unlink");
+      scrollLinked = false;
     }
   }
 

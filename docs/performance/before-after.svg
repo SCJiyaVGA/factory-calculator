@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1040" viewBox="0 0 1160 1040" role="img" aria-labelledby="title description">
+<title id="title">Measured performance before and after five bug fixes</title>
+<desc id="description">Median of three identical runs. First drawing ready: 5252.800 to 817.100 ms; Full SVG redraw: 4231.100 to 216.600 ms; Horizontal scroll: 4647.400 to 28.900 ms; Theme change: 7435.900 to 484.300 ms; Forced layout passes: 29975.000 to 3.000 count; Merger label generation: 545.490 to 0.477 ms. Lower is better.</desc>
+<rect width="1160" height="1040" fill="#f4f7f9"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="48" y="43" font-size="12" font-weight="700" fill="#087f8c" letter-spacing="2">MEASURED BEFORE &amp; AFTER</text>
+<text x="48" y="88" font-size="38" font-weight="700" fill="#152738" >Performance fixes</text>
+<text x="48" y="118" font-size="16" font-weight="400" fill="#526176" >3,034-machine production plan  ·  median of 3 runs  ·  lower is better</text>
+<circle cx="54" cy="153" r="6" fill="#8797b1"/>
+<text x="68" y="158" font-size="14" font-weight="400" fill="#526176" >Before</text>
+<circle cx="157" cy="153" r="6" fill="#0c9c89"/>
+<text x="171" y="158" font-size="14" font-weight="400" fill="#526176" >After</text>
+<text x="1112" y="158" font-size="12" font-weight="400" fill="#637487" text-anchor="end">Each panel uses its own linear scale</text>
+<rect x="48" y="186" width="520" height="228" rx="16" fill="#ffffff" stroke="#dce4eb"/>
+<text x="72" y="221" font-size="20" font-weight="600" fill="#152738" >First drawing ready</text>
+<text x="72" y="244" font-size="12" font-weight="400" fill="#526176" >After the first machine card appears</text>
+<text x="544" y="273" font-size="14" font-weight="700" fill="#07806f" text-anchor="end">6.4× faster</text>
+<text x="72" y="304" font-size="13" font-weight="400" fill="#526176" >Before</text>
+<rect x="132" y="288" width="313.600" height="24" rx="3" fill="#8797b1"/>
+<text x="453.6" y="305" font-size="14" font-weight="600" fill="#24394e" >5,252.8 ms</text>
+<text x="72" y="347" font-size="13" font-weight="400" fill="#526176" >After</text>
+<rect x="132" y="331" width="48.782" height="24" rx="3" fill="#0c9c89"/>
+<text x="188.7820895535515" y="348" font-size="14" font-weight="600" fill="#24394e" >817.1 ms</text>
+<line x1="132" y1="376" x2="524" y2="376" stroke="#dce4eb"/>
+<text x="132" y="395" font-size="11" font-weight="400" fill="#6c7d8f" >0</text>
+<text x="524" y="395" font-size="11" font-weight="400" fill="#6c7d8f" text-anchor="end">Milliseconds</text>
+<rect x="592" y="186" width="520" height="228" rx="16" fill="#ffffff" stroke="#dce4eb"/>
+<text x="616" y="221" font-size="20" font-weight="600" fill="#152738" >Full SVG redraw</text>
+<text x="616" y="244" font-size="12" font-weight="400" fill="#526176" >Same plan; includes all drawing work</text>
+<text x="1088" y="273" font-size="14" font-weight="700" fill="#07806f" text-anchor="end">19.5× faster</text>
+<text x="616" y="304" font-size="13" font-weight="400" fill="#526176" >Before</text>
+<rect x="676" y="288" width="313.600" height="24" rx="3" fill="#8797b1"/>
+<text x="997.6" y="305" font-size="14" font-weight="600" fill="#24394e" >4,231.1 ms</text>
+<text x="616" y="347" font-size="13" font-weight="400" fill="#526176" >After</text>
+<rect x="676" y="331" width="16.054" height="24" rx="3" fill="#0c9c89"/>
+<text x="700.0539245131461" y="348" font-size="14" font-weight="600" fill="#24394e" >216.6 ms</text>
+<line x1="676" y1="376" x2="1068" y2="376" stroke="#dce4eb"/>
+<text x="676" y="395" font-size="11" font-weight="400" fill="#6c7d8f" >0</text>
+<text x="1068" y="395" font-size="11" font-weight="400" fill="#6c7d8f" text-anchor="end">Milliseconds</text>
+<rect x="48" y="436" width="520" height="228" rx="16" fill="#ffffff" stroke="#dce4eb"/>
+<text x="72" y="471" font-size="20" font-weight="600" fill="#152738" >Horizontal scroll</text>
+<text x="72" y="494" font-size="12" font-weight="400" fill="#526176" >One scroll event through two animation frames</text>
+<text x="544" y="523" font-size="14" font-weight="700" fill="#07806f" text-anchor="end">160.8× faster</text>
+<text x="72" y="554" font-size="13" font-weight="400" fill="#526176" >Before</text>
+<rect x="132" y="538" width="313.600" height="24" rx="3" fill="#8797b1"/>
+<text x="453.6" y="555" font-size="14" font-weight="600" fill="#24394e" >4,647.4 ms</text>
+<text x="72" y="597" font-size="13" font-weight="400" fill="#526176" >After</text>
+<rect x="132" y="581" width="1.950" height="24" rx="3" fill="#0c9c89"/>
+<text x="141.95013125658596" y="598" font-size="14" font-weight="600" fill="#24394e" >28.9 ms</text>
+<line x1="132" y1="626" x2="524" y2="626" stroke="#dce4eb"/>
+<text x="132" y="645" font-size="11" font-weight="400" fill="#6c7d8f" >0</text>
+<text x="524" y="645" font-size="11" font-weight="400" fill="#6c7d8f" text-anchor="end">Milliseconds</text>
+<rect x="592" y="436" width="520" height="228" rx="16" fill="#ffffff" stroke="#dce4eb"/>
+<text x="616" y="471" font-size="20" font-weight="600" fill="#152738" >Theme change</text>
+<text x="616" y="494" font-size="12" font-weight="400" fill="#526176" >Click through completed render and two frames</text>
+<text x="1088" y="523" font-size="14" font-weight="700" fill="#07806f" text-anchor="end">15.4× faster</text>
+<text x="616" y="554" font-size="13" font-weight="400" fill="#526176" >Before</text>
+<rect x="676" y="538" width="313.600" height="24" rx="3" fill="#8797b1"/>
+<text x="997.6" y="555" font-size="14" font-weight="600" fill="#24394e" >7,435.9 ms</text>
+<text x="616" y="597" font-size="13" font-weight="400" fill="#526176" >After</text>
+<rect x="676" y="581" width="20.425" height="24" rx="3" fill="#0c9c89"/>
+<text x="704.4247609575472" y="598" font-size="14" font-weight="600" fill="#24394e" >484.3 ms</text>
+<line x1="676" y1="626" x2="1068" y2="626" stroke="#dce4eb"/>
+<text x="676" y="645" font-size="11" font-weight="400" fill="#6c7d8f" >0</text>
+<text x="1068" y="645" font-size="11" font-weight="400" fill="#6c7d8f" text-anchor="end">Milliseconds</text>
+<rect x="48" y="686" width="520" height="228" rx="16" fill="#ffffff" stroke="#dce4eb"/>
+<text x="72" y="721" font-size="20" font-weight="600" fill="#152738" >Forced layout passes</text>
+<text x="72" y="744" font-size="12" font-weight="400" fill="#526176" >Per full SVG redraw</text>
+<text x="544" y="773" font-size="14" font-weight="700" fill="#07806f" text-anchor="end">9,991.7× fewer</text>
+<text x="72" y="804" font-size="13" font-weight="400" fill="#526176" >Before</text>
+<rect x="132" y="788" width="313.600" height="24" rx="3" fill="#8797b1"/>
+<text x="453.6" y="805" font-size="14" font-weight="600" fill="#24394e" >29,975</text>
+<text x="72" y="847" font-size="13" font-weight="400" fill="#526176" >After</text>
+<rect x="132" y="831" width="0.031" height="24" rx="3" fill="#0c9c89"/>
+<text x="140.03138615512927" y="848" font-size="14" font-weight="600" fill="#24394e" >3</text>
+<line x1="132" y1="876" x2="524" y2="876" stroke="#dce4eb"/>
+<text x="132" y="895" font-size="11" font-weight="400" fill="#6c7d8f" >0</text>
+<text x="524" y="895" font-size="11" font-weight="400" fill="#6c7d8f" text-anchor="end">Layout passes</text>
+<rect x="592" y="686" width="520" height="228" rx="16" fill="#ffffff" stroke="#dce4eb"/>
+<text x="616" y="721" font-size="20" font-weight="600" fill="#152738" >Merger label generation</text>
+<text x="616" y="744" font-size="12" font-weight="400" fill="#526176" >8,000 labels; native C# Release</text>
+<text x="1088" y="773" font-size="14" font-weight="700" fill="#07806f" text-anchor="end">1,143.6× faster</text>
+<text x="616" y="804" font-size="13" font-weight="400" fill="#526176" >Before</text>
+<rect x="676" y="788" width="313.600" height="24" rx="3" fill="#8797b1"/>
+<text x="997.5999999999999" y="805" font-size="14" font-weight="600" fill="#24394e" >545.5 ms</text>
+<text x="616" y="847" font-size="13" font-weight="400" fill="#526176" >After</text>
+<rect x="676" y="831" width="0.274" height="24" rx="3" fill="#0c9c89"/>
+<text x="684.2742255261649" y="848" font-size="14" font-weight="600" fill="#24394e" >0.48 ms</text>
+<line x1="676" y1="876" x2="1068" y2="876" stroke="#dce4eb"/>
+<text x="676" y="895" font-size="11" font-weight="400" fill="#6c7d8f" >0</text>
+<text x="1068" y="895" font-size="11" font-weight="400" fill="#6c7d8f" text-anchor="end">Milliseconds</text>
+<text x="48" y="973" font-size="12" font-weight="400" fill="#526176" >Headless Edge 159.0.4402.55  ·  1400 × 1000  ·  scale 100%  ·  Windows  ·  17 Dec 2026</text>
+<text x="48" y="996" font-size="12" font-weight="400" fill="#526176" >Plutonium Fuel Rod 10/min  ·  Mk.6 belts / Mk.2 pipes. Labels use a separate 8,000-entry .NET 11 probe.</text>
+<text x="48" y="1018" font-size="12" font-weight="600" fill="#087f70" >Oversized plans now stop at 10,000 machines or 2,000 main lines and show a recoverable error.</text>
+</g></svg>
