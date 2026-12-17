@@ -387,8 +387,8 @@ public class MainLineCardTests : BunitContext
     }
 //End of Card Parts Test
 
-//This test is used to test the room for two lines under a card with splitter boxes (Jiya's "U on the right", 2026-12-17).
-    // The merger line runs right, goes down at the right end, and the splitter line runs back to the left under it.
+//This test is used to test the room for two lines under a card with splitter boxes (Jiya's "U on the left", 2026-12-17).
+    // The merger line runs left, goes down at the left end, and the splitter line runs to the right under it.
     // Iron Rod main belt 1 has 3 users: Splitter 1, Splitter 2 and the End of belt, so it has splitter boxes.
     // The expected result: the lane has the class line-lane--two (app.css makes it taller).
     [Fact]

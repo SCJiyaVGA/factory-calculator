@@ -138,8 +138,8 @@ function paint(state) {
 
     parts.forEach(part => part.slot.style.minWidth = "");
     // Read every natural slot width and maker position before changing any widths.
-    // A belt with splitter boxes needs room for the wider of its two lines: the mergers on the top line (and the
-    // corner on the right), or the splitter boxes on the bottom line (with a gap between them and at both ends).
+    // A belt with splitter boxes needs room for the wider of its two lines: the mergers on the top line, or the
+    // splitter boxes on the bottom line (with a gap between them and at both ends).
     const widths = parts.map(part => {
         if (part.makers.length === 0 || part.splitters.length <= 1) return 0;
         const slot = part.slot.getBoundingClientRect();
@@ -193,8 +193,9 @@ function paint(state) {
         if (makers.length === 0) return;
         const isOutput = splitters.length === 0;
         if (isOutput && (output === null || output.dataset.output !== itemId)) return;
-        // Jiya's "U on the right" (2026-12-17): with splitter boxes the belt runs right along the merger line, goes down
-        // at the right end, and runs back to the left along the splitter line. Without them it stays one line.
+        // Jiya's "U on the left" (2026-12-17): with splitter boxes the belt runs left along the merger line (from its
+        // last maker), goes down at the left end, and runs to the right along the splitter line. Without them it stays
+        // one line. (Not "U on the right": there Splitter 1 was on the right and its line crossed the others.)
         const twoLines = splitters.length > 1;
         const laneY = grid.y(lane.top + ROW / 2, LANE);
         const splitterY = grid.y(lane.top + ROW + ROW / 2, LANE);
@@ -206,7 +207,12 @@ function paint(state) {
         const endSource = isOutput ? output : splitters[splitters.length - 1].element;
         const group = element("g", { class: "ml-line" });
         fragment.appendChild(group);
-        const trunk = `M ${startX} ${cardBottom} V ${laneY} H ${endX}` + (twoLines ? ` V ${splitterY} H ${leftX}` : "");
+        // Two lines: down from the first maker, right to the last maker (the mergers sit on it), then left to the
+        // corner, down to the splitter line and right to its end. One line: down from the first maker and right.
+        const lastX = grid.x(middle(makers[makers.length - 1]), LANE);
+        const trunk = twoLines
+            ? `M ${startX} ${cardBottom} V ${laneY} H ${lastX} H ${leftX} V ${splitterY} H ${endX}`
+            : `M ${startX} ${cardBottom} V ${laneY} H ${endX}`;
         group.appendChild(colored(element("path", { d: trunk }), "ml-path ml-trunk", endSource));
         makers.slice(1).forEach(maker => {
             const x = grid.x(middle(maker), LINE);
@@ -222,17 +228,17 @@ function paint(state) {
             return;
         }
         // The splitter boxes spread over the splitter line with the same space between them and at both ends.
-        // Splitter 1 is on the right (where the belt comes down), the next ones go to the left, and the End of belt
-        // goes down at the left end. One line (one user only): the End of belt goes down at the right end of the lane.
+        // Splitter 1 is on the left (where the belt comes down), the next ones go to the right, and the End of belt
+        // goes down at the right end, like the one line of a belt with one user only.
         const labelWidths = splitters.slice(0, -1).map(splitter => widthOf(splitter.name));
         const right = lane.right - BOX_GAP;
         const left = lane.left + BOX_GAP;
         const free = Math.max(0, right - left - labelWidths.reduce((sum, width) => sum + width, 0));
         const space = free / (labelWidths.length + 1);
-        let x = right - space;
+        let x = left + space;
         splitters.forEach((splitter, index) => {
             const last = index === splitters.length - 1;
-            const fromX = !last ? grid.x(x - labelWidths[index] / 2, LINE) : twoLines ? leftX : endX;
+            const fromX = last ? endX : grid.x(x + labelWidths[index] / 2, LINE);
             const fromY = !last ? splitterY + BOX_H / 2 : twoLines ? splitterY : laneY;
             const feed = colored(element("g", {}), "ml-feed", splitter.element);
             group.appendChild(feed);
@@ -243,7 +249,7 @@ function paint(state) {
             }
             if (!last) {
                 boxes.push({ classes: "ml-feed", source: splitter.element, x: fromX, y: splitterY, name: splitter.name });
-                x -= labelWidths[index] + space;
+                x += labelWidths[index] + space;
             }
         });
     });

@@ -82,11 +82,13 @@ public class LineTests(PageServer server)
     }
 //End of Window Width Test
 
-//This test is used to test that the splitter line is below the merger line (Jiya's "U on the right", 2026-12-17).
-    // The belt runs right along the merger line, goes down at the right end and runs back to the left on the splitter line.
+//This test is used to test that the splitter line is below the merger line (Jiya's "U on the left", 2026-12-17).
+    // The belt runs left along the merger line, goes down at the left end and runs to the right on the splitter line.
+    // (First it was "U on the right", but then Splitter 1 was on the right and its line crossed the others on the way
+    // down to Constructor 1 on the left.)
     // The expected result is:
     //   a belt with a splitter box: every splitter box is under the merger line (one box height or more lower),
-    //                               and Splitter 1 is the box on the right, Splitter 2 left of it, and so on.
+    //                               and Splitter 1 is the box on the left, Splitter 2 right of it, and so on.
     //   a belt with no splitter box (the output belt, or one user only): one line as before, one piece sideways.
     [Fact]
     public async Task SplitterBoxes_AreOnALineBelowTheMergerBoxes()
@@ -115,11 +117,11 @@ public class LineTests(PageServer server)
             {
                 wrong.Add($"{belt.Name}, {splitter.Name}: at height {splitter.Y:0.#}, the merger line is at {belt.Top:0.#}");
             }
-            var rightToLeft = belt.Splitters.OrderByDescending(splitter => splitter.X).Select(splitter => splitter.Name).ToList();
+            var leftToRight = belt.Splitters.OrderBy(splitter => splitter.X).Select(splitter => splitter.Name).ToList();
             var expected = Enumerable.Range(1, belt.Splitters.Count).Select(number => $"Splitter {number}").ToList();
-            if (!rightToLeft.SequenceEqual(expected))
+            if (!leftToRight.SequenceEqual(expected))
             {
-                wrong.Add($"{belt.Name}: from right to left the boxes are {string.Join(", ", rightToLeft)}");
+                wrong.Add($"{belt.Name}: from left to right the boxes are {string.Join(", ", leftToRight)}");
             }
         }
         Assert.True(wrong.Count == 0, Report("splitter boxes are not on their own line below the merger line", wrong));

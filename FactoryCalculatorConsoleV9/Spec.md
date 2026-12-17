@@ -181,9 +181,10 @@ Example: 100 Screw on Mk.1: "Belt or pipe speed is not sufficient for the output
 Example with a fluid: "... one Mk.1 pipe carries 300 m³ Water per minute instead of 400."
 \-A new Miner, Oil Extractor or Resource Well Extractor starts on the last top pick (Normal at the start, see Node quality for all nodes). When the amount, the belt level or the pipe level changes, every one that is still there (the same item, the same main belt number, the same place on that belt) keeps its pick. A new item resets all picks to Normal.
 \-The lines: the bands, their lines and the output box are in the same scroll box, so they move together.
-\-Every main belt has its own lane under its card. The line of the belt runs along the lane from its first maker, past every merger and every splitter, to its End of belt.
-\-From every maker a line goes down into its "Merger 1", "Merger 2", ... box on the lane. The first maker's line goes straight into the start of the lane.
-\-A "Splitter 1", "Splitter 2", ... box sits on the lane. From each splitter a line with an arrow goes down into the machine card of its user, in a band below. The End of belt has no box: the lane itself turns down at the end into the last user.
+\-Every main belt has its own lane under its card. A belt with no splitter box (the output belt, or a belt with one user only) has one line: it runs along the lane from its first maker, past every merger, to its End of belt.
+\-A belt with a splitter box has two lines in its lane: the merger line on top and the splitter line under it ("U on the left"). The belt runs along the merger line to the left end of the lane, goes down, and runs to the right along the splitter line to its End of belt. So the splitter boxes sit below the merger boxes, and the lines down do not cross each other.
+\-From every maker a line goes down into its "Merger 1", "Merger 2", ... box on the merger line. The first maker's line goes straight into the merger line.
+\-A "Splitter 1", "Splitter 2", ... box sits on the splitter line, Splitter 1 on the left. From each splitter a line with an arrow goes down into the machine card of its user, in a band below. The End of belt has no box: the line itself turns down at its right end into the last user.
 \-A machine with two inputs gets two lines, one from a main belt of each item.
 \-The makers of the item you asked for go with their mergers onto one lane, and the lane ends in the output box.
 \-A line may cross the lane of another belt on its way down. The splitter list in the card stays, as a legend.

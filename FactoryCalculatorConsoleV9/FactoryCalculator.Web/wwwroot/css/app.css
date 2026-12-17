@@ -1110,7 +1110,7 @@ body {
     height: 36px;
 }
 
-/* a belt with splitter boxes (Jiya's "U on the right"): two lanes of 36px, the merger line in the middle of the top one,
+/* a belt with splitter boxes (Jiya's "U on the left"): two lanes of 36px, the merger line in the middle of the top one,
    the splitter line in the middle of the bottom one (manifold-lines.js) */
 .line-lane--two {
     height: 72px;
