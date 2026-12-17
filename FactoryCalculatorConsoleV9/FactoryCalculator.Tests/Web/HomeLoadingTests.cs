@@ -97,6 +97,28 @@ public class HomeLoadingTests : BunitContext
     }
 
     [Fact]
+    public async Task DuplicateRecipeId_ShowsTheIdAndCanRetryACorrectedFile()
+    {
+        var json = JsonNode.Parse(TestRecipes.Json())!;
+        var duplicateId = json["recipes"]![0]!["id"]!.GetValue<string>();
+        json["recipes"]![1]!["id"] = duplicateId;
+        responses.Reply(HttpStatusCode.OK, json.ToJsonString());
+        responses.Reply(HttpStatusCode.OK, TestRecipes.Json());
+
+        var page = Render<Home>();
+
+        AssertLoadError(page);
+        Assert.Contains("Duplicate recipe id", page.Find(".recipe-load-error").TextContent);
+        Assert.Contains(duplicateId, page.Find(".recipe-load-error").TextContent);
+
+        await page.Find(".recipe-retry").ClickAsync(new MouseEventArgs());
+
+        page.WaitForElement("#item");
+        Assert.Empty(page.FindAll(".recipe-load-error"));
+        Assert.Equal(2, responses.Requests);
+    }
+
+    [Fact]
     public async Task Retry_ShowsLoadingThenAWorkingCalculator()
     {
         responses.Reply(HttpStatusCode.ServiceUnavailable);

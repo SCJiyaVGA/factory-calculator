@@ -27,8 +27,14 @@ public class Recipes
             itemsById.Add(item.Id, item);
         }
         var recipes = new List<Recipe>();
+        var recipeIds = new HashSet<Guid>();
         foreach (var recipe in file.Recipes)
         {
+            if (!recipeIds.Add(recipe.Id))
+            {
+                throw new InvalidOperationException($"Duplicate recipe id {recipe.Id} in the recipes list.");
+            }
+
             var inputs = new List<RecipeInput>();
             foreach (var input in recipe.Inputs)
             {

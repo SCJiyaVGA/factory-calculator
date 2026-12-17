@@ -5,6 +5,7 @@
 // Only the Miner, the Oil Extractor and the Resource Well Extractor have a quality.
 using FactoryCalculator.Core.Calculation;
 using FactoryCalculator.Core.Enums;
+using System.Runtime.CompilerServices;
 
 namespace FactoryCalculator.Tests;
 
@@ -94,6 +95,41 @@ public class NodeQualitiesTests
         Assert.False(result);
     }
 //End of Other Machine Test
+
+    [Fact]
+    public void HasQuality_RepeatedChecks_DoNotAllocateCollections()
+    {
+        var machines = Enum.GetValues<Machine>();
+
+        // Warm up before measuring, so setup and the first call are not counted.
+        CountQualityMachines(machines, 1_000);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        var count = CountQualityMachines(machines, 10_000);
+
+        var allocatedBytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(30_000, count);
+        // Allow a small fixed margin for runtime bookkeeping, not a list per call.
+        Assert.InRange(allocatedBytes, 0L, 1_024L);
+    }
+
+    // Keep the measured work separate from setup and consume every result.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int CountQualityMachines(Machine[] machines, int repetitions)
+    {
+        var count = 0;
+        for (var repetition = 0; repetition < repetitions; repetition++)
+        {
+            foreach (var machine in machines)
+            {
+                if (NodeQualities.HasQuality(machine))
+                {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
 
 //This test is used to test the multiplier of a step with no quality (a Smelter, a Water Extractor, ...).
     // The expected result is 1, so the machine keeps its JSON rate.

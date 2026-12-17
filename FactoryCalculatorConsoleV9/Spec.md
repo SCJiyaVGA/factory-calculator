@@ -23,6 +23,7 @@
 \-Every recipe has its own id (a GUID) in recipes.json too.
 \-A recipe points to its input and output items by their id, not by their name.
 \-No two items and no two recipes have the same id.
+\-A duplicate recipe id stops loading with an error that says the duplicate id. Different recipe ids may produce the same item.
 \-The items in recipes.json are in dropdown order.
 \-New items only added in the recipes.json so the web doesn't have to download two separate files.
 \-More information per item will be a new property of the item.
@@ -100,6 +101,7 @@ Main belt load \= the sum of the inputs of all its users
 \-The makers of one main belt:
 \-Every main belt has its own makers, only as many as its load needs (not more, so no maker makes items that nobody uses).
 \-Go through the makers in order and add up their Machine Output until it is at least the Main belt load.
+\-A remaining gap of at most 0.000000000001 times the Main belt load is treated as floating-point rounding and does not add another maker. The same rule applies to the output line. Keep the rates at full precision; do not round them to two decimals for this check.
 \-Every maker is used 100 % except the last one of the belt:
 Use of the last maker \= (Main belt load \- Machine Output of all other makers of the belt) / its Machine Output
 \-Because every main belt has its own makers, an item on 2 or more main belts can have 1 machine more than roundUP(whole amount / Machine Output). A maker can not split its output over two belts.

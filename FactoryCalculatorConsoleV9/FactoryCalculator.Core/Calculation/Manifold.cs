@@ -62,11 +62,14 @@ public class Manifold
         if (!double.IsFinite(load) || load < 0) throw new ArgumentOutOfRangeException(nameof(load));
         var makers = new List<LineMaker>();
         var made = 0.0;
+        var roundingError = 0.0;
+        // Scale the rounding allowance to the load, so tiny positive requests still get a maker.
+        var tolerance = load * 1e-12;
         var number = 0;
         NodeQuality? quality;
         var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
 
-        while (made < load)
+        while (made < load && load - made > tolerance)
         {
             budget.AddMachine();
             if (NodeQualities.HasQuality(recipe.Machine))
@@ -89,7 +92,11 @@ public class Manifold
                 recipeInput.Add(new RecipeInput(input.Item, input.PerMinute * factor * use));
             }
             makers.Add(new LineMaker(recipe.Machine, quality, new MachineTile(firstNumber + number, use, recipeInput, minerOutput * use)));
-            made += minerOutput;
+            // Carry lost precision into the next addition instead of accumulating it over many makers.
+            var correctedOutput = minerOutput - roundingError;
+            var nextMade = made + correctedOutput;
+            roundingError = (nextMade - made) - correctedOutput;
+            made = nextMade;
             number++;
         }
         return makers;

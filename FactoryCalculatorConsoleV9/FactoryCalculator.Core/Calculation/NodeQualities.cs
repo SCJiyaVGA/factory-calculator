@@ -23,7 +23,8 @@ public static class NodeQualities
     // true when this machine stands on a node, so it has a quality.
     // The machine type decides, not "the recipe has no inputs":
     // the Water Extractor and the Converter (Excited Photonic Matter) need nothing too, but have no quality.
-    public static bool HasQuality(Machine machine) => All.Contains(machine);
+    public static bool HasQuality(Machine machine) =>
+        machine is Machine.Miner or Machine.OilExtractor or Machine.ResourceWellExtractor;
 
     // The multiplier of one step: 1.0 when the step has no quality (null), else Multiplier(quality).
     public static double MultiplierOrOne(NodeQuality? quality)
