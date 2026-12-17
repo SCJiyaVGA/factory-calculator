@@ -387,6 +387,37 @@ public class MainLineCardTests : BunitContext
     }
 //End of Card Parts Test
 
+//This test is used to test the room for two lines under a card with splitter boxes (Jiya's "U on the right", 2026-12-17).
+    // The merger line runs right, goes down at the right end, and the splitter line runs back to the left under it.
+    // Iron Rod main belt 1 has 3 users: Splitter 1, Splitter 2 and the End of belt, so it has splitter boxes.
+    // The expected result: the lane has the class line-lane--two (app.css makes it taller).
+    [Fact]
+    public void Lane_IronRodBeltWithSplitters_RoomForTwoLines()
+    {
+        // Arrange and Act: draw Iron Rod main belt 1 on Mk.1
+        var component = RenderCard(IronRodBelt, TestLevels.BeltMk1PipeMk1);
+
+        // Assert: what must come out
+        Assert.Contains("line-lane--two", component.Find(".line-lane").ClassList);
+    }
+//End of Two Lines Lane Test
+
+//This test is used to test that a belt with no splitter box keeps one line under its card.
+    // The output line has no users, Iron Ore main belt 2 has one user (only the End of belt): no splitter box.
+    // The expected result: the lane has no class line-lane--two.
+    [Fact]
+    public void Lane_OutputAndOneUser_OneLine()
+    {
+        // Arrange and Act: draw the Screw output line and Iron Ore main belt 2
+        var output = RenderCard(ScrewOutput, TestLevels.BeltMk1PipeMk1);
+        var oneUser = RenderCard(IronOreBelt2, TestLevels.BeltMk1PipeMk1);
+
+        // Assert: what must come out
+        Assert.DoesNotContain("line-lane--two", output.Find(".line-lane").ClassList);
+        Assert.DoesNotContain("line-lane--two", oneUser.Find(".line-lane").ClassList);
+    }
+//End of One Line Lane Test
+
 //This test is used to test the by-products: they go in a container next to the makers.
     // Plastic main belt 1 (load 40): Refinery 1 and 2, By-product = 40 * (10 / 20) = 20 Heavy Oil Residue.
     // The expected result is one container with "Heavy Oil Residue 20 m³/min".

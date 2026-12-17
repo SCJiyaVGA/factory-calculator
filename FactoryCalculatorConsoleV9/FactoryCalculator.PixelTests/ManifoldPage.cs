@@ -180,6 +180,45 @@ public sealed class ManifoldPage : IAsyncDisposable
         return new Lines(arrows, makers);
     }
 
+    // Reads, for every belt, where its merger line is and where its merger boxes and splitter boxes are drawn
+    // (in CSS pixels of the window). No screenshot: the places come from the drawing itself.
+    // A box belongs to the belt whose lane (.line-lane, the room under its card) it sits in.
+    public async Task<List<BeltBoxes>> Belts()
+    {
+        var json = await page.EvaluateAsync<string>(@"() => {
+            const svg = document.querySelector('.manifold-lines');
+            const layer = svg.getBoundingClientRect();
+            const numbers = d => d.match(/-?\d+(\.\d+)?(e-?\d+)?/g).map(Number);
+            const boxes = [...svg.querySelectorAll('.ml-box')].map(box => {
+                const rect = box.querySelector('rect');
+                return {
+                    merger: box.parentElement.classList.contains('ml-merger'),
+                    name: box.textContent.trim(),
+                    x: Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2 + layer.left,
+                    y: Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')) / 2 + layer.top
+                };
+            });
+            const trunks = [...svg.querySelectorAll('.ml-trunk')].map(trunk => {
+                const d = trunk.getAttribute('d');
+                const n = numbers(d);               // M x cardBottom V lane H end ...
+                return { x: n[0] + layer.left, top: n[2] + layer.top, horizontals: (d.match(/H/g) || []).length };
+            });
+            const belts = [...document.querySelectorAll('.line-slot')].map(slot => {
+                const lane = slot.querySelector('.line-lane').getBoundingClientRect();
+                const inside = (x, y) => x >= lane.left && x <= lane.right && y >= lane.top && y <= lane.bottom;
+                const trunk = trunks.find(trunk => inside(trunk.x, trunk.top));
+                const here = boxes.filter(box => inside(box.x, box.y));
+                return trunk === undefined ? null : {
+                    name: slot.dataset.line, top: trunk.top, horizontals: trunk.horizontals,
+                    mergers: here.filter(box => box.merger).map(({ name, x, y }) => ({ name, x, y })),
+                    splitters: here.filter(box => !box.merger).map(({ name, x, y }) => ({ name, x, y }))
+                };
+            });
+            return JSON.stringify(belts.filter(belt => belt !== null));
+        }");
+        return JsonSerializer.Deserialize<List<BeltBoxes>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+    }
+
     public async ValueTask DisposeAsync()
     {
         await browser.DisposeAsync();
@@ -302,3 +341,10 @@ public record MakerLine(string Name, Run? Top, Run? Bottom);
 
 // Everything Measure found on the screen.
 public record Lines(List<ArrowLine> Arrows, List<MakerLine> Makers);
+
+// One belt as Belts reads it: Name is its data-line ("item id/number"), Top is the height of its merger line,
+// Horizontals is how many pieces of its main line go sideways (1 = one line, 2 = a second line under it).
+public record BeltBoxes(string Name, double Top, int Horizontals, List<Box> Mergers, List<Box> Splitters);
+
+// One box on a lane, like "Merger 1" or "Splitter 2": X and Y are its middle, in CSS pixels of the window.
+public record Box(string Name, double X, double Y);

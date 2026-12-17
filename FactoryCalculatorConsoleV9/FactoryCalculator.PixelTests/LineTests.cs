@@ -82,6 +82,53 @@ public class LineTests(PageServer server)
     }
 //End of Window Width Test
 
+//This test is used to test that the splitter line is below the merger line (Jiya's "U on the right", 2026-12-17).
+    // The belt runs right along the merger line, goes down at the right end and runs back to the left on the splitter line.
+    // The expected result is:
+    //   a belt with a splitter box: every splitter box is under the merger line (one box height or more lower),
+    //                               and Splitter 1 is the box on the right, Splitter 2 left of it, and so on.
+    //   a belt with no splitter box (the output belt, or one user only): one line as before, one piece sideways.
+    [Fact]
+    public async Task SplitterBoxes_AreOnALineBelowTheMergerBoxes()
+    {
+        // Arrange: 100 Screw on Mk.1 (issue #44) has belts with splitters and the output belt
+        await using var page = await ManifoldPage.Open(server.Url, scale: 1.25, windowWidth: 1536, item: "Screw", amount: "100");
+
+        // Act: read every belt with its boxes
+        var belts = await page.Belts();
+
+        // Assert: what must come out
+        Assert.Contains(belts, belt => belt.Splitters.Count > 0);
+        Assert.Contains(belts, belt => belt.Splitters.Count == 0);
+        var wrong = new List<string>();
+        foreach (var belt in belts)
+        {
+            if (belt.Splitters.Count == 0)
+            {
+                if (belt.Horizontals != 1)
+                {
+                    wrong.Add($"{belt.Name}: no splitter box, but its line has {belt.Horizontals} pieces sideways, not 1");
+                }
+                continue;
+            }
+            foreach (var splitter in belt.Splitters.Where(splitter => splitter.Y < belt.Top + BoxHeight))
+            {
+                wrong.Add($"{belt.Name}, {splitter.Name}: at height {splitter.Y:0.#}, the merger line is at {belt.Top:0.#}");
+            }
+            var rightToLeft = belt.Splitters.OrderByDescending(splitter => splitter.X).Select(splitter => splitter.Name).ToList();
+            var expected = Enumerable.Range(1, belt.Splitters.Count).Select(number => $"Splitter {number}").ToList();
+            if (!rightToLeft.SequenceEqual(expected))
+            {
+                wrong.Add($"{belt.Name}: from right to left the boxes are {string.Join(", ", rightToLeft)}");
+            }
+        }
+        Assert.True(wrong.Count == 0, Report("splitter boxes are not on their own line below the merger line", wrong));
+    }
+//End of Splitter Line Test
+
+    // The height of a merger or splitter box (BOX_H in manifold-lines.js).
+    private const double BoxHeight = 22;
+
     // What is wrong with these arrows: no line or no arrow head found, or the arrow head is beside its line.
     private static IEnumerable<string> ArrowFaults(List<ArrowLine> arrows, string where)
     {
