@@ -6,6 +6,7 @@
 @using FactoryCalculator.Core.RecipeData
 @using FactoryCalculator.Core.Validation
 @using FactoryCalculator.Web.Components
+@using System.Text.Json
 @inject HttpClient Http
 @inject TimeProvider Clock
 @* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
@@ -30,7 +31,15 @@
     @if (book is null)
     {
       <section class="panel loading-panel">
-        <p class="loading">Loading recipes...</p>
+        @if (recipeLoadError is not null)
+        {
+          <p class="recipe-load-error" role="alert">@recipeLoadError</p>
+          <button type="button" class="recipe-retry" @onclick="LoadRecipesAsync" disabled="@isLoadingRecipes">Retry</button>
+        }
+        else
+        {
+          <p class="loading" role="status">Loading recipes...</p>
+        }
       </section>
     }
     else
@@ -219,6 +228,10 @@
   // and book.Recipes (Jiya's MachineOf). null while the file is still downloading ("Loading recipes...").
   /// Tests: HomeTests
   private RecipeBook? book;
+  private readonly CancellationTokenSource recipeLoadCancellation = new();
+  private string? recipeLoadError;
+  private bool isLoadingRecipes;
+  private bool disposed;
 
   // Week 7 (#32, stub by Claude for the layout): the dropdown writes the picked option's value here: the item's id as
   // text,
@@ -226,11 +239,51 @@
   // Tests: HomeTests (Dropdown_..., PleaseSelectAgain_HidesTheOutput, ChangeItem_UpdatesOutputLive)
   private string? selectedItemId;
 
-  protected override async Task OnInitializedAsync()
+  protected override Task OnInitializedAsync() => LoadRecipesAsync();
+
+  private async Task LoadRecipesAsync()
   {
-    string text = await Http.GetStringAsync("recipes.json");
-    book = new Recipes().Parse(text);
-    manifold = new Manifold(book.Recipes);
+    if (disposed || isLoadingRecipes) return;
+    isLoadingRecipes = true;
+    recipeLoadError = null;
+    var loadToken = recipeLoadCancellation.Token;
+    try
+    {
+      var text = await Http.GetStringAsync("recipes.json", loadToken);
+      loadToken.ThrowIfCancellationRequested();
+      RecipeBook loadedBook;
+      try
+      {
+        loadedBook = new Recipes().Parse(text);
+      }
+      catch (Exception error) when (error is JsonException or InvalidOperationException or ArgumentException or NullReferenceException)
+      {
+        // Missing collections currently cause NullReferenceException in the parser.
+        // Keep that data-file failure inside this parsing boundary.
+        recipeLoadError = error is InvalidOperationException or ArgumentException
+          ? $"Recipe data is invalid: {error.Message}"
+          : "Recipe data is invalid. Please try again.";
+        return;
+      }
+      manifold = new Manifold(loadedBook.Recipes);
+      book = loadedBook;
+    }
+    catch (OperationCanceledException) when (loadToken.IsCancellationRequested)
+    {
+      // Leaving the page cancels its download; this is not a loading error.
+    }
+    catch (OperationCanceledException)
+    {
+      recipeLoadError = "Loading recipes timed out. Please try again.";
+    }
+    catch (HttpRequestException)
+    {
+      recipeLoadError = "Could not load recipes. Check your connection and try again.";
+    }
+    finally
+    {
+      isLoadingRecipes = false;
+    }
   }
   private Item? selectedItem => FindSelectedItem();
   private string? selectedAmount = null!;
@@ -496,6 +549,10 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
 
   public async ValueTask DisposeAsync()
   {
+    if (disposed) return;
+    disposed = true;
+    recipeLoadCancellation.Cancel();
+    recipeLoadCancellation.Dispose();
     CancelRateDelay();
     if (flowScroll is not null)
     {

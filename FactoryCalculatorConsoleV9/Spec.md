@@ -130,6 +130,11 @@ Example (from issue #44): 100 Screw on Mk.1, every Miner on Normal: 1 Miner, 1 S
 \-Total Machines needed  
  \-Total Item needed
 \-Web Page:
+\-The theme button switches between dark and light. The page starts dark and reads a saved theme when browser storage is available.
+\-If the saved theme cannot be read, keep the current theme. A theme selection applies immediately even if the browser cannot save it; a storage failure must not stop the calculator from working.
+\-While recipes are downloading, show "Loading recipes..." and hide the form.
+\-If the download fails, times out, or the recipe data cannot be read, show a clear error and a Retry button instead of loading forever. An unknown item reference still shows its item id in the error.
+\-Retry downloads recipes.json again, clears the old error and shows loading while it waits. Show the form only after the file is read successfully. Closing the page cancels a pending download.
 \-When the user types a valid amount with an item selected, the page waits 200 ms after the latest edit before calculating that amount.
 \-Another edit cancels the pending wait and starts a fresh 200 ms wait for the latest valid amount. Amounts replaced during that wait are not calculated.
 \-Validation stays immediate. An empty, zero, negative, decimal or non-number amount shows the input error, hides the old output and cancels the pending update.
@@ -195,7 +200,7 @@ Example: 100 Screw on Mk.1: the 6 splitters get colours 1 to 6, then the output 
 \-A small colour dot on every line of the splitter list in the main belt card, and on the output box, opens the palette. The current colour is marked. A click on a colour changes the colour of that splitter or the output, and the palette closes.
 \-You may pick a colour that another splitter or the output already has. Only the one you clicked changes.
 \-When the amount, the belt level, the pipe level or a node pick changes, every splitter that is still there and the output keep their colour, picked or not. The colour of a splitter that is gone is forgotten; when it comes back, it gets the least used colour again.
-\-A new item, or a reload of the page, starts again with the palette colours. Nothing is saved in the browser.
+\-A new item, or a reload of the page, starts again with the palette colours. These palette colours are not saved in the browser.
 Example: 120 Iron Ingot  
 Smelter x 4 makes Iron Ingot needs 120 Iron ore  
 Miner x 4 Makes Iron Ore needs Nothing  
