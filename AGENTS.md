@@ -28,5 +28,5 @@ I am learning C# and .NET. I know some Java and Python. English is my second lan
 ## Commands:
 - `dotnet build` in the V9 folder.
 - `dotnet test` in the V9 folder.
-- `dotnet test --project FactoryCalculator.PixelTests` in the V9 folder, only when I ask for it (about 2.5 minutes, 16 tests: 15 run and 1 is skipped, the PerformanceBenchmarks measurement that runs only on request).
+- `dotnet test --project FactoryCalculator.PixelTests` in the V9 folder, only when I ask for it (about 4.5 minutes, 30 tests: 29 run and 1 is skipped, the PerformanceBenchmarks measurement that runs only on request).
 
