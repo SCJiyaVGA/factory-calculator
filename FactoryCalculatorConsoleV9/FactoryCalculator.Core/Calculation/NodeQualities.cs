@@ -50,6 +50,17 @@ public static class NodeQualities
     public static NodeQuality? Common(List<NodeQuality> qualities, NodeQuality lastPick)
     {
         // TODO (Jiya): write Common (the rules are in the comment above).
-        throw new NotImplementedException();
+        if (qualities.Count == 0)
+        {
+            return lastPick;
+        }
+        else if (qualities.All(quality => quality == qualities[0]))
+        {
+            return qualities[0];
+        }
+        else
+        {
+            return null;
+        }
     }
 }
