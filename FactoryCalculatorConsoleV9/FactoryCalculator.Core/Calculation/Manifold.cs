@@ -56,9 +56,9 @@ public class Manifold
     // TODO (Jiya): give newQuality to the private Makers below, and use it there instead of NodeQuality.Normal.
     // Tests: ManifoldTests (NewQuality_...)
     public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, NodeQuality newQuality = NodeQuality.Normal)
-        => Makers(item, load, levels, picks, firstNumber, new PlanBudget());
+        => Makers(item, load, levels, picks, firstNumber, new PlanBudget(), newQuality);
 
-    private List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, PlanBudget budget)
+    private List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, PlanBudget budget, NodeQuality newQuality)
     {
         if (!double.IsFinite(load) || load < 0) throw new ArgumentOutOfRangeException(nameof(load));
         var makers = new List<LineMaker>();
@@ -72,7 +72,7 @@ public class Manifold
             budget.AddMachine();
             if (NodeQualities.HasQuality(recipe.Machine))
             {
-                quality = number < picks.Count ? picks[number] : NodeQuality.Normal;
+                quality = number < picks.Count ? picks[number] : newQuality;
             }
             else
             {
@@ -140,9 +140,9 @@ public class Manifold
     // TODO (Jiya): give newQuality through the private Lines and NewLines down to Makers.
     // Tests: ManifoldTests (NewQuality_...)
     public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
-        => Lines(item, users, levels, picks, new PlanBudget());
+        => Lines(item, users, levels, picks, new PlanBudget(), newQuality);
 
-    private List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, PlanBudget budget)
+    private List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, PlanBudget budget, NodeQuality newQuality)
     {
         var result = new List<MainLine>();
         var load = 0.0;
@@ -155,7 +155,7 @@ public class Manifold
         {
             if (load + user.PerMinute > lineSpeed)
             {
-                line = NewLines(item, number, load, feeds, levels, picks, nextNumber, budget);
+                line = NewLines(item, number, load, feeds, levels, picks, nextNumber, budget, newQuality);
                 result.Add(line);
                 nextNumber = nextNumber + line.Makers.Count;
                 number++;
@@ -165,16 +165,16 @@ public class Manifold
             feeds.Add(user);
             load = load + user.PerMinute;
         }
-        line = NewLines(item, number, load, feeds, levels, picks, nextNumber, budget);
+        line = NewLines(item, number, load, feeds, levels, picks, nextNumber, budget, newQuality);
         result.Add(line);
         return result;
     }
 
-    private MainLine NewLines(Item item, int number, double load, List<LineUser> feeds, LineLevels levels, Dictionary<(Item item, int Number), List<NodeQuality>> pick, int nextNumber, PlanBudget budget)
+    private MainLine NewLines(Item item, int number, double load, List<LineUser> feeds, LineLevels levels, Dictionary<(Item item, int Number), List<NodeQuality>> pick, int nextNumber, PlanBudget budget, NodeQuality newQuality)
     {
         budget.AddLine();
         var picks = pick.TryGetValue((item, number), out var p) ? p : new List<NodeQuality>();
-        var makers = Makers(item, load, levels, picks, nextNumber, budget);
+        var makers = Makers(item, load, levels, picks, nextNumber, budget, newQuality);
         var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
         var outputs = new List<RecipeOutput>();
         foreach (var output in recipe.Outputs)
@@ -203,13 +203,13 @@ public class Manifold
     {
         if (!double.IsFinite(wanted) || wanted <= 0) throw new ArgumentOutOfRangeException(nameof(wanted));
         var budget = new PlanBudget();
-        var output = NewLines(item, 1, wanted, [], levels, picks, 1, budget);
+        var output = NewLines(item, 1, wanted, [], levels, picks, 1, budget, newQuality);
         var users = new Dictionary<Item, List<LineUser>>();
         var mainLines = new List<MainLine>();
         AddUsers(item, output.Makers, users);
         foreach (var next in ItemOrder(item).Skip(1))
         {
-            var itemLines = Lines(next, users[next], levels, picks, budget);
+            var itemLines = Lines(next, users[next], levels, picks, budget, newQuality);
             mainLines.AddRange(itemLines);
             foreach (var newLine in itemLines)
             {
