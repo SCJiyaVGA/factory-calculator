@@ -193,12 +193,15 @@ function paint(state) {
         if (makers.length === 0) return;
         const isOutput = splitters.length === 0;
         if (isOutput && (output === null || output.dataset.output !== itemId)) return;
-        // Jiya's "U on the left" (2026-12-17): with splitter boxes the belt runs left along the merger line (from its
-        // last maker), goes down at the left end, and runs to the right along the splitter line. Without them it stays
+        // Jiya's "U on the left" (2026-12-17): with splitter boxes the belt runs left (from its last maker, on its own
+        // return line), goes down at the left end, and runs to the right along the splitter line. Without them it stays
         // one line. (Not "U on the right": there Splitter 1 was on the right and its line crossed the others.)
         const twoLines = splitters.length > 1;
         const laneY = grid.y(lane.top + ROW / 2, LANE);
         const splitterY = grid.y(lane.top + ROW + ROW / 2, LANE);
+        // Jiya's "own return line" (2026-12-18, found by Sol): the belt runs back to the left on its own height, between
+        // the merger boxes and the splitter boxes (the border of the two rows), never over the merger line again.
+        const returnY = grid.y(lane.top + ROW, LANE);
         const cardBottom = grid.y(rect.bottom, 0);
         const middle = maker => maker.rect.left + maker.rect.width / 2;
         const startX = grid.x(middle(makers[0]), LANE);
@@ -207,11 +210,12 @@ function paint(state) {
         const endSource = isOutput ? output : splitters[splitters.length - 1].element;
         const group = element("g", { class: "ml-line" });
         fragment.appendChild(group);
-        // Two lines: down from the first maker, right to the last maker (the mergers sit on it), then left to the
-        // corner, down to the splitter line and right to its end. One line: down from the first maker and right.
+        // Two lines: down from the first maker, right to the last maker (the mergers sit on it), down to the return
+        // line, left to the corner, down to the splitter line and right to its end. One line: down from the first
+        // maker and right.
         const lastX = grid.x(middle(makers[makers.length - 1]), LANE);
         const trunk = twoLines
-            ? `M ${startX} ${cardBottom} V ${laneY} H ${lastX} H ${leftX} V ${splitterY} H ${endX}`
+            ? `M ${startX} ${cardBottom} V ${laneY} H ${lastX} V ${returnY} H ${leftX} V ${splitterY} H ${endX}`
             : `M ${startX} ${cardBottom} V ${laneY} H ${endX}`;
         group.appendChild(colored(element("path", { d: trunk }), "ml-path ml-trunk", endSource));
         makers.slice(1).forEach(maker => {
