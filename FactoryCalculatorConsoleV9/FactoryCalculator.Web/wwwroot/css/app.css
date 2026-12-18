@@ -1087,13 +1087,15 @@ body {
 
 /* the same card as the old main belt card (week 8); a main pipe gets a dashed left side, so belts and pipes are easy to tell apart.
    Jiya's wish after the browser check: a row. The makers sit at the bottom of the card, right above the lane, so their
-   short lines down into the lane show that they are connected to the belt; all labels are in one column on their right. */
+   short lines down into the lane show that they are connected to the belt; all labels are in one column on their right.
+   Jiya's wish (2026-12-18): only 1px between the border and the makers, at the top and at the bottom
+   (.line-labels keeps the old 14px and 10px for the text). Tests: CardGapTests (PixelTests) */
 .line-card {
     display: flex;
     flex-direction: row;
     align-items: flex-end;
     gap: 24px;
-    padding: 14px 16px 10px;
+    padding: 1px 16px;
     background: var(--panel);
     border: 1px solid var(--border-strong);
     border-left: 4px solid var(--accent);
@@ -1153,7 +1155,8 @@ body {
     gap: 16px;
 }
 
-/* the labels on the right of the makers, at the top of the card: the head, the merger list and the splitter list */
+/* the labels on the right of the makers, at the top of the card: the head, the merger list and the splitter list.
+   13px + 9px of their own, with the 1px of the card: the text is still 14px from the top and 10px from the bottom. */
 .line-labels {
     display: flex;
     flex-direction: column;
@@ -1161,6 +1164,7 @@ body {
     align-self: flex-start;
     gap: 12px;
     min-width: 260px;
+    padding: 13px 0 9px;
 }
 
 .line-maker {
