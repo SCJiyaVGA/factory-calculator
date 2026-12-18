@@ -133,12 +133,16 @@ public class LineTests(PageServer server)
     // The expected result is:
     //   every belt: no two sideways pieces of its line lie on top of each other;
     //   a belt with a splitter box: one piece runs back to the left on its own height ("the return line"), lower than
-    //   the merger boxes and higher than the splitter boxes, so it touches no box.
-    [Fact]
-    public async Task BeltLine_NeverRunsTwiceOverTheSamePlace()
+    //   the merger boxes and higher than the splitter boxes, so its whole width (3 px) touches no box.
+    // The scales are the same as in the arrow head test: the browser rounds the heights to screen pixels differently.
+    [Theory]
+    [InlineData(1.25, 1536)]
+    [InlineData(1.375, 1396)]
+    [InlineData(1.5, 1280)]
+    public async Task BeltLine_NeverRunsTwiceOverTheSamePlace(double scale, int windowWidth)
     {
         // Arrange: 100 Screw on Mk.1 (issue #44) has belts with mergers and splitters, and the output belt
-        await using var page = await ManifoldPage.Open(server.Url, scale: 1.25, windowWidth: 1536, item: "Screw", amount: "100");
+        await using var page = await ManifoldPage.Open(server.Url, scale, windowWidth, item: "Screw", amount: "100");
 
         // Act: read every belt with the pieces of its line
         var belts = await page.Belts();
@@ -161,8 +165,9 @@ public class LineTests(PageServer server)
                 }
             }
             if (belt.Splitters.Count == 0) continue;
-            var below = belt.Top + BoxHeight / 2;
-            var above = belt.Splitters.Min(splitter => splitter.Y) - BoxHeight / 2;
+            // The edges of the boxes, plus half the width of the belt line, so the line itself stays off the boxes.
+            var below = belt.Top + BoxHeight / 2 + BeltWidth / 2;
+            var above = belt.Splitters.Min(splitter => splitter.Y) - BoxHeight / 2 - BeltWidth / 2;
             if (!belt.Pieces.Any(piece => piece.To < piece.From && piece.Y > below && piece.Y < above))
             {
                 wrong.Add($"{belt.Name}: no piece runs back to the left between height {below:0.#} and {above:0.#} "
@@ -175,6 +180,9 @@ public class LineTests(PageServer server)
 
     // The height of a merger or splitter box (BOX_H in manifold-lines.js).
     private const double BoxHeight = 22;
+
+    // The width of a belt line (LANE in manifold-lines.js).
+    private const double BeltWidth = 3;
 
     // What is wrong with these arrows: no line or no arrow head found, or the arrow head is beside its line.
     private static IEnumerable<string> ArrowFaults(List<ArrowLine> arrows, string where)
