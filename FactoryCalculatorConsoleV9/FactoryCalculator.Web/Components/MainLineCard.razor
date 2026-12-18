@@ -1,0 +1,206 @@
+@* Week 9 (#44, step 7a, layout by Claude): one main belt or main pipe of the manifold for every item
+   (Spec.md, Web Page, Manifold for every item). Since step 7b the page shows it (ItemBand, ManifoldView).
+   .line-slot holds the card and, under it, its lane: the empty room where the line of this belt will run (part 2).
+   In the card, two parts side by side (Jiya's wish after the browser check: the machines look connected to the belt):
+     the makers (left)   one machine card per maker, at the bottom of the card, right above the lane. A Miner, an Oil
+                         Extractor and a Resource Well Extractor have their own node dropdown above their card.
+                         The by-products are in a container next to the makers.
+     the labels (right)  one column, top to bottom:
+       the head          the name (BeltText.LineName) and the load (BeltText.Load)
+       the mergers       "Merger 1 ← Constructor 2" (BeltText.Merger): not when the line has only one maker
+       the splitters     "Splitter 1 → Constructor 1 (Screw) · 10/min" (BeltText.Splitter): not on the output line,
+                         which has no users. With a colour, each line starts with its ColorDot.
+   Data tags for the lines (part 2): a maker has data-machine = "item id/machine number". A splitter has data-user with
+   the same text as the machine it feeds (in a band below), a merger has data-maker with the text of its maker.
+   The texts come from Jiya's BeltText, DisplayName and RateText. Picks go up with OnNodeChanged and OnSplitterColorChanged.
+   Tests: MainLineCardTests *@
+
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+<div class="line-slot" data-line="@Key(Line.Item, Line.Number)">
+    @* Week 9 (#44, Jiya's "Show details" switch): line-card--details shows the merger list and the splitter list
+       (app.css). Without it they are only hidden, so they stay in the page for manifold-lines.js. *@
+    <section class="line-card @(Line.Item.IsFluid ? "line-card--pipe" : "") @(ShowDetails ? "line-card--details" : "")">
+        <div class="line-makers">
+            @for (var index = 0; index < Line.Makers.Count; index++)
+            {
+                // Copies for the dropdown: the loop's own index has gone on when the user picks.
+                var maker = Line.Makers[index];
+                var place = index + 1;
+                <div class="line-maker" data-machine="@Key(Line.Item, maker.Tile.Number)">
+                    @if (HasNode(maker.Machine))
+                    {
+                        <label class="line-node">
+                            <span class="line-node-label">Node</span>
+                            <select class="line-node-quality" value="@(maker.Quality ?? NodeQuality.Normal)"
+                                    @onchange="args => ChangeNode(place, args)">
+                                @foreach (var quality in Enum.GetValues<NodeQuality>())
+                                {
+                                    <option value="@quality">@quality</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    <MachineTileCard Tile="maker.Tile" Machine="maker.Machine" Output="Line.Item" InputColor="InputColorOf(maker)" />
+                </div>
+            }
+
+            @if (Line.ByProducts.Count > 0)
+            {
+                <div class="line-container">
+                    <div class="container-box">
+                        <span class="container-label">Container</span>
+                        @foreach (var byProduct in Line.ByProducts)
+                        {
+                            <div class="container-item">
+                                @DisplayName.For(byProduct.Item)
+                                <span class="container-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="line-labels">
+            <header class="line-head">
+                <h3 class="line-name">@BeltText.LineName(Line)</h3>
+                @if (Levels is not null)
+                {
+                    <span class="line-load" title="Per minute / line speed">@BeltText.Load(Line.Item, Line.PerMinute, Levels)</span>
+                }
+            </header>
+
+            @if (Line.Makers.Count > 1)
+            {
+                <ol class="merger-list">
+                    @for (var index = 1; index < Line.Makers.Count; index++)
+                    {
+                        var maker = Line.Makers[index];
+                        var merger = BeltText.Merger(index);
+                        <li class="merger" data-maker="@Key(Line.Item, maker.Tile.Number)">
+                            <span class="merger-name">@merger</span>
+                            <span class="merger-maker">← @DisplayName.For(maker.Machine) @maker.Tile.Number</span>
+                        </li>
+                    }
+                </ol>
+            }
+
+            @if (Line.Users.Count > 0)
+            {
+                <ol class="line-splitter-list">
+                    @for (var index = 0; index < Line.Users.Count; index++)
+                    {
+                        var user = Line.Users[index];
+                        var color = ColorOf?.Invoke(Line.Item, user.Makes, user.MachineNumber) ?? 0;
+                        int? dataColor = color > 0 ? color : null;
+                        var name = BeltText.Splitter(Line.Item, index, Line.Users.Count);
+                        <li class="line-splitter @(color > 0 ? $"palette-{color}" : "")" data-user="@Key(user.Makes, user.MachineNumber)"
+                            data-color="@dataColor">
+                            @if (color > 0)
+                            {
+                                <ColorDot Color="color" Label="@($"Colour of {name}")" OnColorChanged="@((int picked) => ChangeColor(user, picked))" />
+                            }
+                            <span class="line-splitter-name">@name</span>
+                            <span class="line-splitter-user">→ @UserName(user)</span>
+                            <span class="line-splitter-rate">· @RateText.For(Line.Item, user.PerMinute)</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </section>
+    @* Jiya's "U on the left" (2026-12-17): with a splitter box (more than one user) the lane holds two lines, the
+       merger line on top and the splitter line under it (app.css, line-lane--two; drawn by manifold-lines.js). *@
+    <div class="line-lane @(Line.Users.Count > 1 ? "line-lane--two" : "")"></div>
+</div>
+
+@code {
+    // The main belt or main pipe to draw (from ManifoldPlan: MainLines or Output).
+    [Parameter] public MainLine Line { get; set; } = default!;
+
+    // The levels of the page, for the load. null = no load.
+    [Parameter] public LineLevels? Levels { get; set; }
+
+    // Which machine makes an item, for the splitter list ("Constructor 1 (Screw)"): a LineUser has no Machine.
+    // The page gives it from the recipes.
+    [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
+
+    // Week 9 (#44, step 7a part 2): the colour of one splitter (1 to 8, 0 = no colour). null = no colours at all.
+    // It is asked with (line item, item the machine makes, machine number), the same key as LineColorPick, because
+    // a colour belongs to the machine it feeds (Spec.md, Colours). The card asks it two ways:
+    //   for every splitter of this line:          (Line.Item, user.Makes, user.MachineNumber)
+    //   for every input of the makers of this line: (input item, Line.Item, maker number), so the input on the
+    //   machine card has the colour of the splitter that feeds it.
+    [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
+
+    // Week 9 (#44, Jiya's "Show details" switch): true shows the merger list and the splitter list. Off (false) at the start.
+    [Parameter] public bool ShowDetails { get; set; }
+
+    // Called when the user picks a node quality for one maker of this line.
+    [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
+
+    // Called when the user picks a colour in the palette of one splitter.
+    [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
+
+    private MainLine? renderedLine;
+    private LineLevels? renderedLevels;
+    private bool renderedDetails;
+    private Func<Item, Machine>? renderedMachineOf;
+    private EventCallback<LineNodePick> renderedNodeChanged;
+    private EventCallback<LineColorPick> renderedSplitterChanged;
+    private int[] renderedColors = [];
+
+    // A color belongs to a splitter and to the machine input it feeds. Check both here.
+    // Compare values because ColorOf can keep the same delegate while its dictionary changes.
+    private IEnumerable<int> Colors()
+    {
+        foreach (var user in Line.Users)
+            yield return ColorOf?.Invoke(Line.Item, user.Makes, user.MachineNumber) ?? 0;
+        foreach (var maker in Line.Makers)
+            foreach (var input in maker.Tile.Inputs)
+                yield return ColorOf?.Invoke(input.Item, Line.Item, maker.Tile.Number) ?? 0;
+    }
+
+    protected override bool ShouldRender() =>
+        !ReferenceEquals(Line, renderedLine) || Levels != renderedLevels || ShowDetails != renderedDetails ||
+        !Equals(MachineOf, renderedMachineOf) || !OnNodeChanged.Equals(renderedNodeChanged) ||
+        !OnSplitterColorChanged.Equals(renderedSplitterChanged) || !Colors().SequenceEqual(renderedColors);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        renderedLine = Line;
+        renderedLevels = Levels;
+        renderedDetails = ShowDetails;
+        renderedMachineOf = MachineOf;
+        renderedNodeChanged = OnNodeChanged;
+        renderedSplitterChanged = OnSplitterColorChanged;
+        renderedColors = Colors().ToArray();
+    }
+
+    // Spec.md: only these three have a node dropdown (a Water Extractor has no quality).
+    private static bool HasNode(Machine machine) =>
+        machine is Machine.Miner or Machine.OilExtractor or Machine.ResourceWellExtractor;
+
+    // The colours of the inputs of one maker: the splitters on the lines of its input items that feed this machine.
+    // null when there are no colours, so the machine card looks like before.
+    private Func<Item, int>? InputColorOf(LineMaker maker) =>
+        ColorOf is null ? null : input => ColorOf(input, Line.Item, maker.Tile.Number);
+
+    // The tag of one machine for the lines: "item id/machine number", the same text on both ends of a line.
+    private static string Key(Item item, int number) => $"{item.Id}/{number}";
+
+    // The machine a splitter feeds, like "Constructor 1 (Screw)".
+    private string UserName(LineUser user) =>
+        $"{DisplayName.For(MachineOf(user.Makes))} {user.MachineNumber} ({DisplayName.For(user.Makes)})";
+
+    // The dropdown gives the option value as text ("Pure"), so turn it back into a NodeQuality.
+    private Task ChangeNode(int place, ChangeEventArgs args) =>
+        OnNodeChanged.InvokeAsync(new LineNodePick(Line.Item, Line.Number, place, Enum.Parse<NodeQuality>(args.Value!.ToString()!)));
+
+    // A colour picked in the palette of one splitter goes up with the machine it feeds.
+    private Task ChangeColor(LineUser user, int color) =>
+        OnSplitterColorChanged.InvokeAsync(new LineColorPick(Line.Item, user.Makes, user.MachineNumber, color));
+}

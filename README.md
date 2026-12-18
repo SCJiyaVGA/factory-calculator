@@ -3,9 +3,11 @@
 This app shows the production line you need in the game Satisfactory. You pick an item and how many you want per minute, and the page shows every step, the machines and the ore you need.
 
 - You can change the node quality, the belt level and the pipe level.
-- When a belt or a pipe cannot carry the amount, the page splits the production into more flows, side by side.
+- Every item on the way has its own main belts (or main pipes for fluids), like a manifold in the game: the machines that make an item put it on a main belt, and the machines that need it take it off with a splitter. When a belt is full, a new main belt starts.
+- The page draws the belts from the ores at the top down to the item you want, with a line from every splitter to the machine it feeds. The "Show details" switch shows the list of mergers and splitters of every belt.
+- When the item you want is more than one belt or pipe can carry, the output box shows a warning with what one belt really carries.
 
-![The page with 20 Rotor per minute on belt level Mk.1](docs/page.png)
+![The page with 100 Screw per minute on belt level Mk.1](docs/page.png)
 
 ## How to start the page
 

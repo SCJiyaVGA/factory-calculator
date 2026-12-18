@@ -1,0 +1,44 @@
+[
+  {
+    "metric": "First drawing ready",
+    "before": 5252.800000011921,
+    "after": 817.1000000238419,
+    "unit": "ms",
+    "speedup": 6.428588911832886
+  },
+  {
+    "metric": "Full SVG redraw",
+    "before": 4231.0999999940395,
+    "after": 216.60000002384186,
+    "unit": "ms",
+    "speedup": 19.534164356086375
+  },
+  {
+    "metric": "Horizontal scroll",
+    "before": 4647.4000000059605,
+    "after": 28.900000005960464,
+    "unit": "ms",
+    "speedup": 160.809688548355
+  },
+  {
+    "metric": "Theme change",
+    "before": 7435.899999976158,
+    "after": 484.30000001192093,
+    "unit": "ms",
+    "speedup": 15.353912863500156
+  },
+  {
+    "metric": "Forced layout passes",
+    "before": 29975,
+    "after": 3,
+    "unit": "count",
+    "speedup": 9991.666666666666
+  },
+  {
+    "metric": "Merger label generation",
+    "before": 545.4897,
+    "after": 0.477,
+    "unit": "ms",
+    "speedup": 1143.5842767295596
+  }
+]

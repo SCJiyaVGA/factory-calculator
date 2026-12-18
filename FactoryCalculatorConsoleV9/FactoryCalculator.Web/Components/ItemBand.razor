@@ -1,0 +1,38 @@
+@* Week 9 (#44, step 7a, layout by Claude): one band of the manifold for every item (Spec.md, Web Page,
+   Manifold for every item): the name of its item, then one MainLineCard per main belt (or main pipe) of that item,
+   side by side, in number order. The bands go one under the other on the page (the ores at the top).
+   The band has no logic of its own: it gives everything on to its cards, and their picks come up through it.
+   Tests: ItemBandTests *@
+
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
+@using FactoryCalculator.Core.Models
+
+<section class="item-band" data-item="@Item.Id">
+    <h2 class="item-band-name">@DisplayName.For(Item)</h2>
+    <div class="item-band-lines">
+        @foreach (var line in Lines.OrderBy(line => line.Number))
+        {
+            <MainLineCard @key="line.Number" Line="line" Levels="Levels" MachineOf="MachineOf" ColorOf="ColorOf"
+                          OnNodeChanged="OnNodeChanged" OnSplitterColorChanged="OnSplitterColorChanged" ShowDetails="ShowDetails" />
+        }
+    </div>
+</section>
+
+@code {
+    // The item of this band.
+    [Parameter] public Item Item { get; set; } = default!;
+
+    // The main lines of that item (from ManifoldPlan).
+    [Parameter] public List<MainLine> Lines { get; set; } = [];
+
+    // The same as in MainLineCard: the band gives them on to every card.
+    [Parameter] public LineLevels? Levels { get; set; }
+    [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
+    [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
+    [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
+    [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
+
+    // Week 9 (#44, Jiya's "Show details" switch): given on to every card.
+    [Parameter] public bool ShowDetails { get; set; }
+}

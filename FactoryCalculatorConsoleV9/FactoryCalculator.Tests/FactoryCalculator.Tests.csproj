@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="bunit" Version="2.15.2" />
+    <PackageReference Include="coverlet.MTP" Version="10.1.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FactoryCalculator.Core\FactoryCalculator.Core.csproj" />
+    <ProjectReference Include="..\FactoryCalculator.Web\FactoryCalculator.Web.csproj" />
+  </ItemGroup>
+
+  <!-- Week 8 (#35): the build copies recipes.json next to the test program. The tests read it there (TestRecipes.cs). -->
+  <ItemGroup>
+    <None Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="recipes.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

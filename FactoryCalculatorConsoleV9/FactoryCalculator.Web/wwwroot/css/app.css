@@ -1,0 +1,1420 @@
+/* ==========================================================================
+   Factory Calculator - styles
+   Written by Claude (styling is not part of the lesson).
+   The class names come from the tests (HomeTests, MachineTileCardTests, ThemeToggleTests, ColorDotTests, and since
+   week 9 MainLineCardTests, ItemBandTests, OutputBoxTests and ManifoldViewTests).
+   Week 9 (#44, step 7b-3): the rules of the old flow page (flows, steps, belts, main belt cards) are gone.
+   Helper classes that no test needs are marked "helper".
+   ========================================================================== */
+
+/* ---------- Colours: dark is the default, light is a second set ---------- */
+
+:root,
+.theme-dark {
+    --bg: #141414;
+    --panel: #1b1b1b;
+    --card: #222222;
+    --card-raised: #2a2a2a;
+    --border: #333333;
+    --border-strong: #4a4a4a;
+    --text: #ececec;
+    --muted: #9b9b9b;
+    --accent: #f39c33;
+    --accent-soft: rgba(243, 156, 51, 0.14);
+    --bar-track: #3a3a3a;
+    --line: #6a6a6a;
+    --error: #ff7a6b;
+    --error-soft: rgba(255, 122, 107, 0.12);
+    /* Week 8 (#39): the palette of the splitters and the outputs (Spec.md, Colours), light enough for a dark page
+       (5:1 or more against the panels) */
+    --palette-1: #5aa9ff;   /* blue */
+    --palette-2: #4fcf8e;   /* green */
+    --palette-3: #b794ff;   /* violet */
+    --palette-4: #ff85bd;   /* pink */
+    --palette-5: #3fd0e0;   /* cyan */
+    --palette-6: #f2d14c;   /* yellow */
+    --palette-7: #ff6f61;   /* red */
+    --palette-8: #ffa64d;   /* orange */
+    color-scheme: dark;
+}
+
+.theme-light {
+    --bg: #f5f2ec;
+    --panel: #ffffff;
+    --card: #faf8f4;
+    --card-raised: #ffffff;
+    --border: #e3ddd2;
+    --border-strong: #cbc3b5;
+    --text: #1e1e1e;
+    --muted: #6b665d;
+    --accent: #d9790c;
+    --accent-soft: rgba(217, 121, 12, 0.12);
+    --bar-track: #e6e0d6;
+    --line: #a39d92;
+    --error: #c2382a;
+    --error-soft: rgba(194, 56, 42, 0.08);
+    /* Week 8 (#39): the same 8 colours, darker for a light page (3.6:1 or more against the panels) */
+    --palette-1: #1f6fd1;
+    --palette-2: #1e8a52;
+    --palette-3: #7a4fd6;
+    --palette-4: #c93a7e;
+    --palette-5: #0e8a9a;
+    --palette-6: #9a7400;
+    --palette-7: #d23b2f;
+    --palette-8: #c25e00;
+    color-scheme: light;
+}
+
+:root {
+    --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "Courier New", monospace;
+    --radius: 12px;
+    --radius-small: 8px;
+}
+
+/* ---------- Page ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    background: #141414;
+    font-family: var(--font-ui);
+}
+
+/* .app is the outside div of the page (HomeTests). It also has theme-dark or theme-light. */
+.app {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 32px 16px 48px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+/* helper: the title area */
+.app-header {
+    position: relative;
+    max-width: 1240px;
+    margin: 0 auto 32px;
+    text-align: center;
+}
+
+.app-header h1 {
+    margin: 0 0 6px;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* helper */
+.app-subtitle {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* helper: week 5 - the form bar on top, the flow panel under it (HomeTests: .form-bar, .flow-panel) */
+/* week 6 (belt fix, Jiya's choice): the flow panel uses the full window width,
+   the other panels (form bar, loading) stay 1240px in the middle */
+.app-main {
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.app-main > .panel:not(.flow-panel) {
+    width: 100%;
+    max-width: 1240px;
+    justify-self: center;
+}
+
+/* helper: one rounded box */
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+}
+
+/* helper */
+.panel-title {
+    margin: 0 0 18px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* helper */
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.panel-head .panel-title {
+    margin: 0;
+}
+
+/* helper */
+.panel-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* helper: the text under the form */
+.panel-hint {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* helper: week 6 (#26) - shown while recipes.json is still downloading (HomeTests: .loading) */
+.loading {
+    margin: 40px 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* helper: shown in the flow panel before there is a result */
+.flow-empty {
+    margin: 40px 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ---------- Form: dropdown and amount box ---------- */
+
+/* helper */
+.field-label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.field-label + select,
+.field-label + input {
+    margin-bottom: 18px;
+}
+
+/* week 8 (#41): a fixed height, because a text box and a dropdown are not the same height on their own
+   (in Firefox the How much box was about 2px taller than the dropdowns) */
+#item,
+#rate,
+#belt-level,
+#pipe-level,
+#node-quality {
+    display: block;
+    width: 100%;
+    height: 3rem;
+    padding: 11px 14px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#item:focus,
+#rate:focus,
+#belt-level:focus,
+#pipe-level:focus,
+#node-quality:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#item optgroup {
+    color: var(--muted);
+    font-style: normal;
+}
+
+#item option {
+    color: var(--text);
+    background: var(--card);
+}
+
+/* ---------- Week 5: the form bar (one row at the top) ----------
+   <section class="panel form-bar">
+     <h2 class="panel-title">What do you want to make?</h2>
+     <div class="form-field"> label + #item </div>
+     <div class="form-field"> label + #rate + .rate-error </div>
+     <p class="panel-hint">...</p>
+   </section>
+   "form-field" is a helper.
+   ---------------------------------------------------------------- */
+
+/* week 7 (#33): one more field, the belt level. (The "Parallel flows" switch from week 7 was removed in #40.)
+   The belt level column is max-content: as wide as its longest option, so the text is never cut.
+   week 8 (belt and pipe split): one more max-content column for the pipe level, after the belt level.
+   week 8 (#41, the top bar on one line): a label never wraps, and no column is narrower than its label and its box
+   (minmax(max-content, ...)), so all labels are on one line and all boxes are on one line. The Item column and the
+   How much column share the free room (1fr and 0.6fr). When the window is too narrow, the bar changes (the media
+   queries right under these rules): first the title goes above the fields, then the fields go 2 x 2, on a phone one
+   under the other.
+   week 9 (#44, Jiya's "Show details" switch): one more max-content column for the switch, after the pipe level. */
+.form-bar {
+    display: grid;
+    grid-template-columns: auto minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content max-content;
+    column-gap: 24px;
+    align-items: start;
+    padding: 20px 24px;
+}
+
+/* week 8 (#41): the title sits in the middle of the boxes. It starts under the height of a label (one line of
+   .field-label: 0.9rem x line height 1.45, plus its 8px margin) and is as high as a box (3rem), with its text in the middle. */
+.form-bar .panel-title {
+    display: flex;
+    align-items: center;
+    max-width: 9em;
+    min-height: 3rem;
+    margin: calc(0.9rem * 1.45 + 8px) 0 0;
+    line-height: 1.25;
+}
+
+.form-field {
+    min-width: 0;
+}
+
+/* week 8 (#41): a label is always on one line */
+.form-bar .field-label {
+    white-space: nowrap;
+}
+
+.form-bar .field-label + select,
+.form-bar .field-label + input {
+    margin-bottom: 0;
+}
+
+.form-bar .panel-hint {
+    grid-column: 1 / -1;
+    margin: 12px 0 0;
+}
+
+/* week 9 (#44, Jiya's "Show details" switch): the box under the label is as high as the dropdowns (3rem), so the switch
+   sits in the middle of the row of boxes */
+.switch-box {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+}
+
+/* an on/off switch made from the checkbox: a pill with a round knob that moves to the right when it is on */
+.switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    margin: 0;
+    appearance: none;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.switch::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.switch:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.switch:checked::before {
+    background: var(--panel);
+    transform: translateX(20px);
+}
+
+.switch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* week 8 (#41): a medium window (under 1200px) has no room for the title and the 4 fields in one row,
+   so the title goes on its own line above the fields.
+   week 9 (#44, the "Show details" switch): with 5 fields the title is squeezed into 3 lines under 1280px, so now it
+   goes above the fields in every window under 1280px. */
+@media (width < 1280px) {
+    .form-bar {
+        grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content max-content;
+        row-gap: 12px;
+    }
+
+    .form-bar .panel-title {
+        grid-column: 1 / -1;
+        max-width: none;
+        min-height: 0;
+        margin: 0;
+    }
+}
+
+/* week 8 (#41): a narrow window (under 1000px) has no room for the 4 fields in one row, so they go 2 x 2.
+   week 9 (#44, the "Show details" switch): 5 fields need about 1000px for themselves, so this starts at 1100px now
+   (the fields go 2 by 2, the switch on its own row). */
+@media (width < 1100px) {
+    .form-bar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+/* week 8 (#41): on a phone (under 520px) the fields go one under the other, so every label still fits on one line */
+@media (width < 520px) {
+    .form-bar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* week 6 (scroll box and sticky bar, Jiya's choice): the drawing can be wider than the screen.
+   Week 9 (#44): the drawing is the manifold (ManifoldView), the "tree" below.
+   Only the tree scrolls sideways, inside .flow-scroll. The page does the up/down scroll (no height limit).
+   The box hides its own side bar: .flow-scrollbar under it is the bar you see, and it sticks to the bottom
+   of the screen while the flow is on the screen, so it is there at all times (also at the top of the page).
+   At the end of the tree it stops right under the tree, so it never covers the totals.
+   wwwroot/js/flow-scroll.js keeps the bar and the tree together, and hides the bar when the tree fits.
+   (HomeTests: ..._ScrollBox, ..._StickyBar...) */
+.flow-area {
+    position: relative;
+}
+
+.flow-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    /* hide the box's own side bar; shift + mouse wheel and the touchpad still scroll it */
+    scrollbar-width: none;
+}
+
+.flow-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.flow-scrollbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-top: 4px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+}
+
+/* the inside of the bar: flow-scroll.js makes it as wide as the tree, 1px high so only the bar shows */
+.flow-scrollbar-track {
+    height: 1px;
+}
+
+/* Input, plan and recipe-loading errors share the same readable error style. */
+.rate-error,
+.plan-error,
+.recipe-load-error {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    color: var(--error);
+    background: var(--error-soft);
+    border-radius: var(--radius-small);
+    font-size: 0.9rem;
+}
+
+.recipe-retry {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    font: inherit;
+    cursor: pointer;
+}
+
+.recipe-retry:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Theme button (ThemeToggleTests: .theme-toggle) ---------- */
+
+.theme-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: border-color 0.15s;
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent);
+}
+
+.theme-toggle::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: var(--icon-sun) center / contain no-repeat;
+    mask: var(--icon-sun) center / contain no-repeat;
+}
+
+.theme-light .theme-toggle::before {
+    -webkit-mask-image: var(--icon-moon);
+    mask-image: var(--icon-moon);
+}
+
+/* ---------- Output area (HomeTests: .output) ---------- */
+
+.output {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ---------- One machine card (MachineTileCardTests) ----------
+   Suggested markup for MachineTileCard.razor (all children directly inside):
+
+   <div class="machine-tile machine-tile--partial">      (--partial only when Use < 1)
+     <div class="tile-in">                                (not for a Miner)
+       <div class="tile-in-line">Iron Ingot <span class="tile-rate">15/min</span></div>   (one per input)
+     </div>
+     <span class="machine-icon machine-icon--smelter"></span>
+     <span class="tile-name">Smelter 2</span>
+     <div class="tile-bar"><div class="tile-bar-fill" style="width: 50%"></div></div>
+     <span class="tile-use">50%</span>
+     <div class="tile-out">Iron Plate <span class="tile-rate">10/min</span></div>
+   </div>
+
+   The "IN" and "OUT" words come from the CSS, so the text stays clean for the tests.
+   "machine-icon", "tile-bar" and "tile-rate" are helpers.
+   ---------------------------------------------------------------------- */
+
+.machine-tile {
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    grid-template-areas:
+        "in   in   in"
+        "icon name name"
+        "icon bar  use"
+        "out  out  out";
+    column-gap: 10px;
+    row-gap: 4px;
+    width: 168px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    font-size: 0.85rem;
+}
+
+.machine-tile--partial {
+    border-style: dashed;
+    border-color: var(--border-strong);
+}
+
+.tile-in,
+.tile-out {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+}
+
+.tile-in {
+    grid-area: in;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.tile-out {
+    grid-area: out;
+    padding-top: 10px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+.tile-in::before,
+.tile-out::before {
+    flex-basis: 100%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.tile-in::before {
+    content: "IN";
+}
+
+.tile-out::before {
+    content: "OUT";
+}
+
+/* week 5: one line per input (an Assembler has 2) */
+.tile-in-line {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+}
+
+/* helper: the "15/min" part.
+   Week 6 (Jiya's choice): margin-left: auto keeps the rate on the right, also when a long name
+   (like "Automated Wiring") pushes it to its own line under the name. */
+.tile-rate {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.tile-name {
+    grid-area: name;
+    align-self: end;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* helper: the grey track behind the bar */
+.tile-bar {
+    grid-area: bar;
+    align-self: center;
+    height: 4px;
+    background: var(--bar-track);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+/* the orange part; its width comes from the style="width: ..%" in the markup */
+.tile-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+.tile-use {
+    grid-area: use;
+    align-self: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+/* ---------- Machine icons (pickaxe, flame, gear) ---------- */
+
+:root {
+    --icon-pickaxe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9c4.5-4.5 11.5-4.5 16 0'/%3E%3Cpath d='M12 6.5V21'/%3E%3C/svg%3E");
+    --icon-flame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c.5 3.5 5.5 6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.5 1.5-3.8 2-6 1.5 1 2.5 2.5 2.5 4.5 1.2-2 1.5-5 1-9.5z'/%3E%3C/svg%3E");
+    --icon-gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");
+    --icon-gears: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3Ccircle cx='8' cy='8' r='4.2'/%3E%3Cpath d='M8 1.5v2.3M8 12.2v2.3M1.5 8h2.3M12.2 8h2.3'/%3E%3Ccircle cx='16.5' cy='16.5' r='1.8'/%3E%3Ccircle cx='16.5' cy='16.5' r='4.2'/%3E%3Cpath d='M16.5 10v2.3M16.5 20.7V23M10 16.5h2.3M20.7 16.5H23'/%3E%3C/svg%3E");
+    --icon-crucible: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16l-2 11a2 2 0 0 1-2 1.6H8a2 2 0 0 1-2-1.6z'/%3E%3Cpath d='M20 8l2-2'/%3E%3Cpath d='M9 3.5c0 1.2 1 1.2 1 2.4M13 3c0 1.2 1 1.2 1 2.4'/%3E%3C/svg%3E");
+    --icon-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+    --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/%3E%3C/svg%3E");
+}
+
+/* the box around the icon; works with or without the helper class "machine-icon" */
+[class*="machine-icon--"] {
+    grid-area: icon;
+    align-self: center;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: var(--card-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+[class*="machine-icon--"]::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background-color: var(--accent);
+    -webkit-mask: var(--icon-gear) center / contain no-repeat;
+    mask: var(--icon-gear) center / contain no-repeat;
+}
+
+.machine-icon--miner::before {
+    -webkit-mask-image: var(--icon-pickaxe);
+    mask-image: var(--icon-pickaxe);
+    transform: rotate(-35deg);
+}
+
+.machine-icon--smelter::before {
+    -webkit-mask-image: var(--icon-flame);
+    mask-image: var(--icon-flame);
+}
+
+.machine-icon--constructor::before {
+    -webkit-mask-image: var(--icon-gear);
+    mask-image: var(--icon-gear);
+}
+
+/* week 5: two gears, so an Assembler looks different from a Constructor */
+.machine-icon--assembler::before {
+    -webkit-mask-image: var(--icon-gears);
+    mask-image: var(--icon-gears);
+}
+
+/* week 5 (wiki recipes): a crucible with heat, for the Foundry (Steel Ingot) */
+.machine-icon--foundry::before {
+    -webkit-mask-image: var(--icon-crucible);
+    mask-image: var(--icon-crucible);
+}
+
+/* ---------- Totals at the bottom (HomeTests: .machine-total, .raw-ore) ----------
+   Suggested markup, inside .output after the flow steps:
+
+   <div class="output-summary">
+     <div class="summary-card">
+       <span class="summary-label">Total machines</span>
+       <div class="machine-total">10 Constructor</div> ...
+     </div>
+     <div class="summary-card">
+       <span class="summary-label">Raw ores needed</span>
+       <div class="raw-ore">Copper Ore 130/min</div> ...
+     </div>
+   </div>
+   "output-summary", "summary-card" and "summary-label" are helpers.
+   ---------------------------------------------------------------------------- */
+
+.output-summary {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 16px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.summary-card {
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+.summary-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.machine-total {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.raw-ore {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 1.05rem;
+}
+
+.raw-ore + .raw-ore {
+    margin-top: 6px;
+}
+
+.raw-ore-rate {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+/* week 6 (#24): the By-products card, a third card next to the raw ores (HomeTests: .byproducts-card, .byproduct) */
+.output-summary:has(.byproducts-card) {
+    grid-template-columns: 1fr 1.3fr 1.3fr;
+}
+
+.byproduct {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 1.05rem;
+}
+
+.byproduct + .byproduct {
+    margin-top: 6px;
+}
+
+.byproduct-rate {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.container-box {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-small);
+}
+
+.container-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* the name on one line, the rate under it, so the box stays narrow */
+.container-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.container-item + .container-item {
+    margin-top: 4px;
+}
+
+.container-rate {
+    color: var(--muted);
+    font-family: var(--font-mono);
+}
+
+/* ---------- Week 7 (#33): the options of the belt level and the pipe level ----------
+   HomeTests: #belt-level, #pipe-level (week 8)
+   ------------------------------------------------------------------------------------------------- */
+
+#belt-level option,
+#pipe-level option {
+    color: var(--text);
+    background: var(--card);
+}
+
+/* ---------- Week 8 (#39): Colours (Spec.md, Web Page, Colours) ----------
+   ColorDotTests:     .color-dot-wrap, .color-dot, .color-cover, .color-palette, .color-swatch (.is-current)
+   MainLineCardTests: .line-splitter with palette-N and data-color   OutputBoxTests: .output-box with palette-N
+   A colour is a class palette-1 ... palette-8. It sets --pick to its palette colour (light or dark, see the top of
+   this file), and everything inside uses var(--pick). manifold-lines.js uses the same classes in the line layer.
+   ------------------------------------------------------------------------- */
+
+.palette-1 { --pick: var(--palette-1); }
+.palette-2 { --pick: var(--palette-2); }
+.palette-3 { --pick: var(--palette-3); }
+.palette-4 { --pick: var(--palette-4); }
+.palette-5 { --pick: var(--palette-5); }
+.palette-6 { --pick: var(--palette-6); }
+.palette-7 { --pick: var(--palette-7); }
+.palette-8 { --pick: var(--palette-8); }
+
+/* the dot and its palette; the palette opens inside this box */
+.color-dot-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    align-self: center;   /* the item pill lines up on the text baseline; the dot stays in the middle */
+}
+
+.color-dot {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--pick, var(--line));
+    border: 2px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--border-strong);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.color-dot:hover {
+    transform: scale(1.25);
+}
+
+.color-dot-wrap.is-open .color-dot {
+    box-shadow: 0 0 0 2px var(--text);
+}
+
+.color-dot:focus-visible,
+.color-swatch:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* the see-through cover under the open palette: a click next to the palette lands here and closes it */
+.color-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    cursor: default;
+}
+
+/* the palette: 2 rows of 4, under the dot, starting at the dot (so it never sticks out on the left of the scroll box) */
+.color-palette {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -8px;
+    z-index: 21;
+    display: grid;
+    grid-template-columns: repeat(4, 22px);
+    gap: 8px;
+    padding: 10px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* The output is at the bottom of the scroll area, so its palette opens above the dot. */
+.output-box .color-palette {
+    top: auto;
+    bottom: calc(100% + 8px);
+}
+
+.color-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--pick);
+    cursor: pointer;
+    transition: transform 0.12s;
+}
+
+.color-swatch:hover {
+    transform: scale(1.15);
+}
+
+/* the colour it has now: a ring around it */
+.color-swatch.is-current {
+    box-shadow: 0 0 0 2px var(--card-raised), 0 0 0 4px var(--text);
+}
+
+/* ---------- Small screens: stack the panels ---------- */
+
+@media (max-width: 800px) {
+    .app {
+        padding-top: 24px;
+    }
+
+    .app-header {
+        padding: 0 52px;
+    }
+
+    .app-header h1 {
+        font-size: 1.8rem;
+    }
+
+    /* week 8 (#41): the form bar rules for a small window moved up, under the form bar */
+    .panel {
+        padding: 18px;
+    }
+
+    .output-summary,
+    .output-summary:has(.byproducts-card) {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Blazor template parts (keep: loading circle and error bar)
+   ========================================================================== */
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background: #b32121;
+    padding: 1rem 1rem 1rem 1.5rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.loading-progress {
+    position: absolute;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    inset: 20vh 0 auto 0;
+    margin: 0 auto 0 auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #3a3a3a;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: #f39c33;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+    color: #ececec;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
+
+/* ---------- Week 9 (#44, step 7a, layout by Claude): the manifold for every item (Spec.md, Web Page) ----------
+   NEW rules with NEW class names only. The old page (main belts + flows) keeps its own rules until the page switches.
+   ItemBandTests:     .item-band, .item-band-name, .item-band-lines
+   MainLineCardTests: .line-slot, .line-card, .line-lane, .line-name, .line-load, .line-maker, .line-node-quality,
+                      .line-container, .merger, .line-splitter (with palette-N and data-color)
+   OutputBoxTests:    .output-box (with palette-N and data-color), .output-item, .output-load, .output-warning
+   Markup:
+
+   <section class="item-band">                            one band per item, one under the other (ores at the top)
+     <h2 class="item-band-name">Iron Rod</h2>
+     <div class="item-band-lines">                         the cards side by side, in number order
+       <div class="line-slot">                             one main belt or main pipe
+         <section class="line-card">                       a row: the makers right above the lane, the labels on their right
+           <div class="line-makers"> makers (+ container) </div>
+           <div class="line-labels"> head · merger list · splitter list </div>
+         </section>
+         <div class="line-lane"></div>                     the empty room for the line of this belt (step 7a part 2)
+       </div>
+     </div>
+   </section>
+   <section class="output-box"> dot · Output · Screw · 100/min · 100 / 60  (warning) </section>
+
+   For the lines of part 2 (#43): every part of one line must take its middle from the same box, and an arrow head
+   must be built around its line (manifold-lines.js does both).
+   ------------------------------------------------------------------------------------------------------------- */
+
+/* one band: the name of its item, then its cards */
+.item-band {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: min-content;
+}
+
+.item-band + .item-band {
+    margin-top: 12px;
+}
+
+/* the same look as the label of an input box of the old flows */
+.item-band-name {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* the cards side by side, never wrapped: the lanes and lines need every card on one row, the page scrolls sideways */
+.item-band-lines {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* one main belt: the card, and its lane under it */
+.line-slot {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+}
+
+/* the same card as the old main belt card (week 8); a main pipe gets a dashed left side, so belts and pipes are easy to tell apart.
+   Jiya's wish after the browser check: a row. The makers sit at the bottom of the card, right above the lane, so their
+   short lines down into the lane show that they are connected to the belt; all labels are in one column on their right.
+   Jiya's wish (2026-12-18): only 1px between the border and the makers, at the top and at the bottom
+   (.line-labels keeps the old 14px and 10px for the text). Tests: CardGapTests (PixelTests) */
+.line-card {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 1px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+.line-card--pipe {
+    border-left-style: dashed;
+}
+
+/* the empty room under the card where the line of the belt runs (36px, like one lane of the old belt lanes) */
+.line-lane {
+    position: relative;
+    height: 36px;
+}
+
+/* a belt with splitter boxes (Jiya's "U on the left"): two lanes of 36px, the merger line in the middle of the top one,
+   the splitter line in the middle of the bottom one (manifold-lines.js) */
+.line-lane--two {
+    height: 72px;
+}
+
+.line-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.line-name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* the load, like "25 / 60": the same pill as the other loads */
+.line-load {
+    padding: 1px 8px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+/* the makers side by side, their cards on one bottom line (a Miner has its dropdown above its card);
+   the container of the by-products is the last one in the row. One row only (no wrap): every maker must be right above
+   the lane, so a card with many makers gets wider and the manifold box scrolls sideways. */
+.line-makers {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+/* the labels on the right of the makers, at the top of the card: the head, the merger list and the splitter list.
+   13px + 9px of their own, with the 1px of the card: the text is still 14px from the top and 10px from the bottom. */
+.line-labels {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    align-self: flex-start;
+    gap: 12px;
+    min-width: 260px;
+    padding: 13px 0 9px;
+}
+
+.line-maker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+/* the node dropdown: the same pill as the old Miner dropdown (week 8) */
+.line-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 14px;
+    background: var(--card-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.line-node-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.line-node-quality {
+    padding: 5px 10px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.line-node-quality:hover {
+    border-color: var(--border-strong);
+}
+
+.line-node-quality:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* the container of the by-products, next to the makers (.container-box inside it has the week 6 look) */
+.line-container {
+    align-self: center;
+    display: flex;
+    min-width: 150px;
+}
+
+/* the merger list and the splitter list: one line each, the belt runs down the left side.
+   Mergers have no colour (Spec.md, Colours), so their side is a grey dashed line. */
+.merger-list,
+.line-splitter-list {
+    margin: 0;
+    padding: 0 0 0 14px;
+    list-style: none;
+    border-left: 2px solid var(--line);
+}
+
+.merger-list {
+    border-left-style: dashed;
+}
+
+/* week 9 (#44, Jiya's "Show details" switch): off (no .line-card--details) hides both lists. They are only hidden, so
+   they stay in the page: manifold-lines.js reads the merger and splitter names from them for the boxes on the lane.
+   The head (name and load) always stays. */
+.line-card:not(.line-card--details) .merger-list,
+.line-card:not(.line-card--details) .line-splitter-list {
+    display: none;
+}
+
+.merger,
+.line-splitter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 0.9rem;
+}
+
+.merger-name,
+.line-splitter-name {
+    font-weight: 600;
+}
+
+.merger-maker,
+.line-splitter-user,
+.line-splitter-rate {
+    color: var(--muted);
+}
+
+.line-splitter-rate {
+    font-family: var(--font-mono);
+}
+
+/* the output box: with a colour (class palette-N) its border takes the colour of the output, like an ore box */
+.output-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.output-box[class*="palette-"] {
+    border-color: var(--pick);
+}
+
+.output-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.output-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.output-item {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.output-load {
+    padding: 1px 8px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+/* the warning when the output is over its line speed: the error colours of the page */
+.output-warning {
+    margin: 0;
+    padding: 8px 12px;
+    color: var(--error);
+    background: var(--error-soft);
+    border-left: 3px solid var(--error);
+    border-radius: var(--radius-small);
+    font-size: 0.9rem;
+}
+
+/* ---------- Week 9 (#44, step 7a part 2, layout by Claude): the box of the manifold and its line layer ----------
+   ManifoldViewTests: .manifold, .manifold-lines
+   <div class="manifold">                 the bands, the output box and the layer, so they all move (scroll) together
+     <section class="item-band"> ... </section> ...
+     <section class="output-box"> ... </section>
+     <svg class="manifold-lines">          drawn by wwwroot/js/manifold-lines.js
+   </div>
+   The layer lies BEHIND the cards: isolation makes .manifold its own stack, and z-index -1 puts the layer at the bottom
+   of that stack (above the page, under every card). A line that crosses a card on its way down goes under it, and never
+   covers a text or a dropdown. The open colour palette of a dot stays above everything in the box.
+   ------------------------------------------------------------------------------------------------------------- */
+.manifold {
+    position: relative;
+    isolation: isolate;
+    min-width: min-content;
+}
+
+.manifold-lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* What manifold-lines.js draws. The widths are the same numbers as LINE (2) and LANE (3) in manifold-lines.js:
+   the script puts every line on the screen pixel grid for exactly these widths (#43).
+   Step 7c: the script sets --ml-line and --ml-lane to those widths as a whole number of screen pixels (sharp edges).
+   butt: a line ends exactly where it is told to (a round end would stick out past the arrow head and the lane). */
+.manifold-lines .ml-path {
+    fill: none;
+    stroke: var(--pick, var(--line));
+    stroke-width: var(--ml-line, 2px);
+    stroke-linecap: butt;
+    stroke-linejoin: round;
+}
+
+/* the lane (and the first maker's line into it): the colour of its End of belt, or of the output */
+.manifold-lines .ml-trunk {
+    stroke-width: var(--ml-lane, 3px);
+}
+
+/* a maker's line into its merger: always grey (Spec.md, Colours: mergers have no colour) */
+.manifold-lines .ml-merge {
+    stroke: var(--line);
+}
+
+/* the arrow head on a card: a triangle around its line, in the colour of its splitter */
+.manifold-lines .ml-arrow {
+    fill: var(--pick, var(--line));
+}
+
+/* a "Splitter n" box (in its colour) or a "Merger n" box (grey) on the lane */
+.manifold-lines .ml-box rect {
+    fill: var(--card-raised);
+    stroke: var(--pick, var(--line));
+    stroke-width: 2;
+}
+
+.manifold-lines .ml-merger .ml-box rect {
+    stroke: var(--line);
+}
+
+.manifold-lines .ml-box text {
+    fill: var(--text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Week 9 (#44): an input line on a machine card with the colour of the splitter that feeds it (MachineTileCard,
+   InputColor): a small dot in that colour, like the colour dots of the splitter list. The dot sits in the empty room
+   left of the line (the 12px padding of the card), out of the flex row, so the name and the rate keep all their room
+   and do not wrap sooner than before. */
+.tile-in-line[class*="palette-"] {
+    position: relative;
+}
+
+.tile-in-line[class*="palette-"]::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: calc(0.75em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pick);
+}

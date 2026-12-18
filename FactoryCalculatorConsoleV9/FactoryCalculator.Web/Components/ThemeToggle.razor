@@ -1,0 +1,42 @@
+@* Theme storage is optional: a storage failure must not block the page or theme switching.
+   Tests: ThemeToggleTests and ThemeStorageTests. *@
+@inject IJSRuntime JS
+
+<button class="theme-toggle" @onclick="Toggle" aria-label="@(IsDark ? "Switch to light theme": "Switch to dark theme")"></button>
+@code {
+    private async Task Toggle()
+    {
+        var newIsDark = !IsDark;
+        await IsDarkChanged.InvokeAsync(newIsDark);
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", "theme", newIsDark ? "dark" : "light");
+        }
+        catch (JSException)
+        {
+            // The selected theme still applies when browser storage is blocked or full.
+        }
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        string? theme;
+        try
+        {
+            theme = await JS.InvokeAsync<string?>("localStorage.getItem", "theme");
+        }
+        catch (JSException)
+        {
+            // Keep the theme supplied by the page when its saved preference cannot be read.
+            return;
+        }
+        if (theme == "light")
+        {
+            await IsDarkChanged.InvokeAsync(false);
+        }
+    }
+    // true = dark page, false = light page.
+    [Parameter] public bool IsDark { get; set; }
+
+    // Tells the page the new value, so the page can use @bind-IsDark.
+    [Parameter] public EventCallback<bool> IsDarkChanged { get; set; }
+}
