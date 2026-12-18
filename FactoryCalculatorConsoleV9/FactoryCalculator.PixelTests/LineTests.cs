@@ -128,6 +128,51 @@ public class LineTests(PageServer server)
     }
 //End of Splitter Line Test
 
+//This test is used to test that a belt never runs back over its own line (Jiya's screenshot, 2026-12-18, found by Sol:
+    // the belt ran right to the last merger and back left on the same line, so the merger looked like a dead end).
+    // The expected result is:
+    //   every belt: no two sideways pieces of its line lie on top of each other;
+    //   a belt with a splitter box: one piece runs back to the left on its own height ("the return line"), lower than
+    //   the merger boxes and higher than the splitter boxes, so it touches no box.
+    [Fact]
+    public async Task BeltLine_NeverRunsTwiceOverTheSamePlace()
+    {
+        // Arrange: 100 Screw on Mk.1 (issue #44) has belts with mergers and splitters, and the output belt
+        await using var page = await ManifoldPage.Open(server.Url, scale: 1.25, windowWidth: 1536, item: "Screw", amount: "100");
+
+        // Act: read every belt with the pieces of its line
+        var belts = await page.Belts();
+
+        // Assert: what must come out
+        Assert.Contains(belts, belt => belt.Mergers.Count > 0 && belt.Splitters.Count > 0);
+        var wrong = new List<string>();
+        foreach (var belt in belts)
+        {
+            for (var first = 0; first < belt.Pieces.Count; first++)
+            {
+                for (var second = first + 1; second < belt.Pieces.Count; second++)
+                {
+                    var (one, two) = (belt.Pieces[first], belt.Pieces[second]);
+                    var overlap = Math.Min(one.Right, two.Right) - Math.Max(one.Left, two.Left);
+                    if (Math.Abs(one.Y - two.Y) < 1 && overlap > 0.5)
+                    {
+                        wrong.Add($"{belt.Name}: the piece {two} runs over the piece {one} ({overlap:0.#} px)");
+                    }
+                }
+            }
+            if (belt.Splitters.Count == 0) continue;
+            var below = belt.Top + BoxHeight / 2;
+            var above = belt.Splitters.Min(splitter => splitter.Y) - BoxHeight / 2;
+            if (!belt.Pieces.Any(piece => piece.To < piece.From && piece.Y > below && piece.Y < above))
+            {
+                wrong.Add($"{belt.Name}: no piece runs back to the left between height {below:0.#} and {above:0.#} "
+                    + $"(pieces: {string.Join("; ", belt.Pieces)})");
+            }
+        }
+        Assert.True(wrong.Count == 0, Report("belt lines run over themselves", wrong));
+    }
+//End of Return Line Test
+
     // The height of a merger or splitter box (BOX_H in manifold-lines.js).
     private const double BoxHeight = 22;
 

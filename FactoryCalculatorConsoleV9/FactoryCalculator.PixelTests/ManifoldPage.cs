@@ -201,7 +201,18 @@ public sealed class ManifoldPage : IAsyncDisposable
             const trunks = [...svg.querySelectorAll('.ml-trunk')].map(trunk => {
                 const d = trunk.getAttribute('d');
                 const n = numbers(d);               // M x cardBottom V lane H end ...
-                return { x: n[0] + layer.left, top: n[2] + layer.top, horizontals: (d.match(/H/g) || []).length };
+                // Walk the path (only M, V and H) and keep every piece that goes sideways: its height and both ends.
+                const pieces = [];
+                let x = 0, y = 0;
+                for (const [, command, value, second] of d.matchAll(/([MVH])\s*(-?[\d.e-]+)(?:\s+(-?[\d.e-]+))?/g)) {
+                    if (command === 'M') { x = Number(value); y = Number(second); }
+                    else if (command === 'V') y = Number(value);
+                    else {
+                        pieces.push({ y: y + layer.top, from: x + layer.left, to: Number(value) + layer.left });
+                        x = Number(value);
+                    }
+                }
+                return { x: n[0] + layer.left, top: n[2] + layer.top, horizontals: (d.match(/H/g) || []).length, pieces };
             });
             const belts = [...document.querySelectorAll('.line-slot')].map(slot => {
                 const lane = slot.querySelector('.line-lane').getBoundingClientRect();
@@ -209,7 +220,7 @@ public sealed class ManifoldPage : IAsyncDisposable
                 const trunk = trunks.find(trunk => inside(trunk.x, trunk.top));
                 const here = boxes.filter(box => inside(box.x, box.y));
                 return trunk === undefined ? null : {
-                    name: slot.dataset.line, top: trunk.top, horizontals: trunk.horizontals,
+                    name: slot.dataset.line, top: trunk.top, horizontals: trunk.horizontals, pieces: trunk.pieces,
                     mergers: here.filter(box => box.merger).map(({ name, x, y }) => ({ name, x, y })),
                     splitters: here.filter(box => !box.merger).map(({ name, x, y }) => ({ name, x, y }))
                 };
@@ -343,8 +354,19 @@ public record MakerLine(string Name, Run? Top, Run? Bottom);
 public record Lines(List<ArrowLine> Arrows, List<MakerLine> Makers);
 
 // One belt as Belts reads it: Name is its data-line ("item id/number"), Top is the height of its merger line,
-// Horizontals is how many pieces of its main line go sideways (1 = one line, 2 = a second line under it).
-public record BeltBoxes(string Name, double Top, int Horizontals, List<Box> Mergers, List<Box> Splitters);
+// Horizontals is how many pieces of its main line go sideways (1 = one line, 2 = a second line under it),
+// Pieces are those pieces themselves, in the order the line is drawn.
+public record BeltBoxes(string Name, double Top, int Horizontals, List<Box> Mergers, List<Box> Splitters, List<Piece> Pieces);
+
+// One piece of a main line that goes sideways: at height Y, drawn from From to To (CSS pixels of the window).
+// From is bigger than To when the piece goes to the left.
+public record Piece(double Y, double From, double To)
+{
+    public double Left => Math.Min(From, To);
+    public double Right => Math.Max(From, To);
+
+    public override string ToString() => $"at height {Y:0.#} from {From:0.#} to {To:0.#}";
+}
 
 // One box on a lane, like "Merger 1" or "Splitter 2": X and Y are its middle, in CSS pixels of the window.
 public record Box(string Name, double X, double Y);
