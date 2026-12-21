@@ -1,10 +1,8 @@
 // These tests were written by Claude as the "teammate", before the code exists (week 9, #44, the slow colour round).
 // Jiya writes ColorCounter (Core, namespace FactoryCalculator.Core.Display) to make them pass.
-// Why: GetPlan in Home.razor gave every new splitter Palette.LeastUsed(all colours so far). That counts the whole list
-// again for every splitter, so 3312 splitters (Plutonium Fuel Rod 10/min) took many seconds on the page.
-// ColorCounter keeps a count for every colour instead, like a scoreboard: Add puts one more on a colour,
-// LeastUsed only looks at the 8 counts. The rules stay the same as Palette (Spec.md, Colours): the least used colour,
-// and on a tie the first one. So the colours on the page do not change, only the speed.
+// ColorCounter keeps a count for every colour, like a scoreboard: Add puts one more on a colour, and LeastUsed only
+// looks at the 8 counts, so it stays fast with thousands of splitters. Spec.md (Colours): the least used colour,
+// and on a tie the first one.
 using System.Diagnostics;
 using FactoryCalculator.Core.Display;
 
@@ -151,28 +149,31 @@ public class ColorCounterTests
     }
 //End of Four Times Test
 
-//This test is used to test that the counter gives the SAME colour as Palette.LeastUsed, so the page does not change.
-    // The colours are a mix of kept colours, picks and new ones. After every one, both must give the same answer.
+//This test is used to test a longer mix of kept colours, picks and new ones, like on the page.
+    // Every row is: the colour that is added, then the least used colour after it.
+    // No answer is red here, so the least used colour without red is the same.
     [Fact]
-    public void LeastUsed_AfterEveryColor_SameAsPalette()
+    public void LeastUsed_AfterEveryColor_IsTheExpectedColor()
     {
-        // Arrange: a mixed list of colours, an empty counter, and the same colours as a list for Palette
-        int[] colors = [5, 5, 1, 8, 2, 2, 7, 3, 1, 6, 4, 4, 8, 7, 7, 2, 1, 3];
+        // Arrange: an empty counter, and the colours with the expected answers
+        (int Added, int Expected)[] rows =
+        [
+            (5, 1), (5, 1), (1, 2), (8, 2), (2, 3), (2, 3), (7, 3), (3, 4), (1, 4),
+            (6, 4), (4, 3), (4, 3), (8, 3), (7, 3), (7, 3), (2, 3), (1, 3), (3, 6)
+        ];
         var counter = new ColorCounter();
-        var used = new List<int>();
 
-        foreach (var color in colors)
+        foreach (var row in rows)
         {
-            // Act: add the colour to both
-            counter.Add(color);
-            used.Add(color);
+            // Act: add one more colour
+            counter.Add(row.Added);
 
-            // Assert: both give the same least used colour, and the same least used colour without red
-            Assert.Equal(Palette.LeastUsed(used), counter.LeastUsed());
-            Assert.Equal(Palette.LeastUsedExcept(used, Palette.Red), counter.LeastUsedExcept(Palette.Red));
+            // Assert: what must come out, with red and without red
+            Assert.Equal(row.Expected, counter.LeastUsed());
+            Assert.Equal(row.Expected, counter.LeastUsedExcept(Palette.Red));
         }
     }
-//End of Same As Palette Test
+//End of Longer Mix Test
 
 //This test is used to test the Spec example for the output: 100 Screw on Mk.1, the 6 splitters have colours 1 to 6.
     // LeastUsed would give 7 (7 and 8 are both used 0 times, 7 is the first). Red is skipped, so the result is 8.
@@ -208,7 +209,6 @@ public class ColorCounterTests
 //End of Only Red Free Test
 
 //This test is used to test the speed: 100,000 splitters, every one asks for the least used colour and adds it.
-    // With Palette.LeastUsed this would count a list of up to 100,000 colours 100,000 times (much too slow).
     // The counter only looks at 8 counts each time. The expected result: under 1 second, and the colours go
     // round 1 to 8 (100,000 = 12,500 rounds), so the next one is colour 1 again.
     [Fact]

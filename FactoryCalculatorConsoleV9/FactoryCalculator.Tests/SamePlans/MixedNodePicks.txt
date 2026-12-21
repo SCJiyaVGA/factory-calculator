@@ -1,0 +1,77 @@
+Wanted: Iron Plate | 70/min | raw=70
+Belt: Mk.3 · 270/min
+Pipe: Mk.1 · 300 m³/min
+Output warning: <none>
+Output:
+Line: Iron Plate main belt 1
+  Load: 70 / 270 | raw=70
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=1
+      Inputs:
+        Iron Ingot | 30/min | raw=30
+      Output: Iron Plate | 20/min | raw=20
+    Merger: Merger 1 | machine=Constructor | quality=<none> | number=2 | use=1
+      Inputs:
+        Iron Ingot | 30/min | raw=30
+      Output: Iron Plate | 20/min | raw=20
+    Merger: Merger 2 | machine=Constructor | quality=<none> | number=3 | use=1
+      Inputs:
+        Iron Ingot | 30/min | raw=30
+      Output: Iron Plate | 20/min | raw=20
+    Merger: Merger 3 | machine=Constructor | quality=<none> | number=4 | use=0.5
+      Inputs:
+        Iron Ingot | 15/min | raw=15
+      Output: Iron Plate | 10/min | raw=10
+  Users:
+  Line by-products:
+Main lines:
+Line: Iron Ingot main belt 1
+  Load: 105 / 270 | raw=105
+  Makers:
+    Merger: <none> | machine=Smelter | quality=<none> | number=1 | use=1
+      Inputs:
+        Iron Ore | 30/min | raw=30
+      Output: Iron Ingot | 30/min | raw=30
+    Merger: Merger 1 | machine=Smelter | quality=<none> | number=2 | use=1
+      Inputs:
+        Iron Ore | 30/min | raw=30
+      Output: Iron Ingot | 30/min | raw=30
+    Merger: Merger 2 | machine=Smelter | quality=<none> | number=3 | use=1
+      Inputs:
+        Iron Ore | 30/min | raw=30
+      Output: Iron Ingot | 30/min | raw=30
+    Merger: Merger 3 | machine=Smelter | quality=<none> | number=4 | use=0.5
+      Inputs:
+        Iron Ore | 15/min | raw=15
+      Output: Iron Ingot | 15/min | raw=15
+  Users:
+    Splitter 1 | makes=Iron Plate | machine number=1 | amount=Iron Ingot | 30/min | raw=30
+    Splitter 2 | makes=Iron Plate | machine number=2 | amount=Iron Ingot | 30/min | raw=30
+    Splitter 3 | makes=Iron Plate | machine number=3 | amount=Iron Ingot | 30/min | raw=30
+    End of belt | makes=Iron Plate | machine number=4 | amount=Iron Ingot | 15/min | raw=15
+  Line by-products:
+Line: Iron Ore main belt 1
+  Load: 105 / 270 | raw=105
+  Makers:
+    Merger: <none> | machine=Miner | quality=Impure | number=1 | use=1
+      Inputs:
+      Output: Iron Ore | 30/min | raw=30
+    Merger: Merger 1 | machine=Miner | quality=Normal | number=2 | use=1
+      Inputs:
+      Output: Iron Ore | 60/min | raw=60
+    Merger: Merger 2 | machine=Miner | quality=Pure | number=3 | use=0.125
+      Inputs:
+      Output: Iron Ore | 15/min | raw=15
+  Users:
+    Splitter 1 | makes=Iron Ingot | machine number=1 | amount=Iron Ore | 30/min | raw=30
+    Splitter 2 | makes=Iron Ingot | machine number=2 | amount=Iron Ore | 30/min | raw=30
+    Splitter 3 | makes=Iron Ingot | machine number=3 | amount=Iron Ore | 30/min | raw=30
+    End of belt | makes=Iron Ingot | machine number=4 | amount=Iron Ore | 15/min | raw=15
+  Line by-products:
+Totals - machines by type:
+  Constructor | count=4
+  Smelter | count=4
+  Miner | count=3
+Totals - raw materials:
+  Iron Ore | 105/min | raw=105
+Totals - by-products:

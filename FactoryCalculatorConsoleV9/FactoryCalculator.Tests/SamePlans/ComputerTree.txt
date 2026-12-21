@@ -1,0 +1,149 @@
+Wanted: Computer | 2.5/min | raw=2.5
+Belt: Mk.3 · 270/min
+Pipe: Mk.2 · 600 m³/min
+Output warning: <none>
+Output:
+Line: Computer main belt 1
+  Load: 2.5 / 270 | raw=2.5
+  Makers:
+    Merger: <none> | machine=Manufacturer | quality=<none> | number=1 | use=1
+      Inputs:
+        Circuit Board | 10/min | raw=10
+        Cable | 20/min | raw=20
+        Plastic | 40/min | raw=40
+      Output: Computer | 2.5/min | raw=2.5
+  Users:
+  Line by-products:
+Main lines:
+Line: Circuit Board main belt 1
+  Load: 10 / 270 | raw=10
+  Makers:
+    Merger: <none> | machine=Assembler | quality=<none> | number=1 | use=1
+      Inputs:
+        Copper Sheet | 15/min | raw=15
+        Plastic | 30/min | raw=30
+      Output: Circuit Board | 7.5/min | raw=7.5
+    Merger: Merger 1 | machine=Assembler | quality=<none> | number=2 | use=0.333333
+      Inputs:
+        Copper Sheet | 5/min | raw=5
+        Plastic | 10/min | raw=10
+      Output: Circuit Board | 2.5/min | raw=2.5
+  Users:
+    End of belt | makes=Computer | machine number=1 | amount=Circuit Board | 10/min | raw=10
+  Line by-products:
+Line: Cable main belt 1
+  Load: 20 / 270 | raw=20
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=0.666667
+      Inputs:
+        Wire | 40/min | raw=40
+      Output: Cable | 20/min | raw=20
+  Users:
+    End of belt | makes=Computer | machine number=1 | amount=Cable | 20/min | raw=20
+  Line by-products:
+Line: Copper Sheet main belt 1
+  Load: 20 / 270 | raw=20
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=1
+      Inputs:
+        Copper Ingot | 20/min | raw=20
+      Output: Copper Sheet | 10/min | raw=10
+    Merger: Merger 1 | machine=Constructor | quality=<none> | number=2 | use=1
+      Inputs:
+        Copper Ingot | 20/min | raw=20
+      Output: Copper Sheet | 10/min | raw=10
+  Users:
+    Splitter 1 | makes=Circuit Board | machine number=1 | amount=Copper Sheet | 15/min | raw=15
+    End of belt | makes=Circuit Board | machine number=2 | amount=Copper Sheet | 5/min | raw=5
+  Line by-products:
+Line: Plastic main belt 1
+  Load: 80 / 270 | raw=80
+  Makers:
+    Merger: <none> | machine=Refinery | quality=<none> | number=1 | use=1
+      Inputs:
+        Crude Oil | 30 m³/min | raw=30
+      Output: Plastic | 20/min | raw=20
+    Merger: Merger 1 | machine=Refinery | quality=<none> | number=2 | use=1
+      Inputs:
+        Crude Oil | 30 m³/min | raw=30
+      Output: Plastic | 20/min | raw=20
+    Merger: Merger 2 | machine=Refinery | quality=<none> | number=3 | use=1
+      Inputs:
+        Crude Oil | 30 m³/min | raw=30
+      Output: Plastic | 20/min | raw=20
+    Merger: Merger 3 | machine=Refinery | quality=<none> | number=4 | use=1
+      Inputs:
+        Crude Oil | 30 m³/min | raw=30
+      Output: Plastic | 20/min | raw=20
+  Users:
+    Splitter 1 | makes=Computer | machine number=1 | amount=Plastic | 40/min | raw=40
+    Splitter 2 | makes=Circuit Board | machine number=1 | amount=Plastic | 30/min | raw=30
+    End of belt | makes=Circuit Board | machine number=2 | amount=Plastic | 10/min | raw=10
+  Line by-products:
+    Heavy Oil Residue | 40 m³/min | raw=40
+Line: Wire main belt 1
+  Load: 40 / 270 | raw=40
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=1
+      Inputs:
+        Copper Ingot | 15/min | raw=15
+      Output: Wire | 30/min | raw=30
+    Merger: Merger 1 | machine=Constructor | quality=<none> | number=2 | use=0.333333
+      Inputs:
+        Copper Ingot | 5/min | raw=5
+      Output: Wire | 10/min | raw=10
+  Users:
+    End of belt | makes=Cable | machine number=1 | amount=Wire | 40/min | raw=40
+  Line by-products:
+Line: Copper Ingot main belt 1
+  Load: 60 / 270 | raw=60
+  Makers:
+    Merger: <none> | machine=Smelter | quality=<none> | number=1 | use=1
+      Inputs:
+        Copper Ore | 30/min | raw=30
+      Output: Copper Ingot | 30/min | raw=30
+    Merger: Merger 1 | machine=Smelter | quality=<none> | number=2 | use=1
+      Inputs:
+        Copper Ore | 30/min | raw=30
+      Output: Copper Ingot | 30/min | raw=30
+  Users:
+    Splitter 1 | makes=Copper Sheet | machine number=1 | amount=Copper Ingot | 20/min | raw=20
+    Splitter 2 | makes=Copper Sheet | machine number=2 | amount=Copper Ingot | 20/min | raw=20
+    Splitter 3 | makes=Wire | machine number=1 | amount=Copper Ingot | 15/min | raw=15
+    End of belt | makes=Wire | machine number=2 | amount=Copper Ingot | 5/min | raw=5
+  Line by-products:
+Line: Crude Oil main pipe 1
+  Load: 120 / 600 m³ | raw=120
+  Makers:
+    Merger: <none> | machine=Oil Extractor | quality=Normal | number=1 | use=1
+      Inputs:
+      Output: Crude Oil | 120 m³/min | raw=120
+  Users:
+    Splitter 1 | makes=Plastic | machine number=1 | amount=Crude Oil | 30 m³/min | raw=30
+    Splitter 2 | makes=Plastic | machine number=2 | amount=Crude Oil | 30 m³/min | raw=30
+    Splitter 3 | makes=Plastic | machine number=3 | amount=Crude Oil | 30 m³/min | raw=30
+    End of pipe | makes=Plastic | machine number=4 | amount=Crude Oil | 30 m³/min | raw=30
+  Line by-products:
+Line: Copper Ore main belt 1
+  Load: 60 / 270 | raw=60
+  Makers:
+    Merger: <none> | machine=Miner | quality=Normal | number=1 | use=1
+      Inputs:
+      Output: Copper Ore | 60/min | raw=60
+  Users:
+    Splitter 1 | makes=Copper Ingot | machine number=1 | amount=Copper Ore | 30/min | raw=30
+    End of belt | makes=Copper Ingot | machine number=2 | amount=Copper Ore | 30/min | raw=30
+  Line by-products:
+Totals - machines by type:
+  Manufacturer | count=1
+  Assembler | count=2
+  Constructor | count=5
+  Refinery | count=4
+  Smelter | count=2
+  Oil Extractor | count=1
+  Miner | count=1
+Totals - raw materials:
+  Copper Ore | 60/min | raw=60
+  Crude Oil | 120 m³/min | raw=120
+Totals - by-products:
+  Heavy Oil Residue | 40 m³/min | raw=40

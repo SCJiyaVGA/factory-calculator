@@ -1,0 +1,37 @@
+Wanted: Plastic | 25/min | raw=25
+Belt: Mk.1 · 60/min
+Pipe: Mk.1 · 300 m³/min
+Output warning: <none>
+Output:
+Line: Plastic main belt 1
+  Load: 25 / 60 | raw=25
+  Makers:
+    Merger: <none> | machine=Refinery | quality=<none> | number=1 | use=1
+      Inputs:
+        Crude Oil | 30 m³/min | raw=30
+      Output: Plastic | 20/min | raw=20
+    Merger: Merger 1 | machine=Refinery | quality=<none> | number=2 | use=0.25
+      Inputs:
+        Crude Oil | 7.5 m³/min | raw=7.5
+      Output: Plastic | 5/min | raw=5
+  Users:
+  Line by-products:
+    Heavy Oil Residue | 12.5 m³/min | raw=12.5
+Main lines:
+Line: Crude Oil main pipe 1
+  Load: 37.5 / 300 m³ | raw=37.5
+  Makers:
+    Merger: <none> | machine=Oil Extractor | quality=Normal | number=1 | use=0.3125
+      Inputs:
+      Output: Crude Oil | 37.5 m³/min | raw=37.5
+  Users:
+    Splitter 1 | makes=Plastic | machine number=1 | amount=Crude Oil | 30 m³/min | raw=30
+    End of pipe | makes=Plastic | machine number=2 | amount=Crude Oil | 7.5 m³/min | raw=7.5
+  Line by-products:
+Totals - machines by type:
+  Refinery | count=2
+  Oil Extractor | count=1
+Totals - raw materials:
+  Crude Oil | 37.5 m³/min | raw=37.5
+Totals - by-products:
+  Heavy Oil Residue | 12.5 m³/min | raw=12.5

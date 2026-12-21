@@ -28,4 +28,9 @@
     <None Include="..\FactoryCalculator.Core\RecipeData\recipes.json" Link="recipes.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The saved plans of SamePlanTests, copied next to the test program. -->
+  <ItemGroup>
+    <None Update="SamePlans/*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

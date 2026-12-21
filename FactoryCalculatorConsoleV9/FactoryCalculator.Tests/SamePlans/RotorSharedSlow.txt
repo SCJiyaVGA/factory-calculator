@@ -1,0 +1,128 @@
+Wanted: Rotor | 5/min | raw=5
+Belt: Mk.1 · 60/min
+Pipe: Mk.1 · 300 m³/min
+Output warning: <none>
+Output:
+Line: Rotor main belt 1
+  Load: 5 / 60 | raw=5
+  Makers:
+    Merger: <none> | machine=Assembler | quality=<none> | number=1 | use=1
+      Inputs:
+        Iron Rod | 12/min | raw=12
+        Screw | 60/min | raw=60
+      Output: Rotor | 2.4/min | raw=2.4
+    Merger: Merger 1 | machine=Assembler | quality=<none> | number=2 | use=1
+      Inputs:
+        Iron Rod | 12/min | raw=12
+        Screw | 60/min | raw=60
+      Output: Rotor | 2.4/min | raw=2.4
+    Merger: Merger 2 | machine=Assembler | quality=<none> | number=3 | use=0.083333
+      Inputs:
+        Iron Rod | 1/min | raw=1
+        Screw | 5/min | raw=5
+      Output: Rotor | 0.2/min | raw=0.2
+  Users:
+  Line by-products:
+Main lines:
+Line: Screw main belt 1
+  Load: 60 / 60 | raw=60
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=1
+      Inputs:
+        Iron Rod | 10/min | raw=10
+      Output: Screw | 40/min | raw=40
+    Merger: Merger 1 | machine=Constructor | quality=<none> | number=2 | use=0.5
+      Inputs:
+        Iron Rod | 5/min | raw=5
+      Output: Screw | 20/min | raw=20
+  Users:
+    End of belt | makes=Rotor | machine number=1 | amount=Screw | 60/min | raw=60
+  Line by-products:
+Line: Screw main belt 2
+  Load: 60 / 60 | raw=60
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=3 | use=1
+      Inputs:
+        Iron Rod | 10/min | raw=10
+      Output: Screw | 40/min | raw=40
+    Merger: Merger 1 | machine=Constructor | quality=<none> | number=4 | use=0.5
+      Inputs:
+        Iron Rod | 5/min | raw=5
+      Output: Screw | 20/min | raw=20
+  Users:
+    End of belt | makes=Rotor | machine number=2 | amount=Screw | 60/min | raw=60
+  Line by-products:
+Line: Screw main belt 3
+  Load: 5 / 60 | raw=5
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=5 | use=0.125
+      Inputs:
+        Iron Rod | 1.25/min | raw=1.25
+      Output: Screw | 5/min | raw=5
+  Users:
+    End of belt | makes=Rotor | machine number=3 | amount=Screw | 5/min | raw=5
+  Line by-products:
+Line: Iron Rod main belt 1
+  Load: 56.25 / 60 | raw=56.25
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=1
+      Inputs:
+        Iron Ingot | 15/min | raw=15
+      Output: Iron Rod | 15/min | raw=15
+    Merger: Merger 1 | machine=Constructor | quality=<none> | number=2 | use=1
+      Inputs:
+        Iron Ingot | 15/min | raw=15
+      Output: Iron Rod | 15/min | raw=15
+    Merger: Merger 2 | machine=Constructor | quality=<none> | number=3 | use=1
+      Inputs:
+        Iron Ingot | 15/min | raw=15
+      Output: Iron Rod | 15/min | raw=15
+    Merger: Merger 3 | machine=Constructor | quality=<none> | number=4 | use=0.75
+      Inputs:
+        Iron Ingot | 11.25/min | raw=11.25
+      Output: Iron Rod | 11.25/min | raw=11.25
+  Users:
+    Splitter 1 | makes=Rotor | machine number=1 | amount=Iron Rod | 12/min | raw=12
+    Splitter 2 | makes=Rotor | machine number=2 | amount=Iron Rod | 12/min | raw=12
+    Splitter 3 | makes=Rotor | machine number=3 | amount=Iron Rod | 1/min | raw=1
+    Splitter 4 | makes=Screw | machine number=1 | amount=Iron Rod | 10/min | raw=10
+    Splitter 5 | makes=Screw | machine number=2 | amount=Iron Rod | 5/min | raw=5
+    Splitter 6 | makes=Screw | machine number=3 | amount=Iron Rod | 10/min | raw=10
+    Splitter 7 | makes=Screw | machine number=4 | amount=Iron Rod | 5/min | raw=5
+    End of belt | makes=Screw | machine number=5 | amount=Iron Rod | 1.25/min | raw=1.25
+  Line by-products:
+Line: Iron Ingot main belt 1
+  Load: 56.25 / 60 | raw=56.25
+  Makers:
+    Merger: <none> | machine=Smelter | quality=<none> | number=1 | use=1
+      Inputs:
+        Iron Ore | 30/min | raw=30
+      Output: Iron Ingot | 30/min | raw=30
+    Merger: Merger 1 | machine=Smelter | quality=<none> | number=2 | use=0.875
+      Inputs:
+        Iron Ore | 26.25/min | raw=26.25
+      Output: Iron Ingot | 26.25/min | raw=26.25
+  Users:
+    Splitter 1 | makes=Iron Rod | machine number=1 | amount=Iron Ingot | 15/min | raw=15
+    Splitter 2 | makes=Iron Rod | machine number=2 | amount=Iron Ingot | 15/min | raw=15
+    Splitter 3 | makes=Iron Rod | machine number=3 | amount=Iron Ingot | 15/min | raw=15
+    End of belt | makes=Iron Rod | machine number=4 | amount=Iron Ingot | 11.25/min | raw=11.25
+  Line by-products:
+Line: Iron Ore main belt 1
+  Load: 56.25 / 60 | raw=56.25
+  Makers:
+    Merger: <none> | machine=Miner | quality=Normal | number=1 | use=0.9375
+      Inputs:
+      Output: Iron Ore | 56.25/min | raw=56.25
+  Users:
+    Splitter 1 | makes=Iron Ingot | machine number=1 | amount=Iron Ore | 30/min | raw=30
+    End of belt | makes=Iron Ingot | machine number=2 | amount=Iron Ore | 26.25/min | raw=26.25
+  Line by-products:
+Totals - machines by type:
+  Assembler | count=3
+  Constructor | count=9
+  Smelter | count=2
+  Miner | count=1
+Totals - raw materials:
+  Iron Ore | 56.25/min | raw=56.25
+Totals - by-products:

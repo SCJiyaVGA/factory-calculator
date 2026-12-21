@@ -1,0 +1,100 @@
+Wanted: Aluminum Ingot | 10/min | raw=10
+Belt: Mk.3 · 270/min
+Pipe: Mk.1 · 300 m³/min
+Output warning: <none>
+Output:
+Line: Aluminum Ingot main belt 1
+  Load: 10 / 270 | raw=10
+  Makers:
+    Merger: <none> | machine=Foundry | quality=<none> | number=1 | use=0.166667
+      Inputs:
+        Aluminum Scrap | 15/min | raw=15
+        Silica | 12.5/min | raw=12.5
+      Output: Aluminum Ingot | 10/min | raw=10
+  Users:
+  Line by-products:
+Main lines:
+Line: Aluminum Scrap main belt 1
+  Load: 15 / 270 | raw=15
+  Makers:
+    Merger: <none> | machine=Refinery | quality=<none> | number=1 | use=0.055556
+      Inputs:
+        Alumina Solution | 10 m³/min | raw=10
+        Coal | 5/min | raw=5
+      Output: Aluminum Scrap | 15/min | raw=15
+  Users:
+    End of belt | makes=Aluminum Ingot | machine number=1 | amount=Aluminum Scrap | 15/min | raw=15
+  Line by-products:
+    Water | 5 m³/min | raw=5
+Line: Silica main belt 1
+  Load: 12.5 / 270 | raw=12.5
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=0.333333
+      Inputs:
+        Raw Quartz | 7.5/min | raw=7.5
+      Output: Silica | 12.5/min | raw=12.5
+  Users:
+    End of belt | makes=Aluminum Ingot | machine number=1 | amount=Silica | 12.5/min | raw=12.5
+  Line by-products:
+Line: Alumina Solution main pipe 1
+  Load: 10 / 300 m³ | raw=10
+  Makers:
+    Merger: <none> | machine=Refinery | quality=<none> | number=1 | use=0.083333
+      Inputs:
+        Bauxite | 10/min | raw=10
+        Water | 15 m³/min | raw=15
+      Output: Alumina Solution | 10 m³/min | raw=10
+  Users:
+    End of pipe | makes=Aluminum Scrap | machine number=1 | amount=Alumina Solution | 10 m³/min | raw=10
+  Line by-products:
+    Silica | 4.17/min | raw=4.166667
+Line: Coal main belt 1
+  Load: 5 / 270 | raw=5
+  Makers:
+    Merger: <none> | machine=Miner | quality=Normal | number=1 | use=0.083333
+      Inputs:
+      Output: Coal | 5/min | raw=5
+  Users:
+    End of belt | makes=Aluminum Scrap | machine number=1 | amount=Coal | 5/min | raw=5
+  Line by-products:
+Line: Raw Quartz main belt 1
+  Load: 7.5 / 270 | raw=7.5
+  Makers:
+    Merger: <none> | machine=Miner | quality=Normal | number=1 | use=0.125
+      Inputs:
+      Output: Raw Quartz | 7.5/min | raw=7.5
+  Users:
+    End of belt | makes=Silica | machine number=1 | amount=Raw Quartz | 7.5/min | raw=7.5
+  Line by-products:
+Line: Bauxite main belt 1
+  Load: 10 / 270 | raw=10
+  Makers:
+    Merger: <none> | machine=Miner | quality=Normal | number=1 | use=0.166667
+      Inputs:
+      Output: Bauxite | 10/min | raw=10
+  Users:
+    End of belt | makes=Alumina Solution | machine number=1 | amount=Bauxite | 10/min | raw=10
+  Line by-products:
+Line: Water main pipe 1
+  Load: 15 / 300 m³ | raw=15
+  Makers:
+    Merger: <none> | machine=Water Extractor | quality=<none> | number=1 | use=0.125
+      Inputs:
+      Output: Water | 15 m³/min | raw=15
+  Users:
+    End of pipe | makes=Alumina Solution | machine number=1 | amount=Water | 15 m³/min | raw=15
+  Line by-products:
+Totals - machines by type:
+  Foundry | count=1
+  Refinery | count=2
+  Constructor | count=1
+  Miner | count=3
+  Water Extractor | count=1
+Totals - raw materials:
+  Bauxite | 10/min | raw=10
+  Water | 15 m³/min | raw=15
+  Coal | 5/min | raw=5
+  Raw Quartz | 7.5/min | raw=7.5
+Totals - by-products:
+  Water | 5 m³/min | raw=5
+  Silica | 4.17/min | raw=4.166667

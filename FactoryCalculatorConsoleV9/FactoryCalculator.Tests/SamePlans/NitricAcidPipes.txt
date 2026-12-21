@@ -1,0 +1,91 @@
+Wanted: Nitric Acid | 35 m³/min | raw=35
+Belt: Mk.2 · 120/min
+Pipe: Mk.2 · 600 m³/min
+Output warning: <none>
+Output:
+Line: Nitric Acid main pipe 1
+  Load: 35 / 600 m³ | raw=35
+  Makers:
+    Merger: <none> | machine=Blender | quality=<none> | number=1 | use=1
+      Inputs:
+        Nitrogen Gas | 120 m³/min | raw=120
+        Water | 30 m³/min | raw=30
+        Iron Plate | 10/min | raw=10
+      Output: Nitric Acid | 30 m³/min | raw=30
+    Merger: Merger 1 | machine=Blender | quality=<none> | number=2 | use=0.166667
+      Inputs:
+        Nitrogen Gas | 20 m³/min | raw=20
+        Water | 5 m³/min | raw=5
+        Iron Plate | 1.67/min | raw=1.666667
+      Output: Nitric Acid | 5 m³/min | raw=5
+  Users:
+  Line by-products:
+Main lines:
+Line: Nitrogen Gas main pipe 1
+  Load: 140 / 600 m³ | raw=140
+  Makers:
+    Merger: <none> | machine=Resource Well Extractor | quality=Normal | number=1 | use=1
+      Inputs:
+      Output: Nitrogen Gas | 60 m³/min | raw=60
+    Merger: Merger 1 | machine=Resource Well Extractor | quality=Normal | number=2 | use=1
+      Inputs:
+      Output: Nitrogen Gas | 60 m³/min | raw=60
+    Merger: Merger 2 | machine=Resource Well Extractor | quality=Normal | number=3 | use=0.333333
+      Inputs:
+      Output: Nitrogen Gas | 20 m³/min | raw=20
+  Users:
+    Splitter 1 | makes=Nitric Acid | machine number=1 | amount=Nitrogen Gas | 120 m³/min | raw=120
+    End of pipe | makes=Nitric Acid | machine number=2 | amount=Nitrogen Gas | 20 m³/min | raw=20
+  Line by-products:
+Line: Water main pipe 1
+  Load: 35 / 600 m³ | raw=35
+  Makers:
+    Merger: <none> | machine=Water Extractor | quality=<none> | number=1 | use=0.291667
+      Inputs:
+      Output: Water | 35 m³/min | raw=35
+  Users:
+    Splitter 1 | makes=Nitric Acid | machine number=1 | amount=Water | 30 m³/min | raw=30
+    End of pipe | makes=Nitric Acid | machine number=2 | amount=Water | 5 m³/min | raw=5
+  Line by-products:
+Line: Iron Plate main belt 1
+  Load: 11.67 / 120 | raw=11.666667
+  Makers:
+    Merger: <none> | machine=Constructor | quality=<none> | number=1 | use=0.583333
+      Inputs:
+        Iron Ingot | 17.5/min | raw=17.5
+      Output: Iron Plate | 11.67/min | raw=11.666667
+  Users:
+    Splitter 1 | makes=Nitric Acid | machine number=1 | amount=Iron Plate | 10/min | raw=10
+    End of belt | makes=Nitric Acid | machine number=2 | amount=Iron Plate | 1.67/min | raw=1.666667
+  Line by-products:
+Line: Iron Ingot main belt 1
+  Load: 17.5 / 120 | raw=17.5
+  Makers:
+    Merger: <none> | machine=Smelter | quality=<none> | number=1 | use=0.583333
+      Inputs:
+        Iron Ore | 17.5/min | raw=17.5
+      Output: Iron Ingot | 17.5/min | raw=17.5
+  Users:
+    End of belt | makes=Iron Plate | machine number=1 | amount=Iron Ingot | 17.5/min | raw=17.5
+  Line by-products:
+Line: Iron Ore main belt 1
+  Load: 17.5 / 120 | raw=17.5
+  Makers:
+    Merger: <none> | machine=Miner | quality=Normal | number=1 | use=0.291667
+      Inputs:
+      Output: Iron Ore | 17.5/min | raw=17.5
+  Users:
+    End of belt | makes=Iron Ingot | machine number=1 | amount=Iron Ore | 17.5/min | raw=17.5
+  Line by-products:
+Totals - machines by type:
+  Blender | count=2
+  Resource Well Extractor | count=3
+  Water Extractor | count=1
+  Constructor | count=1
+  Smelter | count=1
+  Miner | count=1
+Totals - raw materials:
+  Nitrogen Gas | 140 m³/min | raw=140
+  Water | 35 m³/min | raw=35
+  Iron Ore | 17.5/min | raw=17.5
+Totals - by-products:
