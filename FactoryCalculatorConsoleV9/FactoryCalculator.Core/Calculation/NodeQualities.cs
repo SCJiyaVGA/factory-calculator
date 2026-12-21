@@ -16,10 +16,7 @@ public static class NodeQualities
         NodeQuality.Pure => 4.0,
         _ => throw new ArgumentOutOfRangeException(nameof(quality))
     };
-    public static List<Machine> All =>
-    [
-        Machine.Miner, Machine.OilExtractor, Machine.ResourceWellExtractor
-    ];
+
     // true when this machine stands on a node, so it has a quality.
     // The machine type decides, not "the recipe has no inputs":
     // the Water Extractor and the Converter (Excited Photonic Matter) need nothing too, but have no quality.

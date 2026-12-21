@@ -1,4 +1,4 @@
-using System.Drawing;
+
 
 namespace FactoryCalculator.Core.Display;
 
@@ -16,10 +16,7 @@ public static class Palette
     // usedColors are the colours that splitters and outputs have right now, one number for each of them.
     // Example: usedColors 1, 3 → 2 (2 is used 0 times). usedColors 1 to 8 → 1 (all used once, 1 is the first).
     // Tests: PaletteTests (LeastUsed_...)
-    public static int LeastUsed(IEnumerable<int> usedColors)
-    {
-        return Enumerable.Range(1, Count).MinBy(color => usedColors.Count(used => used == color));
-    }
+
 
     // Week 9 (#44, constant added by Claude): the palette number of red (app.css --palette-7). The output never gets it
     // by itself, because its warning is red too (Spec.md, Colours). Tests: PaletteTests (Red_...)
@@ -29,8 +26,5 @@ public static class Palette
     // (Spec.md, Colours: the output never gets red by itself; it gets the least used colour of the other 7).
     // Example: usedColors 1 to 6, skipped 7 → 8 (7 and 8 are both used 0 times, but 7 is skipped).
     // Written by Jiya: Where leaves skipped out before MinBy picks. Tests: PaletteTests (LeastUsedExcept_...)
-    public static int LeastUsedExcept(IEnumerable<int> usedColors, int skipped)
-    {
-        return Enumerable.Range(1, Count).Where(color => color != skipped).MinBy(color => usedColors.Count(used => used == color));
-    }
+
 }
