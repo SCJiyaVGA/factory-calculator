@@ -474,11 +474,7 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
 splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
 
   // Which machine makes an item, for the splitter lines like "Constructor 1 (Screw)". Tests: HomeTests (MachineOf_...)
-  private Machine MachineOf(Item item)
-  {
-    var recipe = book!.Recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
-    return recipe.Machine;
-  }
+  private Machine MachineOf(Item item) => book!.Recipes.MakerOf(item).Machine;
 
   // A pick in the node dropdown of one maker (MainLineCard sends it up). Place starts at 1, a List at 0.
   // Written by Jiya. Tests: HomeTests (Node_...)

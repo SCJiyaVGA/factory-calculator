@@ -2,6 +2,7 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Enums;
+using FactoryCalculator.Core.RecipeData;
 
 public class Calculator
 {
@@ -9,20 +10,6 @@ public class Calculator
     public Calculator(List<Recipe> recipes)
     {
         this.recipes = recipes;
-    }
-    private Recipe FindRecipe(Item item)
-    {
-        foreach (var recipe in recipes)
-        {
-            foreach (var output in recipe.Outputs)
-            {
-                if (output.Item == item)
-                {
-                    return recipe;
-                }
-            }
-        }
-        throw new ArgumentException($"No recipe found for {item}");
     }
 
     private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier, double factor)
@@ -48,7 +35,7 @@ public class Calculator
 
     private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities, LineLevels? levels)
     {
-        var recipe = FindRecipe(item);
+        var recipe = recipes.MakerOf(item);
         var stepNumber = steps.Count;
         NodeQuality? quality;
         if (!NodeQualities.HasQuality(recipe.Machine))

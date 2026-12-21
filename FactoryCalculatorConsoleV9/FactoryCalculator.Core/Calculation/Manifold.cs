@@ -2,6 +2,7 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
+using FactoryCalculator.Core.RecipeData;
 
 // Week 8 (#38), week 9 (#44): the manifold rules from Spec.md (Manifold for every item).
 // Every item on the way has its own main belts (main pipes for a fluid): makers put the item on a main line, users
@@ -67,7 +68,7 @@ public class Manifold
         var tolerance = load * 1e-12;
         var number = 0;
         NodeQuality? quality;
-        var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+        var recipe = recipes.MakerOf(item);
 
         while (made < load && load - made > tolerance)
         {
@@ -127,7 +128,7 @@ public class Manifold
             return;
         }
         places[item] = place;
-        var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+        var recipe = recipes.MakerOf(item);
         foreach (var input in recipe.Inputs)
         {
             WalkPlaces(input.Item, place + 1, places, items);
@@ -180,7 +181,7 @@ public class Manifold
         budget.AddLine();
         var picks = pick.TryGetValue((item, number), out var p) ? p : new List<NodeQuality>();
         var makers = Makers(item, load, levels, picks, nextNumber, budget, newQuality);
-        var recipe = recipes.First(recipe => recipe.Outputs.Any(output => output.Item == item));
+        var recipe = recipes.MakerOf(item);
         var outputs = new List<RecipeOutput>();
         foreach (var output in recipe.Outputs)
         {
