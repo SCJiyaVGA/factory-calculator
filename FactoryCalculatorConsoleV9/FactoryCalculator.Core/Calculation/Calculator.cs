@@ -83,46 +83,12 @@ public class Calculator
 
     private List<RecipeOutput> TotalByProducts(List<RecipeOutput> recipeOutputs)
     {
-        var totalPerByproducts = new Dictionary<Item, double>();
-        foreach (var byProduct in recipeOutputs)
-        {
-            if (totalPerByproducts.ContainsKey(byProduct.Item))
-            {
-                totalPerByproducts[byProduct.Item] += byProduct.PerMinute;
-            }
-            else
-            {
-                totalPerByproducts[byProduct.Item] = byProduct.PerMinute;
-            }
-        }
-        var totalByProducts = new List<RecipeOutput>();
-        foreach (var pair in totalPerByproducts)
-        {
-            totalByProducts.Add(new RecipeOutput(pair.Key, pair.Value));
-        }
-        return totalByProducts;
+        return recipeOutputs.GroupBy(output => output.Item).Select(group => new RecipeOutput(group.Key, group.Sum(output => output.PerMinute))).ToList();
     }
 
     private List<RawMaterial> TotalRawMaterials(List<RawMaterial> rawMaterials)
     {
-        var totalPerOre = new Dictionary<Item, double>();
-        foreach (var rawMaterial in rawMaterials)
-        {
-            if (totalPerOre.ContainsKey(rawMaterial.Item))
-            {
-                totalPerOre[rawMaterial.Item] += rawMaterial.PerMinute;
-            }
-            else
-            {
-                totalPerOre[rawMaterial.Item] = rawMaterial.PerMinute;
-            }
-        }
-        var totalOre = new List<RawMaterial>();
-        foreach (var pair in totalPerOre)
-        {
-            totalOre.Add(new RawMaterial(pair.Key, pair.Value));
-        }
-        return totalOre;
+        return rawMaterials.GroupBy(RawMaterial => RawMaterial.Item).Select(group => new RawMaterial(group.Key, group.Sum(rawMaterials => rawMaterials.PerMinute))).ToList(); ;
     }
 
     public static double SpeedFactor(Recipe recipe, double multiplier, LineLevels? levels)

@@ -13,14 +13,7 @@ public static class MachineTotals
         var totals = new Dictionary<Machine, int>();
         foreach (var step in result.Steps)
         {
-            if (totals.ContainsKey(step.Machine))
-            {
-                totals[step.Machine] += step.MachineCount;
-            }
-            else
-            {
-                totals[step.Machine] = step.MachineCount;
-            }
+            totals[step.Machine] = totals.GetValueOrDefault(step.Machine) + step.MachineCount;
         }
         return totals;
     }
