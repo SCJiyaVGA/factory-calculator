@@ -70,4 +70,48 @@ public class RateTextTests
         }
     }
 //End of Dot Test
+
+    //This test is used to test numbers with up to two decimal places and no thousands separator.
+    [Theory]
+    [InlineData(37, "37")]
+    [InlineData(37.5, "37.5")]
+    [InlineData(37.56, "37.56")]
+    [InlineData(37.568, "37.57")]
+    [InlineData(37.562, "37.56")]
+    [InlineData(0, "0")]
+    [InlineData(1234.56, "1234.56")]
+    public void Number_ShowsUpToTwoDecimalPlaces(double value, string expected)
+    {
+        // Arrange: the number from the test data
+        var number = value;
+
+        // Act: write the number as text
+        var result = RateText.Number(number);
+
+        // Assert: what must come out
+        Assert.Equal(expected, result);
+    }
+    //End of Number Format Test
+
+    //This test is used to test that the number uses a dot on a computer set to Indonesian.
+    [Fact]
+    public void Number_UsesDot_OnAnyComputer()
+    {
+        // Arrange: pretend the computer uses Indonesian number style
+        var before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("id-ID");
+        try
+        {
+            // Act: write the number as text
+            var result = RateText.Number(37.5);
+
+            // Assert: what must come out
+            Assert.Equal("37.5", result);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+    //End of Number Dot Test
 }

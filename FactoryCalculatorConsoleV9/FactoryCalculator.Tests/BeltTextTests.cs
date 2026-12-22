@@ -262,4 +262,44 @@ public class BeltTextTests
         Assert.Equal("End of belt", BeltText.Splitter(line.Item, 7999, 8000));
         Assert.Equal("End of pipe", BeltText.Splitter(TestItems.Water, 0, 1));
     }
+
+    //This test is used to test a decimal output warning on Mk.2 on a computer set to Indonesian.
+    [Fact]
+    public void OutputWarning_Screw150Point75Mk2_UsesDot_OnAnyComputer()
+    {
+        // Arrange: the output line, both levels and Indonesian number style
+        var output = Line(TestItems.Screw, 1, 150.75, [], []);
+        var levels = new LineLevels(BeltLevel.Mk2, PipeLevel.Mk1);
+        var before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("id-ID");
+        try
+        {
+            // Act: write the warning
+            var result = BeltText.OutputWarning(output, levels);
+
+            // Assert: what must come out
+            Assert.Equal("Belt or pipe speed is not sufficient for the output: one Mk.2 belt carries 120 Screw per minute instead of 150.75.", result);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+    //End of Decimal Output Warning Dot Test
+
+    //This test is used to test the warning of a fluid on pipe Mk.2.
+    [Fact]
+    public void OutputWarning_Water700PipeMk2_SaysWhatOnePipeCarries()
+    {
+        // Arrange: the output line of 700 Water and both levels
+        var output = Line(TestItems.Water, 1, 700, [], []);
+        var levels = new LineLevels(BeltLevel.Mk1, PipeLevel.Mk2);
+
+        // Act: write the warning
+        var result = BeltText.OutputWarning(output, levels);
+
+        // Assert: what must come out
+        Assert.Equal("Belt or pipe speed is not sufficient for the output: one Mk.2 pipe carries 600 m³ Water per minute instead of 700.", result);
+    }
+    //End of Pipe Mk2 Warning Test
 }

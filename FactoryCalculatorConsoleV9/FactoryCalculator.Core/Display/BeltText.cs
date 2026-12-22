@@ -3,7 +3,6 @@ namespace FactoryCalculator.Core.Display;
 using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.Calculation;
-using System.Globalization;
 
 // The belt texts of the page (Spec.md, Web Page). Numbers like RateText: "0.##" with CultureInfo.InvariantCulture.
 // Tests: BeltTextTests
@@ -12,7 +11,7 @@ public static class BeltText
     // The text of one option in the belt level dropdown, like "Mk.1 · 60/min".
     public static string Option(BeltLevel level)
     {
-        var levelName = level.ToString().Replace("Mk", "Mk.");
+        var levelName = LevelName(level);
         var beltSpeed = BeltSpeeds.For(level);
         return $"{levelName} · {beltSpeed:F0}/min";
     }
@@ -20,7 +19,7 @@ public static class BeltText
     // The text of one option in the pipe level dropdown, like "Mk.1 · 300 m³/min".
     public static string Option(PipeLevel level)
     {
-        var levelName = level.ToString().Replace("Mk", "Mk.");
+        var levelName = LevelName(level);
         var pipeSpeed = PipeSpeeds.For(level);
         return $"{levelName} · {pipeSpeed:F0} m³/min";
     }
@@ -30,7 +29,7 @@ public static class BeltText
     {
         var lineSpeed = LineSpeeds.For(item, levels);
         var unit = item.IsFluid ? " m³" : "";
-        var loadText = $"{perMinute.ToString("0.##", CultureInfo.InvariantCulture)} / {lineSpeed.ToString("0.##", CultureInfo.InvariantCulture)}{unit}";
+        var loadText = $"{RateText.Number(perMinute)} / {RateText.Number(lineSpeed)}{unit}";
         return loadText;
     }
 
@@ -76,20 +75,13 @@ public static class BeltText
         {
             return null;
         }
-        string level = "";
-        if (output.Item.IsFluid)
-        {
-            level = levels.Pipe.ToString();
-        }
-        else
-        {
-            level = levels.Belt.ToString();
-        }
-        level = level.Replace("Mk", "Mk.");
+        var level = output.Item.IsFluid ? LevelName(levels.Pipe) : LevelName(levels.Belt);
         var type = output.Item.IsFluid ? "pipe" : "belt";
         var unit = output.Item.IsFluid ? " m³" : "";
         var name = DisplayName.For(output.Item);
-        return $"Belt or pipe speed is not sufficient for the output: one {level} {type} carries {speed.ToString("0.##", CultureInfo.InvariantCulture)}{unit} {name} per minute instead of {output.PerMinute.ToString("0.##", CultureInfo.InvariantCulture)}.";
+        return $"Belt or pipe speed is not sufficient for the output: one {level} {type} carries {RateText.Number(speed)}{unit} {name} per minute instead of {RateText.Number(output.PerMinute)}.";
     }
+
+    private static string LevelName(Enum level) => level.ToString().Replace("Mk", "Mk.");
 }
 

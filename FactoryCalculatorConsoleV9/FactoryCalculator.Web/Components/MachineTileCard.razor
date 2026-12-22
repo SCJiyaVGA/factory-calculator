@@ -3,7 +3,6 @@
 @using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
 @using FactoryCalculator.Core.Display
-@using System.Globalization
 
 <div class="machine-tile @(Tile.Use < 1 ? "machine-tile--partial" : "")">
     @if (Tile.Inputs.Count > 0)
@@ -30,11 +29,11 @@
     </span>
 
     <div class="tile-bar">
-        <div class="tile-bar-fill" style="width: @Format(Tile.Use * 100)%"></div>
+        <div class="tile-bar-fill" style="width: @RateText.Number(Tile.Use * 100)%"></div>
     </div>
 
     <span class="tile-use">
-        @Format(Tile.Use * 100)%
+        @RateText.Number(Tile.Use * 100)%
     </span>
 
     <div class="tile-out">
@@ -76,6 +75,4 @@
         renderedOutput = Output;
         renderedInputColors = InputColors().ToArray();
     }
-
-    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }

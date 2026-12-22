@@ -7,5 +7,12 @@ using FactoryCalculator.Core.Models;
 
 public static class RateText
 {
-    public static string For(Item item, double perMinute) => perMinute.ToString("0.##", CultureInfo.InvariantCulture) + (item.IsFluid ? " m³/min" : "/min");
+    // A number for the page: at most 2 decimals, always with a dot, like "37.5" or "120".
+    // The only place with this format (BeltText and MachineTileCard use it too). Tests: RateTextTests (Number_...)
+    public static string Number(double value)
+    {
+        return value.ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    public static string For(Item item, double perMinute) => Number(perMinute) + (item.IsFluid ? " m³/min" : "/min");
 }
