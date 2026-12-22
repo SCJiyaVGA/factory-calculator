@@ -33,18 +33,17 @@ public static class BeltText
         return loadText;
     }
 
-    // ===== Week 9 (#44): the texts of the manifold for every item (Spec.md, Web Page, Manifold for every item) =====
-    // Week 9 (#44, step 7b-3, Jiya's OK): the old texts of the flows (MainBeltName, Splitter of a MainBelt) are gone.
+    // ===== The texts of the main lines (Spec.md, Web Page, Manifold for every item) =====
 
     // The name of a main line: "Iron Rod main belt 1" for a solid, "Water main pipe 2" for a fluid (Item.IsFluid).
     // The item name comes from DisplayName.For, the number is the line's own Number.
-    // Written by Jiya (step 6c). Tests: BeltTextTests (LineName_...)
+    // Tests: BeltTextTests (LineName_...)
     public static string LineName(MainLine line) => $"{DisplayName.For(line.Item)} main {(line.Item.IsFluid ? "pipe" : "belt")} {line.Number}";
 
 
     // The splitter of one user on its line: "Splitter 1" for the first user, "Splitter 2" for the second, ...,
     // but the last user takes the end: "End of belt" (solid) or "End of pipe" (fluid).
-    // Written by Jiya (step 6c). Tests: BeltTextTests (Splitter_...)
+    // Tests: BeltTextTests (Splitter_...)
     public static string Splitter(MainLine line, LineUser user)
         => Splitter(line.Item, line.Users.IndexOf(user), line.Users.Count);
 
@@ -57,7 +56,7 @@ public static class BeltText
 
     // The merger of one maker on its line: the first maker starts the line, so it has no merger (null).
     // The second maker has "Merger 1", the third "Merger 2", ...
-    // Written by Jiya (step 6c). Tests: BeltTextTests (Merger_...)
+    // Tests: BeltTextTests (Merger_...)
     public static string? Merger(MainLine line, LineMaker maker)
         => Merger(line.Makers.IndexOf(maker));
 
@@ -67,7 +66,7 @@ public static class BeltText
     // "Belt or pipe speed is not sufficient for the output: one [level] [belt or pipe] carries [line speed] [item] per minute instead of [wanted]."
     // A fluid writes " m³" after the line speed. Numbers like Load: "0.##" with CultureInfo.InvariantCulture.
     // Example: "Belt or pipe speed is not sufficient for the output: one Mk.1 belt carries 60 Screw per minute instead of 100."
-    // Written by Jiya (step 6c). Tests: BeltTextTests (OutputWarning_...)
+    // Tests: BeltTextTests (OutputWarning_...)
     public static string? OutputWarning(MainLine output, LineLevels levels)
     {
         var speed = LineSpeeds.For(output.Item, levels);

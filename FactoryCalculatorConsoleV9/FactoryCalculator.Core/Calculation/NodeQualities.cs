@@ -2,7 +2,7 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Enums;
 
-// Week 6 (#27): the node quality rules from Spec.md, in one place.
+// The node quality rules from Spec.md, in one place.
 // Tests: NodeQualitiesTests
 
 public static class NodeQualities
@@ -36,7 +36,7 @@ public static class NodeQualities
         }
     }
 
-    // Week 9 (#45, stub by Claude): what the "Node quality" dropdown at the top shows (Spec.md: Node quality for all nodes).
+    // What the "Node quality" dropdown at the top shows (Spec.md: Node quality for all nodes).
     //   qualities  the quality of every node on the page (every Miner, Oil Extractor, Resource Well Extractor)
     //   lastPick   the last pick of the top dropdown (Normal at the start)
     // Gives back:

@@ -2,8 +2,7 @@ namespace FactoryCalculator.Core.Models;
 
 using FactoryCalculator.Core.Enums;
 
-// Week 7 (#32, shape changed by Claude on Jiya's ask): every recipe has its own GUID Id from recipes.json (Spec.md).
-// Old: public record Recipe(Machine Machine, List<RecipeInput> Inputs, List<RecipeOutput> Outputs)
+// Every recipe has its own GUID Id from recipes.json (Spec.md).
 public record Recipe(Guid Id, Machine Machine, List<RecipeInput> Inputs, List<RecipeOutput> Outputs)
 {
     public double PerMinuteOf(Item item)

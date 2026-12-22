@@ -4,11 +4,10 @@ using FactoryCalculator.Core.Enums;
 using FactoryCalculator.Core.Models;
 using FactoryCalculator.Core.RecipeData;
 
-// Week 8 (#38), week 9 (#44): the manifold rules from Spec.md (Manifold for every item).
+// The manifold rules from Spec.md (Manifold for every item).
 // Every item on the way has its own main belts (main pipes for a fluid): makers put the item on a main line, users
 // take it off with splitters. It is a class with a constructor (not static), because it needs the recipes from
 // recipes.json, like Calculator.
-// Week 9 (#44, step 7b-3, Jiya's OK): the old methods of the flows (Miners, Build, BeltFor, NewBelt) are gone.
 // Tests: ManifoldTests
 
 public class Manifold
@@ -40,21 +39,17 @@ public class Manifold
         this.recipes = recipes;
     }
 
-    // ===== Week 9 (#44): the manifold for every item (Spec.md, Manifold for every item) =====
-    // Tests: ManifoldTests (the "#44" part)
-
     // The makers of one main line of item, for a load of load per minute (Spec.md: The makers of one main belt).
     // For every machine: the recipe is the first one in recipes.json with item in its outputs.
     //   - Only a Miner, an Oil Extractor or a Resource Well Extractor has a quality (NodeQualities.HasQuality): it uses
-    //     picks in order, then Normal. Every other machine has Quality null and multiplier 1 (picks are not used).
+    //     picks in order, then newQuality. Every other machine has Quality null and multiplier 1 (picks are not used).
     //   - Machine Output = recipe output * multiplier * Calculator.SpeedFactor(recipe, multiplier, levels).
     //   - Add makers until their Machine Output together is at least load. Only the last one has Use less than 1.
     //   - The machine numbers start at firstNumber (Smelter 3 can be the first maker of Iron Ingot main belt 2).
-    //   - Tile.Inputs: every recipe input * Speed factor * Use (like MachineBreakdown.ForStep). Tile.OutputPerMinute: Machine Output * Use.
-    // Written by Jiya (step 6a). Tests: ManifoldTests (Makers_...)
-    // Week 9 (#45, parameter added by Claude): newQuality is the quality of a maker with a node that has no pick
-    // (Spec.md: the last top pick). It is optional: a call without it means Normal, like before.
-    // Tests: ManifoldTests (NewQuality_...)
+    //   - Tile.Inputs: every recipe input * Speed factor * Use. Tile.OutputPerMinute: Machine Output * Use.
+    // newQuality is the quality of a maker with a node that has no pick
+    // (Spec.md: the last top pick). It is optional: a call without it means Normal.
+    // Tests: ManifoldTests (Makers_..., NewQuality_...)
     public List<LineMaker> Makers(Item item, double load, LineLevels levels, List<NodeQuality> picks, int firstNumber, NodeQuality newQuality = NodeQuality.Normal)
         => Makers(item, load, levels, picks, firstNumber, new PlanBudget(), newQuality);
 
@@ -108,7 +103,7 @@ public class Manifold
     // How: the place of an item = the LONGEST way from item down to it (Rotor 0, Screw 1, Iron Rod 2 because of
     // Rotor → Screw → Iron Rod, not 1). Sort by place; items with the same place keep the order in which you find
     // them first (the order of the recipe inputs, like the steps of Calculate).
-    // Written by Jiya with the helper WalkPlaces (step 6b). Tests: ManifoldTests (ItemOrder_...)
+    // Tests: ManifoldTests (ItemOrder_...)
     public List<Item> ItemOrder(Item item)
     {
         var places = new Dictionary<Item, int>();
@@ -140,11 +135,9 @@ public class Manifold
     //     LineSpeeds.For(item, levels)), a new line starts (number 2, 3, ...). Every user stays whole on one line.
     //   - Every line gets its own makers: Makers(item, line load, levels, its picks, firstNumber). The machine numbers
     //     count on over the lines: the first maker of line 2 has the number after the last maker of line 1.
-    //   - The picks of line n are picks[(item, n)]; a line with no key has no picks (Makers then uses Normal).
+    //   - The picks of line n are picks[(item, n)]; a line with no key has no picks (Makers then uses newQuality).
     //   - ByProducts of a line: for every by-product of the recipe, line load * (by-product output / item output).
-    // Written by Jiya with the helper NewLines (step 6b). Tests: ManifoldTests (Lines_...)
-    // Week 9 (#45, parameter added by Claude): newQuality, see Makers.
-    // Tests: ManifoldTests (NewQuality_...)
+    // newQuality: see Makers. Tests: ManifoldTests (Lines_..., NewQuality_...)
     public List<MainLine> Lines(Item item, List<LineUser> users, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
         => Lines(item, users, levels, picks, new PlanBudget(), newQuality);
 
@@ -201,9 +194,8 @@ public class Manifold
     //   3. Then every other item of ItemOrder(item), in that order: Lines(that item, its users, levels, picks).
     //      The makers of these lines are the users of the next items (step 2 again).
     //   4. Totals(output, all main lines, the whole Calculate of item and wanted with levels).
-    // Written by Jiya with the helper AddUsers (step 6b). Tests: ManifoldTests (Plan_...)
-    // Week 9 (#45, parameter added by Claude): newQuality, see Makers. The page gives its last top pick here.
-    // Tests: ManifoldTests (NewQuality_...), HomeTests (TopNode_...)
+    // newQuality: see Makers. The page gives its last top pick here.
+    // Tests: ManifoldTests (Plan_..., NewQuality_...), HomeTests (TopNode_...)
     public ManifoldPlan Plan(Item item, double wanted, LineLevels levels, Dictionary<(Item Item, int Number), List<NodeQuality>> picks, NodeQuality newQuality = NodeQuality.Normal)
     {
         if (!double.IsFinite(wanted) || wanted <= 0) throw new ArgumentOutOfRangeException(nameof(wanted));
@@ -245,7 +237,7 @@ public class Manifold
     // The totals for the page (Spec.md: The totals). One Step for the output and one for every main line:
     // new Step(line.Item, the Machine of its makers, the number of its makers, [], line.PerMinute), so MachineTotals.ByType
     // counts every maker once. RawMaterials and ByProducts are the ones of whole (one Calculate of the whole wanted amount).
-    // Written by Jiya (step 6c). Tests: ManifoldTests (Totals_...)
+    // Tests: ManifoldTests (Totals_...)
     public static CalculationResult Totals(MainLine output, List<MainLine> lines, CalculationResult whole)
     {
         var steps = new List<Step>();

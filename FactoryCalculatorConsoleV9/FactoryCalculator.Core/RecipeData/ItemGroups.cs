@@ -2,9 +2,7 @@ namespace FactoryCalculator.Core.RecipeData;
 
 using FactoryCalculator.Core.Models;
 
-// Week 7 (#32, shape changed by Claude so the tests compile): the groups are now in recipes.json
-// (every item has its own Group), so this class no longer holds the data. It sorts the items into groups.
-// Old: public static Dictionary<string, List<Item>> All => new() { ["Iron"] = [Item.IronOre, ...], ... };
+// The groups are in recipes.json (every item has its own Group). This class sorts the items into groups.
 // Tests: ItemGroupsTests
 public static class ItemGroups
 {

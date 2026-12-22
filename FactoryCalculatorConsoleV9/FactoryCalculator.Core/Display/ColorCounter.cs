@@ -1,9 +1,9 @@
 namespace FactoryCalculator.Core.Display;
 
-// counts how often every palette colour (1 to Palette.Count)
-// is used, like a scoreboard. GetPlan in Home.razor adds every colour it keeps or gives, and asks for the least used
-// colour for every new splitter. Same rules as Palette.LeastUsed (Spec.md, Colours): the least used colour, and on a tie
-// the first one. But LeastUsed here only looks at the 8 counts, so it does not get slower with more splitters.
+// Counts how often every palette colour (1 to Palette.Count) is used, like a scoreboard. GetPlan in Home.razor adds
+// every colour it keeps or gives, and asks for the least used colour for every new splitter (Spec.md, Colours: the
+// least used colour, and on a tie the first one). LeastUsed only looks at the 8 counts, so it does not get slower
+// with more splitters.
 // Example: Add(1), Add(3) → LeastUsed() is 2 (2 is used 0 times). Add(0) is not counted (0 means "no colour yet").
 // Tests: ColorCounterTests
 public class ColorCounter

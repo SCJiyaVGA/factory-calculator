@@ -2,13 +2,12 @@ namespace FactoryCalculator.Core.Calculation;
 
 using FactoryCalculator.Core.Enums;
 
-// Week 7 (#33, split by Claude on Jiya's ask): only the belts. Pipes are in PipeSpeeds, the item's line in LineSpeeds.
+// Only the belts. Pipes are in PipeSpeeds, the item's line in LineSpeeds.
 // Tests: BeltSpeedsTests
 
 public static class BeltSpeeds
 {
     // How many items one belt carries per minute on this level.
-    // (Renamed by Claude on Jiya's ask: it was BeltSpeed, Jiya's switch is the same.)
     public static double For(BeltLevel level) => level switch
     {
         BeltLevel.Mk1 => 60.0,
