@@ -1,0 +1,36 @@
+@* The Item dropdown of the form. A select can only hold text, so it works with the id of the item as text.
+   The first option is "Please select an item" with an empty value. The groups come from the items in the file.
+   Tests: ItemSelectTests, HomeTests (Dropdown_...) *@
+
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Models
+@using FactoryCalculator.Core.RecipeData
+
+<div class="form-field">
+    <label class="field-label" for="item">Item</label>
+    <select id="item" @bind:get="SelectedId" @bind:set="Pick">
+        <option value="">Please select an item</option>
+        @foreach (var group in ItemGroups.From(Items))
+        {
+            <optgroup label="@group.Key">
+                @foreach (var item in group.Value)
+                {
+                    <option value="@item.Id">@DisplayName.For(item)</option>
+                }
+            </optgroup>
+        }
+    </select>
+</div>
+
+@code {
+    // All items of recipes.json (RecipeBook.Items).
+    [Parameter] public List<Item> Items { get; set; } = default!;
+
+    // The id of the picked item as text, or "" for "Please select an item" (null at the start).
+    [Parameter] public string? SelectedId { get; set; }
+
+    // Tells the page the new id, so the page can use @bind-SelectedId.
+    [Parameter] public EventCallback<string?> SelectedIdChanged { get; set; }
+
+    private Task Pick(string? id) => SelectedIdChanged.InvokeAsync(id);
+}

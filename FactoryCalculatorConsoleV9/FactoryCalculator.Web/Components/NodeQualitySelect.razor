@@ -1,0 +1,35 @@
+@* The Node quality dropdown of the form: one node quality for all nodes (Spec.md: Node quality for all nodes).
+   "Mixed" is a 4th option only while the nodes are different, and it is disabled, so the user can not pick it.
+   It is not @bind, because the shown value is not one field of the page.
+   Tests: NodeQualitySelectTests, HomeTests (TopNode_...), PixelTests NodeQualityTests *@
+
+@using FactoryCalculator.Core.Enums
+
+<div class="form-field">
+    <label class="field-label" for="node-quality">Node quality</label>
+    <select id="node-quality" value="@(Shown?.ToString() ?? MixedText)" @onchange="Pick">
+        @foreach (var quality in Enum.GetValues<NodeQuality>())
+        {
+            <option value="@quality">@quality</option>
+        }
+        @if (Shown is null)
+        {
+            <option value="@MixedText" disabled>@MixedText</option>
+        }
+    </select>
+</div>
+
+@code {
+    // The text of the 4th option.
+    private const string MixedText = "Mixed";
+
+    // The quality of all nodes, or null when the nodes are different ("Mixed").
+    [Parameter] public NodeQuality? Shown { get; set; }
+
+    // Called with the new quality when the user picks one.
+    [Parameter] public EventCallback<NodeQuality> OnPicked { get; set; }
+
+    // The select sends its picked option as text ("Pure"); this turns it into a NodeQuality.
+    private Task Pick(ChangeEventArgs change) =>
+        OnPicked.InvokeAsync(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
+}

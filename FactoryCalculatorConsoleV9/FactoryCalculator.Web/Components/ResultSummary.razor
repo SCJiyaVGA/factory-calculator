@@ -1,0 +1,49 @@
+@* The totals under the production lines: how many machines per type, the raw ores and fluids, and the by-products.
+   The by-products card is only there when the plan has by-products.
+   Tests: ResultSummaryTests *@
+
+@using FactoryCalculator.Core.Calculation
+@using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Models
+
+<div class="output-summary">
+    <div class="summary-card">
+        <span class="summary-label">Total machines</span>
+        @foreach (var total in MachineTotals.ByType(Totals))
+        {
+            <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+        }
+    </div>
+
+    <div class="summary-card">
+        <span class="summary-label">Raw ores needed</span>
+        @* The name and the rate are on their own lines, so Format does not move them.
+           .raw-ore is a flex row, so the line breaks do not show on the page. *@
+        @foreach (var totalOre in Totals.RawMaterials)
+        {
+            <div class="raw-ore">
+                @DisplayName.For(totalOre.Item)
+                <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span>
+            </div>
+        }
+    </div>
+
+    @if (Totals.ByProducts.Count > 0)
+    {
+        <div class="summary-card byproducts-card">
+            <span class="summary-label">By-products</span>
+            @foreach (var byProduct in Totals.ByProducts)
+            {
+                <div class="byproduct">
+                    @DisplayName.For(byProduct.Item)
+                    <span class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    // The totals of the plan on the page (ManifoldPlan.Totals).
+    [Parameter] public CalculationResult Totals { get; set; } = default!;
+}

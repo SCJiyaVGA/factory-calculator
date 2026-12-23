@@ -55,24 +55,8 @@
       <section class="panel form-bar">
         <h2 class="panel-title">What do you want to make?</h2>
 
-        <div class="form-field">
-          <label class="field-label" for="item">Item</label>
-          @* Week 7 (#32, layout by Claude): a select can only hold text, so it binds to the id as text (selectedItemId).
-             The first option is "Please select an item" with an empty value (it was Item.None in the "" group).
-             The groups come from the items in the file. Tests: HomeTests (Dropdown_...) *@
-          <select id="item" @bind="selectedItemId" @bind:after="ResetQuality">
-            <option value="">Please select an item</option>
-            @foreach (var group in ItemGroups.From(book.Items))
-            {
-              <optgroup label="@group.Key">
-                @foreach (var item in group.Value)
-                {
-                  <option value="@item.Id">@DisplayName.For(item)</option>
-                }
-              </optgroup>
-            }
-          </select>
-        </div>
+        @* A new item resets the node picks and the colours (ResetQuality), after selectedItemId has the new id. *@
+        <ItemSelect Items="book.Items" @bind-SelectedId="selectedItemId" @bind-SelectedId:after="ResetQuality" />
 
         <div class="form-field">
           <label class="field-label" for="rate">How much (items per minute)</label>
@@ -109,24 +93,7 @@
           </select>
         </div>
 
-        @* Week 9 (#45, layout by Claude): one node quality for all nodes (Spec.md: Node quality for all nodes).
-           It shows Jiya's TopShows of the plan on the page: one quality, or null for "Mixed". "Mixed" is a 4th option
-           only while the nodes are different, and it is disabled, so the user can not pick it. A pick goes to
-           PickTopQuality, then to Jiya's ChangeAllNodes. It is not @bind, because the shown value is not one field.
-           Tests: HomeTests (TopNode_...), PixelTests NodeQualityTests *@
-        <div class="form-field">
-          <label class="field-label" for="node-quality">Node quality</label>
-          <select id="node-quality" value="@(TopShows(plan)?.ToString() ?? MixedText)" @onchange="PickTopQuality">
-            @foreach (var quality in Enum.GetValues<NodeQuality>())
-            {
-              <option value="@quality">@quality</option>
-            }
-            @if (TopShows(plan) is null)
-            {
-              <option value="@MixedText" disabled>@MixedText</option>
-            }
-          </select>
-        </div>
+        <NodeQualitySelect Shown="TopShows(plan)" OnPicked="ChangeAllNodes" />
 
         @* Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): a switch right after Pipe level,
            off at the start. On shows the merger list and the splitter list of every main belt card (ManifoldView gets
@@ -178,42 +145,7 @@
                   <div class="flow-scrollbar-track"></div>
                 </div>
               </div>
-              <div class="output-summary">
-                <div class="summary-card">
-                  <span class="summary-label">Total machines</span>
-                  @foreach (var total in MachineTotals.ByType(plan.Totals))
-                  {
-                    <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
-                  }
-                </div>
-
-                <div class="summary-card">
-                  <span class="summary-label">Raw ores needed</span>
-                  @* Week 8 (layout by Claude): the name and the rate on their own lines, so Format does not move them.
-                     .raw-ore is a flex row, so the line breaks do not show on the page. *@
-                  @foreach (var totalOre in plan.Totals.RawMaterials)
-                  {
-                    <div class="raw-ore">
-                      @DisplayName.For(totalOre.Item)
-                      <span class="raw-ore-rate">@RateText.For(totalOre.Item, totalOre.PerMinute)</span>
-                    </div>
-                  }
-                </div>
-
-                @if (plan.Totals.ByProducts.Count > 0)
-                {
-                  <div class="summary-card byproducts-card">
-                    <span class="summary-label">By-products</span>
-                    @foreach (var byProduct in plan.Totals.ByProducts)
-                    {
-                      <div class="byproduct">
-                        @DisplayName.For(byProduct.Item)
-                        <span class="byproduct-rate">@RateText.For(byProduct.Item, byProduct.PerMinute)</span>
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
+              <ResultSummary Totals="plan.Totals" />
             </div>
           }
         }
@@ -307,9 +239,6 @@
   // Oil Extractor and Resource Well Extractor gets it. Field by Claude. Tests: HomeTests (TopNode_...)
   private NodeQuality lastTopPick = NodeQuality.Normal;
 
-  // The text of the 4th option of the top dropdown, only while the nodes are different. By Claude (layout).
-  private const string MixedText = "Mixed";
-
   // What the top dropdown shows: one quality, or null for "Mixed". plan is the plan on the page, or null when the
   // page shows no plan (no item, an amount that is not a whole number above 0, or a plan that is too large).
   // It reads the nodes of plan, not nodePicks: nodePicks keeps the picks while no plan is shown (they come back with
@@ -317,10 +246,6 @@
   // Tests: HomeTests (TopNode_...)
   private NodeQuality? TopShows(ManifoldPlan? plan) =>
     NodeQualities.Common(plan is null ? [] : NodePicks.Of(plan), lastTopPick);
-
-  // The top dropdown sends its picked option as text ("Pure"); this turns it into a NodeQuality. By Claude (layout).
-  private void PickTopQuality(ChangeEventArgs change) =>
-ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
 
   // A pick in the Node quality dropdown at the top: remember it, set every node pick to it, make a new plan.
   // Written by Jiya (#45, step 5c). Tests: HomeTests (TopNode_...)
