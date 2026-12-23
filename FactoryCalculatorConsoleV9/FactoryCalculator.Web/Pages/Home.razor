@@ -165,12 +165,12 @@
                  Week 9 (#44, layout by Claude): the drawing is ManifoldView: one band per item (the ores on top), the output
                  band, the output box and its lines (it draws them itself with manifold-lines.js). The "Output" heading and
                  line are gone: the output box shows the item and the amount (Spec.md, Web Page, Manifold for every item).
-                 Everything it needs comes from Jiya's @code: the plan, the levels, MachineOf, ColorOf, outputColor, and
+                 Everything it needs comes from Jiya's @code: the plan, the levels, MachineOf, splitterColors, and
                  the picks go to ChangeNode, ChangeSplitterColor and ChangeOutputColor.
                  Tests: HomeTests (Manifold_..., Bands_..., Output_..., MachineOf_..., Node_..., Color_..., Js_...) *@
               <div class="flow-area" @ref="flowArea">
                 <div class="flow-scroll">
-                  <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="ColorOf" OutputColor="outputColor"
+                  <ManifoldView Plan="plan" Levels="levels" MachineOf="MachineOf" ColorOf="splitterColors.Of" OutputColor="splitterColors.Output"
                                 ColorRevision="colorRevision" OnNodeChanged="ChangeNode" OnSplitterColorChanged="ChangeSplitterColor"
                                 OnOutputColorChanged="ChangeOutputColor" ShowDetails="showDetails" />
                 </div>
@@ -346,12 +346,9 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
   // every new plan in it (Remember), so the next plan keeps them.
   private readonly NodePicks nodePicks = new();
 
-  // The colour of every splitter (End of belt too), a palette number from 1 to 8. The key is the machine it feeds:
-  // (line item, item the machine makes, machine number), the same three as in LineColorPick (Spec.md, Colours).
-  private Dictionary<(Item Item, Item Makes, int MachineNumber), int> splitterColors = new();
-
-  // The colour of the output box, a palette number from 1 to 8 (0 = no colour yet).
-  private int outputColor;
+  // The colours of the splitters and of the output box. GetPlan gives it every new plan (Remember), so the splitters that
+  // are still there keep their colour and the new ones get one.
+  private readonly SplitterColors splitterColors = new();
   private int colorRevision;
 
   // The plan of the item and the amount, with the node picks; it also keeps the picks and gives the colours.
@@ -363,8 +360,7 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
 
   private ManifoldPlan? GetPlan()
   {
-    // The plan with the node picks, then the colours in two rounds: round 1 keeps the colours of the splitters that are still there, round 2 gives
-    // every new splitter the least used colour in page order, then the output (never red by itself: LeastUsedExcept).
+    // The plan with the node picks. The same item, amount, levels and picks give the plan that is already there.
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
     var calculationKey = (selectedItem!, amount, levels, nodeRevision);
     if (planKey == calculationKey) return cachedPlan;
@@ -381,51 +377,11 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
       cachedPlan = null;
       return null;
     }
-    var newColors = new Dictionary<(Item Item, Item Makes, int MachineNumber), int>();
-    var counter = new ColorCounter();
-
-    foreach (var line in plan.MainLines)
-    {
-      foreach (var user in line.Users)
-      {
-        var key = (line.Item, user.Makes, user.MachineNumber);
-        if (splitterColors.TryGetValue(key, out var color))
-        {
-          newColors[key] = color;
-          counter.Add(color);
-        }
-      }
-    }
-    counter.Add(outputColor);
-    foreach (var group in plan.MainLines.GroupBy(line => line.Item).Reverse())
-    {
-      foreach (var line in group)
-      {
-        foreach (var user in line.Users)
-        {
-          var key = (line.Item, user.Makes, user.MachineNumber);
-          if (!newColors.ContainsKey(key))
-          {
-            newColors[key] = counter.LeastUsed();
-            counter.Add(newColors[key]);
-          }
-        }
-      }
-    }
-    if (outputColor == 0)
-    {
-      outputColor = counter.LeastUsedExcept(Palette.Red);
-    }
     nodePicks.Remember(plan);
-    splitterColors = newColors;
+    splitterColors.Remember(plan);
     cachedPlan = plan;
     return plan;
   }
-
-  // The colour of the splitter that feeds this machine (0 = no colour). ManifoldView gives it to every card: for the
-  // splitter lines and for the inputs on the machine cards. Tests: HomeTests (Color_...)
-  private int ColorOf(Item lineItem, Item makes, int machineNumber) =>
-splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
 
   // Which machine makes an item, for the splitter lines like "Constructor 1 (Screw)". Tests: HomeTests (MachineOf_...)
   private Machine MachineOf(Item item) => book!.Recipes.MakerOf(item).Machine;
@@ -441,14 +397,14 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   // A pick in the palette of one splitter (MainLineCard sends it up). Tests: HomeTests (Color_PickSplitter...)
   private void ChangeSplitterColor(LineColorPick pick)
   {
-    splitterColors[(pick.Item, pick.Makes, pick.MachineNumber)] = pick.Color;
+    splitterColors.Set(pick);
     colorRevision++;
   }
 
   // A pick in the palette of the output box (OutputBox sends it up). Tests: HomeTests (Color_PickOutput...)
   private void ChangeOutputColor(int color)
   {
-    outputColor = color;
+    splitterColors.SetOutput(color);
     colorRevision++;
   }
 
@@ -461,7 +417,6 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     planKey = null;
     nodePicks.Clear();
     splitterColors.Clear();
-    outputColor = 0;
     lastTopPick = NodeQuality.Normal;
   }
 
