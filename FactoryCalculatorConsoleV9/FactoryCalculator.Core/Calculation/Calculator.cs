@@ -51,7 +51,7 @@ public class Calculator
             quality = NodeQuality.Impure;
         }
         double multiplier = NodeQualities.MultiplierOrOne(quality);
-        double factor = SpeedFactor(recipe, multiplier, levels);
+        double factor = LineSpeeds.SpeedFactor(recipe, multiplier, levels);
         var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
         steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality, SpeedFactor = factor });
         if (neededInputs.Count == 0)
@@ -89,27 +89,5 @@ public class Calculator
     private List<RawMaterial> TotalRawMaterials(List<RawMaterial> rawMaterials)
     {
         return rawMaterials.GroupBy(material => material.Item).Select(group => new RawMaterial(group.Key, group.Sum(material => material.PerMinute))).ToList();
-    }
-
-    public static double SpeedFactor(Recipe recipe, double multiplier, LineLevels? levels)
-    {
-        if (levels is null)
-        {
-            return 1.0;
-        }
-        var factor = 1.0;
-        foreach (var input in recipe.Inputs)
-        {
-            var portAmount = input.PerMinute * multiplier;
-            var lineSpeed = LineSpeeds.For(input.Item, levels);
-            factor = Math.Min(factor, lineSpeed / portAmount);
-        }
-        foreach (var output in recipe.Outputs)
-        {
-            var portAmount = output.PerMinute * multiplier;
-            var lineSpeed = LineSpeeds.For(output.Item, levels);
-            factor = Math.Min(factor, lineSpeed / portAmount);
-        }
-        return factor;
     }
 }
