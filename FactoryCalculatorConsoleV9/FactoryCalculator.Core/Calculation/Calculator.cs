@@ -32,24 +32,30 @@ public class Calculator
         }
         return (machineCount, neededInputs, neededByProducts);
     }
+    private static NodeQuality? PickQuality(Machine machine, int stepNumber, Dictionary<int, NodeQuality>? qualities)
+    {
+        //Gives null if the machine has no quality
+        if (!NodeQualities.HasQuality(machine))
+        {
+            return null;
+        }
+        //the user's pick if there is one
+        else if (qualities?.TryGetValue(stepNumber, out var picked) == true)
+        {
+            return picked;
+        }
+        //Impure if the user picked nothing.
+        else
+        {
+            return NodeQuality.Impure;
+        }
 
+    }
     private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities, LineLevels? levels)
     {
         var recipe = recipes.MakerOf(item);
         var stepNumber = steps.Count;
-        NodeQuality? quality;
-        if (!NodeQualities.HasQuality(recipe.Machine))
-        {
-            quality = null;
-        }
-        else if (qualities?.TryGetValue(stepNumber, out var picked) == true)
-        {
-            quality = picked;
-        }
-        else
-        {
-            quality = NodeQuality.Impure;
-        }
+        var quality = PickQuality(recipe.Machine, stepNumber, qualities);
         double multiplier = NodeQualities.MultiplierOrOne(quality);
         double factor = LineSpeeds.SpeedFactor(recipe, multiplier, levels);
         var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
