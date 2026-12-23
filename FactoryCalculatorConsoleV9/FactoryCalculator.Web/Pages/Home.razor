@@ -9,14 +9,13 @@
 @using System.Text.Json
 @inject HttpClient Http
 @inject TimeProvider Clock
-@* Week 6 (sticky bar, Claude): JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
+@* JS loads flow-scroll.js, the page lets it go when it closes (DisposeAsync). *@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
 <PageTitle>Factory Calculator</PageTitle>
 
-@* Layout wrappers and labels added by Claude for the styling (no logic).
-   "theme-dark" is fixed for now; in issue #15 it will switch with the theme button. *@
+@* The ThemeToggle button switches between "theme-dark" and "theme-light". *@
 <div class="app @(isDark ? "theme-dark" : "theme-light")">
   <header class="app-header">
     <ThemeToggle @bind-IsDark="isDark"></ThemeToggle>
@@ -25,9 +24,8 @@
   </header>
 
   <main class="app-main">
-    @* Week 6 (#26, layout by Claude): while recipes.json is still downloading, only "Loading recipes..." is shown.
-       Jiya: the logic (@inject HttpClient, the _recipes field that starts as null, OnInitializedAsync) is yours. *@
-    @* Week 7 (#32, layout by Claude): book is the whole recipes.json (items and recipes), see the stub in @code. *@
+    @* While recipes.json is still downloading (book is null), only "Loading recipes..." is shown. When the download
+       fails, there is an error text and a Retry button. Tests: HomeTests (Loading_...), HomeLoadingTests *@
     @if (book is null)
     {
       <section class="panel loading-panel">
@@ -44,14 +42,14 @@
     }
     else
     {
-      @* Week 9 (#45, layout by Claude): the page asks Jiya's GetPlan for the plan here, before the form, not further down.
+      @* The page asks GetPlan for the plan one time per draw, here, before the form, not further down.
          GetPlan makes the node picks of this plan, and the Node quality dropdown in the form must show these picks,
          not the picks of the plan before (for example after a new amount took a Miner away). *@
       var plan = !isRatePending &&
     InputValidator.ParseAmount(selectedAmount) != null &&
     selectedItem != null ? GetPlan() : null;
 
-      @* Week 5 (layout, Claude): the form is one row at the top, the flow gets the full width under it. *@
+      @* The form is one row at the top, the flow gets the full width under it. *@
       <section class="panel form-bar">
         <h2 class="panel-title">What do you want to make?</h2>
 
@@ -68,8 +66,8 @@
           }
         </div>
 
-        @* Week 7 (#33, layout by Claude): the belt level for all belts (Spec.md). It starts on Mk.1.
-           The option text comes from Jiya's BeltText.Option. Tests: HomeTests (BeltLevel_..., LevelLabels_...) *@
+        @* The belt level for all belts (Spec.md). It starts on Mk.1.
+           The option text comes from BeltText.Option. Tests: HomeTests (BeltLevel_..., LevelLabels_...) *@
         <div class="form-field">
           <label class="field-label" for="belt-level">Belt level</label>
           <select id="belt-level" @bind="beltLevel">
@@ -80,8 +78,8 @@
           </select>
         </div>
 
-        @* Week 8 (Parking lot: belt and pipe split, layout by Claude): the pipe level for all pipes (Spec.md).
-           It starts on Mk.1. Here level is a PipeLevel, so C# picks Jiya's Option(PipeLevel) overload.
+        @* The pipe level for all pipes (Spec.md).
+           It starts on Mk.1. Here level is a PipeLevel, so C# picks the Option(PipeLevel) overload.
            Tests: HomeTests (PipeLevel_..., LevelLabels_..., Levels_...) *@
         <div class="form-field">
           <label class="field-label" for="pipe-level">Pipe level</label>
@@ -95,9 +93,9 @@
 
         <NodeQualitySelect Shown="TopShows(plan)" OnPicked="ChangeAllNodes" />
 
-        @* Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): a switch right after Pipe level,
-           off at the start. On shows the merger list and the splitter list of every main belt card (ManifoldView gets
-           it as ShowDetails). A new item, amount or level keeps it; a reload starts off (nothing is saved).
+        @* The "Show details" switch, off at the start. On shows the merger list and the splitter list of every
+           main belt card (ManifoldView gets it as ShowDetails). A new item, amount or level keeps it;
+           a reload starts off (nothing is saved).
            Tests: HomeTests (Details_...) *@
         <div class="form-field">
           <label class="field-label" for="show-details">Show details</label>
@@ -116,9 +114,7 @@
 
         @if (!isRatePending && InputValidator.ParseAmount(selectedAmount) != null && selectedItem != null)
         {
-          @* Week 7 (#33, layout by Claude): the page asks Jiya's GetPlan for the plan once per draw.
-             Week 9 (#44): the plan is a ManifoldPlan now (Manifold.Plan), there are no flows any more.
-             Week 9 (#45): plan comes from the top of the page (before the form), see there. *@
+          @* plan comes from the top of the page (before the form), see there. It is null when the plan is too large. *@
           if (plan is null)
           {
             <p class="plan-error" role="alert">@planError</p>
@@ -126,13 +122,13 @@
           else
           {
             <div class="output">
-              @* Week 6 (scroll box and sticky bar, layout by Claude): only the drawing is in .flow-scroll, it scrolls left/right.
+              @* Only the drawing is in .flow-scroll, it scrolls left/right.
                  Its own side bar is hidden. The bar under it sticks to the bottom of the screen, so it is on the screen
                  at all times. flow-scroll.js keeps the bar and the drawing together. Tests: HomeTests (..._ScrollBox, ..._StickyBar...)
-                 Week 9 (#44, layout by Claude): the drawing is ManifoldView: one band per item (the ores on top), the output
-                 band, the output box and its lines (it draws them itself with manifold-lines.js). The "Output" heading and
-                 line are gone: the output box shows the item and the amount (Spec.md, Web Page, Manifold for every item).
-                 Everything it needs comes from Jiya's @code: the plan, the levels, MachineOf, splitterColors, and
+                 The drawing is ManifoldView: one band per item (the ores on top), the output band, the output box and its
+                 lines (it draws them itself with manifold-lines.js). The output box shows the item and the amount
+                 (Spec.md, Web Page, Manifold for every item).
+                 Everything it needs comes from @code: the plan, the levels, MachineOf, splitterColors, and
                  the picks go to ChangeNode, ChangeSplitterColor and ChangeOutputColor.
                  Tests: HomeTests (Manifold_..., Bands_..., Output_..., MachineOf_..., Node_..., Color_..., Js_...) *@
               <div class="flow-area" @ref="flowArea">
@@ -154,20 +150,17 @@
   </main>
 </div>
 
-
 @code {
-  // Week 7 (#32, stub by Claude for the layout): the whole recipes.json. The layout uses book.Items (the dropdown)
-  // and book.Recipes (Jiya's MachineOf). null while the file is still downloading ("Loading recipes...").
-  /// Tests: HomeTests
+  // The whole recipes.json. The layout uses book.Items (the dropdown), and MachineOf uses book.Recipes.
+  // null while the file is still downloading ("Loading recipes..."). Tests: HomeTests
   private RecipeBook? book;
   private readonly CancellationTokenSource recipeLoadCancellation = new();
   private string? recipeLoadError;
   private bool isLoadingRecipes;
   private bool disposed;
 
-  // Week 7 (#32, stub by Claude for the layout): the dropdown writes the picked option's value here: the item's id as
-  // text,
-  // or "" for "Please select an item" (null at the start).
+  // The dropdown writes the picked option's value here: the item's id as text, or "" for
+  // "Please select an item" (null at the start).
   // Tests: HomeTests (Dropdown_..., PleaseSelectAgain_HidesTheOutput, ChangeItem_UpdatesOutputLive)
   private string? selectedItemId;
 
@@ -223,20 +216,18 @@
   private bool isRatePending;
   private bool isDark = true;
 
-
   // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Tests: HomeTests (BeltLevel_...)
   private BeltLevel beltLevel = BeltLevel.Mk1;
 
-  // Week 8 (Parking lot: belt and pipe split, stub by Claude for the layout): the pipe level dropdown writes here.
-  // It starts on Mk1, and a new item or a new amount keeps it (Spec.md). Jiya's levels property puts it together
-  // with beltLevel. Tests: HomeTests (PipeLevel_..., Levels_...)
+  // The pipe level dropdown writes here. It starts on Mk1, and a new item or a new amount keeps it (Spec.md).
+  // The levels property puts it together with beltLevel. Tests: HomeTests (PipeLevel_..., Levels_...)
   private PipeLevel pipeLevel = PipeLevel.Mk1;
   private LineLevels levels => new(beltLevel, pipeLevel);
 
-  // ===== Week 9 (#45: one node quality for all nodes, Spec.md: Node quality for all nodes) =====
+  // ===== One node quality for all nodes (Spec.md: Node quality for all nodes) =====
 
   // The last pick of the Node quality dropdown at the top (the last top pick). It starts on Normal. Every new Miner,
-  // Oil Extractor and Resource Well Extractor gets it. Field by Claude. Tests: HomeTests (TopNode_...)
+  // Oil Extractor and Resource Well Extractor gets it. Tests: HomeTests (TopNode_...)
   private NodeQuality lastTopPick = NodeQuality.Normal;
 
   // What the top dropdown shows: one quality, or null for "Mixed". plan is the plan on the page, or null when the
@@ -248,7 +239,7 @@
     NodeQualities.Common(plan is null ? [] : NodePicks.Of(plan), lastTopPick);
 
   // A pick in the Node quality dropdown at the top: remember it, set every node pick to it, make a new plan.
-  // Written by Jiya (#45, step 5c). Tests: HomeTests (TopNode_...)
+  // Tests: HomeTests (TopNode_...)
   private void ChangeAllNodes(NodeQuality quality)
   {
     lastTopPick = quality;
@@ -256,15 +247,14 @@
     nodeRevision++;
   }
 
-  // Week 9 (#44, Jiya's "Show details" switch, written by Claude with Jiya's OK): the switch writes here. Off at the
-  // start; nothing resets it (ResetQuality does not touch it), so a new item, amount or level keeps it.
+  // The "Show details" switch writes here. Off at the start; nothing resets it (ResetQuality does not touch it),
+  // so a new item, amount or level keeps it.
   // Tests: HomeTests (Details_...)
   private bool showDetails;
 
-  // ===== Week 9 (#44, step 7b: fields by Claude, the logic by Jiya in step 7b-2) =====
-  // Spec.md (Web Page, Manifold for every item, Colours). Tests: HomeTests (the Week 9 part at the end).
+  // ===== The plan, the node picks and the colours (Spec.md: Web Page, Manifold for every item, Colours) =====
 
-  // The manifold of the recipes (Jiya makes it in OnInitializedAsync). GetPlan asks it for the plan.
+  // The manifold of the recipes (LoadRecipesAsync makes it). GetPlan asks it for the plan.
   private Manifold? manifold;
 
   // The node picks of every line (NodePicks.ByLine is the picks parameter of Manifold.Plan). GetPlan keeps the picks of
@@ -312,7 +302,7 @@
   private Machine MachineOf(Item item) => book!.Recipes.MakerOf(item).Machine;
 
   // A pick in the node dropdown of one maker (MainLineCard sends it up). Place starts at 1, a List at 0.
-  // Written by Jiya. Tests: HomeTests (Node_...)
+  // Tests: HomeTests (Node_...)
   private void ChangeNode(LineNodePick pick)
   {
     nodePicks.Set(pick);
@@ -333,7 +323,7 @@
     colorRevision++;
   }
 
-  // A new item resets all node picks and all colours (Spec.md). Week 9 (#44): the new fields.
+  // A new item resets all node picks and all colours (Spec.md).
   // Tests: HomeTests (Node_NewItem_ResetsThePicks, Color_NewItem_StartsAgain)
   private void ResetQuality()
   {
@@ -345,13 +335,12 @@
     lastTopPick = NodeQuality.Normal;
   }
 
-  // Week 6 (sticky bar, by Claude): the box of the drawing and flow-scroll.js, loaded one time.
+  // The sticky bar: the box of the drawing and flow-scroll.js, loaded one time.
   // Tests: HomeTests (GoodAmount_StartsTheStickyBar, FirstOpen_DoesNotStartTheStickyBar,
   // StickyBar_ImportsTheJavaScriptOnce)
   private ElementReference flowArea;
   private IJSObjectReference? flowScroll;
   private bool scrollLinked;
-
 
   // The same check as the @if around the flow, so the page only starts the bar when the flow is drawn.
   private bool ShowsFlow => !isRatePending && cachedPlan is not null && book is not null && selectedItem != null &&
@@ -374,8 +363,6 @@
       scrollLinked = false;
     }
   }
-
-
 
   public async ValueTask DisposeAsync()
   {

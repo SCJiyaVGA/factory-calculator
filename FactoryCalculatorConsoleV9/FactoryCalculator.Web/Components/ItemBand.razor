@@ -1,4 +1,4 @@
-@* Week 9 (#44, step 7a, layout by Claude): one band of the manifold for every item (Spec.md, Web Page,
+@* One band of the manifold for every item (Spec.md, Web Page,
    Manifold for every item): the name of its item, then one MainLineCard per main belt (or main pipe) of that item,
    side by side, in number order. The bands go one under the other on the page (the ores at the top).
    The band has no logic of its own: it gives everything on to its cards, and their picks come up through it.
@@ -33,6 +33,6 @@
     [Parameter] public EventCallback<LineNodePick> OnNodeChanged { get; set; }
     [Parameter] public EventCallback<LineColorPick> OnSplitterColorChanged { get; set; }
 
-    // Week 9 (#44, Jiya's "Show details" switch): given on to every card.
+    // The "Show details" switch of the page: given on to every card.
     [Parameter] public bool ShowDetails { get; set; }
 }

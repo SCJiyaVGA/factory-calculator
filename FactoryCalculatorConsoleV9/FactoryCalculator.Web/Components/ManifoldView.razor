@@ -1,9 +1,9 @@
-@* Week 9 (#44, step 7a part 2, layout by Claude): the whole manifold for every item (Spec.md, Web Page,
+@* The whole manifold for every item (Spec.md, Web Page,
    Manifold for every item), in one box, so the bands, their lines and the output box move together.
    Top to bottom: one ItemBand per item on the way (the ores and raw fluids at the top), the band of the item you asked
    for (its makers on the output line), then the OutputBox. On top of all of it lies the line layer (<svg>), drawn by
    wwwroot/js/manifold-lines.js after every render.
-   When the page switches (step 7b), Home.razor puts <ManifoldView> into its scroll box (.flow-scroll, with the sticky bar).
+   Home.razor puts <ManifoldView> into its scroll box (.flow-scroll, with the sticky bar).
    The view has no page logic: the plan, the levels, the colours and the picks all come from the page.
    Tests: ManifoldViewTests *@
 
@@ -23,7 +23,7 @@
 </div>
 
 @code {
-    // The plan of Jiya's Manifold.Plan.
+    // The plan of Manifold.Plan.
     [Parameter] public ManifoldPlan Plan { get; set; } = default!;
 
     // The levels of the page, for the loads and the output warning.
@@ -33,7 +33,7 @@
     [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
     [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
 
-    // Week 9 (#44, Jiya's "Show details" switch on the page): given on to every band, also the band of the output.
+    // The "Show details" switch of the page: given on to every band, also the band of the output.
     [Parameter] public bool ShowDetails { get; set; }
 
     // The colour of the output box, a palette number from 1 to 8 (0 = no colour).

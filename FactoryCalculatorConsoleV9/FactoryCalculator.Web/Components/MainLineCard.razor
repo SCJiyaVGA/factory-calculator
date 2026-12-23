@@ -1,7 +1,7 @@
-@* Week 9 (#44, step 7a, layout by Claude): one main belt or main pipe of the manifold for every item
-   (Spec.md, Web Page, Manifold for every item). Since step 7b the page shows it (ItemBand, ManifoldView).
-   .line-slot holds the card and, under it, its lane: the empty room where the line of this belt will run (part 2).
-   In the card, two parts side by side (Jiya's wish after the browser check: the machines look connected to the belt):
+@* One main belt or main pipe of the manifold for every item (Spec.md, Web Page, Manifold for every item).
+   ItemBand shows one card per main line.
+   .line-slot holds the card and, under it, its lane: the empty room where manifold-lines.js draws the line of this belt.
+   In the card, two parts side by side, so the machines look connected to the belt:
      the makers (left)   one machine card per maker, at the bottom of the card, right above the lane. A Miner, an Oil
                          Extractor and a Resource Well Extractor have their own node dropdown above their card.
                          The by-products are in a container next to the makers.
@@ -10,9 +10,9 @@
        the mergers       "Merger 1 ← Constructor 2" (BeltText.Merger): not when the line has only one maker
        the splitters     "Splitter 1 → Constructor 1 (Screw) · 10/min" (BeltText.Splitter): not on the output line,
                          which has no users. With a colour, each line starts with its ColorDot.
-   Data tags for the lines (part 2): a maker has data-machine = "item id/machine number". A splitter has data-user with
+   Data tags for manifold-lines.js: a maker has data-machine = "item id/machine number". A splitter has data-user with
    the same text as the machine it feeds (in a band below), a merger has data-maker with the text of its maker.
-   The texts come from Jiya's BeltText, DisplayName and RateText. Picks go up with OnNodeChanged and OnSplitterColorChanged.
+   The texts come from BeltText, DisplayName and RateText. Picks go up with OnNodeChanged and OnSplitterColorChanged.
    Tests: MainLineCardTests *@
 
 @using FactoryCalculator.Core.Display
@@ -20,7 +20,7 @@
 @using FactoryCalculator.Core.Models
 
 <div class="line-slot" data-line="@Key(Line.Item, Line.Number)">
-    @* Week 9 (#44, Jiya's "Show details" switch): line-card--details shows the merger list and the splitter list
+    @* The "Show details" switch: line-card--details shows the merger list and the splitter list
        (app.css). Without it they are only hidden, so they stay in the page for manifold-lines.js. *@
     <section class="line-card @(Line.Item.IsFluid ? "line-card--pipe" : "") @(ShowDetails ? "line-card--details" : "")">
         <div class="line-makers">
@@ -112,7 +112,7 @@
             }
         </div>
     </section>
-    @* Jiya's "U on the left" (2026-12-17): with a splitter box (more than one user) the lane holds two lines, the
+    @* With a splitter box (more than one user) the lane holds two lines, the
        merger line on top and the splitter line under it (app.css, line-lane--two; drawn by manifold-lines.js). *@
     <div class="line-lane @(Line.Users.Count > 1 ? "line-lane--two" : "")"></div>
 </div>
@@ -128,7 +128,7 @@
     // The page gives it from the recipes.
     [Parameter] public Func<Item, Machine> MachineOf { get; set; } = default!;
 
-    // Week 9 (#44, step 7a part 2): the colour of one splitter (1 to 8, 0 = no colour). null = no colours at all.
+    // The colour of one splitter (1 to 8, 0 = no colour). null = no colours at all.
     // It is asked with (line item, item the machine makes, machine number), the same key as LineColorPick, because
     // a colour belongs to the machine it feeds (Spec.md, Colours). The card asks it two ways:
     //   for every splitter of this line:          (Line.Item, user.Makes, user.MachineNumber)
@@ -136,7 +136,7 @@
     //   machine card has the colour of the splitter that feeds it.
     [Parameter] public Func<Item, Item, int, int>? ColorOf { get; set; }
 
-    // Week 9 (#44, Jiya's "Show details" switch): true shows the merger list and the splitter list. Off (false) at the start.
+    // The "Show details" switch: true shows the merger list and the splitter list. Off (false) at the start.
     [Parameter] public bool ShowDetails { get; set; }
 
     // Called when the user picks a node quality for one maker of this line.
@@ -185,7 +185,7 @@
         machine is Machine.Miner or Machine.OilExtractor or Machine.ResourceWellExtractor;
 
     // The colours of the inputs of one maker: the splitters on the lines of its input items that feed this machine.
-    // null when there are no colours, so the machine card looks like before.
+    // null when there are no colours, so the machine card has none either.
     private Func<Item, int>? InputColorOf(LineMaker maker) =>
         ColorOf is null ? null : input => ColorOf(input, Line.Item, maker.Tile.Number);
 

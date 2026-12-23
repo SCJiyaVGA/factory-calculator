@@ -1,9 +1,9 @@
-@* Week 8 (#39, layout by Claude): the small colour dot of a splitter or a flow output (Spec.md, Web Page, Colours).
+@* The small colour dot of a splitter or of the output box (Spec.md, Web Page, Colours).
    The dot shows the colour. A click on it opens the palette: one button per palette colour (Palette.Count), the
    current one marked. A click on a colour sends it up with OnColorChanged and closes the palette.
    A click next to the palette (on the see-through cover under it) or the Escape key closes it without a pick.
    A colour is only a number here (1 to 8): the class palette-N gets the real colour from app.css (light and dark).
-   The palette opens inside the dot's own box (app.css), so the sideways scroll box of the flows can not cut it off.
+   The palette opens inside the dot's own box (app.css), so the sideways scroll box of the drawing can not cut it off.
    Tests: ColorDotTests *@
 
 @using FactoryCalculator.Core.Display

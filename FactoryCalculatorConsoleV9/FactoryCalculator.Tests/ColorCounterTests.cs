@@ -110,7 +110,7 @@ public class ColorCounterTests
     }
 //End of Tie Test
 
-//This test is used to test that 0 is not a colour: 0 means "no colour yet" (like outputColor 0 in Home.razor).
+//This test is used to test that 0 is not a colour: 0 means "no colour yet" (like Output 0 in SplitterColors).
     // Add(0) must change nothing. The expected result is colour 2: only colour 1 is really used.
     [Fact]
     public void Add_Zero_IsNotCounted()
@@ -126,7 +126,7 @@ public class ColorCounterTests
     }
 //End of Zero Test
 
-//This test is used to test the way GetPlan uses the counter: ask for the least used colour, then add it.
+//This test is used to test the way SplitterColors.Remember uses the counter: ask for the least used colour, then add it.
     // Done 4 times from the start, like Splitter 1, Splitter 2, Splitter 3 and the End of belt.
     // The expected result is colour 1, 2, 3 and 4.
     [Fact]

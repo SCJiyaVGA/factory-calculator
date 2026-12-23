@@ -50,8 +50,8 @@
 \-Recipes can have a list of outputs the one the user ask and the byproducts of that calculations.
 \-By-products aren't used only shown.
 \-By-product amount follows the wanted amount, like Needed (not the rounded machines).
-\-`FindRecipe` looks for a recipe that has the item in any of it's outputs.
-\-If more than one recipe has the item in it's outputs, `FindRecipe` uses the first one in the JSON.
+\-`MakerOf` looks for a recipe that has the item in any of it's outputs.
+\-If more than one recipe has the item in it's outputs, `MakerOf` uses the first one in the JSON.
 \-If the recipe is null then throw an InvalidOperationException with a message "The JSON needs to contain recipes!"
 An Oil Extractor makes 60 m³ Crude Oil per minute (impure node, the same quality as the Miner's 30)
 A Resource Well Extractor makes 30 m³ Nitrogen Gas per minute (impure node, the same quality as the Miner's 30)
