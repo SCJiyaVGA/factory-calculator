@@ -31,7 +31,7 @@ public class NodeQualityLayoutTests(PageServer server)
         await page.EvaluateAsync("() => document.fonts.ready");
 
         var controls = await page.EvaluateAsync<JsonElement>("""
-            () => ['item', 'rate', 'belt-level', 'pipe-level', 'node-quality'].map(id => {
+            () => ['item', 'rate', 'belt-level', 'pipe-level', 'miner-level', 'node-quality'].map(id => {
                 const node = document.getElementById(id), style = getComputedStyle(node);
                 return { id, height: node.getBoundingClientRect().height,
                     width: node.getBoundingClientRect().width,

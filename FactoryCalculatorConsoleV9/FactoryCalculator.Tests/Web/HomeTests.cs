@@ -263,7 +263,7 @@ public class HomeTests : BunitContext
         Assert.Contains("14 Constructor", totals);
         Assert.Contains("5 Smelter", totals);
         Assert.NotEqual(0, miners);
-        Assert.Contains($"{miners} Miner", totals);
+        Assert.Contains($"{miners} Miner Mk.1", totals);
     }
 //End of Machine Totals Test
 
@@ -986,7 +986,7 @@ public class HomeTests : BunitContext
 
 //This test is used to test the totals of the "Done when" of issue #44: 100 Screw on Mk.1, every Miner on Normal.
     // From issue #44: 1 Miner, 1 Smelter, 2 Constructors for Iron Rod and 3 Constructors for Screw. 25 Iron Ore.
-    // The expected result is "1 Miner", "1 Smelter", "5 Constructor" and Iron Ore 25/min.
+    // The expected result is "1 Miner Mk.1", "1 Smelter", "5 Constructor" and Iron Ore 25/min.
     [Fact]
     public async Task Totals_Screw100Mk1_DoneWhenOfIssue44()
     {
@@ -994,7 +994,7 @@ public class HomeTests : BunitContext
         var page = await RenderWithAsync(TestItems.Screw, "100");
 
         // Assert: what must come out
-        Assert.Equal(["1 Miner", "1 Smelter", "5 Constructor"], MachineTotalTexts(page).Order());
+        Assert.Equal(["1 Miner Mk.1", "1 Smelter", "5 Constructor"], MachineTotalTexts(page).Order());
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
         Assert.Contains("Iron Ore", rawOre);
         Assert.Contains("25/min", rawOre);
@@ -1010,7 +1010,7 @@ public class HomeTests : BunitContext
         var page = await RenderWithAsync(TestItems.IronPlate, "60");
 
         // Assert: what must come out
-        Assert.Equal(["2 Miner", "3 Constructor", "3 Smelter"], MachineTotalTexts(page).Order());
+        Assert.Equal(["2 Miner Mk.1", "3 Constructor", "3 Smelter"], MachineTotalTexts(page).Order());
         var rawOre = Assert.Single(page.FindAll(".raw-ore")).TextContent;
         Assert.Contains("Iron Ore", rawOre);
         Assert.Contains("90/min", rawOre);
@@ -1039,7 +1039,7 @@ public class HomeTests : BunitContext
 
 //This test is used to test the node dropdown of Spec example 8 on the page: 60 Iron Ingot on Mk.1.
     // From Spec example 8: 2 Smelters and 1 Miner (on Normal). The page starts every Miner on Normal.
-    // The expected result is one node dropdown, on Normal, and the totals "2 Smelter" and "1 Miner".
+    // The expected result is one node dropdown, on Normal, and the totals "2 Smelter" and "1 Miner Mk.1".
     [Fact]
     public async Task Node_IronIngot60_OneMinerOnNormal()
     {
@@ -1049,7 +1049,7 @@ public class HomeTests : BunitContext
         // Assert: what must come out
         var select = Assert.Single(page.FindAll(".line-node-quality"));
         Assert.Equal("Normal", select.GetAttribute("value"));
-        Assert.Equal(["1 Miner", "2 Smelter"], MachineTotalTexts(page).Order());
+        Assert.Equal(["1 Miner Mk.1", "2 Smelter"], MachineTotalTexts(page).Order());
     }
 //End of First Node Test
 
@@ -1224,7 +1224,7 @@ public class HomeTests : BunitContext
         // Two Miners on the two belts: HomeTests.cs:1081-1096;
         // Spec.md:111 keeps Pure capped at the same Mk.1 rate.
         Assert.Equal(2, page.FindAll(".line-node-quality").Count);
-        Assert.Contains("2 Miner", MachineTotalTexts(page));
+        Assert.Contains("2 Miner Mk.1", MachineTotalTexts(page));
         Assert.True(page.FindAll(".line-node-quality").Count < before);
     }
 
@@ -1699,4 +1699,168 @@ public class HomeTests : BunitContext
         await RenderWithAsync(TestItems.IronOre, "2147483647");
         Assert.Empty(module.Invocations["link"]);
     }
+
+    // ===== Miner level (tests drafted by Sol 6.1, placed by Claude) =====
+
+//This test is used to test the single Miner level dropdown before an item is chosen.
+    // The expected result is three options, Mk1 selected, and a label inside the form bar after Pipe level.
+    [Fact]
+    public void MinerLevel_ThreeOptionsInOrder_StartsOnMk1InFormBar()
+    {
+        // Arrange and Act
+        var page = RenderLoaded();
+
+        // Assert
+        var select = Assert.Single(page.FindAll("#miner-level"));
+        Assert.Equal(["Mk1", "Mk2", "Mk3"],
+            select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")));
+        Assert.Equal(["Mk.1", "Mk.2", "Mk.3"],
+            select.QuerySelectorAll("option").Select(option => option.TextContent.Trim()));
+        Assert.Equal("Mk1", select.GetAttribute("value"));
+        Assert.Equal("Miner level",
+            page.Find(".form-bar label.field-label[for='miner-level']").TextContent.Trim());
+        Assert.NotNull(page.Find(".form-bar").QuerySelector("#miner-level"));
+        Assert.Equal(["pipe-level", "miner-level"],
+            page.FindAll(".form-bar select")
+                .Where(element => element.Id is "pipe-level" or "miner-level")
+                .Select(element => element.Id));
+    }
+//End of Miner Level Dropdown Test
+
+//This test is used to test that one Miner level pick changes every ore live.
+    // The expected result is 6 Miners becoming 4, with 4 Foundries unchanged.
+    // recipes.json: 180 Steel needs 180 Iron Ore and 180 Coal, with 180 / 45 = 4 Foundries.
+    // recipes.json: both ores are 30/min. Normal Mk1 = 60, Mk2 = 120.
+    // Each ore needs 3 Mk1 Miners or 2 Mk2 Miners. Mk6 carries 1200/min.
+    [Fact]
+    public async Task MinerLevel_PickMk2_ChangesAllMinersAndTotalLive()
+    {
+        // Arrange
+        var page = await RenderWithAsync(TestItems.SteelIngot, "180");
+        PickBeltLevel(page, BeltLevel.Mk6);
+        Assert.Contains("6 Miner Mk.1", MachineTotalTexts(page));
+
+        // Act
+        page.Find("#miner-level").Change("Mk2");
+
+        // Assert
+        Assert.Equal(["4 Foundry", "4 Miner Mk.2"], MachineTotalTexts(page).Order());
+        var oreLines = View(page).Plan.MainLines
+            .Where(line => line.Item == TestItems.IronOre || line.Item == TestItems.Coal).ToList();
+        Assert.Equal(2, oreLines.Count);
+        Assert.All(oreLines, line =>
+        {
+            Assert.Equal(2, line.Makers.Count);
+            Assert.All(line.Makers, maker => Assert.Equal(Machine.Miner, maker.Machine));
+        });
+    }
+//End of Live Miner Level Test
+
+//This test is used to test that a Miner level pick keeps different node picks.
+    // The expected result is Iron Ore still Impure then Normal, and Coal still Pure.
+    // recipes.json: 90 Steel needs 90 of each ore.
+    // Mk1 Iron: 30 + 60 = 90; Mk2 Iron: 60 + 30 = 90 (last use 0.25).
+    // Pure Coal: Mk1 output 120, Mk2 output 240; one Miner is enough at either level.
+    [Fact]
+    public async Task MinerLevel_PickMk2_KeepsNodePicks()
+    {
+        // Arrange
+        var page = await RenderWithAsync(TestItems.SteelIngot, "90");
+        PickBeltLevel(page, BeltLevel.Mk6);
+        NodeSelects(page, TestItems.IronOre, 1)[0].Change("Impure");
+        NodeSelects(page, TestItems.Coal, 1)[0].Change("Pure");
+
+        // Act
+        page.Find("#miner-level").Change("Mk2");
+
+        // Assert
+        Assert.Equal(["Impure", "Normal"],
+            NodeSelects(page, TestItems.IronOre, 1).Select(select => select.GetAttribute("value")));
+        Assert.Equal("Pure",
+            Assert.Single(NodeSelects(page, TestItems.Coal, 1)).GetAttribute("value"));
+        var iron = View(page).Plan.MainLines.Single(line => line.Item == TestItems.IronOre);
+        var coal = View(page).Plan.MainLines.Single(line => line.Item == TestItems.Coal);
+        Assert.Equal([NodeQuality.Impure, NodeQuality.Normal],
+            iron.Makers.Select(maker => maker.Quality!.Value));
+        Assert.Equal(NodeQuality.Pure, Assert.Single(coal.Makers).Quality);
+        Assert.Equal(0.25, iron.Makers[1].Tile.Use, 6);
+        Assert.Equal(0.375, coal.Makers[0].Tile.Use, 6);
+    }
+//End of Miner Level Keeps Nodes Test
+
+//This test is used to test that amount, item, belt and pipe changes keep the Miner level.
+    // The expected result is Mk3 after each change, and the new plan uses it.
+    // recipes.json: Normal Mk3 = 30 * 2 * 4 = 240/min.
+    // 240 Ingots need 1 Miner; 480 need 2; 240 Plates need 360 Ore and 2 Miners.
+    // Both Mk6 (1200) and Mk5 (780) are above 240/min.
+    [Fact]
+    public async Task MinerLevel_NewAmountItemBeltAndPipe_KeepLevel()
+    {
+        // Arrange
+        var page = await RenderWithAsync(TestItems.IronIngot, "240");
+        PickBeltLevel(page, BeltLevel.Mk6);
+        page.Find("#miner-level").Change("Mk3");
+        Assert.Contains("1 Miner Mk.3", MachineTotalTexts(page));
+
+        // Act: change the amount
+        await EnterAmountAsync(page, "480");
+
+        // Assert
+        Assert.Equal("Mk3", page.Find("#miner-level").GetAttribute("value"));
+        Assert.Contains("2 Miner Mk.3", MachineTotalTexts(page));
+
+        // Act: change the item and amount
+        page.Find("#item").Change(TestItems.IronPlate.Id.ToString());
+        Assert.Equal("Mk3", page.Find("#miner-level").GetAttribute("value"));
+        await EnterAmountAsync(page, "240");
+
+        // Assert
+        Assert.Contains("2 Miner Mk.3", MachineTotalTexts(page));
+        Assert.Equal("Mk3", page.Find("#miner-level").GetAttribute("value"));
+
+        // Act: change the belt, then the pipe
+        PickBeltLevel(page, BeltLevel.Mk5);
+        Assert.Equal("Mk3", page.Find("#miner-level").GetAttribute("value"));
+        page.Find("#pipe-level").Change("Mk2");
+
+        // Assert
+        Assert.Equal("Mk3", page.Find("#miner-level").GetAttribute("value"));
+        Assert.Equal(MinerLevel.Mk3, View(page).Levels!.Miner);
+        Assert.Contains("2 Miner Mk.3", MachineTotalTexts(page));
+    }
+//End of Miner Level Is Kept Test
+
+//This test is used to test that Miner cards keep their names and only their node dropdown.
+    // The expected result is "Miner 1", "Miner 2", and no Miner level dropdown on either card.
+    // recipes.json: Normal Mk2 = 30 * 2 * 2 = 120/min.
+    // Load 180 on Mk6 needs two Miners, producing 120 and 60.
+    [Fact]
+    public async Task MinerLevel_Cards_KeepNumberedNamesAndOnlyNodeDropdowns()
+    {
+        // Arrange
+        var page = await RenderWithAsync(TestItems.IronOre, "180");
+        PickBeltLevel(page, BeltLevel.Mk6);
+
+        // Act
+        page.Find("#miner-level").Change("Mk2");
+
+        // Assert
+        var line = page.Find($".line-slot[data-line='{TestItems.IronOre.Id}/1']");
+        var makers = line.QuerySelectorAll(".line-maker");
+        Assert.Equal(2, makers.Length);
+        Assert.Equal(["Miner 1", "Miner 2"],
+            makers.Select(maker => Squeeze(maker.QuerySelector(".tile-name")!.TextContent)));
+        Assert.All(makers, maker =>
+        {
+            var select = Assert.Single(maker.QuerySelectorAll("select"));
+            Assert.True(select.ClassList.Contains("line-node-quality"));
+            Assert.Equal(["Impure", "Normal", "Pure"],
+                select.QuerySelectorAll("option").Select(option => option.GetAttribute("value")));
+        });
+        Assert.EndsWith("Miner 2",
+            Squeeze(Assert.Single(line.QuerySelectorAll(".merger-maker")).TextContent));
+        Assert.Single(page.FindAll("#miner-level"));
+        Assert.Contains("2 Miner Mk.2", MachineTotalTexts(page));
+    }
+//End of Miner Card Names Test
 }

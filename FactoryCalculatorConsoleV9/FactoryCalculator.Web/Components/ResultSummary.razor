@@ -4,6 +4,7 @@
 
 @using FactoryCalculator.Core.Calculation
 @using FactoryCalculator.Core.Display
+@using FactoryCalculator.Core.Enums
 @using FactoryCalculator.Core.Models
 
 <div class="output-summary">
@@ -11,7 +12,7 @@
         <span class="summary-label">Total machines</span>
         @foreach (var total in MachineTotals.ByType(Totals))
         {
-            <div class="machine-total">@total.Value @DisplayName.For(total.Key)</div>
+            <div class="machine-total">@total.Value @DisplayName.For(total.Key, MinerLevel)</div>
         }
     </div>
 
@@ -46,4 +47,7 @@
 @code {
     // The totals of the plan on the page (ManifoldPlan.Totals).
     [Parameter] public CalculationResult Totals { get; set; } = default!;
+
+    // The Miner level of the page, for the Miner line of the machine totals ("3 Miner Mk.2").
+    [Parameter] public MinerLevel MinerLevel { get; set; }
 }

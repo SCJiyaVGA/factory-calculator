@@ -735,4 +735,164 @@ public class ManifoldTests
         Assert.NotEmpty(makers);
         Assert.All(makers, maker => Assert.Equal(NodeQuality.Normal, maker.Quality));
     }
+
+    // ===== Miner level (tests drafted by Sol 6.1, placed by Claude) =====
+
+//This test is used to test Mk2 and Mk3 Miner output and use.
+    // The expected result is two Mk2 Miners (120 + 60), or one Mk3 Miner (180).
+    // recipes.json: Iron Ore 30/min. Normal x2: Mk2 = 120, Mk3 = 240.
+    // Load 180: Mk2 uses 1 and 0.5; Mk3 uses 0.75. Mk6 carries 1200/min.
+    [Theory]
+    [InlineData(MinerLevel.Mk2, 2, 1.0, 120.0)]
+    [InlineData(MinerLevel.Mk3, 1, 0.75, 180.0)]
+    public void MinerLevel_Makers_Normal_UsesLevel(
+        MinerLevel level, int count, double firstUse, double firstOutput)
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        var levels = new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2, level);
+
+        // Act
+        var makers = manifold.Makers(TestItems.IronOre, 180, levels, [], 1);
+
+        // Assert
+        Assert.Equal(count, makers.Count);
+        AssertMaker(Machine.Miner, NodeQuality.Normal, 1, firstUse, firstOutput, makers[0]);
+        if (count == 2)
+        {
+            AssertMaker(Machine.Miner, NodeQuality.Normal, 2, 0.5, 60, makers[1]);
+        }
+        Assert.All(makers, maker => Assert.Empty(maker.Tile.Inputs));
+    }
+//End of Miner Level Output Test
+
+//This test is used to test quality and Miner level together.
+    // The expected result is two Pure Mk2 Miners, with use 1 and 0.5.
+    // recipes.json: 30 * Pure 4 * Mk2 2 = 240/min, below Mk6's 1200/min.
+    // Load 360: first output 240, last output 120, last use 120 / 240 = 0.5.
+    [Fact]
+    public void MinerLevel_Makers_PureMk2_MultipliesQualityAndLevel()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        var levels = new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2, MinerLevel.Mk2);
+
+        // Act
+        var makers = manifold.Makers(
+            TestItems.IronOre, 360, levels, [NodeQuality.Pure], 1, NodeQuality.Pure);
+
+        // Assert
+        Assert.Equal(2, makers.Count);
+        AssertMaker(Machine.Miner, NodeQuality.Pure, 1, 1.0, 240, makers[0]);
+        AssertMaker(Machine.Miner, NodeQuality.Pure, 2, 0.5, 120, makers[1]);
+    }
+//End of Quality And Miner Level Test
+
+//This test is used to test the belt cap after applying the Miner level.
+    // The expected result is two Pure Mk3 Miners, producing 60 and 30.
+    // recipes.json: 30 * Pure 4 * Mk3 4 = 480/min.
+    // Mk1 belt: factor 60 / 480 = 0.125, output 60. Load 90: use 1 and 0.5.
+    [Fact]
+    public void MinerLevel_Makers_Mk1Belt_StillCapsTheMiner()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        var levels = new LineLevels(BeltLevel.Mk1, PipeLevel.Mk2, MinerLevel.Mk3);
+
+        // Act
+        var makers = manifold.Makers(
+            TestItems.IronOre, 90, levels, [NodeQuality.Pure], 1, NodeQuality.Pure);
+
+        // Assert
+        Assert.Equal(2, makers.Count);
+        AssertMaker(Machine.Miner, NodeQuality.Pure, 1, 1.0, 60, makers[0]);
+        AssertMaker(Machine.Miner, NodeQuality.Pure, 2, 0.5, 30, makers[1]);
+    }
+//End of Miner Level Belt Cap Test
+
+//This test is used to test Extractors with Miner Mk3.
+    // The expected result is the same output, quality and use as Miner Mk1.
+    // recipes.json: Oil 60 * Pure 4 = 240; Nitrogen 30 * Pure 4 = 120.
+    // Loads 360 and 180 need two machines with use 1 and 0.5; pipe Mk2 carries 600.
+    [Theory]
+    [InlineData(nameof(TestItems.CrudeOil), Machine.OilExtractor, 360.0, 240.0)]
+    [InlineData(nameof(TestItems.NitrogenGas), Machine.ResourceWellExtractor, 180.0, 120.0)]
+    public void MinerLevel_Makers_Extractors_DoNotChange(
+        string itemName, Machine machine, double load, double output)
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+        var item = TestItems.Get(itemName);
+        var levels = new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2, MinerLevel.Mk3);
+
+        // Act
+        var makers = manifold.Makers(item, load, levels, [], 1, NodeQuality.Pure);
+        var original = manifold.Makers(
+            item, load, TestLevels.BeltMk6PipeMk2, [], 1, NodeQuality.Pure);
+
+        // Assert
+        Assert.Equal(2, makers.Count);
+        AssertMaker(machine, NodeQuality.Pure, 1, 1.0, output, makers[0]);
+        AssertMaker(machine, NodeQuality.Pure, 2, 0.5, output / 2, makers[1]);
+        AssertSame.Tiles(original.Select(maker => maker.Tile).ToList(),
+            makers.Select(maker => maker.Tile).ToList());
+    }
+//End of Extractors Keep Their Output Test
+
+//This test is used to test that a plan changes only its Miners.
+    // The expected result is 3 Miners becoming 2, with every other line and raw material unchanged.
+    // recipes.json: 120 Plates need 180 Ingots and 180 Ore.
+    // Constructors: 120 / 20 = 6; Smelters: 180 / 30 = 6.
+    // Normal Miners: Mk1 180 / 60 = 3; Mk2 uses 120 + 60 = 2. Mk6 carries 1200.
+    [Fact]
+    public void MinerLevel_Plan_FewerMiners_OtherLinesAndRawMaterialsStayTheSame()
+    {
+        // Arrange
+        var manifold = new Manifold(RealRecipes);
+
+        // Act
+        var original = manifold.Plan(
+            TestItems.IronPlate, 120, TestLevels.BeltMk6PipeMk2, NoLinePicks());
+        var changed = manifold.Plan(TestItems.IronPlate, 120,
+            new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2, MinerLevel.Mk2), NoLinePicks());
+
+        // Assert
+        var beforeOre = original.MainLines.Single(line => line.Item == TestItems.IronOre);
+        var afterOre = changed.MainLines.Single(line => line.Item == TestItems.IronOre);
+        Assert.Equal(3, beforeOre.Makers.Count);
+        Assert.Equal(2, afterOre.Makers.Count);
+        Assert.Equal(beforeOre.Users, afterOre.Users);
+        AssertLine(TestItems.IronOre, 1, 180, afterOre);
+        AssertMaker(Machine.Miner, NodeQuality.Normal, 1, 1.0, 120, afterOre.Makers[0]);
+        AssertMaker(Machine.Miner, NodeQuality.Normal, 2, 0.5, 60, afterOre.Makers[1]);
+
+        var beforeLines = original.MainLines.Append(original.Output)
+            .Where(line => line.Item != TestItems.IronOre).ToList();
+        var afterLines = changed.MainLines.Append(changed.Output)
+            .Where(line => line.Item != TestItems.IronOre).ToList();
+        Assert.Equal(beforeLines.Count, afterLines.Count);
+        for (int i = 0; i < beforeLines.Count; i++)
+        {
+            var before = beforeLines[i];
+            var after = afterLines[i];
+            AssertLine(before.Item, before.Number, before.PerMinute, after);
+            Assert.Equal(before.Users, after.Users);
+            Assert.Equal(before.ByProducts, after.ByProducts);
+            AssertSame.Tiles(before.Makers.Select(maker => maker.Tile).ToList(),
+                after.Makers.Select(maker => maker.Tile).ToList());
+            Assert.Equal(before.Makers.Select(maker => (maker.Machine, maker.Quality)),
+                after.Makers.Select(maker => (maker.Machine, maker.Quality)));
+        }
+        AssertSame.Steps(original.Totals.Steps.Where(step => step.Machine != Machine.Miner).ToList(),
+            changed.Totals.Steps.Where(step => step.Machine != Machine.Miner).ToList());
+        Assert.Equal(original.Totals.RawMaterials, changed.Totals.RawMaterials);
+        Assert.Equal(new RawMaterial(TestItems.IronOre, 180),
+            Assert.Single(changed.Totals.RawMaterials));
+        Assert.Equal(original.Totals.ByProducts, changed.Totals.ByProducts);
+        var machines = MachineTotals.ByType(changed.Totals);
+        Assert.Equal(2, machines[Machine.Miner]);
+        Assert.Equal(6, machines[Machine.Smelter]);
+        Assert.Equal(6, machines[Machine.Constructor]);
+    }
+//End of Miner Level Plan Test
 }

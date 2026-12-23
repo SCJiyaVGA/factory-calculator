@@ -43,6 +43,7 @@ public class Manifold
     // For every machine: the recipe is the first one in recipes.json with item in its outputs.
     //   - Only a Miner, an Oil Extractor or a Resource Well Extractor has a quality (NodeQualities.HasQuality): it uses
     //     picks in order, then newQuality. Every other machine has Quality null and multiplier 1 (picks are not used).
+    //   - multiplier = quality multiplier * Miner level multiplier (MinerLevels.MultiplierFor, 1 for every other machine).
     //   - Machine Output = recipe output * multiplier * LineSpeeds.SpeedFactor(recipe, multiplier, levels).
     //   - Add makers until their Machine Output together is at least load. Only the last one has Use less than 1.
     //   - The machine numbers start at firstNumber (Smelter 3 can be the first maker of Iron Ingot main belt 2).
@@ -76,7 +77,7 @@ public class Manifold
             {
                 quality = null;
             }
-            var multiplier = NodeQualities.MultiplierOrOne(quality);
+            var multiplier = NodeQualities.MultiplierOrOne(quality) * MinerLevels.MultiplierFor(recipe.Machine, levels);
             var factor = LineSpeeds.SpeedFactor(recipe, multiplier, levels);
             var minerOutput = recipe.PerMinuteOf(item) * multiplier * factor;
             if (!double.IsFinite(minerOutput) || minerOutput <= 0)

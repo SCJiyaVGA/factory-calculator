@@ -20,6 +20,14 @@ public static class DisplayName
         return SplitCamelCase(machine.ToString());
     }
 
+    // Gives the machine name for the totals: a Miner has its level, like "Miner Mk.2". Other machines keep their name.
+    // Tests: DisplayNameTests (For_MachineAndLevel_...)
+    public static string For(Machine machine, MinerLevel level) =>
+        machine == Machine.Miner ? $"{For(machine)} {For(level)}" : For(machine);
+
+    // Gives the level name, like "Mk.2". The Miner level dropdown shows it too.
+    public static string For(MinerLevel level) => level.ToString().Replace("Mk", "Mk.");
+
     //Method to split camel case strings into separate words with spaces
     private static string SplitCamelCase(string input)
     {

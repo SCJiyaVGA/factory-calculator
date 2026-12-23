@@ -784,4 +784,59 @@ public class CalculatorTests
         Assert.Equal([new RawMaterial(TestItems.IronOre, 27)], result.RawMaterials);
     }
 //End of Hand Example 9 Calculator Test
+
+    // ===== Miner level (tests drafted by Sol 6.1, placed by Claude) =====
+
+//This test is used to test Calculate with Miner Mk2.
+    // The expected result is 4 Smelters, 1 Normal Miner and 120 Iron Ore.
+    // recipes.json: Smelter 30/min; Normal Mk2 Miner 30 * 2 * 2 = 120/min.
+    // Mk6 carries 1200/min, so neither machine is capped.
+    [Fact]
+    public void MinerLevel_Calculate_Mk2_UsesLevelAndQuality()
+    {
+        // Arrange
+        var calculator = new Calculator(TestRecipes.Load());
+        var qualities = new Dictionary<int, NodeQuality> { [1] = NodeQuality.Normal };
+        var levels = new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2, MinerLevel.Mk2);
+
+        // Act
+        var result = calculator.Calculate(TestItems.IronIngot, 120, qualities, levels);
+
+        // Assert
+        AssertSame.Steps(
+        [
+            new Step(TestItems.IronIngot, Machine.Smelter, 4,
+                [new RecipeInput(TestItems.IronOre, 120)], 120),
+            new Step(TestItems.IronOre, Machine.Miner, 1, [], 120)
+        ], result.Steps);
+        Assert.Equal(NodeQuality.Normal, result.Steps[1].Quality);
+        Assert.All(result.Steps, step => Assert.Equal(1.0, step.SpeedFactor));
+        Assert.Equal(new RawMaterial(TestItems.IronOre, 120), Assert.Single(result.RawMaterials));
+    }
+//End of Calculate Miner Level Test
+
+//This test is used to test Calculate when LineLevels leaves out the Miner level.
+    // The expected result is the same steps as explicit Mk1, including 4 Impure Miners.
+    // recipes.json: 120 Ore / 30 = 4 Miners; 120 Ingots / 30 = 4 Smelters.
+    [Fact]
+    public void MinerLevel_Calculate_OmittedLevel_KeepsMk1Results()
+    {
+        // Arrange
+        var calculator = new Calculator(TestRecipes.Load());
+        var omitted = new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2);
+        var explicitMk1 = new LineLevels(BeltLevel.Mk6, PipeLevel.Mk2, MinerLevel.Mk1);
+
+        // Act
+        var result = calculator.Calculate(TestItems.IronIngot, 120, null, omitted);
+        var expected = calculator.Calculate(TestItems.IronIngot, 120, null, explicitMk1);
+
+        // Assert
+        AssertSame.Steps(expected.Steps, result.Steps);
+        Assert.Equal(4, result.Steps.Single(step => step.Machine == Machine.Miner).MachineCount);
+        Assert.Equal(expected.RawMaterials, result.RawMaterials);
+        Assert.Equal(expected.ByProducts, result.ByProducts);
+        Assert.Equal(expected.Steps.Select(step => (step.Quality, step.SpeedFactor)),
+            result.Steps.Select(step => (step.Quality, step.SpeedFactor)));
+    }
+//End of Calculate Default Miner Level Test
 }

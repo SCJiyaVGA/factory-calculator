@@ -213,6 +213,7 @@ body {
 #rate,
 #belt-level,
 #pipe-level,
+#miner-level,
 #node-quality {
     display: block;
     width: 100%;
@@ -232,6 +233,7 @@ body {
 #rate:focus,
 #belt-level:focus,
 #pipe-level:focus,
+#miner-level:focus,
 #node-quality:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
@@ -257,31 +259,25 @@ body {
    "form-field" is a helper.
    ---------------------------------------------------------------- */
 
-/* week 7 (#33): one more field, the belt level. (The "Parallel flows" switch from week 7 was removed in #40.)
-   The belt level column is max-content: as wide as its longest option, so the text is never cut.
-   week 8 (belt and pipe split): one more max-content column for the pipe level, after the belt level.
-   week 8 (#41, the top bar on one line): a label never wraps, and no column is narrower than its label and its box
-   (minmax(max-content, ...)), so all labels are on one line and all boxes are on one line. The Item column and the
-   How much column share the free room (1fr and 0.6fr). When the window is too narrow, the bar changes (the media
-   queries right under these rules): first the title goes above the fields, then the fields go 2 x 2, on a phone one
-   under the other.
-   week 9 (#44, Jiya's "Show details" switch): one more max-content column for the switch, after the pipe level. */
+/* The form bar: the title on its own row, and under it 7 fields on one row: Item, How much, Belt level, Pipe level,
+   Miner level, Node quality and the "Show details" switch.
+   A max-content column is as wide as its label or its longest option, so that text is never cut. The Item column and the
+   How much column share the free room (1fr and 0.6fr). Item may get narrower than its longest item name (200px at least):
+   the bar is never wider than 1190px inside, and all 7 fields at full width need more than that.
+   When the window is too narrow, the media queries under these rules give fewer columns: 4, then 2, then 1.
+   Tests: PixelTests MinerLevelTests (FormBar_...) */
 .form-bar {
     display: grid;
-    grid-template-columns: auto minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content max-content;
-    column-gap: 24px;
+    grid-template-columns: minmax(200px, 1fr) minmax(max-content, 0.6fr) repeat(5, max-content);
+    column-gap: 20px;
+    row-gap: 12px;
     align-items: start;
     padding: 20px 24px;
 }
 
-/* week 8 (#41): the title sits in the middle of the boxes. It starts under the height of a label (one line of
-   .field-label: 0.9rem x line height 1.45, plus its 8px margin) and is as high as a box (3rem), with its text in the middle. */
 .form-bar .panel-title {
-    display: flex;
-    align-items: center;
-    max-width: 9em;
-    min-height: 3rem;
-    margin: calc(0.9rem * 1.45 + 8px) 0 0;
+    grid-column: 1 / -1;
+    margin: 0;
     line-height: 1.25;
 }
 
@@ -353,28 +349,15 @@ body {
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-/* week 8 (#41): a medium window (under 1200px) has no room for the title and the 4 fields in one row,
-   so the title goes on its own line above the fields.
-   week 9 (#44, the "Show details" switch): with 5 fields the title is squeezed into 3 lines under 1280px, so now it
-   goes above the fields in every window under 1280px. */
-@media (width < 1280px) {
+/* a medium window: 4 fields on the first row, 3 on the second */
+@media (width < 1240px) {
     .form-bar {
-        grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 0.6fr) max-content max-content max-content;
-        row-gap: 12px;
-    }
-
-    .form-bar .panel-title {
-        grid-column: 1 / -1;
-        max-width: none;
-        min-height: 0;
-        margin: 0;
+        grid-template-columns: minmax(200px, 1fr) minmax(max-content, 0.6fr) max-content max-content;
     }
 }
 
-/* week 8 (#41): a narrow window (under 1000px) has no room for the 4 fields in one row, so they go 2 x 2.
-   week 9 (#44, the "Show details" switch): 5 fields need about 1000px for themselves, so this starts at 1100px now
-   (the fields go 2 by 2, the switch on its own row). */
-@media (width < 1100px) {
+/* a narrow window: 2 by 2 */
+@media (width < 900px) {
     .form-bar {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }

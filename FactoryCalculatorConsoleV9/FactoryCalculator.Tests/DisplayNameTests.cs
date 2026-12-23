@@ -128,4 +128,29 @@ public class DisplayNameTests
         }
     }
 //End of Every Item Name Test
+
+    // ===== Miner level (tests drafted by Sol 6.1, placed by Claude) =====
+
+//This test is used to test machine names with a Miner level.
+    // The expected result is a level only on the Miner name; other names stay the same.
+    [Theory]
+    [InlineData(Machine.Miner, MinerLevel.Mk1, "Miner Mk.1")]
+    [InlineData(Machine.Miner, MinerLevel.Mk2, "Miner Mk.2")]
+    [InlineData(Machine.Miner, MinerLevel.Mk3, "Miner Mk.3")]
+    [InlineData(Machine.OilExtractor, MinerLevel.Mk3, "Oil Extractor")]
+    [InlineData(Machine.ResourceWellExtractor, MinerLevel.Mk3, "Resource Well Extractor")]
+    [InlineData(Machine.WaterExtractor, MinerLevel.Mk3, "Water Extractor")]
+    [InlineData(Machine.Smelter, MinerLevel.Mk3, "Smelter")]
+    public void For_MachineAndLevel_OnlyMinerGetsLevel(
+        Machine machine, MinerLevel level, string expected)
+    {
+        // Arrange: values come from InlineData
+
+        // Act
+        var result = DisplayName.For(machine, level);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+//End of Machine And Miner Level Name Test
 }

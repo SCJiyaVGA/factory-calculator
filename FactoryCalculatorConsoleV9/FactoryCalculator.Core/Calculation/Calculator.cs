@@ -62,7 +62,7 @@ public class Calculator
         var recipe = recipes.MakerOf(item);
         var stepNumber = steps.Count;
         var quality = PickQuality(recipe.Machine, stepNumber, qualities);
-        double multiplier = NodeQualities.MultiplierOrOne(quality);
+        double multiplier = NodeQualities.MultiplierOrOne(quality) * MinerLevels.MultiplierFor(recipe.Machine, levels);
         double factor = LineSpeeds.SpeedFactor(recipe, multiplier, levels);
         var (machineCount, neededInputs, byProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
         steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = byProducts, Quality = quality, SpeedFactor = factor });

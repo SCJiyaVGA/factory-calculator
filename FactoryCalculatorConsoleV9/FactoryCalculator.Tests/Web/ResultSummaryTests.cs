@@ -125,4 +125,32 @@ public class ResultSummaryTests : BunitContext
             Assert.Single(lines[1].QuerySelectorAll("span.byproduct-rate")).TextContent.Trim());
     }
 //End of By-products Test
+
+    // ===== Miner level (tests drafted by Sol 6.1, placed by Claude) =====
+
+//This test is used to test the Miner level in machine totals.
+    // The expected result is "3 Miner Mk.1", "3 Miner Mk.2" or "3 Miner Mk.3", and "1 Constructor".
+    [Theory]
+    [InlineData(MinerLevel.Mk1, "3 Miner Mk.1")]
+    [InlineData(MinerLevel.Mk2, "3 Miner Mk.2")]
+    [InlineData(MinerLevel.Mk3, "3 Miner Mk.3")]
+    public void MinerLevel_OnlyMinerTotalShowsLevel(MinerLevel level, string expected)
+    {
+        // Arrange
+        var totals = new CalculationResult(
+        [
+            new Step(TestItems.IronOre, Machine.Miner, 3, [], 180),
+            new Step(TestItems.IronPlate, Machine.Constructor, 1, [], 20)
+        ], []);
+
+        // Act
+        var component = Render<ResultSummary>(parameters => parameters
+            .Add(p => p.Totals, totals)
+            .Add(p => p.MinerLevel, level));
+
+        // Assert
+        Assert.Equal([expected, "1 Constructor"],
+            component.FindAll(".machine-total").Select(line => Squeeze(line.TextContent)));
+    }
+//End of Miner Level Summary Test
 }
