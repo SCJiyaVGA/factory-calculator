@@ -312,34 +312,11 @@
 
   // What the top dropdown shows: one quality, or null for "Mixed". plan is the plan on the page, or null when the
   // page shows no plan (no item, an amount that is not a whole number above 0, or a plan that is too large).
-  // It reads the nodes of plan, not linePicks: linePicks keeps the picks while no plan is shown (they come back with
+  // It reads the nodes of plan, not nodePicks: nodePicks keeps the picks while no plan is shown (they come back with
   // the amount), but then the page has no node, so the top must show lastTopPick (Spec.md).
-  // Written by Jiya (#45, step 5c). Tests: HomeTests (TopNode_...)
-  private NodeQuality? TopShows(ManifoldPlan? plan)
-  {
-    var qualities = new List<NodeQuality>();
-    if (plan != null)
-    {
-      foreach (var maker in plan.Output.Makers)
-      {
-        if (maker.Quality != null)
-        {
-          qualities.Add(maker.Quality.Value);
-        }
-      }
-      foreach (var line in plan.MainLines)
-      {
-        foreach (var maker in line.Makers)
-        {
-          if (maker.Quality != null)
-          {
-            qualities.Add(maker.Quality.Value);
-          }
-        }
-      }
-    }
-    return NodeQualities.Common(qualities, lastTopPick);
-  }
+  // Tests: HomeTests (TopNode_...)
+  private NodeQuality? TopShows(ManifoldPlan? plan) =>
+    NodeQualities.Common(plan is null ? [] : NodePicks.Of(plan), lastTopPick);
 
   // The top dropdown sends its picked option as text ("Pure"); this turns it into a NodeQuality. By Claude (layout).
   private void PickTopQuality(ChangeEventArgs change) =>
@@ -350,13 +327,7 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
   private void ChangeAllNodes(NodeQuality quality)
   {
     lastTopPick = quality;
-    foreach (var picks in linePicks.Values)
-    {
-      for (var i = 0; i < picks.Count; i++)
-      {
-        picks[i] = quality;
-      }
-    }
+    nodePicks.SetAll(quality);
     nodeRevision++;
   }
 
@@ -371,9 +342,9 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
   // The manifold of the recipes (Jiya makes it in OnInitializedAsync). GetPlan asks it for the plan.
   private Manifold? manifold;
 
-  // The node picks of every main line, key (line item, line number): one pick per maker with a node, in place order
-  // ([0] is the first maker of that line). It is the picks parameter of Manifold.Plan. GetPlan fills it after every Plan.
-  private Dictionary<(Item Item, int Number), List<NodeQuality>> linePicks = new();
+  // The node picks of every line (NodePicks.ByLine is the picks parameter of Manifold.Plan). GetPlan keeps the picks of
+  // every new plan in it (Remember), so the next plan keeps them.
+  private readonly NodePicks nodePicks = new();
 
   // The colour of every splitter (End of belt too), a palette number from 1 to 8. The key is the machine it feeds:
   // (line item, item the machine makes, machine number), the same three as in LineColorPick (Spec.md, Colours).
@@ -392,8 +363,7 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
 
   private ManifoldPlan? GetPlan()
   {
-    // Written by Jiya (step 7b-2): the plan with the node picks, then the picks of every line for next time (AddPicks),
-    // then the colours in two rounds: round 1 keeps the colours of the splitters that are still there, round 2 gives
+    // The plan with the node picks, then the colours in two rounds: round 1 keeps the colours of the splitters that are still there, round 2 gives
     // every new splitter the least used colour in page order, then the output (never red by itself: LeastUsedExcept).
     var amount = InputValidator.ParseAmount(selectedAmount)!.Value;
     var calculationKey = (selectedItem!, amount, levels, nodeRevision);
@@ -403,7 +373,7 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
     ManifoldPlan plan;
     try
     {
-      plan = manifold!.Plan(selectedItem!, amount, levels, linePicks, lastTopPick);
+      plan = manifold!.Plan(selectedItem!, amount, levels, nodePicks.ByLine, lastTopPick);
     }
     catch (PlanTooLargeException error)
     {
@@ -411,13 +381,11 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
       cachedPlan = null;
       return null;
     }
-    var newPicks = new Dictionary<(Item Item, int Number), List<NodeQuality>>();
     var newColors = new Dictionary<(Item Item, Item Makes, int MachineNumber), int>();
     var counter = new ColorCounter();
 
     foreach (var line in plan.MainLines)
     {
-      AddPicks(line, newPicks);
       foreach (var user in line.Users)
       {
         var key = (line.Item, user.Makes, user.MachineNumber);
@@ -429,7 +397,6 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
       }
     }
     counter.Add(outputColor);
-    AddPicks(plan.Output, newPicks);
     foreach (var group in plan.MainLines.GroupBy(line => line.Item).Reverse())
     {
       foreach (var line in group)
@@ -449,23 +416,10 @@ ChangeAllNodes(Enum.Parse<NodeQuality>(change.Value!.ToString()!));
     {
       outputColor = counter.LeastUsedExcept(Palette.Red);
     }
-    linePicks = newPicks;
+    nodePicks.Remember(plan);
     splitterColors = newColors;
     cachedPlan = plan;
     return plan;
-  }
-
-  private void AddPicks(MainLine line, Dictionary<(Item Item, int Number), List<NodeQuality>> picks)
-  {
-    var qualities = new List<NodeQuality>();
-    foreach (var maker in line.Makers)
-    {
-      if (maker.Quality != null)
-      {
-        qualities.Add(maker.Quality.Value);
-      }
-    }
-    picks[(line.Item, line.Number)] = qualities;
   }
 
   // The colour of the splitter that feeds this machine (0 = no colour). ManifoldView gives it to every card: for the
@@ -480,7 +434,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
   // Written by Jiya. Tests: HomeTests (Node_...)
   private void ChangeNode(LineNodePick pick)
   {
-    linePicks[(pick.Item, pick.Number)][pick.Place - 1] = pick.Quality;
+    nodePicks.Set(pick);
     nodeRevision++;
   }
 
@@ -505,7 +459,7 @@ splitterColors.GetValueOrDefault((lineItem, makes, machineNumber));
     CancelRateDelay();
     isRatePending = false;
     planKey = null;
-    linePicks.Clear();
+    nodePicks.Clear();
     splitterColors.Clear();
     outputColor = 0;
     lastTopPick = NodeQuality.Normal;
