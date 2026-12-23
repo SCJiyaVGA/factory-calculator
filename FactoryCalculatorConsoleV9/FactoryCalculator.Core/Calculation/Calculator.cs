@@ -88,7 +88,7 @@ public class Calculator
 
     private List<RawMaterial> TotalRawMaterials(List<RawMaterial> rawMaterials)
     {
-        return rawMaterials.GroupBy(RawMaterial => RawMaterial.Item).Select(group => new RawMaterial(group.Key, group.Sum(rawMaterials => rawMaterials.PerMinute))).ToList(); ;
+        return rawMaterials.GroupBy(material => material.Item).Select(group => new RawMaterial(group.Key, group.Sum(material => material.PerMinute))).ToList();
     }
 
     public static double SpeedFactor(Recipe recipe, double multiplier, LineLevels? levels)
