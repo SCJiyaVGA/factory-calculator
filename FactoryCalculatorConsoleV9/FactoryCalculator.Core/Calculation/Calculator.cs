@@ -12,45 +12,51 @@ public class Calculator
         this.recipes = recipes;
     }
 
-    private (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier, double factor)
+    private static (int MachineCount, List<RecipeInput> Inputs, List<RecipeOutput> Byproducts) CalculateStep(Recipe recipe, double wanted, Item item, double multiplier, double factor)
     {
         var neededInputs = new List<RecipeInput>();
-        int machineCount = (int)Math.Ceiling(wanted / (recipe.PerMinuteOf(item) * multiplier * factor));
-        var neededByProducts = new List<RecipeOutput>();
+        double recipeOutput = recipe.PerMinuteOf(item);
+        int machineCount = (int)Math.Ceiling(wanted / (recipeOutput * multiplier * factor));
+        var byProducts = new List<RecipeOutput>();
+
         foreach (var input in recipe.Inputs)
         {
-            double inputNeeded = wanted * (input.PerMinute / recipe.PerMinuteOf(item));
+            double inputNeeded = wanted * (input.PerMinute / recipeOutput);
             neededInputs.Add(new RecipeInput(input.Item, inputNeeded));
         }
         foreach (var output in recipe.Outputs)
         {
             if (output.Item != item)
             {
-                double byproduct = wanted * (output.PerMinute / recipe.PerMinuteOf(item));
-                neededByProducts.Add(new RecipeOutput(output.Item, byproduct));
+                double byproduct = wanted * (output.PerMinute / recipeOutput);
+                byProducts.Add(new RecipeOutput(output.Item, byproduct));
             }
         }
-        return (machineCount, neededInputs, neededByProducts);
+        return (machineCount, neededInputs, byProducts);
     }
+
     private static NodeQuality? PickQuality(Machine machine, int stepNumber, Dictionary<int, NodeQuality>? qualities)
     {
-        //Gives null if the machine has no quality
+        // Gives null if the machine has no quality
+
         if (!NodeQualities.HasQuality(machine))
         {
             return null;
         }
-        //the user's pick if there is one
+        // The user's pick if there is one
+
         else if (qualities?.TryGetValue(stepNumber, out var picked) == true)
         {
             return picked;
         }
-        //Impure if the user picked nothing.
+        // Impure if the user picked nothing.
+
         else
         {
             return NodeQuality.Impure;
         }
-
     }
+
     private void CalculateBox(Item item, double perMinute, List<Step> steps, List<RawMaterial> rawMaterials, Dictionary<int, NodeQuality>? qualities, LineLevels? levels)
     {
         var recipe = recipes.MakerOf(item);
@@ -58,8 +64,8 @@ public class Calculator
         var quality = PickQuality(recipe.Machine, stepNumber, qualities);
         double multiplier = NodeQualities.MultiplierOrOne(quality);
         double factor = LineSpeeds.SpeedFactor(recipe, multiplier, levels);
-        var (machineCount, neededInputs, neededByProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
-        steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = neededByProducts, Quality = quality, SpeedFactor = factor });
+        var (machineCount, neededInputs, byProducts) = CalculateStep(recipe, perMinute, item, multiplier, factor);
+        steps.Add(new Step(item, recipe.Machine, machineCount, neededInputs, perMinute) { ByProducts = byProducts, Quality = quality, SpeedFactor = factor });
         if (neededInputs.Count == 0)
         {
             rawMaterials.Add(new RawMaterial(item, perMinute));
@@ -87,12 +93,12 @@ public class Calculator
         return new CalculationResult(resultSteps, TotalRawMaterials(resultRawMaterials)) { ByProducts = TotalByProducts(resultByProducts) };
     }
 
-    private List<RecipeOutput> TotalByProducts(List<RecipeOutput> recipeOutputs)
+    private static List<RecipeOutput> TotalByProducts(List<RecipeOutput> recipeOutputs)
     {
         return recipeOutputs.GroupBy(output => output.Item).Select(group => new RecipeOutput(group.Key, group.Sum(output => output.PerMinute))).ToList();
     }
 
-    private List<RawMaterial> TotalRawMaterials(List<RawMaterial> rawMaterials)
+    private static List<RawMaterial> TotalRawMaterials(List<RawMaterial> rawMaterials)
     {
         return rawMaterials.GroupBy(material => material.Item).Select(group => new RawMaterial(group.Key, group.Sum(material => material.PerMinute))).ToList();
     }
